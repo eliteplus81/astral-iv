@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, X } from 'lucide-react';
+import { ArrowRight, Settings, X } from 'lucide-react';
 import { APP_CONFIG } from '../config/app';
 import { BIRTH_MONTHS } from '../framework/birthDate';
 import { getArchetypeByCore, resolveBirthDateToCore, ZODIAC_SIGNS } from '../framework/zodiac';
@@ -11,7 +11,7 @@ import { useModalFocus } from './useModalFocus';
  * Pure Single-Purpose Welcome Screen (Zero Configuration Clutter)
  * One human question (Birthday Month & Day) -> Begins the 5-chapter guided cosmic reading.
  */
-export function ArrivalPortal() {
+export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }) {
   const committedMonth = useUniverseStore((s) => s.birthMonth);
   const committedDay = useUniverseStore((s) => s.birthDay);
   const userCoreIndex = useUniverseStore((s) => s.userCoreIndex);
@@ -49,6 +49,10 @@ export function ArrivalPortal() {
               Why One Sign Never Tells Your Whole Story
             </h2>
           </div>
+          <div className="arrival-header-actions">
+            <button type="button" className="drawer-close-btn" onClick={onOpenSettings} aria-label="Settings" title="Settings">
+              <Settings size={16} />
+            </button>
           {userCoreIndex !== null && (
             <button
               type="button"
@@ -59,6 +63,7 @@ export function ArrivalPortal() {
               <X size={16} />
             </button>
           )}
+          </div>
         </div>
 
         <p className="arrival-lead">

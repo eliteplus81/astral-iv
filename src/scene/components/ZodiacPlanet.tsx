@@ -9,10 +9,12 @@ import { RING_FRAGMENT, RING_VERTEX } from '../shaders/ringShader';
 
 export type ArchetypeRole = 'exterior' | 'core' | 'internal' | null;
 
-// Shared unit geometries across all 12 worlds (Safeguard #18 — GPU VRAM hygiene)
-const SHARED_SPHERE_GEO = new THREE.SphereGeometry(1, 56, 56);
-const SHARED_ATMO_GEO = new THREE.SphereGeometry(1.062, 36, 36);
+// Shared unit geometries across all 12 worlds (GPU VRAM hygiene)
+const SHARED_SPHERE_GEO = new THREE.SphereGeometry(1, 64, 64);
+const SHARED_CLOUD_GEO = new THREE.SphereGeometry(1.015, 48, 48);
+const SHARED_ATMO_GEO = new THREE.SphereGeometry(1.068, 40, 40);
 const SHARED_MOON_GEO = new THREE.SphereGeometry(1, 24, 24);
+const SHARED_MOON_ATMO_GEO = new THREE.SphereGeometry(1.09, 20, 20);
 
 const ATMO_VERTEX = /* glsl */ `
   varying vec3 vNormalWorld;
@@ -36,15 +38,84 @@ const ATMO_FRAGMENT = /* glsl */ `
   void main() {
     vec3 N = normalize(vNormalWorld);
     vec3 V = normalize(cameraPosition - vWorldPos);
-    // BackSide outer atmosphere: softly peaks along planetary horizon, fades smoothly to zero at outer rim
     float ndotv = clamp(-dot(N, V), 0.0, 1.0);
-    float halo = pow(ndotv, 3.1) * smoothstep(0.0, 0.42, ndotv);
-    // Physically gate Rayleigh limb glow by Central Star (0,0,0) sunlight so night limb stays authentic deep black!
-    vec3 sunDir = normalize(mix(normalize(-vWorldPos + vec3(0.001, 0.06, 0.001)), normalize(vec3(0.45, 0.32, 0.55)), 0.14));
-    float daySide = mix(smoothstep(-0.32, 0.42, dot(N, sunDir)), 1.0, uIsStar);
-    float twilight = exp(-pow((dot(N, sunDir) + 0.05) * 4.0, 2.0)) * (1.0 - uIsStar);
-    vec3 col = mix(uRimColor, vec3(1.0, 0.62, 0.34), twilight * 0.45);
-    gl_FragColor = vec4(col * 1.15, halo * uIntensity * (0.04 + 0.72 * daySide));
+    float halo = pow(ndotv, 3.0) * smoothstep(0.0, 0.44, ndotv);
+    vec3 sunDir = normalize(mix(normalize(-vWorldPos + vec3(0.001, 0.04, 0.001)), normalize(vec3(0.42, 0.30, 0.54)), 0.10));
+    float daySide = mix(smoothstep(-0.28, 0.42, dot(N, sunDir)), 1.0, uIsStar);
+    float twilight = exp(-pow((dot(N, sunDir) + 0.04) * 4.2, 2.0)) * (1.0 - uIsStar);
+    vec3 col = mix(uRimColor, vec3(1.0, 0.60, 0.32), twilight * 0.48);
+    gl_FragColor = vec4(col * 1.15, halo * uIntensity * (0.03 + 0.78 * daySide));
+  }
+`;
+
+/** Raised volumetric parallax cloud deck shader (independent drift & terminator twilight) */
+const CLOUD_VERTEX = /* glsl */ `
+  varying vec3 vNormalWorld;
+  varying vec3 vWorldPos;
+  varying vec3 vLocalPos;
+  void main() {
+    vLocalPos = position;
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorldPos = wp.xyz;
+    vNormalWorld = normalize(mat3(modelMatrix) * normal);
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
+
+const CLOUD_FRAGMENT = /* glsl */ `
+  precision mediump float;
+  varying vec3 vNormalWorld;
+  varying vec3 vWorldPos;
+  varying vec3 vLocalPos;
+  uniform float uTime;
+  uniform vec3 uCloudColor;
+  uniform float uOpacity;
+  uniform float uSeed;
+
+  float hash31(vec3 p) {
+    p = fract(p * vec3(0.1031, 0.1030, 0.0973));
+    p += dot(p, p.yxz + 33.33);
+    return fract((p.x + p.y) * p.z);
+  }
+  float vnoise(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float n000 = hash31(i), n100 = hash31(i + vec3(1,0,0));
+    float n010 = hash31(i + vec3(0,1,0)), n110 = hash31(i + vec3(1,1,0));
+    float n001 = hash31(i + vec3(0,0,1)), n101 = hash31(i + vec3(1,0,1));
+    float n011 = hash31(i + vec3(0,1,1)), n111 = hash31(i + vec3(1,1,1));
+    return mix(
+      mix(mix(n000, n100, f.x), mix(n010, n110, f.x), f.y),
+      mix(mix(n001, n101, f.x), mix(n011, n111, f.x), f.y),
+      f.z
+    );
+  }
+  float fbm(vec3 p) {
+    float v = 0.54 * vnoise(p);
+    p = p * 2.18 + vec3(4.3, -2.7, 3.1);
+    v += 0.28 * vnoise(p);
+    p = p * 2.22 + vec3(-3.4, 5.1, 1.9);
+    return v + 0.18 * vnoise(p);
+  }
+
+  void main() {
+    vec3 N = normalize(vNormalWorld);
+    vec3 P = normalize(vLocalPos);
+    vec3 sunDir = normalize(mix(normalize(-vWorldPos + vec3(0.001, 0.04, 0.001)), normalize(vec3(0.42, 0.30, 0.54)), 0.10));
+
+    float shear = sin(P.y * 10.0 + uSeed) * 0.24;
+    vec3 q = vec3(P.x * 2.6 + shear + uTime * 0.05, P.y * 5.8, P.z * 2.6 - uTime * 0.04);
+    float w = vnoise(q * 1.4 + vec3(uSeed));
+    float density = smoothstep(0.42, 0.78, fbm(q + vec3(w * 0.8, w * 0.3, -w * 0.6)));
+    float alpha = density * uOpacity;
+    if (alpha < 0.015) discard;
+
+    float ndl = dot(N, sunDir);
+    float day = smoothstep(-0.16, 0.62, ndl);
+    float twilight = exp(-pow((ndl + 0.04) * 5.0, 2.0));
+    vec3 col = uCloudColor * (0.025 + day * 1.18 * vec3(1.0, 0.96, 0.90)) + vec3(0.95, 0.52, 0.28) * twilight * 0.22;
+    gl_FragColor = vec4(col, alpha * smoothstep(-0.26, 0.14, ndl));
   }
 `;
 
@@ -92,97 +163,84 @@ const MOON_FRAGMENT = /* glsl */ `
   void main() {
     vec3 N0 = normalize(vNormalWorld);
     vec3 P = normalize(vLocalPos);
-    vec3 sp = P * 4.6 + vec3(uSeed * 2.1, -uSeed * 1.4, uSeed * 0.9);
+    vec3 sp = P * 4.8 + vec3(uSeed * 2.1, -uSeed * 1.4, uSeed * 0.9);
     float maria = vnoise(sp * 0.72) * 0.65 + vnoise(sp * 1.9) * 0.35;
-    float crater = abs(vnoise(sp * 3.4) - 0.5) * 2.0;
+    float crater = abs(vnoise(sp * 3.6) - 0.5) * 2.0;
     float rim = smoothstep(0.18, 0.36, crater) * (1.0 - smoothstep(0.36, 0.55, crater));
-    // Cratered regolith bump perturbation
     vec3 upRef = abs(N0.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
     vec3 T = normalize(cross(upRef, N0));
     vec3 B = cross(N0, T);
-    float h0 = vnoise(sp * 3.2);
-    float hx = vnoise((P + T * 0.04) * 4.6 * 3.2 + vec3(uSeed * 2.1, -uSeed * 1.4, uSeed * 0.9));
-    float hy = vnoise((P + B * 0.04) * 4.6 * 3.2 + vec3(uSeed * 2.1, -uSeed * 1.4, uSeed * 0.9));
-    vec3 N = normalize(N0 - (T * (hx - h0) + B * (hy - h0)) * 0.55);
+    float h0 = vnoise(sp * 3.4);
+    float hx = vnoise((P + T * 0.04) * 4.8 * 3.4 + vec3(uSeed * 2.1, -uSeed * 1.4, uSeed * 0.9));
+    float hy = vnoise((P + B * 0.04) * 4.8 * 3.4 + vec3(uSeed * 2.1, -uSeed * 1.4, uSeed * 0.9));
+    vec3 N = normalize(N0 - (T * (hx - h0) + B * (hy - h0)) * 0.65);
 
-    // True directional sunlight from Central Star (0,0,0) giving every moon a sharp crescent shadow
-    vec3 sunDir = normalize(mix(normalize(-vWorldPos + vec3(0.001, 0.06, 0.001)), normalize(vec3(0.45, 0.32, 0.55)), 0.14));
+    vec3 sunDir = normalize(mix(normalize(-vWorldPos + vec3(0.001, 0.04, 0.001)), normalize(vec3(0.42, 0.30, 0.54)), 0.10));
     float diff = max(0.0, dot(N, sunDir)) * smoothstep(-0.14, 0.16, dot(N0, sunDir));
 
-    vec3 regolith = uColor * mix(0.56, 1.12, maria) + vec3(0.12) * rim;
-    vec3 lit = regolith * (0.032 + diff * 1.38 * vec3(1.0, 0.96, 0.90));
+    vec3 regolith = uColor * mix(0.52, 1.14, maria) + vec3(0.10) * rim;
+    vec3 lit = regolith * (0.025 + diff * 1.42 * vec3(1.0, 0.96, 0.90));
     gl_FragColor = vec4(lit, 1.0);
   }
 `;
 
-/** Creates a crisp high-DPI canvas sprite texture for active 4-sign role labels */
-function createRoleBadgeTexture(signName: string, glyph: string, roleLabel: string, accentHex: string) {
+function createSolarCoronaSpriteTexture() {
+  const size = 256;
   const canvas = document.createElement('canvas');
-  canvas.width = 560;
-  canvas.height = 152;
+  canvas.width = size;
+  canvas.height = size;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  const rx = 22;
-  const x = 24;
-  const y = 20;
-  const w = canvas.width - 48;
-  const h = 110;
-  ctx.fillStyle = 'rgba(7, 10, 22, 0.84)';
-  ctx.strokeStyle = accentHex;
-  ctx.lineWidth = 2.6;
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, rx);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = accentHex;
-  ctx.font = '700 20px "JetBrains Mono", monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText(roleLabel.toUpperCase(), canvas.width / 2, 58);
-
-  ctx.fillStyle = '#F7F9FF';
-  ctx.font = '600 35px "Space Grotesk", sans-serif';
-  ctx.fillText(`${glyph}  ${signName}`, canvas.width / 2, 104);
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.needsUpdate = true;
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
+  const c = size / 2;
+  const g = ctx.createRadialGradient(c, c, size * 0.18, c, c, c);
+  g.addColorStop(0.0, 'rgba(255, 240, 195, 0.85)');
+  g.addColorStop(0.28, 'rgba(255, 165, 58, 0.42)');
+  g.addColorStop(0.62, 'rgba(220, 88, 22, 0.10)');
+  g.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
-/** Creates a subtle compact world pill when Label Mode = 'All 12 Worlds' */
-function createMiniWorldLabelTexture(
+/** Refined, minimal astronomical callout sprite (NO OS emoji blocks!) */
+function createAstronomicalLabelTexture(
   signName: string,
-  glyph: string,
-  elementTag: string,
+  rulingPlanet: string,
+  eyebrow: string,
   accentHex: string,
+  isPrimaryRole: boolean,
 ) {
   const canvas = document.createElement('canvas');
-  canvas.width = 440;
-  canvas.height = 116;
+  canvas.width = 560;
+  canvas.height = 140;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = 'rgba(7, 10, 22, 0.72)';
-  ctx.strokeStyle = accentHex;
-  ctx.lineWidth = 2;
+
+  // Subtle dark obsidian glass hairline pill (cinema observatory aesthetic)
+  const x = 36;
+  const y = 20;
+  const w = canvas.width - 72;
+  const h = 98;
+  ctx.fillStyle = isPrimaryRole ? 'rgba(6, 9, 18, 0.78)' : 'rgba(6, 9, 18, 0.56)';
+  ctx.strokeStyle = isPrimaryRole ? accentHex : 'rgba(255, 255, 255, 0.22)';
+  ctx.lineWidth = isPrimaryRole ? 2.0 : 1.3;
   ctx.beginPath();
-  ctx.roundRect(24, 16, canvas.width - 48, 84, 18);
+  ctx.roundRect(x, y, w, h, 16);
   ctx.fill();
   ctx.stroke();
-
-  ctx.fillStyle = '#F5F7FF';
-  ctx.font = '600 28px "Space Grotesk", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(`${glyph}  ${signName}`, canvas.width / 2, 54);
 
   ctx.fillStyle = accentHex;
   ctx.font = '600 17px "JetBrains Mono", monospace';
-  ctx.fillText(elementTag.toUpperCase(), canvas.width / 2, 82);
+  ctx.textAlign = 'center';
+  ctx.fillText(eyebrow.toUpperCase(), canvas.width / 2, 54);
+
+  ctx.fillStyle = '#F7F9FF';
+  ctx.font = '600 30px "Space Grotesk", sans-serif';
+  ctx.fillText(`${signName}  ·  ${rulingPlanet}`, canvas.width / 2, 95);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.needsUpdate = true;
@@ -217,13 +275,13 @@ function ShaderRing({
   planetRadius,
   scaleMultRef,
   focusBoostRef,
-  spinSpeed = 0.08,
+  spinSpeed = 0.04,
 }: RingMeshProps) {
   const meshRef = useRef<THREE.Mesh>(null);
   const reducedMotion = useUniverseStore((s) => s.reducedMotion);
 
   const { geometry, material } = useMemo(() => {
-    const geo = new THREE.RingGeometry(innerRadius, outerRadius, 96, 2);
+    const geo = new THREE.RingGeometry(innerRadius, outerRadius, 128, 2);
     const mat = new THREE.ShaderMaterial({
       vertexShader: RING_VERTEX,
       fragmentShader: RING_FRAGMENT,
@@ -266,25 +324,31 @@ function ShaderRing({
   return <mesh ref={meshRef} geometry={geometry} material={material} rotation={rotation} />;
 }
 
-/** Photorealistic cratered rocky & icy orbiting moons with Central-Star crescent shadows */
+/** Astronomically calibrated natural moons (Charon, Phobos/Deimos, Io/Europa, Titan/Enceladus, Triton) */
 function OrbitingMoons({
   count,
   planetRadius,
   colorA,
   colorB,
+  scaleA = 0.11,
+  scaleB = 0.08,
+  atmoA,
   seed,
 }: {
   count: number;
   planetRadius: number;
   colorA: string;
   colorB: string;
+  scaleA?: number;
+  scaleB?: number;
+  atmoA?: string;
   seed: number;
 }) {
   const groupA = useRef<THREE.Group>(null);
   const groupB = useRef<THREE.Group>(null);
   const reducedMotion = useUniverseStore((s) => s.reducedMotion);
 
-  const { matA, matB } = useMemo(() => {
+  const { matA, matB, atmoMatA } = useMemo(() => {
     const mA = new THREE.ShaderMaterial({
       vertexShader: MOON_VERTEX,
       fragmentShader: MOON_FRAGMENT,
@@ -301,36 +365,59 @@ function OrbitingMoons({
         uSeed: { value: seed * 2.71 + 4.2 },
       },
     });
-    return { matA: mA, matB: mB };
-  }, [colorA, colorB, seed]);
+    const aA = atmoA
+      ? new THREE.ShaderMaterial({
+          vertexShader: ATMO_VERTEX,
+          fragmentShader: ATMO_FRAGMENT,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          side: THREE.BackSide,
+          uniforms: {
+            uRimColor: { value: new THREE.Color(atmoA) },
+            uIntensity: { value: 0.72 },
+            uIsStar: { value: 0.0 },
+          },
+        })
+      : null;
+    return { matA: mA, matB: mB, atmoMatA: aA };
+  }, [atmoA, colorA, colorB, seed]);
 
   useEffect(() => {
     return () => {
       matA.dispose();
       matB.dispose();
+      atmoMatA?.dispose();
     };
-  }, [matA, matB]);
+  }, [atmoMatA, matA, matB]);
 
   const phaseA = (seed * 1.37) % (Math.PI * 2);
   const phaseB = (seed * 2.41 + 1.9) % (Math.PI * 2);
-  const distA = planetRadius * 2.18;
-  const distB = planetRadius * 2.76;
-  const radA = Math.max(0.46, planetRadius * 0.135);
-  const radB = Math.max(0.32, planetRadius * 0.095);
+  // Pluto's Charon orbits closer & larger; Saturn's Titan orbits beyond its rings
+  const distA = seed === 8 ? planetRadius * 2.1 : seed === 10 ? planetRadius * 3.15 : planetRadius * 2.35;
+  const distB = seed === 10 ? planetRadius * 2.68 : planetRadius * 2.95;
+  const radA = Math.max(0.30, planetRadius * scaleA);
+  const radB = Math.max(0.22, planetRadius * scaleB);
 
   useFrame((_, delta) => {
+    if (count <= 0) return;
     const dt = Math.min(delta, 0.05) * (reducedMotion ? 0.2 : 1.0);
-    if (groupA.current) groupA.current.rotation.y += dt * (0.24 + (seed % 4) * 0.035);
-    if (groupB.current) groupB.current.rotation.y -= dt * (0.16 + (seed % 3) * 0.03);
+    if (groupA.current) groupA.current.rotation.y += dt * (0.20 + (seed % 4) * 0.03);
+    if (groupB.current) groupB.current.rotation.y -= dt * (0.14 + (seed % 3) * 0.025);
   });
+
+  if (count <= 0) return null;
 
   return (
     <>
-      <group ref={groupA} rotation={[0.24, phaseA, 0.16]}>
-        <mesh geometry={SHARED_MOON_GEO} material={matA} position={[distA, 0, 0]} scale={radA} />
+      <group ref={groupA} rotation={[0.18, phaseA, 0.12]}>
+        <group position={[distA, 0, 0]}>
+          <mesh geometry={SHARED_MOON_GEO} material={matA} scale={radA} />
+          {atmoMatA && <mesh geometry={SHARED_MOON_ATMO_GEO} material={atmoMatA} scale={radA} />}
+        </group>
       </group>
       {count >= 2 && (
-        <group ref={groupB} rotation={[-0.30, phaseB, -0.20]}>
+        <group ref={groupB} rotation={[-0.24, phaseB, -0.15]}>
           <mesh geometry={SHARED_MOON_GEO} material={matB} position={[distB, 0.35, 0]} scale={radB} />
         </group>
       )}
@@ -341,17 +428,21 @@ function OrbitingMoons({
 interface ZodiacPlanetProps {
   sign: ZodiacSignDefinition;
   role: ArchetypeRole;
+  detailedGraphics: boolean;
 }
 
-export function ZodiacPlanet({ sign, role }: ZodiacPlanetProps) {
+export function ZodiacPlanet({ sign, role, detailedGraphics }: ZodiacPlanetProps) {
   const planetMeshRef = useRef<THREE.Mesh>(null);
+  const cloudMeshRef = useRef<THREE.Mesh>(null);
   const scaleGroupRef = useRef<THREE.Group>(null);
-  const relayGroupRef = useRef<THREE.Group>(null);
-  const focusBoostRef = useRef<number>(role ? 1.0 : 0.2);
+  const tiltGroupRef = useRef<THREE.Group>(null);
+  const focusBoostRef = useRef<number>(role ? 1.0 : 0.25);
   const scaleMultRef = useRef<number>(1.0);
 
   const focusedPlanetIndex = useUniverseStore((s) => s.focusedPlanetIndex);
   const hoveredPlanetIndex = useUniverseStore((s) => s.hoveredPlanetIndex);
+  const nearbyPlanetIndex = useUniverseStore((s) => s.nearbyPlanetIndex);
+  const cameraMode = useUniverseStore((s) => s.cameraMode);
   const reducedMotion = useUniverseStore((s) => s.reducedMotion);
   const showFourSignGeometry = useUniverseStore((s) => s.showFourSignGeometry);
   const arrivalOpen = useUniverseStore((s) => s.arrivalOpen);
@@ -361,14 +452,29 @@ export function ZodiacPlanet({ sign, role }: ZodiacPlanetProps) {
 
   const isFocused = focusedPlanetIndex === sign.index;
   const isHovered = hoveredPlanetIndex === sign.index;
-  const isHighlighted = role !== null || isFocused || isHovered;
+  const isNearby = nearbyPlanetIndex === sign.index;
+  const isHighlighted = role !== null || isFocused || isHovered || isNearby;
   const targetScaleMult = cosmos.planetScale === 'grand' ? 1.24 : 1.0;
 
-  const { v } = useMemo(() => ({ v: sign.visual }), [sign.visual]);
+  const v = sign.visual;
+  const r = v.radius;
 
-  // 12-Biome Parameterized Uber-Shader instance
+  // Compute authentic world ring plane normal for Saturn & Uranus ring shadow projection
+  const ringMeta = useMemo(() => {
+    const e = new THREE.Euler(v.axialTilt, 0, v.axialRoll ?? v.axialTilt * 0.35);
+    const ringNormal = new THREE.Vector3(0, 1, 0).applyEuler(e).normalize();
+    if (v.ringStyle === 'saturnCassini') {
+      return { normal: ringNormal, inner: r * 1.26, outer: r * 2.48 };
+    }
+    if (v.ringStyle === 'uranusVertical') {
+      return { normal: ringNormal, inner: r * 1.46, outer: r * 1.94 };
+    }
+    return { normal: new THREE.Vector3(0, 1, 0), inner: 0, outer: 0 };
+  }, [r, v.axialRoll, v.axialTilt, v.ringStyle]);
+
   const surfaceMaterial = useMemo(() => {
     return new THREE.ShaderMaterial({
+      defines: detailedGraphics ? {} : { BALANCED_RENDERING: 1 },
       vertexShader: PLANET_UBER_VERTEX,
       fragmentShader: PLANET_UBER_FRAGMENT,
       uniforms: {
@@ -385,11 +491,31 @@ export function ZodiacPlanet({ sign, role }: ZodiacPlanetProps) {
         uNoiseScale: { value: v.noiseScale },
         uFlowSpeed: { value: v.flowSpeed },
         uFocusBoost: { value: 0.5 },
+        uRingNormal: { value: ringMeta.normal.clone() },
+        uRingInner: { value: ringMeta.inner },
+        uRingOuter: { value: ringMeta.outer },
       },
     });
-  }, [sign.index, v]);
+  }, [detailedGraphics, ringMeta, sign.index, v]);
+
+  const cloudMaterial = useMemo(() => {
+    if (!v.hasClouds) return null;
+    return new THREE.ShaderMaterial({
+      vertexShader: CLOUD_VERTEX,
+      fragmentShader: CLOUD_FRAGMENT,
+      transparent: true,
+      depthWrite: false,
+      uniforms: {
+        uTime: { value: sign.index * 2.3 },
+        uCloudColor: { value: new THREE.Color(v.cloudColor ?? '#FFFFFF') },
+        uOpacity: { value: v.cloudOpacity ?? 0.35 },
+        uSeed: { value: sign.index * 1.91 },
+      },
+    });
+  }, [sign.index, v.cloudColor, v.cloudOpacity, v.hasClouds]);
 
   const atmoMaterial = useMemo(() => {
+    const isAirless = v.biomeId === 2 || v.biomeId === 3 || v.biomeId === 5;
     return new THREE.ShaderMaterial({
       vertexShader: ATMO_VERTEX,
       fragmentShader: ATMO_FRAGMENT,
@@ -399,46 +525,60 @@ export function ZodiacPlanet({ sign, role }: ZodiacPlanetProps) {
       side: THREE.BackSide,
       uniforms: {
         uRimColor: { value: new THREE.Color(v.rimColor) },
-        uIntensity: { value: 0.65 },
-        uIsStar: { value: v.biomeId === 4 ? 1.0 : 0.0 },
+        uIntensity: { value: isAirless ? 0.14 : 0.72 },
+        uIsStar: { value: v.isStar ? 1.0 : 0.0 },
       },
     });
-  }, [v.biomeId, v.rimColor]);
+  }, [v.biomeId, v.isStar, v.rimColor]);
 
-  // Beginner-friendly 3D sprite label honoring cosmos.labelMode ('roles' | 'all' | 'off')
+  const coronaTex = useMemo(() => (v.isStar ? createSolarCoronaSpriteTexture() : null), [v.isStar]);
+
+  // Refined astronomical 3D callout labels (Sign · Consensus Planet)
   const badgeTexture = useMemo(() => {
     if (cosmos.labelMode === 'off') return null;
 
     if (showFourSignGeometry && role) {
       const roleLabel =
         role === 'exterior'
-          ? 'Outer Style · +4 Steps'
+          ? 'Outward Style · +4 Steps'
           : role === 'core'
             ? 'Inner Engine · Birth'
-            : 'Inner Balance · ±3 Steps';
+            : 'Balance Scale · ±3 Steps';
       const accent =
         role === 'exterior' ? '#FFFFFF' : role === 'core' ? '#FFE46B' : '#C4B5FD';
       return {
-        texture: createRoleBadgeTexture(sign.name, sign.glyph, roleLabel, accent),
+        texture: createAstronomicalLabelTexture(sign.name, sign.rulingPlanet, roleLabel, accent, true),
         isRole: true,
       };
     }
 
-    if (cosmos.labelMode === 'all') {
+    if (isHovered || isNearby || cosmos.labelMode === 'all') {
       const elInfo = ELEMENT_PLAIN[sign.element];
+      const eyebrow = isNearby ? 'Press E · Enter World' : `${sign.element} · ${sign.modality}`;
       return {
-        texture: createMiniWorldLabelTexture(
+        texture: createAstronomicalLabelTexture(
           sign.name,
-          sign.glyph,
-          `${sign.element} · ${elInfo.shortTag}`,
-          elInfo.color,
+          sign.rulingPlanet,
+          eyebrow,
+          isNearby ? '#FFE46B' : elInfo.color,
+          isNearby || isHovered,
         ),
-        isRole: false,
+        isRole: isNearby,
       };
     }
 
     return null;
-  }, [cosmos.labelMode, role, showFourSignGeometry, sign.element, sign.glyph, sign.name]);
+  }, [
+    cosmos.labelMode,
+    isHovered,
+    isNearby,
+    role,
+    showFourSignGeometry,
+    sign.element,
+    sign.modality,
+    sign.name,
+    sign.rulingPlanet,
+  ]);
 
   useEffect(() => {
     return () => {
@@ -449,16 +589,17 @@ export function ZodiacPlanet({ sign, role }: ZodiacPlanetProps) {
   useEffect(() => {
     return () => {
       surfaceMaterial.dispose();
+      cloudMaterial?.dispose();
       atmoMaterial.dispose();
+      coronaTex?.dispose();
     };
-  }, [atmoMaterial, surfaceMaterial]);
+  }, [atmoMaterial, cloudMaterial, coronaTex, surfaceMaterial]);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
     const motionFactor = reducedMotion ? 0.2 : 1.0;
 
-    // Active-Focus Chromatic Spotlight interpolation
-    const targetBoost = isFocused || isHovered ? 1.15 : role !== null ? 0.96 : 0.24;
+    const targetBoost = isFocused || isHovered || isNearby ? 1.15 : role !== null ? 0.92 : 0.28;
     focusBoostRef.current = THREE.MathUtils.lerp(focusBoostRef.current, targetBoost, dt * 3.5);
     scaleMultRef.current = THREE.MathUtils.lerp(scaleMultRef.current, targetScaleMult, dt * 4.5);
 
@@ -468,25 +609,32 @@ export function ZodiacPlanet({ sign, role }: ZodiacPlanetProps) {
 
     surfaceMaterial.uniforms.uTime.value += dt * motionFactor;
     surfaceMaterial.uniforms.uFocusBoost.value = focusBoostRef.current;
-    atmoMaterial.uniforms.uIntensity.value = THREE.MathUtils.lerp(0.38, 0.86, focusBoostRef.current);
+    surfaceMaterial.uniforms.uRingInner.value = ringMeta.inner * scaleMultRef.current;
+    surfaceMaterial.uniforms.uRingOuter.value = ringMeta.outer * scaleMultRef.current;
+
+    if (cloudMaterial) {
+      cloudMaterial.uniforms.uTime.value += dt * motionFactor;
+    }
+
+    const isAirless = v.biomeId === 2 || v.biomeId === 3 || v.biomeId === 5;
+    const baseAtmo = isAirless ? 0.10 : 0.44;
+    const maxAtmo = isAirless ? 0.22 : 0.88;
+    atmoMaterial.uniforms.uIntensity.value = THREE.MathUtils.lerp(baseAtmo, maxAtmo, focusBoostRef.current);
 
     if (planetMeshRef.current) {
       planetMeshRef.current.rotation.y += dt * v.rotationSpeed * motionFactor;
     }
-    if (relayGroupRef.current) {
-      relayGroupRef.current.rotation.y -= dt * 0.22 * motionFactor;
-      relayGroupRef.current.rotation.x += dt * 0.14 * motionFactor;
+    if (cloudMeshRef.current) {
+      cloudMeshRef.current.rotation.y += dt * (v.cloudSpeed ?? v.rotationSpeed * 1.25) * motionFactor;
     }
   });
-
-  const r = v.radius;
 
   return (
     <group position={sign.position} name={`planet-${sign.name.toLowerCase()}`}>
       <group ref={scaleGroupRef}>
-        {/* Axial tilt container */}
-        <group rotation={[v.axialTilt, 0, v.axialTilt * 0.45]}>
-          {/* Sculptural planet sphere */}
+        {/* Authentic axial obliquity container (including Uranus's 98° sideways roll) */}
+        <group ref={tiltGroupRef} rotation={[v.axialTilt, 0, v.axialRoll ?? v.axialTilt * 0.35]}>
+          {/* Photorealistic planet body */}
           <mesh
             ref={planetMeshRef}
             geometry={SHARED_SPHERE_GEO}
@@ -507,151 +655,127 @@ export function ZodiacPlanet({ sign, role }: ZodiacPlanetProps) {
             }}
           />
 
-          {/* Atmospheric Fresnel halo shell */}
+          {/* Separate raised 3D parallax cloud sphere on atmospheric planets */}
+          {cloudMaterial && (
+            <mesh
+              ref={cloudMeshRef}
+              geometry={SHARED_CLOUD_GEO}
+              material={cloudMaterial}
+              scale={r}
+            />
+          )}
+
+          {/* Atmospheric Rayleigh / Solar chromosphere halo shell */}
           <mesh geometry={SHARED_ATMO_GEO} material={atmoMaterial} scale={r} />
 
-          {/* Bespoke sculptural planetary rings with Cassini gap & planet shadow */}
-          {v.ringStyle === 'twinGlass' && (
-            <>
-              <ShaderRing
-                innerRadius={r * 1.38}
-                outerRadius={r * 1.94}
-                primaryColor={v.ringPrimary}
-                secondaryColor={v.ringSecondary}
-                iridescence={0.92}
-                opacity={0.80}
-                rotation={[Math.PI * 0.42, 0.28, 0]}
-                planetPos={sign.position}
-                planetRadius={r}
-                scaleMultRef={scaleMultRef}
-                focusBoostRef={focusBoostRef}
-                spinSpeed={0.12}
+          {/* Authentic Solar Corona Billboard ONLY for Leo · The Sun */}
+          {v.isStar && coronaTex && (
+            <sprite scale={[r * 4.4, r * 4.4, 1]}>
+              <spriteMaterial
+                map={coronaTex}
+                transparent
+                opacity={0.78}
+                blending={THREE.AdditiveBlending}
+                depthWrite={false}
               />
-              <ShaderRing
-                innerRadius={r * 1.48}
-                outerRadius={r * 1.84}
-                primaryColor={v.ringSecondary}
-                secondaryColor={v.accentColor}
-                iridescence={0.82}
-                opacity={0.58}
-                rotation={[Math.PI * 0.58, -0.32, 0.15]}
-                planetPos={sign.position}
-                planetRadius={r}
-                scaleMultRef={scaleMultRef}
-                focusBoostRef={focusBoostRef}
-                spinSpeed={-0.1}
-              />
-            </>
+            </sprite>
           )}
 
-          {v.ringStyle === 'crystalWide' && (
-            <ShaderRing
-              innerRadius={r * 1.28}
-              outerRadius={r * 2.38}
-              primaryColor={v.ringPrimary}
-              secondaryColor={v.ringSecondary}
-              iridescence={0.08}
-              opacity={0.86}
-              rotation={[Math.PI * 0.44, 0.16, 0]}
-              planetPos={sign.position}
-              planetRadius={r}
-              scaleMultRef={scaleMultRef}
-              focusBoostRef={focusBoostRef}
-              spinSpeed={0.04}
-            />
-          )}
-
-          {v.ringStyle === 'brassStepped' && (
-            <ShaderRing
-              innerRadius={r * 1.32}
-              outerRadius={r * 1.88}
-              primaryColor={v.ringPrimary}
-              secondaryColor={v.ringSecondary}
-              iridescence={0.06}
-              opacity={0.56}
-              rotation={[Math.PI * 0.46, 0.14, 0]}
-              planetPos={sign.position}
-              planetRadius={r}
-              scaleMultRef={scaleMultRef}
-              focusBoostRef={focusBoostRef}
-              spinSpeed={0.03}
-            />
-          )}
-
-          {v.ringStyle === 'relayMulti' && (
-            <ShaderRing
-              innerRadius={r * 1.48}
-              outerRadius={r * 1.92}
-              primaryColor={v.ringPrimary}
-              secondaryColor={v.ringSecondary}
-              iridescence={0.05}
-              opacity={0.38}
-              rotation={[Math.PI * 0.32, 0.24, 0]}
-              planetPos={sign.position}
-              planetRadius={r}
-              scaleMultRef={scaleMultRef}
-              focusBoostRef={focusBoostRef}
-              spinSpeed={0.05}
-            />
-          )}
-
-          {v.ringStyle === 'solarCorona' && (
+          {/* Authentic Planetary Ring Systems (Saturn Cassini, Uranus vertical, Jupiter gossamer, Neptune arcs) */}
+          {v.ringStyle === 'saturnCassini' && (
             <ShaderRing
               innerRadius={r * 1.26}
-              outerRadius={r * 2.02}
+              outerRadius={r * 2.48}
               primaryColor={v.ringPrimary}
               secondaryColor={v.ringSecondary}
-              iridescence={0.05}
-              opacity={0.52}
-              rotation={[Math.PI * 0.45, -0.18, 0]}
+              iridescence={0.04}
+              opacity={0.92}
+              rotation={[Math.PI * 0.5, 0, 0]}
               planetPos={sign.position}
               planetRadius={r}
               scaleMultRef={scaleMultRef}
               focusBoostRef={focusBoostRef}
-              spinSpeed={0.04}
+              spinSpeed={0.025}
             />
           )}
 
-          {v.ringStyle === 'tideHalo' && (
+          {v.ringStyle === 'uranusVertical' && (
             <ShaderRing
-              innerRadius={r * 1.44}
-              outerRadius={r * 1.86}
+              innerRadius={r * 1.46}
+              outerRadius={r * 1.94}
               primaryColor={v.ringPrimary}
               secondaryColor={v.ringSecondary}
-              iridescence={0.08}
-              opacity={0.30}
-              rotation={[Math.PI * 0.46, 0.28, 0]}
+              iridescence={0.05}
+              opacity={0.44}
+              rotation={[Math.PI * 0.5, 0, 0]}
               planetPos={sign.position}
               planetRadius={r}
               scaleMultRef={scaleMultRef}
               focusBoostRef={focusBoostRef}
               spinSpeed={0.03}
+            />
+          )}
+
+          {v.ringStyle === 'jupiterGossamer' && (
+            <ShaderRing
+              innerRadius={r * 1.32}
+              outerRadius={r * 1.72}
+              primaryColor={v.ringPrimary}
+              secondaryColor={v.ringSecondary}
+              iridescence={0.02}
+              opacity={0.14}
+              rotation={[Math.PI * 0.5, 0, 0]}
+              planetPos={sign.position}
+              planetRadius={r}
+              scaleMultRef={scaleMultRef}
+              focusBoostRef={focusBoostRef}
+              spinSpeed={0.02}
+            />
+          )}
+
+          {v.ringStyle === 'neptuneArcs' && (
+            <ShaderRing
+              innerRadius={r * 1.44}
+              outerRadius={r * 1.84}
+              primaryColor={v.ringPrimary}
+              secondaryColor={v.ringSecondary}
+              iridescence={0.04}
+              opacity={0.20}
+              rotation={[Math.PI * 0.5, 0, 0]}
+              planetPos={sign.position}
+              planetRadius={r}
+              scaleMultRef={scaleMultRef}
+              focusBoostRef={focusBoostRef}
+              spinSpeed={0.025}
             />
           )}
         </group>
 
-        {/* Natural orbiting moons giving every planet living scale & parallax */}
+        {/* Natural orbiting moons (Phobos/Deimos, Charon, Io/Europa, Titan/Enceladus, Titania/Miranda, Triton) */}
         <OrbitingMoons
           count={v.moonCount}
           planetRadius={r}
           colorA={v.moonColorA}
           colorB={v.moonColorB}
+          scaleA={v.moonScaleA}
+          scaleB={v.moonScaleB}
+          atmoA={v.moonAtmoA}
           seed={sign.index + 1}
         />
       </group>
 
-      {/* Lightweight 3D sprite badges honoring cosmos.labelMode ('roles' | 'all' | 'off'), hidden on Welcome */}
-      {badgeTexture?.texture && !isFocused && !arrivalOpen && (
+      {/* Clean astronomical callout pill (shown in Whole Map overview & distant planets, hidden up close in flight/atelier!) */}
+      {badgeTexture?.texture && !isFocused && !arrivalOpen && cameraMode === 'overview' && (
         <sprite
-          position={[0, r * targetScaleMult + (badgeTexture.isRole ? 4.8 : 3.9), 0]}
-          scale={badgeTexture.isRole ? [15.4, 4.2, 1] : [11.6, 3.05, 1]}
+          position={[0, r * targetScaleMult + (badgeTexture.isRole ? 4.4 : 3.6), 0]}
+          scale={badgeTexture.isRole ? [12.4, 3.1, 1] : [10.0, 2.5, 1]}
         >
           <spriteMaterial
             map={badgeTexture.texture}
             transparent
             depthTest={false}
             depthWrite={false}
-            opacity={badgeTexture.isRole ? (isHighlighted ? 0.96 : 0.84) : 0.78}
+            opacity={badgeTexture.isRole ? (isHighlighted ? 0.94 : 0.80) : 0.72}
           />
         </sprite>
       )}

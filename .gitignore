@@ -14,6 +14,7 @@ dist-ssr
 .wrangler/
 .dev.vars
 .dev.vars.*
+/docs/PRE_PUSH_CHANGE_SUMMARY.md
 
 # Editor directories and files
 .vscode/*

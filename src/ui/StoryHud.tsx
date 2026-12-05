@@ -1,18 +1,29 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   Calendar,
+  Camera,
   ChevronDown,
+  Compass,
+  Footprints,
+  Globe,
   Info,
+  Orbit,
+  RotateCw,
+  Settings,
   ShieldAlert,
+  Sparkles,
+  User,
   Users,
   Volume2,
   VolumeX,
+  Wind,
   X,
 } from 'lucide-react';
 import { APP_CONFIG } from '../config/app';
 import { analyzeDualConstellation } from '../circle/circleEngine';
+import type { AvatarEmoteId } from '../avatar/humanKinematics';
 import { BIRTH_MONTHS, COMPARE_NAME_MAX_LENGTH } from '../framework/birthDate';
 import { ELEMENT_PLAIN, MODALITY_PLAIN } from '../framework/cosmosConfig';
 import {
@@ -21,8 +32,10 @@ import {
   type SituationId,
 } from '../framework/operatingManual';
 import { getArchetypeByCore, ZODIAC_SIGNS } from '../framework/zodiac';
-import { useUniverseStore, type StoryStep } from '../store/useUniverseStore';
-
+import { PLANETARY_REALMS } from '../scene/planetary/planetaryTerrain';
+import { useUniverseStore, type CameraPresetId, type StoryStep } from '../store/useUniverseStore';
+import { AvatarAtelierSheet } from './AvatarAtelierSheet';
+import { TouchFlightControls } from './TouchFlightControls';
 import { useModalFocus } from './useModalFocus';
 
 const CHAPTERS: readonly { step: StoryStep; short: string }[] = [
@@ -33,22 +46,46 @@ const CHAPTERS: readonly { step: StoryStep; short: string }[] = [
   { step: 5, short: '5 · Living It' },
 ];
 
+const EMOTE_BUTTONS: readonly { id: AvatarEmoteId; label: string; keyHint: string }[] = [
+  { id: 'wave', label: 'Wave', keyHint: '1' },
+  { id: 'wonder', label: 'Wonder', keyHint: '2' },
+  { id: 'meditate', label: 'Meditate', keyHint: '3' },
+  { id: 'soar', label: 'Soar', keyHint: '4' },
+  { id: 'inspect', label: 'Inspect', keyHint: '5' },
+];
+
+const CAMERA_PRESETS: readonly { id: CameraPresetId; label: string }[] = [
+  { id: 'chase', label: 'Chase' },
+  { id: 'portrait', label: 'Face' },
+  { id: 'cinematic', label: 'Side' },
+];
+
 /**
- * Unified Single-Spine Interactive Reading HUD
- * - Ultra-quiet Top Bar: Brand + Compare Someone + Birthday + Icon-Only Sound
- * - Chapters 1-4: One calm narrative card synced with automatic 3D Traveler glide + 5-chapter bottom progress bar
- * - Chapter 5: One serene scrollable Personal Reading sheet (zero nested tabs)
- * - Compare Someone: Simple 1-on-1 Name + Birthday comparison illuminating 3D relational bridges
+ * Unified Reading, Free-Flight, Human Expression & 12-Consensus-Planet Exploration HUD
  */
-export function StoryHud() {
+export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
   const storyStep = useUniverseStore((s) => s.storyStep);
   const arrivalOpen = useUniverseStore((s) => s.arrivalOpen);
+  const atelierOpen = useUniverseStore((s) => s.atelierOpen);
   const compareOpen = useUniverseStore((s) => s.compareOpen);
   const comparePerson = useUniverseStore((s) => s.comparePerson);
   const activeExteriorIndex = useUniverseStore((s) => s.activeExteriorIndex);
   const userCoreIndex = useUniverseStore((s) => s.userCoreIndex);
   const activeSituation = useUniverseStore((s) => s.activeSituation);
   const audioEnabled = useUniverseStore((s) => s.audioEnabled);
+  const cameraMode = useUniverseStore((s) => s.cameraMode);
+  const destination = useUniverseStore((s) => s.autopilotDestination);
+  const activeRealm = useUniverseStore((s) => s.activeRealm);
+  const realmTransition = useUniverseStore((s) => s.realmTransition);
+  const nearbyPlanetIndex = useUniverseStore((s) => s.nearbyPlanetIndex);
+  const activeEmote = useUniverseStore((s) => s.activeEmote);
+  const cameraPreset = useUniverseStore((s) => s.cameraPreset);
+  const planetFlightMode = useUniverseStore((s) => s.planetFlightMode);
+  const manualFlight = useUniverseStore((s) => s.manualFlight);
+  const worldsOpen = useUniverseStore((s) => s.atlasOpen);
+  const setWorldsOpen = useUniverseStore((s) => s.setAtlasOpen);
+  const sceneReady = useUniverseStore((s) => s.sceneReady);
+  const webglContextLost = useUniverseStore((s) => s.webglContextLost);
 
   const setStoryStep = useUniverseStore((s) => s.setStoryStep);
   const nextStoryStep = useUniverseStore((s) => s.nextStoryStep);
@@ -56,16 +93,27 @@ export function StoryHud() {
   const openArrival = useUniverseStore((s) => s.openArrival);
   const openCompare = useUniverseStore((s) => s.openCompare);
   const closeCompare = useUniverseStore((s) => s.closeCompare);
+  const openAtelier = useUniverseStore((s) => s.openAtelier);
+  const closeAtelier = useUniverseStore((s) => s.closeAtelier);
   const setComparePerson = useUniverseStore((s) => s.setComparePerson);
   const clearComparePerson = useUniverseStore((s) => s.clearComparePerson);
   const setActiveSituation = useUniverseStore((s) => s.setActiveSituation);
   const toggleAudio = useUniverseStore((s) => s.toggleAudio);
+  const enterPlanet = useUniverseStore((s) => s.enterPlanet);
+  const exitPlanetToOrbit = useUniverseStore((s) => s.exitPlanetToOrbit);
+  const setManualFlight = useUniverseStore((s) => s.setManualFlight);
+  const setActiveEmote = useUniverseStore((s) => s.setActiveEmote);
+  const triggerBarrelRoll = useUniverseStore((s) => s.triggerBarrelRoll);
+  const setCameraPreset = useUniverseStore((s) => s.setCameraPreset);
+  const setPlanetFlightMode = useUniverseStore((s) => s.setPlanetFlightMode);
 
   const [cmpName, setCmpName] = useState('');
   const [cmpMonth, setCmpMonth] = useState(1);
   const [cmpDay, setCmpDay] = useState(5);
   const [refExpanded, setRefExpanded] = useState(false);
+  const closeWorlds = useCallback(() => setWorldsOpen(false), [setWorldsOpen]);
   const compareDialogRef = useModalFocus<HTMLElement>(compareOpen, closeCompare, '#btn-compare-someone');
+  const worldsDialogRef = useModalFocus<HTMLElement>(worldsOpen, closeWorlds, '#btn-worlds-atlas');
 
   useEffect(() => {
     if (compareOpen) compareDialogRef.current?.focus({ preventScroll: true });
@@ -94,16 +142,66 @@ export function StoryHud() {
 
   const showStoryChrome = !arrivalOpen && storyStep > 0;
   const cmpMaxDays = BIRTH_MONTHS[cmpMonth - 1].days;
+  const isInsidePlanet = activeRealm.kind === 'planet';
+  const currentPlanetSign = isInsidePlanet ? ZODIAC_SIGNS[activeRealm.signIndex] : null;
+  const currentRealmMeta = isInsidePlanet ? PLANETARY_REALMS[activeRealm.signIndex] : null;
+  const nearbySign = !isInsidePlanet && nearbyPlanetIndex !== null ? ZODIAC_SIGNS[nearbyPlanetIndex] : null;
+  const canExplore =
+    showStoryChrome &&
+    sceneReady &&
+    !webglContextLost &&
+    !compareOpen &&
+    !atelierOpen &&
+    !worldsOpen &&
+    (cameraMode === 'flight' || isInsidePlanet);
+  const showMobilityDock = canExplore && manualFlight;
+  const showOrbitExplore = canExplore && !isInsidePlanet;
+
+  // Target sign for Chapter 1-3 quick "Enter Planet" action
+  const activeChapterSign =
+    storyStep === 1
+      ? arch.core
+      : storyStep === 2
+        ? arch.exterior
+        : storyStep === 3
+          ? arch.internals[0]
+          : null;
 
   return (
     <div className="hud-layer">
-      {/* Ultra-Quiet Persistent Header (ZERO developer toolbar or multi-app tabs) */}
-      <header className="hud-top" inert={arrivalOpen || compareOpen}>
+      {/* Atmospheric Planetary Entry / Exit Transition Overlay */}
+      {realmTransition && (
+        <div
+          className={`realm-transition-veil is-${realmTransition.phase}`}
+          style={{
+            background: `radial-gradient(circle at 50% 50%, ${ZODIAC_SIGNS[realmTransition.signIndex].visual.rimColor}33 0%, rgba(3, 5, 12, 0.94) 72%)`,
+          }}
+        >
+          <div className="realm-transition-inner">
+            <span className="realm-transition-eyebrow">
+              {realmTransition.phase === 'entering' ? 'Atmospheric Descent' : 'Orbital Launch'}
+            </span>
+            <h2 className="realm-transition-title">
+              {realmTransition.phase === 'entering'
+                ? `${ZODIAC_SIGNS[realmTransition.signIndex].rulingPlanet} · ${ZODIAC_SIGNS[realmTransition.signIndex].name}`
+                : 'Returning to Solar Orbit'}
+            </h2>
+            <p className="realm-transition-sub">
+              {PLANETARY_REALMS[realmTransition.signIndex].realmTitle}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Persistent Editorial Header */}
+      <header className="hud-top" inert={arrivalOpen || compareOpen || atelierOpen || worldsOpen || Boolean(realmTransition)}>
         <button
           type="button"
           className="brand-block hud-interactive"
           onClick={() => {
-            if (compareOpen) closeCompare();
+            if (isInsidePlanet) exitPlanetToOrbit();
+            else if (compareOpen) closeCompare();
+            else if (atelierOpen) closeAtelier();
             else if (storyStep > 0) setStoryStep(4);
           }}
           aria-label="ASTRAL IV Four-Sign Archetype Reading"
@@ -114,21 +212,59 @@ export function StoryHud() {
 
         {showStoryChrome && (
           <nav className="utility-cluster hud-interactive" aria-label="Reading actions">
+            <button type="button" className="hud-chip" onClick={onOpenSettings}>
+              <Settings size={14} />
+              <span>Settings</span>
+            </button>
+            <button
+              type="button"
+              id="btn-worlds-atlas"
+              className={`hud-chip ${worldsOpen ? 'is-active' : ''}`}
+              onClick={() => {
+                setWorldsOpen(!worldsOpen);
+                if (atelierOpen) closeAtelier();
+              }}
+            >
+              <Globe size={14} />
+              <span>12 Planets</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-avatar-studio"
+              className={`hud-chip ${atelierOpen ? 'is-active' : ''}`}
+              onClick={() => {
+                setWorldsOpen(false);
+                if (atelierOpen) closeAtelier();
+                else openAtelier();
+              }}
+            >
+              <User size={14} />
+              <span>Avatar</span>
+            </button>
+
             <button
               type="button"
               id="btn-compare-someone"
               className={`hud-chip ${compareOpen ? 'is-active' : ''}`}
-              onClick={() => (compareOpen ? closeCompare() : openCompare())}
+              onClick={() => {
+                setWorldsOpen(false);
+                if (compareOpen) closeCompare();
+                else openCompare();
+              }}
             >
               <Users size={14} />
-              <span>Compare Someone</span>
+              <span>Compare</span>
             </button>
 
             <button
               type="button"
               id="btn-change-birthday"
               className="hud-chip"
-              onClick={openArrival}
+              onClick={() => {
+                setWorldsOpen(false);
+                openArrival();
+              }}
               title="Change birthday"
               aria-label="Change birthday"
             >
@@ -152,25 +288,80 @@ export function StoryHud() {
         )}
       </header>
 
-      {/* CHAPTERS 1-4: Single Calm Narrative Card Synced With Automatic 3D Traveler Glide */}
-      {showStoryChrome && !compareOpen && storyStep >= 1 && storyStep <= 4 && (
+      {/* INSIDE PLANET REALM COMPACT LOCATION BANNER */}
+      {showStoryChrome && isInsidePlanet && currentPlanetSign && currentRealmMeta && !compareOpen && !atelierOpen && !worldsOpen && (
+        <aside className="planet-realm-banner hud-interactive" aria-live="polite" inert={Boolean(realmTransition)}>
+          <div className="planet-realm-eyebrow">
+            <Compass size={12} />
+            <span>
+              {currentPlanetSign.name} · Ruled by {currentPlanetSign.rulingPlanet}
+              {currentPlanetSign.traditionalCoRuler ? ` (Co-ruler ${currentPlanetSign.traditionalCoRuler})` : ''}
+            </span>
+          </div>
+          <h2 className="planet-realm-title">{currentRealmMeta.realmTitle}</h2>
+          <p className="planet-realm-copy">{currentRealmMeta.landmarkPrompt}</p>
+          <div className="planet-realm-meta">
+            <span>{currentRealmMeta.atmosphereLabel}</span>
+            <span>·</span>
+            <span>{currentPlanetSign.element} · {currentPlanetSign.sells}</span>
+          </div>
+          <div className="planet-realm-actions">
+            <button
+              type="button"
+              id="btn-exit-planet"
+              className="lens-btn is-primary"
+              onClick={exitPlanetToOrbit}
+            >
+              <Orbit size={14} />
+              <span>Return to orbit{showMobilityDock ? ' (R)' : ''}</span>
+            </button>
+            {canExplore && (
+              <button type="button" className="lens-btn" onClick={() => setManualFlight(!manualFlight)}>
+                {manualFlight ? 'Stop exploring' : 'Explore freely'}
+              </button>
+            )}
+            {showMobilityDock && (
+              <button
+                type="button"
+                id="btn-toggle-planet-flight"
+                className="lens-btn"
+                onClick={() => setPlanetFlightMode(!planetFlightMode)}
+              >
+                {planetFlightMode ? <Footprints size={14} /> : <Wind size={14} />}
+                <span>{planetFlightMode ? 'Walk Surface (F)' : 'Fly Sky (F)'}</span>
+              </button>
+            )}
+          </div>
+        </aside>
+      )}
+
+      <div
+        className={`flight-story-layout ${showOrbitExplore || showMobilityDock ? '' : 'is-inactive'} ${showMobilityDock ? 'has-manual-controls' : ''}`}
+        inert={Boolean(realmTransition)}
+      >
+      {/* CHAPTERS 1-4: Narrative Card (Space Mode Only, hidden when inside planet or Atelier) */}
+      {showStoryChrome && !isInsidePlanet && !compareOpen && !atelierOpen && !worldsOpen && storyStep >= 1 && storyStep <= 4 && (
         <article className="story-card hud-interactive" aria-live="polite">
+          {sceneReady && destination?.kind === 'planet' && (
+            <p className="story-travel-status">Approaching {ZODIAC_SIGNS[destination.index].rulingPlanet} · {ZODIAC_SIGNS[destination.index].name}</p>
+          )}
           {storyStep === 1 && (
             <>
-              <div className="story-eyebrow is-core">Chapter 1 of 5 · Your Inner Engine</div>
+              <div className="story-eyebrow is-core">
+                Chapter 1 of 5 · Inner Engine · {arch.core.rulingPlanet}
+              </div>
               <h2 className="story-title">
                 <span style={{ color: '#FFE46B' }}>{arch.core.glyph}{'\uFE0E'}</span>{' '}
-                {arch.core.name} — What Drives You Privately
+                {arch.core.name} ({arch.core.rulingPlanet})
               </h2>
               <p className="story-copy">
-                Your birthday begins here. <strong>{arch.core.name}</strong> is your private engine—
-                shaped by{' '}
+                Your birthday begins on <strong>{arch.core.rulingPlanet}</strong>.{' '}
+                <strong>{arch.core.name}</strong> is your private engine—shaped by{' '}
                 <strong style={{ color: extEl.color }}>
                   {arch.core.element} ({extEl.shortTag})
                 </strong>{' '}
                 and {/^[AEIOU]/i.test(coreMod.plainName) ? 'an' : 'a'}{' '}
-                <strong>{coreMod.plainName}</strong> rhythm. This is what motivates you inside,
-                before people even notice how you show up outwardly.
+                <strong>{coreMod.plainName}</strong> rhythm.
               </p>
               <div className="story-highlight">
                 <span className="story-hl-label">Inner Rhythm</span>
@@ -181,16 +372,18 @@ export function StoryHud() {
 
           {storyStep === 2 && (
             <>
-              <div className="story-eyebrow is-ext">Chapter 2 of 5 · Your Outward Style (+4 Steps)</div>
+              <div className="story-eyebrow is-ext">
+                Chapter 2 of 5 · Outward Style (+4) · {arch.exterior.rulingPlanet}
+              </div>
               <h2 className="story-title">
                 <span style={{ color: arch.exterior.visual.secondaryColor }}>
                   {arch.exterior.glyph}{'\uFE0E'}
                 </span>{' '}
-                {arch.exterior.name} — How People Experience You
+                {arch.exterior.name} ({arch.exterior.rulingPlanet})
               </h2>
               <p className="story-copy">
-                Follow the golden arc four worlds forward in the same{' '}
-                <strong style={{ color: extEl.color }}>{arch.exterior.element}</strong> family.{' '}
+                Follow the golden arc four worlds forward to{' '}
+                <strong>{arch.exterior.rulingPlanet}</strong>.{' '}
                 <strong>{arch.exterior.name}</strong> is not a mask—it is the genuine energy people
                 feel from you in work, friendship, and life.
               </p>
@@ -204,7 +397,9 @@ export function StoryHud() {
 
           {storyStep === 3 && (
             <>
-              <div className="story-eyebrow is-int">Chapter 3 of 5 · Your Balance Scale (±3 Steps)</div>
+              <div className="story-eyebrow is-int">
+                Chapter 3 of 5 · Balance Scale (±3) · {arch.internals[0].rulingPlanet} &amp; {arch.internals[1].rulingPlanet}
+              </div>
               <h2 className="story-title">
                 <span style={{ color: '#C4B5FD' }}>
                   {arch.internals[0].glyph}{'\uFE0E'} {arch.internals[1].glyph}{'\uFE0E'}
@@ -216,18 +411,28 @@ export function StoryHud() {
                 judgment grounded so your outward momentum never tips out of balance.
               </p>
               <div className="story-balance-pair">
-                <div className="story-balance-pill">
+                <button
+                  type="button"
+                  className="story-balance-pill story-balance-btn"
+                  onClick={() => enterPlanet(arch.internals[0].index)}
+                  title={`Enter ${arch.internals[0].rulingPlanet}`}
+                >
                   <strong>
-                    {arch.internals[0].glyph}{'\uFE0E'} {arch.internals[0].name}
+                    {arch.internals[0].glyph}{'\uFE0E'} {arch.internals[0].name} · {arch.internals[0].rulingPlanet}
                   </strong>
                   <span>{arch.internals[0].sells}</span>
-                </div>
-                <div className="story-balance-pill">
+                </button>
+                <button
+                  type="button"
+                  className="story-balance-pill story-balance-btn"
+                  onClick={() => enterPlanet(arch.internals[1].index)}
+                  title={`Enter ${arch.internals[1].rulingPlanet}`}
+                >
                   <strong>
-                    {arch.internals[1].glyph}{'\uFE0E'} {arch.internals[1].name}
+                    {arch.internals[1].glyph}{'\uFE0E'} {arch.internals[1].name} · {arch.internals[1].rulingPlanet}
                   </strong>
                   <span>{arch.internals[1].sells}</span>
-                </div>
+                </button>
               </div>
             </>
           )}
@@ -239,20 +444,20 @@ export function StoryHud() {
               <blockquote className="story-directive">“{manual.governingDirective}”</blockquote>
               <p className="story-copy">
                 Notice your <strong>Tempo Flip</strong>: outwardly you lead with{' '}
-                <strong>{extMod.plainName}</strong> ({arch.exterior.name}), while underneath you are
-                powered by <strong>{coreMod.plainName}</strong> ({arch.core.name}).
+                <strong>{extMod.plainName}</strong> ({arch.exterior.name} · {arch.exterior.rulingPlanet}), while underneath you are
+                powered by <strong>{coreMod.plainName}</strong> ({arch.core.name} · {arch.core.rulingPlanet}).
               </p>
               <div className="story-blueprint-row">
                 <div>
                   <span>Inner Engine</span>
                   <strong>
-                    {arch.core.glyph}{'\uFE0E'} {arch.core.name}
+                    {arch.core.glyph}{'\uFE0E'} {arch.core.name} · {arch.core.rulingPlanet}
                   </strong>
                 </div>
                 <div>
                   <span>Outward Style</span>
                   <strong>
-                    {arch.exterior.glyph}{'\uFE0E'} {arch.exterior.name}
+                    {arch.exterior.glyph}{'\uFE0E'} {arch.exterior.name} · {arch.exterior.rulingPlanet}
                   </strong>
                 </div>
                 <div>
@@ -277,6 +482,17 @@ export function StoryHud() {
                 <span>Back</span>
               </button>
             )}
+            {activeChapterSign && (
+              <button
+                type="button"
+                id="btn-enter-chapter-planet"
+                className="lens-btn story-enter-btn"
+                onClick={() => enterPlanet(activeChapterSign.index)}
+              >
+                <Globe size={14} />
+                <span>Enter {activeChapterSign.rulingPlanet}</span>
+              </button>
+            )}
             <button
               type="button"
               id="btn-story-next"
@@ -285,12 +501,12 @@ export function StoryHud() {
             >
               <span>
                 {storyStep === 1
-                  ? 'Next: Your Outward Style'
+                  ? 'Next: Outward Style'
                   : storyStep === 2
-                    ? 'Next: Your Balance Scale'
+                    ? 'Next: Balance Scale'
                     : storyStep === 3
-                      ? 'Next: See the Whole Map'
-                      : 'Next: Living Your Archetype'}
+                      ? 'Next: Whole Map'
+                      : 'Next: Living It'}
               </span>
               <ArrowRight size={14} />
             </button>
@@ -298,8 +514,180 @@ export function StoryHud() {
         </article>
       )}
 
-      {/* CHAPTER 5: One Clean Scrollable Personal Reading Sheet (Zero Nested Tabs!) */}
-      {showStoryChrome && !compareOpen && storyStep === 5 && (
+      {(showOrbitExplore || showMobilityDock) && (
+        <div className="flight-actions">
+          {showOrbitExplore && (
+            <button
+              type="button"
+              className="lens-btn hud-interactive"
+              onClick={() => setManualFlight(!manualFlight)}
+            >
+              {manualFlight ? 'Resume guided travel' : 'Explore freely'}
+            </button>
+          )}
+          {showMobilityDock && (
+        <section className="mobility-dock hud-interactive" aria-label="Avatar expression and flight controls">
+          {/* Proximity Enter Planet Prompt when flying near any of the 12 planets */}
+          {nearbySign && !isInsidePlanet && (
+            <button
+              type="button"
+              id="btn-enter-nearby-planet"
+              className="enter-planet-pill"
+              onClick={() => enterPlanet(nearbySign.index)}
+            >
+              <Globe size={14} />
+              <span>
+                Enter {nearbySign.rulingPlanet} ({nearbySign.name}) · Press E
+              </span>
+            </button>
+          )}
+
+          <div className="mobility-dock-row">
+            {/* Expressive Human Gestures */}
+            <div className="dock-group" role="group" aria-label="Human expressions">
+              <span className="dock-label">
+                <Sparkles size={11} /> Express
+              </span>
+              {EMOTE_BUTTONS.map((em) => (
+                <button
+                  key={em.id}
+                  type="button"
+                  id={`btn-emote-${em.id}`}
+                  className={`dock-chip ${activeEmote === em.id ? 'is-active' : ''}`}
+                  onClick={() => setActiveEmote(em.id)}
+                  title={`${em.label} (${em.keyHint})`}
+                >
+                  {em.label}
+                </button>
+              ))}
+              {!isInsidePlanet && (
+                <button
+                  type="button"
+                  id="btn-barrel-roll"
+                  className="dock-chip"
+                  onClick={triggerBarrelRoll}
+                  title="Aerial Barrel Roll (Q)"
+                >
+                  <RotateCw size={11} />
+                  <span>Roll</span>
+                </button>
+              )}
+            </div>
+
+            {/* 360° Camera Angle Presets (including Front Face Portrait!) */}
+            <div className="dock-group" role="group" aria-label="Camera angle">
+              <span className="dock-label">
+                <Camera size={11} /> View
+              </span>
+              {CAMERA_PRESETS.map((cp) => (
+                <button
+                  key={cp.id}
+                  type="button"
+                  id={`btn-cam-${cp.id}`}
+                  className={`dock-chip ${cameraPreset === cp.id ? 'is-active' : ''}`}
+                  onClick={() => setCameraPreset(cp.id)}
+                  title={`Camera: ${cp.label} (V)`}
+                >
+                  {cp.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="dock-hint">
+            {isInsidePlanet
+              ? 'WASD Move · Space Jump · Shift Run/Boost · F Fly/Walk · R Return'
+              : 'WASD Fly · Space Up · C Down · Shift Boost · E Land'}
+          </div>
+          <TouchFlightControls walking={isInsidePlanet && !planetFlightMode} />
+        </section>
+          )}
+        </div>
+      )}
+      </div>
+
+      {/* 12 CONSENSUS PLANETS EXPLORER DRAWER */}
+      {showStoryChrome && worldsOpen && (
+        <aside
+          ref={worldsDialogRef}
+          tabIndex={-1}
+          className="story-reading-sheet worlds-sheet hud-interactive"
+          role="dialog"
+          aria-modal="true"
+          aria-label="12 Consensus Zodiac Planets"
+        >
+          <div className="drawer-head">
+            <div>
+              <div className="drawer-eyebrow">Astrological Consensus Planetary Rulers</div>
+              <h2 className="drawer-title">Enter Any of the 12 Worlds</h2>
+              <div className="drawer-subline">Fly to orbit or descend directly onto each planet&apos;s surface</div>
+            </div>
+            <button
+              type="button"
+              id="btn-worlds-close"
+              className="drawer-close-btn"
+              onClick={() => setWorldsOpen(false)}
+              aria-label="Close planets list"
+            >
+              <X size={16} />
+            </button>
+          </div>
+
+          <div className="drawer-scroll">
+            <div className="worlds-grid">
+              {ZODIAC_SIGNS.map((s) => {
+                const realm = PLANETARY_REALMS[s.index];
+                const isHere = isInsidePlanet && activeRealm.signIndex === s.index;
+                const roleTag =
+                  s.index === arch.core.index
+                    ? 'Your Inner Engine'
+                    : s.index === arch.exterior.index
+                      ? 'Your Outward Style'
+                      : s.index === arch.internals[0].index || s.index === arch.internals[1].index
+                        ? 'Your Balance Scale'
+                        : s.element;
+                return (
+                  <div key={s.name} className={`world-atlas-card ${isHere ? 'is-current' : ''}`}>
+                    <div className="world-atlas-head">
+                      <span
+                        className="world-atlas-dot"
+                        style={{ backgroundColor: s.visual.secondaryColor }}
+                      />
+                      <div>
+                        <strong>
+                          {s.glyph}{'\uFE0E'} {s.name} · {s.rulingPlanet}
+                        </strong>
+                        <small>{s.planetSubtitle}</small>
+                      </div>
+                      <span className="world-atlas-role">{roleTag}</span>
+                    </div>
+                    <p className="world-atlas-desc">{realm.realmTitle}</p>
+                    <div className="world-atlas-actions">
+                      <button
+                        type="button"
+                        id={`btn-enter-planet-${s.index}`}
+                        className="dock-chip is-active"
+                        onClick={() => {
+                          setWorldsOpen(false);
+                          enterPlanet(s.index);
+                        }}
+                      >
+                        Enter {s.rulingPlanet} →
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </aside>
+      )}
+
+      {/* AVATAR STUDIO SHEET */}
+      <AvatarAtelierSheet />
+
+      {/* CHAPTER 5: Scrollable Personal Reading Sheet */}
+      {showStoryChrome && !isInsidePlanet && !compareOpen && !atelierOpen && !worldsOpen && storyStep === 5 && (
         <aside
           className="story-reading-sheet hud-interactive"
           role="region"
@@ -318,8 +706,7 @@ export function StoryHud() {
                 <h2 className="drawer-title">{arch.exterior.name} Archetype</h2>
               </div>
               <div className="drawer-subline">
-                {arch.core.name} Inner Engine · {arch.internals[0].name} &amp;{' '}
-                {arch.internals[1].name} Balance
+                {arch.core.name} ({arch.core.rulingPlanet}) Engine · {arch.exterior.rulingPlanet} Style
               </div>
             </div>
             <button
@@ -335,7 +722,6 @@ export function StoryHud() {
 
           <div className="drawer-scroll">
             <div className="drawer-section-stack">
-              {/* 1. Core Essence */}
               <section className="manual-block">
                 <div className="block-label">Governing Principle</div>
                 <blockquote className="directive-quote">“{manual.governingDirective}”</blockquote>
@@ -346,7 +732,6 @@ export function StoryHud() {
                 </div>
               </section>
 
-              {/* 2. How Your 4 Parts Flow Together */}
               <section className="manual-block">
                 <div className="block-label">How Your 4 Parts Work Together</div>
                 <ol className="sequence-list">
@@ -365,7 +750,6 @@ export function StoryHud() {
                 </ol>
               </section>
 
-              {/* 3. Growth Path & Blind Spot */}
               <section className="manual-block">
                 <div className="block-label">Growth Path</div>
                 <div className="contrast-table">
@@ -395,7 +779,6 @@ export function StoryHud() {
                 </ul>
               </section>
 
-              {/* 4. Practical Everyday Moments (Single Clean Dropdown — Zero Button Wall) */}
               <section className="manual-block">
                 <div className="block-label">Practical Guidance by Moment</div>
                 <label className="field-group" style={{ marginBottom: 10 }}>
@@ -435,7 +818,6 @@ export function StoryHud() {
                 </div>
               </section>
 
-              {/* 5. Work & Natural Edge */}
               <section className="manual-block">
                 <div className="block-label">Work &amp; Natural Edge</div>
                 <p className="block-copy">{manual.commercialSpecialization}</p>
@@ -444,7 +826,6 @@ export function StoryHud() {
                 </p>
               </section>
 
-              {/* 6. Natural Next Step: Compare With Someone */}
               <section className="manual-block story-compare-cta-box">
                 <div className="block-label">Curious About Someone Else?</div>
                 <p className="block-copy">
@@ -463,7 +844,6 @@ export function StoryHud() {
                 </button>
               </section>
 
-              {/* 7. Quiet Optional Reference Disclosure + Honest Provenance */}
               <section className="manual-block">
                 <button
                   type="button"
@@ -471,7 +851,7 @@ export function StoryHud() {
                   onClick={() => setRefExpanded((v) => !v)}
                   aria-expanded={refExpanded}
                 >
-                  <span>How all 12 signs follow the +4 rule</span>
+                  <span>How all 12 signs &amp; ruling planets follow the +4 rule</span>
                   <ChevronDown
                     size={14}
                     style={{
@@ -491,7 +871,7 @@ export function StoryHud() {
                           className={`story-ref-row ${isMine ? 'is-mine' : ''}`}
                         >
                           <span>
-                            {coreSign.glyph}{'\uFE0E'} {coreSign.name} →{' '}
+                            {coreSign.glyph}{'\uFE0E'} {coreSign.name} ({coreSign.rulingPlanet}) →{' '}
                             <strong>
                               {mapped.exterior.glyph}{'\uFE0E'} {mapped.exterior.name}
                             </strong>
@@ -517,7 +897,7 @@ export function StoryHud() {
         </aside>
       )}
 
-      {/* SIMPLE 1-ON-1 COMPARE SOMEONE SHEET (Zero Team HR Matrix, Beam Filters, or Token Codes!) */}
+      {/* 1-ON-1 COMPARE SOMEONE SHEET */}
       {showStoryChrome && compareOpen && (
         <aside
           ref={compareDialogRef}
@@ -553,7 +933,8 @@ export function StoryHud() {
                 <section className="manual-block">
                   <p className="block-copy" style={{ marginBottom: 12 }}>
                     Enter a partner, friend, family member, or colleague&apos;s birthday to light up
-                    the bridge between your two four-part maps.
+                    the bridge between your two four-part maps—and summon their companion avatar in
+                    flight and inside every planet.
                   </p>
 
                   <label className="field-group" style={{ marginBottom: 10 }}>
@@ -695,9 +1076,9 @@ export function StoryHud() {
         </aside>
       )}
 
-      {/* WHISPER-CLEAN 5-CHAPTER PROGRESS BAR ALONG BOTTOM (Visible during Chapters 1-5 when not comparing) */}
-      {showStoryChrome && !compareOpen && (
-        <nav className="story-progress-bar hud-interactive" aria-label="Reading chapters">
+      {/* BOTTOM 5-CHAPTER PROGRESS BAR (Space Mode) */}
+      {showStoryChrome && !isInsidePlanet && !compareOpen && !atelierOpen && !worldsOpen && (
+        <nav className="story-progress-bar hud-interactive" aria-label="Reading chapters" inert={Boolean(realmTransition)}>
           {CHAPTERS.map((ch) => {
             const isCurrent = storyStep === ch.step;
             const isDone = storyStep > ch.step;

@@ -10,7 +10,7 @@ import { ZodiacPlanet, type ArchetypeRole } from './ZodiacPlanet';
  * the luminous Four-Sign Architecture geometry (with 3-Stage Animated Ignition),
  * and close-up Orbital Sanctuary diamond satellites around any focused planet.
  */
-export function ZodiacRing() {
+export function ZodiacRing({ detailedGraphics }: { detailedGraphics: boolean }) {
   const activeExteriorIndex = useUniverseStore((s) => s.activeExteriorIndex);
   const focusedPlanetIndex = useUniverseStore((s) => s.focusedPlanetIndex);
   const cameraMode = useUniverseStore((s) => s.cameraMode);
@@ -307,7 +307,7 @@ export function ZodiacRing() {
 
       {/* All Twelve Sculptural Zodiac Worlds */}
       {ZODIAC_SIGNS.map((sign) => (
-        <ZodiacPlanet key={sign.name} sign={sign} role={getRoleForIndex(sign.index)} />
+        <ZodiacPlanet key={sign.name} sign={sign} role={getRoleForIndex(sign.index)} detailedGraphics={detailedGraphics} />
       ))}
     </group>
   );

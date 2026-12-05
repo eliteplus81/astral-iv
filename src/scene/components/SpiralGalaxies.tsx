@@ -100,11 +100,11 @@ const GALAXY_DISK_FRAGMENT = /* glsl */ `
     col += vec3(0.32, 0.14, 0.06) * dustStrength * exp(-r * 2.4) * 0.16;
 
     // Feather smoothly to zero well before quad edge (zero box artifacts!)
-    float edgeMask = smoothstep(1.0, 0.50, r);
-    float alpha = clamp((bulge * 0.82 + disk * 0.74 + dustStrength * 0.38 + knots * 0.45) * edgeMask, 0.0, 0.92);
-    if (alpha < 0.005) discard;
+    float edgeMask = smoothstep(1.0, 0.46, r);
+    float alpha = clamp((bulge * 0.62 + disk * 0.48 + dustStrength * 0.24 + knots * 0.34) * edgeMask * 0.52, 0.0, 0.58);
+    if (alpha < 0.004) discard;
 
-    gl_FragColor = vec4(col, alpha);
+    gl_FragColor = vec4(col * 0.72, alpha);
   }
 `;
 
@@ -240,16 +240,22 @@ function ElementalSpiralGalaxy({ element, seed, starCount }: SingleGalaxyProps) 
     }
   });
 
+  const deepPos: [number, number, number] = [
+    palette.galaxyPosition[0] * 2.65,
+    palette.galaxyPosition[1] * 2.4 + 40,
+    palette.galaxyPosition[2] * 2.65,
+  ];
+
   return (
     <group
       ref={groupRef}
-      position={palette.galaxyPosition}
+      position={deepPos}
       rotation={palette.galaxyRotation}
       name={`spiral-galaxy-${element.toLowerCase()}`}
     >
-      {/* Photorealistic volumetric shader-rendered spiral galaxy disk with physical dark dust lanes */}
+      {/* Distant deep-field Hubble spiral galaxy disk (subtle scale in deep background) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} material={diskMat}>
-        <planeGeometry args={[215, 215, 1, 1]} />
+        <planeGeometry args={[175, 175, 1, 1]} />
       </mesh>
       {/* Ultra-fine pinprick foreground resolved cluster stars */}
       <points geometry={starGeo} material={starMat} />

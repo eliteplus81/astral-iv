@@ -21,6 +21,17 @@ npm run dev
 
 Open the local URL printed by Vite (typically `http://localhost:5173`).
 
+**Settings** controls graphics, motion, and space appearance. Balanced 3D is the default. Reading mode keeps the chapters, atlas, and comparison available on devices that struggle with WebGL.
+
+## Explore the worlds
+
+Open **12 Planets** to enter any of the twelve themed realms or fly to it from orbit. Use **Avatar Studio** to customize your Traveler and **Compare** to read a second birthday's archetype alongside yours. The reading remains available when WebGL is unavailable. Add `?mode=reading` to open it without starting WebGL. **Enable 3D** is available in reading mode and when the app detects software graphics.
+
+The reading flies to each chapter automatically. Entering a world lands the Traveler and gives a short walk toward its landmark. With reduced motion enabled, the Traveler settles at the landing point.
+
+- **Keyboard and mouse:** Drag to look around. Choose **Explore freely** to move with WASD, land with E, return to orbit with R, or switch between walking and flying with F.
+- **Touch:** Drag to look around. Choose **Explore freely** to reveal the on-screen movement controls.
+
 ## Scripts
 
 - `npm run dev` — Start the local Vite dev server with HMR
@@ -31,17 +42,18 @@ Open the local URL printed by Vite (typically `http://localhost:5173`).
 
 ## Deploy
 
-Run `npm ci`, `npm test`, and `npm run build` from the project root. The build produces the guided reading, local model assets, and the self-contained export at `/offline/astral_iv_offline.html`. Store the source and lockfile in Git. The framework document in this directory is the public project reference.
+Run `npm ci`, `npm test`, `npm run lint`, and `npm run build` from the project root. The build stages the hosted experience, local models, and the single-file guided-reading edition at `/offline/astral_iv_offline.html`. Store the source and lockfile in Git. Deploy the generated `dist/` directory.
 
-- **Cloudflare Pages.** Connect the GitHub repository. Select the React (Vite) preset, use `npm run build` as the build command, and set the output directory to `dist`. For a repository that contains the `astral-iv` directory, set the Pages root to that directory. [Pages build settings](https://developers.cloudflare.com/pages/configuration/build-configuration/)
+- **Cloudflare Pages.** For the existing Direct Upload project, publish the generated folder using the command below. For a new Git-integrated project, set the build command to `npm run build` and the output directory to `dist`. [Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/)
 - **Cloudflare Workers.** Use the same build command and deploy with the static-assets config. Replace the Worker name in `wrangler.worker.jsonc` if you pick a different name in Cloudflare. [Workers static assets](https://developers.cloudflare.com/workers/static-assets/)
 
 ```sh
+npm exec --yes --package=wrangler@4.169.0 -- wrangler pages deploy dist --project-name astral-iv --branch main
 npm exec --yes --package=wrangler@4.169.0 -- wrangler deploy --config wrangler.worker.jsonc --dry-run
 npm exec --yes --package=wrangler@4.169.0 -- wrangler deploy --config wrangler.worker.jsonc
 ```
 
-The reading runs in the browser, with the birthday stored on the device. The hosted and offline builds share the same deployment artifact. The hosted version loads its typography from Google Fonts. The offline file uses system fonts.
+The reading runs in the browser, with the birthday stored on the device. Planetary surface exploration, flight, and Avatar Studio are part of the hosted experience. The standalone edition keeps the guided reading and comparison in a single file, requires WebGL, and uses system fonts. The hosted app loads its typography from Google Fonts.
 
 ## Project Structure
 

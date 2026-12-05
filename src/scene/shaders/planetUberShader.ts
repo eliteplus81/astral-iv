@@ -1,22 +1,32 @@
 /**
- * Photorealistic Cinema / NASA / SpaceEngine 12-Biome Planetary Shader
- * - Authentic directional Central-Star (0,0,0) solar chiaroscuro & deep shadowed night hemispheres
- * - Physically grounded Rayleigh horizon scattering (bright on sunlit limb, dark on night limb)
- * - Twilight sunrise/sunset atmospheric reddening across the day-night terminator
- * - Single hoisted shadowed cloud deck evaluator (6x smaller compiled IR, ultra-fast on mobile & SwiftShader)
- * - Tight GGX-style ocean & glacier solar sun-glint; crisp 3D finite-difference mountain & crater bump relief
- * - 12 physically plausible NASA-caliber astronomical geologies (zero wireframe grids or neon patterns)
+ * NASA / SpaceEngine-Grade 12-Consensus-Planet Procedural PBR Shader
+ *
+ * Every zodiac world renders its true astrological consensus ruling body:
+ *  0  Aries       -> Mars (iron-oxide deserts, Syrtis Major, Valles Marineris, polar CO2 caps, craters)
+ *  1  Taurus      -> Venus · Aphrodite Highlands (dense golden-amber super-rotating cloud veil over volcanic highlands)
+ *  2  Gemini      -> Mercury · Kuiper Ray Craterlands (MESSENGER silver-slate cratered crust + bright ejecta rays)
+ *  3  Cancer      -> The Moon / Luna (LRO volcanic basalt Maria seas + bright anorthosite cratered highlands + Tycho rays)
+ *  4  Leo         -> The Sun / Sol (NASA SDO convective granulation, magnetic sunspots, faculae, Eddington limb darkening)
+ *  5  Virgo       -> Mercury · Caloris Basin (warm iron-silicate ringed basin, scarps & polar ice craters)
+ *  6  Libra       -> Venus · Morning Star Cloud Deck (Akatsuki pale rose-ivory & champagne Y-chevron sulfuric clouds)
+ *  7  Scorpio     -> Pluto (New Horizons Tombaugh Regio / Sputnik Planitia nitrogen-ice heart + dark Cthulhu tholin terrain)
+ *  8  Sagittarius -> Jupiter (Juno ammonia zones/belts, Kelvin-Helmholtz eddies, Great Red Spot, blue polar cyclones)
+ *  9  Capricorn   -> Saturn (Cassini pale butterscotch/gold bands, North Polar Hexagon + analytic ring shadow cast on clouds!)
+ *  10 Aquarius    -> Uranus (Voyager/JWST sideways cyan-aquamarine methane atmosphere + bright polar hood)
+ *  11 Pisces      -> Neptune (Voyager royal-cobalt methane bands, Great Dark Spot + supersonic white methane cirrus)
  */
 
 export const PLANET_UBER_VERTEX = /* glsl */ `
   varying vec3 vNormalWorld;
   varying vec3 vWorldPos;
   varying vec3 vLocalPos;
+  varying vec3 vPlanetCenter;
 
   void main() {
     vLocalPos = position;
     vec4 worldPosition = modelMatrix * vec4(position, 1.0);
     vWorldPos = worldPosition.xyz;
+    vPlanetCenter = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
     vNormalWorld = normalize(mat3(modelMatrix) * normal);
     gl_Position = projectionMatrix * viewMatrix * worldPosition;
   }
@@ -28,6 +38,7 @@ export const PLANET_UBER_FRAGMENT = /* glsl */ `
   varying vec3 vNormalWorld;
   varying vec3 vWorldPos;
   varying vec3 vLocalPos;
+  varying vec3 vPlanetCenter;
 
   uniform float uTime;
   uniform int uBiomeId;
@@ -42,18 +53,27 @@ export const PLANET_UBER_FRAGMENT = /* glsl */ `
   uniform float uNoiseScale;
   uniform float uFlowSpeed;
   uniform float uFocusBoost;
+  uniform vec3 uRingNormal;
+  uniform float uRingInner;
+  uniform float uRingOuter;
 
-  // Compact high-speed 3D value noise (zero LLVM bloat, crisp geological detail)
+  // High-quality 3D hash & gradient-like value noise
   float hash31(vec3 p) {
     p = fract(p * vec3(0.1031, 0.1030, 0.0973));
     p += dot(p, p.yxz + 33.33);
     return fract((p.x + p.y) * p.z);
   }
 
+  vec3 hash33(vec3 p) {
+    p = fract(p * vec3(0.1031, 0.1030, 0.0973));
+    p += dot(p, p.yxz + 33.33);
+    return fract((p.xxy + p.yxx) * p.zyx);
+  }
+
   float vnoise3(vec3 p) {
     vec3 i = floor(p);
     vec3 f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
+    f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
     float n000 = hash31(i);
     float n100 = hash31(i + vec3(1.0, 0.0, 0.0));
     float n010 = hash31(i + vec3(0.0, 1.0, 0.0));
@@ -69,323 +89,527 @@ export const PLANET_UBER_FRAGMENT = /* glsl */ `
     ) * 2.0 - 1.0;
   }
 
-  float fbm2(vec3 p) {
-    return 0.64 * vnoise3(p) + 0.34 * vnoise3(p * 2.24 + vec3(5.2, -3.1, 2.7));
+  // 5-octave high-frequency crisp planetary FBM
+  float fbm5(vec3 p) {
+    float v = 0.0;
+    float a = 0.50;
+    for (int i = 0; i < 5; i++) {
+      v += a * vnoise3(p);
+      p = p * 2.13 + vec3(7.13, -4.37, 3.81);
+      a *= 0.50;
+    }
+    return v;
   }
 
   float fbm3(vec3 p) {
     float v = 0.54 * vnoise3(p);
-    p = p * 2.16 + vec3(7.3, -4.1, 3.9);
-    v += 0.28 * vnoise3(p);
-    p = p * 2.18 + vec3(-4.7, 6.3, 2.1);
-    return v + 0.15 * vnoise3(p);
+    p = p * 2.15 + vec3(6.7, -3.9, 4.1);
+    v += 0.29 * vnoise3(p);
+    p = p * 2.18 + vec3(-4.2, 5.8, 2.3);
+    return v + 0.17 * vnoise3(p);
   }
 
-  float ridged3(vec3 p) {
-    float n0 = 1.0 - abs(vnoise3(p));
-    float n1 = 1.0 - abs(vnoise3(p * 2.24 + vec3(-3.7, 6.2, 1.9)));
-    float n2 = 1.0 - abs(vnoise3(p * 4.82 + vec3(5.1, -4.4, 3.3)));
-    return 0.56 * n0 * n0 + 0.29 * n1 * n1 + 0.15 * n2 * n2;
+  float ridged4(vec3 p) {
+    float v = 0.0;
+    float a = 0.52;
+    for (int i = 0; i < 4; i++) {
+      float n = 1.0 - abs(vnoise3(p));
+      v += a * n * n;
+      p = p * 2.22 + vec3(-3.7, 6.2, 1.9);
+      a *= 0.48;
+    }
+    return v;
   }
 
-  // Unified sleek 2-tap relief height helper (replaces giant 6-branch relief tree -> 5x faster compile!)
-  float reliefH(vec3 p) {
-    float a = vnoise3(p);
-    float r = 1.0 - abs(vnoise3(p * 2.32 + vec3(-3.4, 5.1, 1.8)));
-    return 0.52 * a + 0.48 * r * r;
+  // Authentic multi-scale Voronoi impact crater field returning (heightDelta, rimMask, ejectaRay)
+  vec3 craterLayer(vec3 p, float scale) {
+    vec3 sp = p * scale;
+    vec3 ip = floor(sp);
+    vec3 fp = fract(sp);
+    float minD = 8.0;
+    float seed = 0.0;
+    vec3 bestRel = vec3(0.0);
+    for (int x = -1; x <= 1; x++) {
+      for (int y = -1; y <= 1; y++) {
+        for (int z = -1; z <= 1; z++) {
+          vec3 off = vec3(float(x), float(y), float(z));
+          vec3 cell = ip + off;
+          vec3 rnd = hash33(cell);
+          vec3 pt = off + 0.16 + 0.68 * rnd;
+          vec3 rel = fp - pt;
+          float d = length(rel);
+          if (d < minD) {
+            minD = d;
+            seed = rnd.x;
+            bestRel = rel;
+          }
+        }
+      }
+    }
+    float radius = 0.24 + 0.28 * seed;
+    float r = minD / radius;
+    // Bowl depression + raised sharp crater rim + subtle central peak for large craters
+    float bowl = -smoothstep(1.0, 0.15, r) * (1.0 - smoothstep(0.0, 0.22, r) * 0.28);
+    float rim = exp(-pow((r - 0.96) / 0.16, 2.0)) * 0.48;
+    float rayAng = atan(bestRel.y, bestRel.x + bestRel.z * 0.7);
+    float rays = smoothstep(0.55, 0.98, sin(rayAng * (7.0 + floor(seed * 6.0)) + seed * 12.0)) *
+                 exp(-max(0.0, r - 0.85) * 1.4) * smoothstep(0.55, 0.95, seed);
+    return vec3(bowl * 0.65 + rim, rim, rays);
   }
 
-  // Hoisted swirling cyclone cloud deck evaluator (called ONCE after biome branch!)
-  float sampleClouds(vec3 P, float t, float bias) {
-    vec3 q = P * 3.1 + vec3(t * 0.09, 0.0, -t * 0.06);
-    float w1 = vnoise3(q * 1.15 + vec3(1.4, -2.1, 0.7));
-    float w2 = vnoise3(q * 1.15 + vec3(-3.2, 2.1, 3.1));
-    float shear = sin(P.y * 7.5 + w1 * 2.2) * 0.14;
-    vec3 cp = q + vec3(w1 * 0.72 + shear, w2 * 0.52, (w1 - w2) * 0.48 - shear);
-    return smoothstep(bias, bias + 0.42, fbm3(cp));
+  // Unified high-res relief evaluator tuned per planet type
+  float evalSurfaceHeight(vec3 P, int biome) {
+    if (biome == 0) {
+      // Mars: canyons, shields, impact craters & fine rocky micro-grain
+      float macro = fbm5(P * 3.1) * 0.48 + ridged4(P * 5.2) * 0.34;
+      vec3 c1 = craterLayer(P, 4.6);
+      vec3 c2 = craterLayer(P + vec3(3.1), 11.5);
+      return macro + c1.x * 0.45 + c2.x * 0.22;
+    } else if (biome == 2 || biome == 3 || biome == 5) {
+      // Mercury & Moon: multi-scale impact craters + crisp ejecta ridges + regolith grain
+      vec3 c1 = craterLayer(P, 3.6);
+      vec3 c2 = craterLayer(P + vec3(2.4), 9.2);
+      vec3 c3 = craterLayer(P - vec3(4.1), 21.0);
+      float reg = fbm5(P * 6.4) * 0.26;
+      return c1.x * 0.62 + c2.x * 0.34 + c3.x * 0.18 + reg;
+    } else if (biome == 7) {
+      // Pluto: smooth Sputnik Planitia vs rugged Cthulhu mountains & craters
+      float plainsMask = smoothstep(0.42, 0.22, length(P - normalize(vec3(0.55, 0.08, 0.82))));
+      vec3 c1 = craterLayer(P, 5.2);
+      float mtns = ridged4(P * 6.2) * 0.55 + fbm5(P * 4.0) * 0.28 + c1.x * 0.32;
+      float poly = abs(vnoise3(P * 24.0)) * 0.06;
+      return mix(mtns, poly, plainsMask);
+    } else {
+      // Gas/Ice/Cloud worlds: subtle soft cloud-top altitude relief
+      return fbm3(vec3(P.x * 4.5, P.y * 12.0, P.z * 4.5)) * 0.18;
+    }
+  }
+
+  // Oren-Nayar rough diffuse model for authentic dusty planetary regolith (Mars, Mercury, Moon, Pluto)
+  float orenNayar(vec3 N, vec3 L, vec3 V, float roughness) {
+    float ndl = max(0.0, dot(N, L));
+    float ndv = max(0.0, dot(N, V));
+    float s2 = roughness * roughness;
+    float A = 1.0 - 0.5 * (s2 / (s2 + 0.33));
+    float B = 0.45 * (s2 / (s2 + 0.09));
+    vec3 lProj = normalize(L - N * ndl + vec3(1e-4));
+    vec3 vProj = normalize(V - N * ndv + vec3(1e-4));
+    float cosPhi = max(0.0, dot(lProj, vProj));
+    float sinAlpha = sqrt(max(0.0, 1.0 - min(ndl, ndv) * min(ndl, ndv)));
+    float tanBeta = sqrt(max(0.0, 1.0 - max(ndl, ndv) * max(ndl, ndv))) / max(0.001, max(ndl, ndv));
+    return ndl * (A + B * cosPhi * sinAlpha * tanBeta);
   }
 
   void main() {
     vec3 N0 = normalize(vNormalWorld);
     vec3 V = normalize(cameraPosition - vWorldPos);
     vec3 P = normalize(vLocalPos);
+#ifdef BALANCED_RENDERING
+    float time = uTime * uFlowSpeed * 0.05;
+    bool gas = uBiomeId == 1 || uBiomeId == 6 || uBiomeId >= 8;
+    float largeFeatures = vnoise3(P * 4.5 + float(uBiomeId) + vec3(time, 0.0, 0.0));
+    float smallFeatures = vnoise3(P * 22.0 + largeFeatures * 1.5);
+    float pattern = gas ? sin(P.y * 38.0 + largeFeatures * 1.5 + time) * 0.28
+      : mix(largeFeatures, smallFeatures, 0.26);
+    vec3 base = mix(uPrimaryColor, uSecondaryColor, smoothstep(-0.42, 0.44, pattern));
+    base = mix(base, uAccentColor, smoothstep(0.24, 0.52, smallFeatures) * 0.25);
+    vec3 lightDirection = normalize(-vWorldPos + vec3(0.001, 0.04, 0.001));
+    float light = 0.12 + max(0.0, dot(N0, lightDirection)) * 1.18;
+    float rim = pow(1.0 - max(0.0, dot(N0, V)), 3.0);
+    vec3 surface = uBiomeId == 4 ? base * (1.1 + smallFeatures * 0.6)
+      : base * light + uRimColor * rim * light * 0.22;
+    gl_FragColor = vec4(surface, 1.0);
+#else
     float t = uTime * uFlowSpeed;
 
-    // Fast unified 3D Surface Relief Bump Perturbation
-    vec3 upRef = abs(N0.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
-    vec3 T = normalize(cross(upRef, N0));
-    vec3 B = cross(N0, T);
-    float eps = 0.020;
-    float bumpFreq = (uBiomeId == 8 || uBiomeId == 2 || uBiomeId == 6 || uBiomeId == 10) ? uNoiseScale * 1.2 : uNoiseScale * 1.65;
-    float bumpStr =
-      (uBiomeId == 9 || uBiomeId == 0) ? 0.68 :
-      (uBiomeId == 1 || uBiomeId == 5 || uBiomeId == 7 || uBiomeId == 11) ? 0.52 : 0.14;
-    vec3 bp = P * bumpFreq;
-    float h0 = reliefH(bp);
-    float hx = reliefH(normalize(P + T * eps) * bumpFreq);
-    float hy = reliefH(normalize(P + B * eps) * bumpFreq);
-    vec3 N = normalize(N0 - (T * (hx - h0) + B * (hy - h0)) * (bumpStr / eps) * 0.036);
-
     float ndotv0 = clamp(dot(N0, V), 0.0, 1.0);
-    float fresnel = pow(1.0 - ndotv0, 3.4);
+    float fresnel = pow(1.0 - ndotv0, 3.6);
 
-    // True Central Star illumination from (0,0,0) with subtle 14% fill so camera-side reads cleanly
-    vec3 toStar = normalize(-vWorldPos + vec3(0.001, 0.06, 0.001));
-    vec3 sunDir = normalize(mix(toStar, normalize(vec3(0.45, 0.32, 0.55)), 0.14));
+    // ♌ LEO — THE SUN (SOL): Photorealistic NASA SDO Blazing G-Type Solar Photosphere
+    if (uBiomeId == 4) {
+      vec3 q = P * 6.8 + vec3(t * 0.14, -t * 0.09, t * 0.11);
+      float w1 = vnoise3(q * 0.85);
+      float w2 = vnoise3(q * 0.85 + vec3(4.1, -2.6, 3.2));
+      vec3 wp = vec3(w1, w2, w1 - w2) * 0.42;
+      float superGran = fbm5(q * 0.95 + wp);
+      float fineGran = ridged4(q * 3.8 + wp * 0.65);
+      float microGran = vnoise3(q * 14.0 - wp) * 0.5 + 0.5;
+
+      // Authentic active-region sunspot umbra/penumbra clusters near solar mid-latitudes
+      float latBand = exp(-pow((abs(P.y) - 0.24) * 5.2, 2.0));
+      float spField = fbm3(P * 3.6 + vec3(t * 0.02, 0.0, 0.0)) * latBand;
+      float penumbra = smoothstep(0.32, 0.52, spField);
+      float umbra = smoothstep(0.46, 0.64, spField);
+      float faculae = smoothstep(0.20, 0.36, spField) * (1.0 - penumbra);
+
+      // Authentic Eddington solar limb darkening (hot white-gold core -> deep orange-crimson chromosphere limb)
+      float limb = mix(0.26, 1.18, pow(ndotv0, 0.58));
+      vec3 col = mix(vec3(0.86, 0.22, 0.018), vec3(1.0, 0.58, 0.10), smoothstep(-0.32, 0.36, superGran));
+      col = mix(col, vec3(1.0, 0.88, 0.52), smoothstep(0.38, 0.86, fineGran) * 0.72 + microGran * 0.18);
+      col = mix(col, vec3(1.0, 0.98, 0.86), faculae * 0.55);
+      col = mix(col, vec3(0.38, 0.10, 0.015), penumbra * 0.72);
+      col = mix(col, vec3(0.05, 0.012, 0.004), umbra * 0.92);
+
+      // Fiery chromospheric rim scatter
+      vec3 chromoRim = vec3(1.0, 0.38, 0.06) * pow(1.0 - ndotv0, 3.2) * 0.92;
+      vec3 litStar = col * limb * (1.18 + uFocusBoost * 0.12) + chromoRim;
+      gl_FragColor = vec4(litStar, 1.0);
+      return;
+    }
+
+    // True directional sunlight from Central Star at (0,0,0) with subtle realistic starlight fill
+    vec3 toStar = normalize(-vWorldPos + vec3(0.001, 0.04, 0.001));
+    vec3 sunDir = normalize(mix(toStar, normalize(vec3(0.42, 0.30, 0.54)), 0.10));
+
+    // Use fragment derivatives to recover relief from one height evaluation.
+    float bumpStr =
+      (uBiomeId == 2 || uBiomeId == 3 || uBiomeId == 5) ? 0.88 :
+      (uBiomeId == 0 || uBiomeId == 7) ? 0.68 : 0.16;
+    float height = evalSurfaceHeight(P, uBiomeId);
+    vec3 surfaceDirection = normalize(vWorldPos - vPlanetCenter);
+    vec3 directionX = dFdx(surfaceDirection);
+    vec3 directionY = dFdy(surfaceDirection);
+    vec3 tangentX = cross(directionY, N0);
+    vec3 tangentY = cross(N0, directionX);
+    float determinant = dot(directionX, tangentX);
+    vec3 gradient = (dFdx(height) * tangentX + dFdy(height) * tangentY)
+      * sign(determinant) / max(abs(determinant), 1e-7);
+    vec3 N = normalize(N0 - gradient * bumpStr * 0.024);
 
     float ndlSmooth = dot(N0, sunDir);
-    float ndlBump = dot(N, sunDir);
-    float dayMask = smoothstep(-0.10, 0.24, ndlSmooth);
-    float diffuse = max(0.0, ndlBump) * smoothstep(-0.16, 0.18, ndlSmooth);
+    float dayMask = smoothstep(-0.10, 0.22, ndlSmooth);
     float nightMask = smoothstep(0.10, -0.26, ndlSmooth);
-    float terminatorBand = exp(-pow((ndlSmooth + 0.02) * 5.2, 2.0));
+    float terminatorBand = exp(-pow((ndlSmooth + 0.01) * 5.6, 2.0));
 
     vec3 halfVec = normalize(sunDir + V);
-    float specTight = pow(max(0.0, dot(N, halfVec)), 96.0);
-    float specSoft = pow(max(0.0, dot(N, halfVec)), 28.0);
+    float specTight = pow(max(0.0, dot(N, halfVec)), 72.0);
+    float specSoft = pow(max(0.0, dot(N, halfVec)), 20.0);
 
     vec3 albedo = uPrimaryColor;
     vec3 emissive = vec3(0.0);
-    float specMask = 0.05;
-    float specPowMix = 0.0;
-    float cloudWeight = 0.0;
-    float cloudBias = 0.08;
-    float cloudScale = 1.0;
-    float cloudSpeed = 1.0;
-    vec3 cloudTint = vec3(0.95, 0.96, 0.98);
-    float atmoStrength = 0.55;
-    vec3 twilightTint = vec3(0.88, 0.44, 0.22);
-    float polarIce = smoothstep(0.76, 0.92, abs(P.y) + vnoise3(P * 4.2) * 0.10);
-
-    // Shared compact organic warp vector (reused across solid/volcanic/icy worlds)
-    vec3 qBase = P * (uNoiseScale * 0.92);
-    float wpA = vnoise3(qBase * 1.15);
-    float wpB = vnoise3(qBase * 1.15 + vec3(3.7, -2.4, 2.9));
-    vec3 wShared = vec3(wpA, wpB, (wpA - wpB) * 0.7);
+    float roughness = 0.85;
+    float specMask = 0.03;
+    float atmoStrength = 0.35;
+    float isGasGiant = 0.0;
+    vec3 twilightTint = vec3(0.92, 0.48, 0.24);
+    float microGrain = fbm5(P * 28.0) * 0.5 + 0.5;
 
     if (uBiomeId == 0) {
-      // ♈ ARIES — Volcanic Basalt Forge (Io / Mustafar): dark cracked basalt + razor-sharp concentrated magma rifts
-      float basalt = fbm3(qBase * 1.45);
-      float ridges = ridged3(qBase * 1.7);
-      float jagged = vnoise3(qBase * 4.4) * 0.12;
-      float riftField = abs(vnoise3(qBase * 1.65 + wShared * 0.65) + jagged);
-      float magmaRegion = smoothstep(0.14, 0.58, fbm2(qBase * 0.78 + vec3(2.3)));
-      float lavaCore = pow(clamp(1.0 - riftField * 6.2, 0.0, 1.0), 3.4) * magmaRegion;
-      float lavaGlow = pow(clamp(1.0 - riftField * 3.0, 0.0, 1.0), 4.0) * magmaRegion;
-      albedo = mix(vec3(0.06, 0.052, 0.050), vec3(0.24, 0.13, 0.095), smoothstep(-0.25, 0.45, basalt));
-      albedo = mix(albedo, vec3(0.32, 0.25, 0.21), smoothstep(0.55, 0.92, ridges) * 0.55);
-      vec3 magmaCol = mix(vec3(0.95, 0.16, 0.015), vec3(1.0, 0.72, 0.22), lavaCore);
-      emissive = magmaCol * (lavaGlow * 1.15 + lavaCore * 2.5) * (0.62 + 0.65 * nightMask);
-      specMask = 0.08;
-      atmoStrength = 0.28;
-      twilightTint = vec3(0.92, 0.36, 0.14);
+      // ♈ ARIES — MARS (Iron-oxide deserts, dark basaltic Syrtis Major, Valles Marineris rift, polar CO2 ice caps)
+      float reg = fbm5(P * 2.9 + vec3(0.8, -0.3, 0.5));
+      float dust = fbm5(P * 7.5 + vec3(-2.1, 1.4, 3.2));
+      float basaltRegion = smoothstep(0.08, 0.52, fbm3(P * 1.9 + vec3(1.5, -0.8, 0.4)));
+      // Equatorial Valles Marineris mega-canyon scar
+      float eqBand = exp(-pow((P.y + 0.12 + vnoise3(P * 3.5) * 0.06) * 14.0, 2.0));
+      float canyonMask = eqBand * smoothstep(0.15, 0.65, P.x) * smoothstep(0.95, 0.45, abs(P.z));
+      vec3 c1 = craterLayer(P, 4.6);
+      vec3 c2 = craterLayer(P + vec3(3.1), 11.5);
+
+      vec3 ochreDust = vec3(0.68, 0.34, 0.18);
+      vec3 rustPlains = vec3(0.46, 0.18, 0.095);
+      vec3 darkBasalt = vec3(0.19, 0.11, 0.085);
+      albedo = mix(rustPlains, ochreDust, smoothstep(-0.28, 0.42, reg) * 0.78 + dust * 0.22);
+      albedo = mix(albedo, darkBasalt, basaltRegion * 0.64);
+      albedo = mix(albedo, vec3(0.14, 0.065, 0.045), canyonMask * 0.72);
+      albedo *= (0.86 + 0.26 * microGrain);
+      albedo = mix(albedo, vec3(0.76, 0.48, 0.32), (c1.y * 0.35 + c2.y * 0.25));
+
+      // Authentic crisp bright polar CO2/water ice caps with irregular spiral edge
+      float cap = smoothstep(0.84, 0.92, abs(P.y) + fbm3(P * 7.5) * 0.075);
+      albedo = mix(albedo, vec3(0.92, 0.89, 0.86), cap * 0.94);
+
+      roughness = 0.92;
+      specMask = cap * 0.12;
+      atmoStrength = 0.48;
+      twilightTint = vec3(0.92, 0.56, 0.38); // Dusty salmon-butterscotch Martian atmosphere
     } else if (uBiomeId == 1) {
-      // ♉ TAURUS — Blue Marble Lush Super-Earth: abyssal oceans, coastal reefs, forests, deserts, snow peaks & shadowed clouds
-      vec3 q = P * (uNoiseScale * 0.88) + vec3(1.1, -0.7, 0.5);
-      float elev = fbm3(q + wShared * 0.45);
-      float coast = smoothstep(-0.02, 0.035, elev);
-      float shelf = smoothstep(-0.16, -0.01, elev) * (1.0 - coast);
-      float mountain = ridged3(q * 2.35) * smoothstep(0.14, 0.52, elev);
-      float moisture = fbm2(q * 1.6 + vec3(-4.2, 2.8, 1.5));
+      // ♉ TAURUS — VENUS · APHRODITE HIGHLANDS (Golden-amber super-rotating cloud veil over dark volcanic basalt)
+      vec3 q = P * 2.4;
+      vec3 flow = vec3(q.x - t * 0.18 - abs(P.y) * 1.28, q.y * 2.1, q.z + t * 0.10);
+      float w = fbm3(flow * 0.85);
+      float deckA = fbm5(flow + vec3(w * 0.85, w * 0.20, -w * 0.65));
+      float deckB = fbm3(flow * 2.1 - vec3(w * 0.5) + vec3(2.4));
+      float streak = fbm5(vec3(P.x * 3.8 - t * 0.22, P.y * 9.5, P.z * 3.8));
 
-      vec3 oceanCol = mix(vec3(0.018, 0.065, 0.165), vec3(0.050, 0.22, 0.29), shelf);
-      vec3 landCol = mix(vec3(0.46, 0.34, 0.21), vec3(0.24, 0.29, 0.14), smoothstep(-0.18, 0.15, moisture));
-      landCol = mix(landCol, vec3(0.082, 0.22, 0.11), smoothstep(0.08, 0.42, moisture) * (1.0 - smoothstep(0.48, 0.72, abs(P.y))));
-      landCol = mix(landCol, vec3(0.28, 0.25, 0.23), smoothstep(0.32, 0.65, mountain));
-      landCol = mix(landCol, vec3(0.84, 0.87, 0.90), smoothstep(0.58, 0.84, mountain));
-
-      albedo = mix(mix(oceanCol, landCol, coast), vec3(0.84, 0.87, 0.90), polarIce * 0.92);
-      specMask = mix(0.74, 0.04, coast) * (1.0 - polarIce * 0.6);
-      specPowMix = 1.0 - coast;
-      cloudWeight = 0.86; cloudBias = 0.06; cloudScale = 1.0; cloudSpeed = 1.0;
-      atmoStrength = 0.78;
-      twilightTint = vec3(0.95, 0.48, 0.22);
-    } else if (uBiomeId == 2) {
-      // ♊ GEMINI — Banded Atmospheric Super-Earth (Titan / Stratospheric Cloud World)
-      vec3 q = P * (uNoiseScale * 0.82);
-      float shear = fbm3(vec3(q.x * 0.85, q.y * 1.9, q.z * 0.85) + vec3(t * 0.09, 0.0, 0.0));
-      float lat = P.y * 11.5 + shear * 2.1;
-      float bandA = 0.5 + 0.5 * sin(lat);
-      float bandB = 0.5 + 0.5 * cos(lat * 1.85 + shear * 2.6);
-      float cirrus = smoothstep(0.24, 0.76, fbm2(vec3(P.x * 4.2 + t * 0.12, P.y * 9.5, P.z * 4.2)));
-      albedo = mix(vec3(0.11, 0.23, 0.36), vec3(0.56, 0.45, 0.34), bandA * 0.72);
-      albedo = mix(albedo, vec3(0.76, 0.75, 0.73), bandB * 0.36 + cirrus * 0.42);
-      albedo = mix(albedo, vec3(0.78, 0.84, 0.88), polarIce * 0.55);
-      specMask = 0.14;
-      atmoStrength = 0.82;
-      twilightTint = vec3(0.92, 0.62, 0.36);
-    } else if (uBiomeId == 3) {
-      // ♋ CANCER — Deep Pelagic Ocean World: marine currents, crisp sun-glint, polar sea-ice & tropical cyclones
-      vec3 q = P * (uNoiseScale * 0.95);
-      float current = fbm3(q * 1.3 + vec3(t * 0.04, 0.0, -t * 0.03));
-      float icePack = smoothstep(0.70, 0.86, abs(P.y) + fbm2(P * 5.2) * 0.14);
-      albedo = mix(mix(vec3(0.018, 0.055, 0.125), vec3(0.045, 0.18, 0.25), smoothstep(-0.35, 0.45, current)), vec3(0.80, 0.86, 0.90), icePack);
-      specMask = mix(0.82, 0.18, icePack);
-      specPowMix = 1.0 - icePack * 0.75;
-      cloudWeight = 0.88; cloudBias = 0.03; cloudScale = 1.15; cloudSpeed = 1.15;
-      float bio = smoothstep(0.46, 0.82, fbm2(q * 2.6 + vec3(t * 0.06))) * (1.0 - icePack);
-      emissive = vec3(0.06, 0.44, 0.52) * bio * nightMask * 0.42;
-      atmoStrength = 0.80;
-      twilightTint = vec3(0.42, 0.66, 0.95);
-    } else if (uBiomeId == 4) {
-      // ♌ LEO — Photorealistic NASA SDO Blazing G-Type Solar Photosphere (deep amber Eddington limb darkening + granulation + sunspots)
-      vec3 q = P * 6.0 + vec3(t * 0.16, -t * 0.10, t * 0.12);
-      float cells = fbm3(q * 1.65 + wShared * 0.52);
-      float granules = ridged3(q * 2.45 + wShared * 0.40);
-      float spN = fbm2(P * 2.5 + vec3(t * 0.04, 0.0, 0.0));
-      float spotMask = smoothstep(0.44, 0.68, spN);
-      float faculae = smoothstep(0.30, 0.48, spN) * (1.0 - spotMask);
-      float limbDark = mix(0.30, 1.15, pow(ndotv0, 0.62));
-      vec3 starCol = mix(vec3(0.88, 0.24, 0.025), vec3(1.0, 0.58, 0.12), smoothstep(-0.26, 0.40, cells));
-      starCol = mix(starCol, vec3(1.0, 0.90, 0.62), smoothstep(0.46, 0.92, granules) * 0.76 + faculae * 0.42);
-      starCol = mix(starCol, vec3(0.18, 0.04, 0.01), spotMask * 0.88);
-      vec3 litStar = starCol * limbDark * (1.16 + uFocusBoost * 0.16) + vec3(1.0, 0.46, 0.08) * pow(1.0 - ndotv0, 3.0) * 0.72;
-      gl_FragColor = vec4(litStar, 1.0);
-      return;
-    } else if (uBiomeId == 5) {
-      // ♍ VIRGO — Alpine Emerald Archipelago Biosphere (forested basins, canyon highlands, inland seas)
-      vec3 q = P * (uNoiseScale * 0.92) + vec3(-2.3, 1.4, 0.8);
-      float elev = fbm3(q + wShared * 0.46);
-      float land = smoothstep(-0.12, 0.01, elev);
-      float peaks = ridged3(q * 2.55) * smoothstep(0.18, 0.52, elev);
-      vec3 seaCol = mix(vec3(0.025, 0.095, 0.145), vec3(0.06, 0.22, 0.24), smoothstep(-0.24, -0.10, elev));
-      vec3 terrain = mix(vec3(0.075, 0.21, 0.13), vec3(0.18, 0.28, 0.16), smoothstep(0.04, 0.28, elev));
-      terrain = mix(terrain, vec3(0.42, 0.36, 0.26), smoothstep(0.26, 0.58, elev) * 0.78);
-      terrain = mix(terrain, vec3(0.84, 0.86, 0.85), smoothstep(0.54, 0.82, peaks));
-      albedo = mix(mix(seaCol, terrain, land), vec3(0.84, 0.86, 0.85), polarIce * 0.85);
-      specMask = mix(0.62, 0.05, land);
-      specPowMix = 1.0 - land;
-      cloudWeight = 0.76; cloudBias = 0.14; cloudScale = 1.08; cloudSpeed = 0.85;
-      atmoStrength = 0.70;
-      twilightTint = vec3(0.92, 0.56, 0.26);
-    } else if (uBiomeId == 6) {
-      // ♎ LIBRA — Akatsuki-Grade Venusian Pearl-Rose Cloud World (silky chevron cloud waves & champagne twilight)
-      vec3 q = P * (uNoiseScale * 0.90);
-      vec3 flowP = vec3(q.x + t * 0.14 - abs(P.y) * 1.17, q.y * 2.2, q.z - t * 0.08);
-      float w = fbm2(flowP * 0.85);
-      float cloudsA = fbm3(flowP + vec3(w * 0.75, w * 0.22, -w * 0.6));
-      float cloudsB = fbm2(flowP * 1.65 - vec3(w * 0.45) + vec3(2.7));
-      albedo = mix(vec3(0.28, 0.25, 0.32), vec3(0.66, 0.52, 0.54), smoothstep(-0.32, 0.28, cloudsA));
-      albedo = mix(albedo, vec3(0.86, 0.80, 0.75), smoothstep(-0.08, 0.58, cloudsB) * 0.78);
-      specMask = 0.16;
-      atmoStrength = 0.86;
-      twilightTint = vec3(0.95, 0.62, 0.54);
-    } else if (uBiomeId == 7) {
-      // ♏ SCORPIO — New Horizons Pluto / Triton Cryo-Obsidian & Deep Indigo Tectonic World (crisp frost basins, tholin scarps & ultra-fine sparse fissures)
-      float plains = fbm3(qBase + wShared * 0.38);
-      float scarps = ridged3(qBase * 2.35);
-      float fissureZone = smoothstep(0.26, 0.64, fbm2(qBase * 0.85 + vec3(-2.1, 1.4, 3.3)));
-      float rift = pow(clamp(1.0 - abs(vnoise3(qBase * 2.1 + wShared * 0.55) + vnoise3(qBase * 4.8) * 0.10) * 8.5, 0.0, 1.0), 3.6) * fissureZone;
-      albedo = mix(vec3(0.065, 0.060, 0.115), vec3(0.26, 0.13, 0.20), smoothstep(-0.22, 0.34, plains));
-      albedo = mix(albedo, vec3(0.64, 0.62, 0.72), smoothstep(0.50, 0.84, scarps) * 0.78 + polarIce * 0.62);
-      emissive = vec3(0.38, 0.20, 0.62) * rift * (0.10 + 0.65 * nightMask) * 0.42;
-      specMask = 0.22;
-      atmoStrength = 0.52;
-      twilightTint = vec3(0.52, 0.36, 0.82);
-    } else if (uBiomeId == 8) {
-      // ♐ SAGITTARIUS — Juno-Grade Jupiter/Saturn Turbulent Gas Giant (zonal belts, eddies & Great Storm Oval)
-      vec3 q = P * (uNoiseScale * 0.82);
-      float turb1 = fbm3(vec3(q.x * 1.15, q.y * 2.4, q.z * 1.15) + vec3(t * 0.10, 0.0, 0.0));
-      float turb2 = fbm2(vec3(q.x * 2.4, q.y * 5.2, q.z * 2.4) + vec3(turb1 * 1.25 - t * 0.14, 0.0, 0.0));
-      float lat = P.y * 15.0 + turb1 * 1.45 + turb2 * 0.42;
-      float b1 = 0.5 + 0.5 * sin(lat);
-      float b2 = 0.5 + 0.5 * sin(lat * 2.15 + 1.2 + turb2 * 1.1);
-      float b3 = 0.5 + 0.5 * cos(lat * 0.65 - 0.5);
-
-      albedo = mix(vec3(0.22, 0.11, 0.08), vec3(0.54, 0.26, 0.16), b1);
-      albedo = mix(albedo, vec3(0.72, 0.52, 0.34), b2 * 0.78);
-      albedo = mix(albedo, vec3(0.86, 0.79, 0.69), smoothstep(0.46, 0.88, b3 * (0.55 + 0.45 * b2)) * 0.82);
-
-      vec3 deltaS = P - normalize(vec3(0.76, -0.26, 0.58));
-      float stormDist = length(vec3(deltaS.x, deltaS.y * 1.85, deltaS.z));
-      float swirl = 0.5 + 0.5 * sin(stormDist * 34.0 + atan(deltaS.y, deltaS.z) * 2.0 + turb2 * 2.2);
-      albedo = mix(albedo, mix(vec3(0.62, 0.22, 0.13), vec3(0.82, 0.46, 0.28), swirl), smoothstep(0.22, 0.05, stormDist) * 0.88);
-      albedo = mix(albedo, vec3(0.18, 0.19, 0.24), smoothstep(0.74, 0.95, abs(P.y)) * 0.65);
-
+      vec3 deepAmber = vec3(0.44, 0.26, 0.11);
+      vec3 goldSulfur = vec3(0.76, 0.56, 0.28);
+      vec3 creamVeil = vec3(0.92, 0.82, 0.60);
+      albedo = mix(deepAmber, goldSulfur, smoothstep(-0.34, 0.32, deckA));
+      albedo = mix(albedo, creamVeil, smoothstep(-0.08, 0.55, deckB) * 0.62 + smoothstep(0.15, 0.68, streak) * 0.26);
+      // Warm deep thermal glow peeking subtly through dense night-side cloud breaks
+      float breakMask = smoothstep(0.22, -0.35, deckA) * smoothstep(0.0, -0.4, deckB);
+      emissive = vec3(0.55, 0.18, 0.03) * breakMask * nightMask * 0.26;
+      roughness = 0.72;
       specMask = 0.08;
-      atmoStrength = 0.54;
-      twilightTint = vec3(0.88, 0.54, 0.28);
+      isGasGiant = 0.85;
+      atmoStrength = 0.82;
+      twilightTint = vec3(1.0, 0.66, 0.26);
+    } else if (uBiomeId == 2) {
+      // ♊ GEMINI — MERCURY · KUIPER RAY CRATERLANDS (MESSENGER silver-slate regolith + dazzling bright ejecta rays)
+      float maria = fbm5(P * 2.8 + vec3(-1.3, 0.6, 2.1));
+      vec3 c1 = craterLayer(P, 3.6);
+      vec3 c2 = craterLayer(P + vec3(2.4), 9.2);
+      vec3 c3 = craterLayer(P - vec3(4.1), 21.0);
+      float rays = clamp(c1.z * 0.95 + c2.z * 0.45, 0.0, 1.0);
+
+      vec3 darkSilicate = vec3(0.22, 0.23, 0.25);
+      vec3 silverRegolith = vec3(0.46, 0.47, 0.49);
+      vec3 brightEjecta = vec3(0.76, 0.78, 0.81);
+      albedo = mix(darkSilicate, silverRegolith, smoothstep(-0.32, 0.38, maria));
+      albedo *= (0.84 + 0.30 * microGrain);
+      albedo = mix(albedo, vec3(0.60, 0.61, 0.64), (c1.y * 0.45 + c2.y * 0.30 + c3.y * 0.20));
+      albedo = mix(albedo, brightEjecta, rays * 0.68);
+      roughness = 0.96;
+      specMask = 0.02;
+      atmoStrength = 0.06; // Near-airless world (whisper-thin sodium exosphere)
+      twilightTint = vec3(0.72, 0.78, 0.88);
+    } else if (uBiomeId == 3) {
+      // ♋ CANCER — THE MOON / LUNA (Authentic LRO volcanic basalt Maria seas + bright cratered anorthosite highlands + Tycho rays)
+      float mariaField = fbm5(P * 1.95 + vec3(0.6, 0.4, -0.9));
+      float mariaMask = smoothstep(0.06, 0.42, mariaField) * smoothstep(-0.6, 0.65, P.y + 0.2);
+      vec3 c1 = craterLayer(P, 3.4);
+      vec3 c2 = craterLayer(P + vec3(5.2), 9.8);
+      vec3 c3 = craterLayer(P - vec3(2.7), 22.0);
+      float tychoRays = clamp(c1.z * 0.90 + c2.z * 0.42, 0.0, 1.0);
+
+      vec3 highlands = vec3(0.62, 0.63, 0.64);
+      vec3 mariaBasalt = vec3(0.21, 0.225, 0.25);
+      albedo = mix(highlands, mariaBasalt, mariaMask * 0.82);
+      albedo *= (0.84 + 0.28 * microGrain);
+      albedo = mix(albedo, vec3(0.78, 0.79, 0.81), (c1.y * 0.42 + c2.y * 0.28 + c3.y * 0.16));
+      albedo = mix(albedo, vec3(0.86, 0.88, 0.90), tychoRays * 0.62);
+      roughness = 0.97;
+      specMask = 0.02;
+      atmoStrength = 0.04; // Crisp airless lunar horizon
+      twilightTint = vec3(0.75, 0.82, 0.92);
+    } else if (uBiomeId == 5) {
+      // ♍ VIRGO — MERCURY · CALORIS BASIN (Warm bronze-silicate impact basin, concentric scarps & polar ice craters)
+      float basinD = length(P - normalize(vec3(0.45, 0.22, 0.86)));
+      float calorisInterior = smoothstep(0.48, 0.28, basinD);
+      float calorisRing = exp(-pow((basinD - 0.44) / 0.045, 2.0)) + exp(-pow((basinD - 0.56) / 0.035, 2.0)) * 0.55;
+      vec3 c1 = craterLayer(P, 4.1);
+      vec3 c2 = craterLayer(P + vec3(3.8), 10.4);
+      float terrain = fbm5(P * 3.4 + vec3(-1.4, 0.9, 1.2));
+
+      vec3 warmIron = vec3(0.32, 0.29, 0.26);
+      vec3 bronzePlains = vec3(0.54, 0.50, 0.44);
+      vec3 smoothBasin = vec3(0.62, 0.56, 0.47);
+      albedo = mix(warmIron, bronzePlains, smoothstep(-0.30, 0.36, terrain));
+      albedo = mix(albedo, smoothBasin, calorisInterior * 0.76);
+      albedo = mix(albedo, vec3(0.74, 0.69, 0.60), calorisRing * 0.65 + c1.y * 0.38 + c2.y * 0.24);
+      albedo *= (0.85 + 0.28 * microGrain);
+      // Shadowed polar water-ice glints inside polar craters
+      float polarIce = smoothstep(0.87, 0.95, abs(P.y)) * smoothstep(0.1, -0.3, c2.x);
+      albedo = mix(albedo, vec3(0.84, 0.90, 0.94), polarIce * 0.85);
+      roughness = 0.95;
+      specMask = polarIce * 0.18;
+      atmoStrength = 0.06;
+      twilightTint = vec3(0.85, 0.78, 0.64);
+    } else if (uBiomeId == 6) {
+      // ♎ LIBRA — VENUS · MORNING STAR CLOUD DECK (Akatsuki silky champagne-ivory & rose-pearl Y-chevron sulfuric clouds)
+      vec3 q = P * 2.25;
+      vec3 flow = vec3(q.x - t * 0.16 - abs(P.y) * 1.32, q.y * 2.2, q.z + t * 0.09);
+      float w = fbm3(flow * 0.82);
+      float cloudsA = fbm5(flow + vec3(w * 0.78, w * 0.18, -w * 0.58));
+      float cloudsB = fbm3(flow * 1.85 - vec3(w * 0.45) + vec3(3.1));
+      float polarCollar = smoothstep(0.68, 0.92, abs(P.y));
+
+      vec3 taupeDeck = vec3(0.52, 0.45, 0.42);
+      vec3 rosePearl = vec3(0.82, 0.71, 0.64);
+      vec3 ivoryCloud = vec3(0.95, 0.90, 0.83);
+      albedo = mix(taupeDeck, rosePearl, smoothstep(-0.34, 0.30, cloudsA));
+      albedo = mix(albedo, ivoryCloud, smoothstep(-0.10, 0.54, cloudsB) * 0.78);
+      albedo = mix(albedo, vec3(0.88, 0.84, 0.78), polarCollar * 0.42);
+      roughness = 0.68;
+      specMask = 0.09;
+      isGasGiant = 0.92;
+      atmoStrength = 0.88;
+      twilightTint = vec3(0.98, 0.72, 0.56);
+    } else if (uBiomeId == 7) {
+      // ♏ SCORPIO — PLUTO (New Horizons Sputnik Planitia heart plain + dark crimson-umber Cthulhu Macula tholin highlands)
+      // Heart-shaped Tombaugh Regio (two overlapping lobes)
+      float lobeL = length((P - normalize(vec3(0.46, 0.06, 0.88))) * vec3(1.15, 0.85, 1.0));
+      float lobeR = length((P - normalize(vec3(0.72, 0.12, 0.68))) * vec3(1.05, 0.92, 1.0));
+      float heartDist = min(lobeL, lobeR) + fbm3(P * 8.0) * 0.045;
+      float sputnik = smoothstep(0.32, 0.18, heartDist);
+
+      // Dark equatorial Cthulhu Macula tholin belt west of Tombaugh Regio
+      float cthulhuBelt = exp(-pow((P.y + 0.10 + vnoise3(P * 3.0) * 0.08) * 3.8, 2.0)) *
+                          smoothstep(0.35, -0.35, P.x) * (1.0 - sputnik);
+      float terrain = fbm5(P * 3.6 + vec3(1.2, -0.8, 0.5));
+      vec3 c1 = craterLayer(P, 5.2);
+
+      vec3 ochreIce = vec3(0.64, 0.56, 0.49);
+      vec3 tholinRed = vec3(0.24, 0.11, 0.095);
+      vec3 nitrogenHeart = vec3(0.86, 0.82, 0.77);
+      albedo = mix(vec3(0.44, 0.34, 0.30), ochreIce, smoothstep(-0.28, 0.36, terrain));
+      albedo = mix(albedo, tholinRed, clamp(cthulhuBelt * 0.92 + smoothstep(0.18, 0.62, -terrain) * 0.35, 0.0, 1.0));
+      albedo *= (0.86 + 0.24 * microGrain);
+      // Polygonal convection cells inside Sputnik Planitia
+      float cells = 0.94 + 0.06 * smoothstep(0.05, 0.35, abs(vnoise3(P * 26.0)));
+      albedo = mix(albedo, nitrogenHeart * cells, sputnik);
+      albedo = mix(albedo, vec3(0.72, 0.68, 0.66), c1.y * 0.26 * (1.0 - sputnik));
+
+      roughness = mix(0.88, 0.46, sputnik);
+      specMask = sputnik * 0.18;
+      atmoStrength = 0.62; // Crisp New Horizons backlit blue nitrogen/methane haze!
+      twilightTint = vec3(0.38, 0.68, 0.98);
+    } else if (uBiomeId == 8) {
+      // ♐ SAGITTARIUS — JUPITER (Juno high-res zonal ammonia belts, Kelvin-Helmholtz vortices, Great Red Spot, blue-slate poles)
+      vec3 q = P * 2.4;
+      float turb1 = fbm5(vec3(q.x * 1.1, q.y * 2.6, q.z * 1.1) + vec3(t * 0.09, 0.0, 0.0));
+      float turb2 = fbm3(vec3(q.x * 2.8, q.y * 6.4, q.z * 2.8) + vec3(turb1 * 1.35 - t * 0.13, 0.0, 0.0));
+      float eddies = fbm5(vec3(q.x * 5.2, q.y * 12.0, q.z * 5.2) + vec3(turb2 * 0.9, turb1 * 0.5, 0.0));
+      float lat = P.y * 17.5 + turb1 * 1.35 + turb2 * 0.38;
+      float b1 = 0.5 + 0.5 * sin(lat);
+      float b2 = 0.5 + 0.5 * sin(lat * 2.15 + 1.1 + turb2 * 1.15);
+      float b3 = 0.5 + 0.5 * cos(lat * 0.72 - 0.4);
+
+      vec3 darkBelt = vec3(0.32, 0.15, 0.095);
+      vec3 siennaBelt = vec3(0.64, 0.34, 0.20);
+      vec3 ochreZone = vec3(0.80, 0.64, 0.46);
+      vec3 creamZone = vec3(0.92, 0.87, 0.79);
+      albedo = mix(darkBelt, siennaBelt, b1);
+      albedo = mix(albedo, ochreZone, b2 * 0.76);
+      albedo = mix(albedo, creamZone, smoothstep(0.44, 0.88, b3 * (0.52 + 0.48 * b2)) * 0.84);
+      // Blue-grey festoon wisps along equatorial edge
+      float festoon = smoothstep(0.36, 0.74, eddies) * exp(-pow((P.y - 0.08) * 10.0, 2.0));
+      albedo = mix(albedo, vec3(0.36, 0.44, 0.54), festoon * 0.52);
+
+      // Iconic Great Red Spot anticyclonic oval
+      vec3 deltaS = P - normalize(vec3(0.74, -0.30, 0.60));
+      float stormDist = length(vec3(deltaS.x, deltaS.y * 1.95, deltaS.z));
+      float swirl = 0.5 + 0.5 * sin(stormDist * 38.0 + atan(deltaS.y, deltaS.z) * 2.0 + turb2 * 2.4);
+      vec3 grsCol = mix(vec3(0.68, 0.21, 0.11), vec3(0.86, 0.46, 0.26), swirl);
+      albedo = mix(albedo, grsCol, smoothstep(0.22, 0.05, stormDist) * 0.90);
+
+      // Juno polar blue-slate cyclone hoods
+      albedo = mix(albedo, vec3(0.24, 0.30, 0.39), smoothstep(0.76, 0.95, abs(P.y)) * 0.72);
+
+      roughness = 0.74;
+      specMask = 0.05;
+      isGasGiant = 1.0;
+      atmoStrength = 0.52;
+      twilightTint = vec3(0.92, 0.58, 0.32);
     } else if (uBiomeId == 9) {
-      // ♑ CAPRICORN — High-Relief Mars / Obsidian-Granite Mountain World (chiseled basalt ridges, ochre highlands & rift canyons)
-      float terrain = fbm3(qBase + wShared * 0.32);
-      float peaks = ridged3(qBase * 2.35);
-      float canyon = smoothstep(0.16, 0.02, abs(vnoise3(qBase * 1.2 + wShared * 0.4)));
-      albedo = mix(vec3(0.11, 0.13, 0.14), vec3(0.17, 0.26, 0.22), smoothstep(-0.30, 0.12, terrain));
-      albedo = mix(albedo, vec3(0.46, 0.30, 0.21), smoothstep(0.06, 0.48, terrain) * 0.82);
-      albedo = mix(albedo, vec3(0.58, 0.52, 0.45), smoothstep(0.55, 0.88, peaks) * 0.72);
-      albedo = mix(albedo, vec3(0.07, 0.06, 0.06), canyon * 0.62);
-      albedo = mix(albedo, vec3(0.84, 0.86, 0.88), polarIce * 0.92);
-      specMask = 0.07 + polarIce * 0.16;
-      atmoStrength = 0.36;
-      twilightTint = vec3(0.86, 0.58, 0.34);
+      // ♑ CAPRICORN — SATURN (Cassini silky butterscotch/gold ammonia bands, subtle North Polar Hexagon + analytic ring shadow!)
+      vec3 q = P * 2.0;
+      float shear = fbm3(vec3(q.x * 0.9, q.y * 3.8, q.z * 0.9) + vec3(t * 0.08, 0.0, 0.0));
+      float fine = fbm5(vec3(q.x * 2.4, q.y * 9.5, q.z * 2.4) + vec3(shear * 0.6 - t * 0.1, 0.0, 0.0));
+      float lat = P.y * 18.0 + shear * 0.42 + fine * 0.14;
+      float band1 = 0.5 + 0.5 * sin(lat);
+      float band2 = 0.5 + 0.5 * cos(lat * 2.3 + 0.6);
+
+      vec3 deepTan = vec3(0.56, 0.47, 0.34);
+      vec3 butterGold = vec3(0.80, 0.70, 0.52);
+      vec3 paleCream = vec3(0.92, 0.87, 0.74);
+      albedo = mix(deepTan, butterGold, band1 * 0.78 + 0.12);
+      albedo = mix(albedo, paleCream, smoothstep(0.35, 0.85, band2) * 0.58);
+      albedo *= (0.94 + 0.12 * fine);
+
+      // Authentic Cassini North Polar Hexagon jet stream
+      float polarR = length(P.xz);
+      float hexAng = atan(P.z, P.x);
+      float hexDist = polarR * (1.0 + 0.095 * cos(hexAng * 6.0));
+      float hexMask = smoothstep(0.38, 0.24, hexDist) * smoothstep(0.65, 0.86, P.y);
+      albedo = mix(albedo, vec3(0.28, 0.38, 0.42), hexMask * 0.72);
+      albedo = mix(albedo, vec3(0.42, 0.44, 0.40), smoothstep(0.78, 0.96, -P.y) * 0.55);
+
+      roughness = 0.72;
+      specMask = 0.06;
+      isGasGiant = 1.0;
+      atmoStrength = 0.58;
+      twilightTint = vec3(0.94, 0.76, 0.46);
     } else if (uBiomeId == 10) {
-      // ♒ AQUARIUS — Voyager-Grade Neptune / Uranus Methane Ice Giant (deep cobalt belts + white methane cirrus)
-      vec3 q = P * (uNoiseScale * 0.78);
-      float flow = fbm3(vec3(q.x * 0.9, q.y * 2.2, q.z * 0.9) + vec3(t * 0.11, 0.0, 0.0));
-      float lat = P.y * 12.0 + flow * 1.25;
-      albedo = mix(vec3(0.045, 0.125, 0.34), vec3(0.10, 0.28, 0.58), (0.5 + 0.5 * sin(lat)) * 0.82);
-      albedo = mix(albedo, vec3(0.22, 0.50, 0.76), (0.5 + 0.5 * cos(lat * 2.4 + flow * 1.8)) * 0.44);
-      float spotD = length((P - normalize(vec3(-0.68, -0.22, 0.70))) * vec3(1.0, 1.7, 1.0));
-      albedo = mix(albedo, vec3(0.025, 0.065, 0.21), smoothstep(0.22, 0.06, spotD) * 0.72);
-      float cirrusStreak = smoothstep(0.40, 0.76, fbm2(vec3(P.x * 2.2 + t * 0.18, P.y * 11.5, P.z * 2.2))) * smoothstep(0.15, 0.75, 1.0 - abs(P.y));
-      albedo = mix(albedo, vec3(0.82, 0.91, 0.98), cirrusStreak * 0.72);
-      specMask = 0.14;
+      // ♒ AQUARIUS — URANUS (Voyager/JWST silky cyan-aquamarine methane ice giant + bright seasonal polar hood)
+      vec3 q = P * 2.2;
+      float drift = fbm3(vec3(q.x * 0.8, q.y * 2.4, q.z * 0.8) + vec3(t * 0.06, 0.0, 0.0));
+      float band = 0.5 + 0.5 * sin(P.y * 9.5 + drift * 0.55);
+      float hood = smoothstep(0.52, 0.92, P.y + drift * 0.06);
+      float storm = smoothstep(0.64, 0.88, fbm5(vec3(P.x * 4.5 + t * 0.1, P.y * 10.0, P.z * 4.5)));
+
+      vec3 deepTeal = vec3(0.30, 0.64, 0.74);
+      vec3 paleCyan = vec3(0.58, 0.84, 0.89);
+      vec3 polarMist = vec3(0.84, 0.94, 0.96);
+      albedo = mix(deepTeal, paleCyan, band * 0.68 + 0.16);
+      albedo = mix(albedo, polarMist, hood * 0.56 + storm * 0.22);
+
+      roughness = 0.65;
+      specMask = 0.08;
+      isGasGiant = 1.0;
       atmoStrength = 0.84;
-      twilightTint = vec3(0.28, 0.62, 0.98);
+      twilightTint = vec3(0.52, 0.88, 0.96);
     } else {
-      // ♓ PISCES — Cassini Enceladus / Europa Fractured Cryo-Glacier World (silver-ivory ice shell + indigo tectonic linea)
-      vec3 q = P * (uNoiseScale * 1.05);
-      float iceVar = fbm3(q * 1.3 + wShared * 0.28);
-      float crackA = pow(clamp(1.0 - abs(vnoise3(q * 1.85 + wShared * 0.42)) * 5.0, 0.0, 1.0), 2.8);
-      float crackB = pow(clamp(1.0 - abs(vnoise3(q * 2.75 - wShared * 0.35 + vec3(4.3))) * 5.4, 0.0, 1.0), 3.0);
-      float linea = clamp(crackA + crackB * 0.75, 0.0, 1.0);
-      albedo = mix(vec3(0.50, 0.56, 0.66), vec3(0.76, 0.80, 0.85), smoothstep(-0.28, 0.34, iceVar));
-      albedo = mix(albedo, vec3(0.44, 0.52, 0.68), smoothstep(0.15, 0.65, fbm2(q * 2.1)) * 0.28);
-      albedo = mix(albedo, vec3(0.14, 0.22, 0.42), linea * 0.82);
-      specMask = mix(0.46, 0.16, linea);
-      specPowMix = 0.65;
-      atmoStrength = 0.56;
-      twilightTint = vec3(0.48, 0.68, 0.94);
+      // ♓ PISCES — NEPTUNE (Voyager deep royal-cobalt methane bands, Great Dark Spot + supersonic bright white cirrus)
+      vec3 q = P * 2.4;
+      float flow = fbm5(vec3(q.x * 0.95, q.y * 2.4, q.z * 0.95) + vec3(t * 0.12, 0.0, 0.0));
+      float lat = P.y * 13.5 + flow * 1.15;
+      albedo = mix(vec3(0.055, 0.15, 0.44), vec3(0.14, 0.34, 0.72), (0.5 + 0.5 * sin(lat)) * 0.82);
+      albedo = mix(albedo, vec3(0.24, 0.54, 0.86), (0.5 + 0.5 * cos(lat * 2.4 + flow * 1.6)) * 0.42);
+
+      // Great Dark Spot oval
+      float spotD = length((P - normalize(vec3(-0.66, -0.22, 0.72))) * vec3(1.0, 1.75, 1.0));
+      albedo = mix(albedo, vec3(0.028, 0.075, 0.26), smoothstep(0.21, 0.06, spotD) * 0.78);
+
+      // Supersonic high-altitude bright white methane ice cirrus streaks
+      float cirrus = smoothstep(0.42, 0.76, fbm5(vec3(P.x * 2.4 + t * 0.18, P.y * 13.0, P.z * 2.4))) *
+                     smoothstep(0.12, 0.72, 1.0 - abs(P.y));
+      // Companion bright white scooter cloud near the Great Dark Spot
+      float scooter = smoothstep(0.14, 0.04, length((P - normalize(vec3(-0.56, -0.30, 0.77))) * vec3(1.0, 2.4, 1.0)));
+      albedo = mix(albedo, vec3(0.88, 0.95, 1.0), clamp(cirrus * 0.76 + scooter * 0.82, 0.0, 1.0));
+
+      roughness = 0.66;
+      specMask = 0.09;
+      isGasGiant = 1.0;
+      atmoStrength = 0.86;
+      twilightTint = vec3(0.32, 0.64, 1.0);
     }
 
-    // Hoisted single cloud deck + directional cloud shadow evaluation (only on cloudy terrestrial/pelagic worlds!)
-    float cloudAlpha = 0.0;
-    float cloudShadow = 0.0;
-    if (cloudWeight > 0.01) {
-      cloudAlpha = sampleClouds(P * cloudScale, t * cloudSpeed, cloudBias) * cloudWeight;
-      cloudShadow = sampleClouds(normalize(P + sunDir * 0.022) * cloudScale, t * cloudSpeed, cloudBias) * (cloudWeight * 0.60);
+    // Analytic Ring Shadow cast directly onto Saturn's & Uranus's cloud tops!
+    float ringShadow = 1.0;
+    if (uRingOuter > 0.1) {
+      float denom = dot(sunDir, uRingNormal);
+      if (abs(denom) > 0.002) {
+        vec3 relP = vWorldPos - vPlanetCenter;
+        float tHit = -dot(relP, uRingNormal) / denom;
+        if (tHit > 0.0) {
+          vec3 hitPos = relP + sunDir * tHit;
+          float hitR = length(hitPos);
+          if (hitR > uRingInner && hitR < uRingOuter) {
+            float uR = (hitR - uRingInner) / max(0.001, uRingOuter - uRingInner);
+            float cassini = 1.0 - 0.88 * exp(-pow((uR - 0.64) / 0.036, 2.0));
+            float edge = smoothstep(0.0, 0.14, uR) * (1.0 - smoothstep(0.90, 1.0, uR));
+            float bands = 0.55 + 0.45 * sin(uR * 95.0);
+            float occ = edge * cassini * (0.48 + 0.36 * bands);
+            ringShadow = 1.0 - occ * 0.78;
+          }
+        }
+      }
     }
 
-    // Apply cast cloud shadow onto ground surface before blending sunlit cloud deck on top
-    vec3 groundLit = albedo * (1.0 - cloudShadow * dayMask);
+    // Physically based surface BRDF: Oren-Nayar rough diffuse for dusty rocky worlds, soft Lommel-Seeliger wrap for gas/cloud giants
+    float diffRocky = orenNayar(N, sunDir, V, roughness) * smoothstep(-0.14, 0.14, ndlSmooth);
+    float diffGas = max(0.0, dot(N, sunDir) * 0.88 + 0.12) * smoothstep(-0.18, 0.24, ndlSmooth) * pow(max(0.05, ndotv0), 0.16);
+    float diffuse = mix(diffRocky, diffGas, isGasGiant) * ringShadow;
 
-    // Physical Directional Sun + Deep Cosmic Night Shadow + Subtle Ambient Starlight
     vec3 sunTint = vec3(1.0, 0.965, 0.91);
-    float ambientSpace = 0.028 + uFocusBoost * 0.016;
-    vec3 litSurface = groundLit * (ambientSpace + diffuse * 1.36 * sunTint);
+    float ambientSpace = 0.022 + uFocusBoost * 0.014;
+    vec3 litSurface = albedo * (ambientSpace + diffuse * 1.42 * sunTint);
 
-    // Tight GGX-style ocean & glacier specular sun-glint (masked cleanly beneath clouds)
-    float specVal = mix(specSoft * 0.32, specTight * 1.38, specPowMix) * specMask * dayMask * (1.0 - cloudAlpha * 0.9);
+    // Subtle specular reflection (polar ice / frozen nitrogen / soft atmospheric sheen)
+    float specVal = mix(specSoft * 0.28, specTight * 1.15, 0.5) * specMask * dayMask * ringShadow;
     litSurface += sunTint * specVal;
 
-    // Composite drifting sunlit cyclone cloud layer over the terrain/oceans
-    if (cloudAlpha > 0.005) {
-      float cloudDiff = smoothstep(-0.14, 0.72, ndlSmooth);
-      vec3 cloudLit = cloudTint * (ambientSpace * 1.1 + cloudDiff * 1.24 * sunTint) + twilightTint * terminatorBand * 0.26;
-      litSurface = mix(litSurface, cloudLit, cloudAlpha);
-    }
+    // Atmospheric twilight reddening/scattering right across the day-night terminator
+    litSurface += twilightTint * terminatorBand * atmoStrength * 0.18 * ringShadow;
 
-    // Atmospheric twilight reddening right across the day-night terminator
-    litSurface += twilightTint * terminatorBand * atmoStrength * 0.16;
+    // Physically sunlit-gated Rayleigh horizon scattering
+    float rayleighDay = smoothstep(-0.22, 0.46, ndlSmooth);
+    vec3 atmoHue = mix(uRimColor, twilightTint, terminatorBand * 0.58);
+    litSurface += atmoHue * fresnel * atmoStrength * (0.03 + 1.05 * rayleighDay);
 
-    // Physically sunlit-gated Rayleigh horizon scattering (bright on sunlit limb, dark on night limb!)
-    float rayleighDay = smoothstep(-0.22, 0.48, ndlSmooth);
-    vec3 atmoHue = mix(uRimColor, twilightTint, terminatorBand * 0.62);
-    litSurface += atmoHue * fresnel * atmoStrength * (0.04 + 1.05 * rayleighDay);
-
-    // Add physically bounded night-side volcanism / bioluminescence
     litSurface += emissive;
-
     gl_FragColor = vec4(litSurface, 1.0);
+#endif
   }
 `;

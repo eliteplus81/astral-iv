@@ -22,6 +22,9 @@ export interface AvatarProfile {
   iridescence: number;
   trimFinish: TrimFinishId;
   crownStyle: CrownStyleId;
+  /** Optional celestial accessories (off by default in Realist mode for authentic human appearance) */
+  showRibbons?: boolean;
+  showOrbitMoons?: boolean;
 }
 
 export const AVATAR_STYLE_OPTIONS: readonly { id: AvatarStyleId; label: string }[] = [
@@ -114,10 +117,10 @@ export const ELEMENT_GARMENT_PALETTE: Record<
   'Fire' | 'Earth' | 'Air' | 'Water',
   { garmentPrimary: string; garmentSecondary: string; trimFinish: TrimFinishId }
 > = {
-  Fire: { garmentPrimary: '#3D1614', garmentSecondary: '#F2994A', trimFinish: 'copper' },
-  Earth: { garmentPrimary: '#112E24', garmentSecondary: '#69D4A0', trimFinish: 'champagne' },
-  Air: { garmentPrimary: '#132740', garmentSecondary: '#7BC8F6', trimFinish: 'silver' },
-  Water: { garmentPrimary: '#1A1638', garmentSecondary: '#A88BF2', trimFinish: 'silver' },
+  Fire: { garmentPrimary: '#2E1815', garmentSecondary: '#C87D4B', trimFinish: 'copper' },
+  Earth: { garmentPrimary: '#1A2822', garmentSecondary: '#BFA472', trimFinish: 'champagne' },
+  Air: { garmentPrimary: '#1A2434', garmentSecondary: '#9CB4CC', trimFinish: 'silver' },
+  Water: { garmentPrimary: '#1B1D32', garmentSecondary: '#9B94C4', trimFinish: 'silver' },
 };
 
 export const DEFAULT_AVATAR: AvatarProfile = {
@@ -126,26 +129,30 @@ export const DEFAULT_AVATAR: AvatarProfile = {
   heritage: 'global',
   eyeTone: 'deep_brown',
   skinTone: '#C7926A',
-  skinCelestialSheen: 0.15,
+  skinCelestialSheen: 0.04,
   hairStyle: 'flowing',
-  hairColor: '#1B2129',
+  hairColor: '#1B1A18',
   garmentStyle: 'tunic',
-  garmentPrimary: '#132740',
-  garmentSecondary: '#7BC8F6',
-  iridescence: 0.62,
+  garmentPrimary: '#1A2434',
+  garmentSecondary: '#9CB4CC',
+  iridescence: 0.14,
   trimFinish: 'silver',
-  crownStyle: 'halo',
+  crownStyle: 'none',
+  showRibbons: false,
+  showOrbitMoons: false,
 };
 
 const AVATAR_STORAGE_KEY = 'astral_iv_avatar_v1';
 
-export function loadSavedAvatar(): AvatarProfile {
+export function loadSavedAvatar(): AvatarProfile | null {
   try {
     const raw = localStorage.getItem(AVATAR_STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_AVATAR };
-    return { ...DEFAULT_AVATAR, ...(JSON.parse(raw) as Partial<AvatarProfile>) };
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<AvatarProfile> | null;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    return { ...DEFAULT_AVATAR, ...parsed };
   } catch {
-    return { ...DEFAULT_AVATAR };
+    return null;
   }
 }
 

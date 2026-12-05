@@ -21,6 +21,7 @@ await test('Astral IV reading regression checks', async (suite) => {
   const { getArchetypeByCore, resolveBirthDateToCore } = await server.ssrLoadModule('/src/framework/zodiac.ts');
   const { decodeSavedProfile } = await server.ssrLoadModule('/src/store/readingProfile.ts');
   const { useUniverseStore } = await server.ssrLoadModule('/src/store/useUniverseStore.ts');
+  const { loadSavedAvatar } = await server.ssrLoadModule('/src/avatar/avatarConfig.ts');
   const { analyzeDualConstellation } = await server.ssrLoadModule('/src/circle/circleEngine.ts');
   const current = useUniverseStore.getState;
 
@@ -91,5 +92,85 @@ await test('Astral IV reading regression checks', async (suite) => {
         assert.ok(Object.values(result.protocol).every(Boolean));
       }
     }
+  });
+
+  await suite.test('comparison and Studio preserve the active realm and flight view', () => {
+    useUniverseStore.setState({ reducedMotion: true });
+    current().enterPlanet(9);
+    current().setPlanetFlightMode(true);
+    current().openCompare();
+    current().setComparePerson('Taylor', 2, 29);
+    current().closeCompare();
+    assert.deepEqual(current().activeRealm, { kind: 'planet', signIndex: 9 });
+    assert.equal(current().planetFlightMode, true);
+    const view = current().cameraPreset;
+    current().openAtelier();
+    current().closeAtelier();
+    assert.equal(current().cameraMode, 'flight');
+    assert.equal(current().cameraPreset, view);
+    current().exitPlanetToOrbit();
+    assert.deepEqual(current().autopilotDestination, { kind: 'planet', index: 9 });
+  });
+
+  await suite.test('new chapter navigation supersedes queued realm entry and exit', (context) => {
+    context.mock.timers.enable({ apis: ['setTimeout'] });
+    useUniverseStore.setState({ reducedMotion: false });
+    current().enterPlanet(9);
+    current().setStoryStep(4);
+    context.mock.timers.tick(1000);
+    assert.deepEqual(current().activeRealm, { kind: 'space' });
+    assert.equal(current().cameraMode, 'overview');
+    assert.equal(current().realmTransition, null);
+
+    current().enterPlanet(9);
+    context.mock.timers.tick(520);
+    context.mock.timers.tick(420);
+    assert.deepEqual(current().activeRealm, { kind: 'planet', signIndex: 9 });
+    current().exitPlanetToOrbit();
+    current().setStoryStep(5);
+    context.mock.timers.tick(1000);
+    assert.equal(current().storyStep, 5);
+    assert.equal(current().cameraMode, 'overview');
+    assert.equal(current().autopilotDestination, null);
+    assert.equal(current().realmTransition, null);
+  });
+
+  await suite.test('custom wardrobe colors survive a new birthday and reload', () => {
+    assert.equal(loadSavedAvatar(), null);
+    current().updateAvatar({ garmentPrimary: '#123456', garmentSecondary: '#654321' });
+    current().beginStory(0, 4, 1);
+    assert.equal(current().avatar.garmentPrimary, '#123456');
+    assert.equal(current().avatar.garmentSecondary, '#654321');
+    assert.equal(loadSavedAvatar()?.garmentPrimary, '#123456');
+    assert.equal(loadSavedAvatar()?.garmentSecondary, '#654321');
+  });
+
+  await suite.test('reading and planet visits use guided travel unless exploration is chosen', () => {
+    useUniverseStore.setState({ reducedMotion: true });
+    current().setStoryStep(1);
+    const station = current().journeyStationIndex;
+    assert.equal(current().manualFlight, false);
+    assert.deepEqual(current().autopilotDestination, { kind: 'planet', index: station });
+    current().setManualFlight(true);
+    assert.equal(current().manualFlight, true);
+    assert.equal(current().autopilotDestination, null);
+    current().setManualFlight(false);
+    assert.deepEqual(current().autopilotDestination, { kind: 'planet', index: station });
+
+    current().setManualFlight(true);
+    current().enterPlanet(9);
+    assert.equal(current().manualFlight, false);
+    current().setManualFlight(true);
+    current().setPlanetFlightMode(true);
+    current().setManualFlight(false);
+    assert.equal(current().planetFlightMode, false);
+    assert.equal(current().autopilotDestination, null);
+    current().setManualFlight(true);
+    current().exitPlanetToOrbit();
+    assert.equal(current().manualFlight, false);
+    assert.deepEqual(current().autopilotDestination, { kind: 'planet', index: 9 });
+    current().setManualFlight(true);
+    current().setStoryStep(2);
+    assert.equal(current().manualFlight, false);
   });
 });

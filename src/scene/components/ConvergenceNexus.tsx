@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { UNIVERSE_SCALE } from '../../config/app';
-import { ELEMENT_PALETTES, ZODIAC_SIGNS, type ZodiacElement } from '../../framework/zodiac';
+import { ZODIAC_SIGNS } from '../../framework/zodiac';
 import { useUniverseStore } from '../../store/useUniverseStore';
 
 /**
@@ -186,43 +186,20 @@ export function ConvergenceNexus() {
   // Subtle astronomical observatory 12-House Ecliptic Compass Disk
   const compassGeometries = useMemo(() => {
     const spokePositions: number[] = [];
-    const spokeColors: number[] = [];
-    const triPositions: number[] = [];
-    const triColors: number[] = [];
 
     const innerR = 16.5;
     const outerR = UNIVERSE_SCALE.ringRadius * 0.96;
 
     ZODIAC_SIGNS.forEach((s) => {
-      const c = new THREE.Color(ELEMENT_PALETTES[s.element].primary);
       const dir = new THREE.Vector3(s.position[0], 0, s.position[2]).normalize();
       spokePositions.push(dir.x * innerR, -1.6, dir.z * innerR);
       spokePositions.push(dir.x * outerR, -1.6, dir.z * outerR);
-      spokeColors.push(c.r * 0.65, c.g * 0.65, c.b * 0.65, c.r * 0.22, c.g * 0.22, c.b * 0.22);
-    });
-
-    const elements: ZodiacElement[] = ['Fire', 'Earth', 'Air', 'Water'];
-    elements.forEach((el, elIdx) => {
-      const c = new THREE.Color(ELEMENT_PALETTES[el].primary);
-      const indices = [elIdx, elIdx + 4, elIdx + 8];
-      for (let i = 0; i < 3; i++) {
-        const a = ZODIAC_SIGNS[indices[i]].position;
-        const b = ZODIAC_SIGNS[indices[(i + 1) % 3]].position;
-        triPositions.push(a[0] * 0.82, -1.7, a[2] * 0.82);
-        triPositions.push(b[0] * 0.82, -1.7, b[2] * 0.82);
-        triColors.push(c.r * 0.72, c.g * 0.72, c.b * 0.72, c.r * 0.72, c.g * 0.72, c.b * 0.72);
-      }
     });
 
     const spokeGeo = new THREE.BufferGeometry();
     spokeGeo.setAttribute('position', new THREE.Float32BufferAttribute(spokePositions, 3));
-    spokeGeo.setAttribute('color', new THREE.Float32BufferAttribute(spokeColors, 3));
 
-    const triGeo = new THREE.BufferGeometry();
-    triGeo.setAttribute('position', new THREE.Float32BufferAttribute(triPositions, 3));
-    triGeo.setAttribute('color', new THREE.Float32BufferAttribute(triColors, 3));
-
-    return { spokeGeo, triGeo };
+    return { spokeGeo };
   }, []);
 
   useEffect(() => {
@@ -232,7 +209,6 @@ export function ConvergenceNexus() {
       ringMatBrass.dispose();
       ringMatSilver.dispose();
       compassGeometries.spokeGeo.dispose();
-      compassGeometries.triGeo.dispose();
     };
   }, [compassGeometries, flareTex, ringMatBrass, ringMatSilver, starMat]);
 
@@ -302,26 +278,26 @@ export function ConvergenceNexus() {
         <torusGeometry args={[13.6, 0.038, 10, 128]} />
       </mesh>
 
-      {/* Whisper-clean Astronomical 12-House Ecliptic Compass Disk */}
+      {/* Whisper-clean Astronomical Ecliptic Reference Rings (eliminating rainbow laser web clutter) */}
       {showOrbitGuides && (
         <group name="ecliptic-compass-disk">
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.65, 0]}>
-            <ringGeometry args={[24.0, 24.16, 96]} />
+            <ringGeometry args={[26.0, 26.12, 96]} />
             <meshBasicMaterial
               color="#D4B876"
               transparent
-              opacity={0.14}
+              opacity={0.10}
               side={THREE.DoubleSide}
               blending={THREE.AdditiveBlending}
               depthWrite={false}
             />
           </mesh>
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.65, 0]}>
-            <ringGeometry args={[48.0, 48.14, 128]} />
+            <ringGeometry args={[56.0, 56.10, 128]} />
             <meshBasicMaterial
-              color="#A8C2E0"
+              color="#B8C8DC"
               transparent
-              opacity={0.09}
+              opacity={0.07}
               side={THREE.DoubleSide}
               blending={THREE.AdditiveBlending}
               depthWrite={false}
@@ -329,18 +305,9 @@ export function ConvergenceNexus() {
           </mesh>
           <lineSegments geometry={compassGeometries.spokeGeo}>
             <lineBasicMaterial
-              vertexColors
+              color="#C8B68A"
               transparent
-              opacity={0.18}
-              blending={THREE.AdditiveBlending}
-              depthWrite={false}
-            />
-          </lineSegments>
-          <lineSegments geometry={compassGeometries.triGeo}>
-            <lineBasicMaterial
-              vertexColors
-              transparent
-              opacity={0.12}
+              opacity={0.07}
               blending={THREE.AdditiveBlending}
               depthWrite={false}
             />

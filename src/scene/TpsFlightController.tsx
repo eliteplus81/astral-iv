@@ -1,162 +1,806 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { ZODIAC_SIGNS } from '../framework/zodiac';
 import { flightRigState } from '../avatar/EtherealAvatar';
+import type { AvatarEmoteId } from '../avatar/humanKinematics';
 import { useUniverseStore } from '../store/useUniverseStore';
+import { clearTouchFlightInput, touchFlightInput } from './flightInput';
+import { PLANETARY_REALMS, samplePlanetTerrainHeight } from './planetary/planetaryTerrain';
 
 const _forward = new THREE.Vector3();
 const _right = new THREE.Vector3();
 const _up = new THREE.Vector3(0, 1, 0);
+const _moveDir = new THREE.Vector3();
 const _desiredCam = new THREE.Vector3();
 const _lookAtPt = new THREE.Vector3();
 const _planetPos = new THREE.Vector3();
 const _destPos = new THREE.Vector3();
+const _travelPos = new THREE.Vector3();
+
+function wrapAngle(a: number): number {
+  let r = a;
+  while (r > Math.PI) r -= Math.PI * 2;
+  while (r < -Math.PI) r += Math.PI * 2;
+  return r;
+}
 
 function computeSunlitVantage(planetIndex: number, outDest: THREE.Vector3, outPlanet: THREE.Vector3) {
   const s = ZODIAC_SIGNS[planetIndex];
   outPlanet.set(...s.position);
   const radOut = outPlanet.clone().setY(0).normalize();
   const tang = new THREE.Vector3(-radOut.z, 0, radOut.x);
-  // 72° NASA sunlit-gibbous flyby vantage: rich sunlit geology + crisp ring shadow
+  // 72° sunlit-gibbous flyby vantage: rich sunlit geology + crisp ring shadow
   const vDir = radOut.multiplyScalar(-0.28).addScaledVector(tang, 0.96).normalize();
-  const standOff = s.visual.radius * 3.15 + 8.0;
-  outDest.copy(outPlanet).addScaledVector(vDir, standOff).add(new THREE.Vector3(0, 2.2, 0));
+  const standOff = s.visual.radius * 3.1 + 7.5;
+  outDest.copy(outPlanet).addScaledVector(vDir, standOff).add(new THREE.Vector3(0, 1.8, 0));
+}
+
+const EMOTE_HOTKEYS: Record<string, AvatarEmoteId> = {
+  Digit1: 'wave',
+  Digit2: 'wonder',
+  Digit3: 'meditate',
+  Digit4: 'soar',
+  Digit5: 'inspect',
+};
+
+function jumpFromSurface(signIndex: number) {
+  if (!flightRigState.grounded) return;
+  const gravity = PLANETARY_REALMS[signIndex].gravityG;
+  flightRigState.velocity.y = 7.4 + (1 - gravity) * 2.4;
+  flightRigState.grounded = false;
 }
 
 /**
- * Pure Author-Directed Cinematic Traveler Director (Zero Manual Flight Simulator Controls)
- * - Automatically glides your 3D Celestial Traveler between your 4 worlds across Chapters 1 -> 2 -> 3
- * - Snaps cleanly onto a scenic approach curve when entering Chapter 1 so arrival glide feels instant and magical
- * - Holds a calm weightless breathing hover facing each sunlit world once arrived
+ * Full 6-DOF Space Flight, Planetary Surface Locomotion & 360° Interactive Orbit Controller
+ * - Guided chapter travel with optional manual flight
+ * - Free 360° pointer drag orbit + scroll zoom + Portrait/Chase/Cinematic camera presets (inspect avatar face & expressions!)
+ * - Automatic atmospheric planetary entry when flying into any of the 12 consensus planets (or pressing E)
+ * - Grounded bipedal walk/run/jump + seamless takeoff into 3D aerial flight inside every planet
  */
 export function TpsFlightController() {
-  const { camera } = useThree();
+  const { camera, gl } = useThree();
+
+  const keysRef = useRef<Set<string>>(new Set());
+  const dragRef = useRef({ active: false, lastX: 0, lastY: 0, userDragged: false });
   const prevCameraModeRef = useRef<string>('');
-  const prevDestIndexRef = useRef<number>(-1);
+  const previousDestination = useRef<ReturnType<typeof useUniverseStore.getState>['autopilotDestination']>(null);
+  const prevRealmKeyRef = useRef<string>('space');
+  const prevPresetRef = useRef<string>('chase');
+  const prevEmoteRef = useRef<AvatarEmoteId>('none');
+  const prevBarrelNonceRef = useRef<number>(0);
+  const lastSpaceTapRef = useRef<number>(0);
+  const entryCooldownRef = useRef<number>(0);
   const previousReducedMotion = useRef(false);
+  const guidedApproach = useRef(false);
+  const orbitTravel = useRef({ start: new THREE.Vector3(), control: new THREE.Vector3(), elapsed: 0, duration: 1 });
+  const cameraMotion = useRef(0);
+  const cameraFocus = useRef(new THREE.Vector3());
 
   const cameraMode = useUniverseStore((s) => s.cameraMode);
+  const activeRealm = useUniverseStore((s) => s.activeRealm);
   const autopilotDestination = useUniverseStore((s) => s.autopilotDestination);
   const journeyStationIndex = useUniverseStore((s) => s.journeyStationIndex);
   const reducedMotion = useUniverseStore((s) => s.reducedMotion);
+  const cameraPreset = useUniverseStore((s) => s.cameraPreset);
+  const activeEmote = useUniverseStore((s) => s.activeEmote);
+  const barrelRollNonce = useUniverseStore((s) => s.barrelRollNonce);
+  const planetFlightMode = useUniverseStore((s) => s.planetFlightMode);
+  const manualFlight = useUniverseStore((s) => s.manualFlight);
+  const controlsPaused = useUniverseStore(
+    (s) => s.arrivalOpen || s.compareOpen || s.atlasOpen || Boolean(s.realmTransition),
+  );
   const clearAutopilot = useUniverseStore((s) => s.clearAutopilot);
 
+  // Sync keyboard, pointer-drag 360° orbit, and scroll zoom
+  useEffect(() => {
+    const dom = gl.domElement;
+
+    const isTextInputFocused = () => {
+      const el = document.activeElement;
+      return el !== null && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT');
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isTextInputFocused()) return;
+      const st = useUniverseStore.getState();
+      if (st.arrivalOpen || st.compareOpen || st.atlasOpen || st.atelierOpen || st.realmTransition) return;
+      if (document.querySelector('dialog[open]')) return;
+      if (!st.manualFlight) return;
+
+      const code = e.code;
+      if (code === 'Space' && e.target instanceof HTMLElement && e.target.closest('button, a, [role="button"]')) {
+        return;
+      }
+      const inAvatarMode = st.cameraMode === 'flight' || st.activeRealm.kind === 'planet';
+
+      // Emote hotkeys 1-5
+      if (inAvatarMode && EMOTE_HOTKEYS[code]) {
+        st.setActiveEmote(EMOTE_HOTKEYS[code]);
+        return;
+      }
+
+      // Cycle camera angle (Chase -> Portrait -> Cinematic)
+      if (inAvatarMode && code === 'KeyV' && !e.repeat) {
+        const next =
+          st.cameraPreset === 'chase'
+            ? 'portrait'
+            : st.cameraPreset === 'portrait'
+              ? 'cinematic'
+              : 'chase';
+        st.setCameraPreset(next);
+        dragRef.current.userDragged = false;
+        return;
+      }
+
+      // Barrel roll flourish
+      if (inAvatarMode && code === 'KeyQ' && !e.repeat) {
+        st.triggerBarrelRoll();
+        return;
+      }
+
+      // Toggle walk / aerial flight inside a planet
+      if (st.activeRealm.kind === 'planet' && code === 'KeyF' && !e.repeat) {
+        st.setPlanetFlightMode(!st.planetFlightMode);
+        if (!st.planetFlightMode) {
+          flightRigState.velocity.y = Math.max(flightRigState.velocity.y, 7.5);
+          flightRigState.grounded = false;
+        }
+        return;
+      }
+
+      // Double-tap Space inside planet to take off into flight!
+      if (st.activeRealm.kind === 'planet' && code === 'Space' && !e.repeat) {
+        const now = performance.now();
+        if (!st.planetFlightMode && !flightRigState.grounded && now - lastSpaceTapRef.current < 380) {
+          st.setPlanetFlightMode(true);
+          flightRigState.velocity.y = 8.0;
+        } else if (!st.planetFlightMode) jumpFromSurface(st.activeRealm.signIndex);
+        lastSpaceTapRef.current = now;
+      }
+
+      // Enter nearby planet (in space) OR Exit to space (inside planet with R)
+      if (code === 'KeyE' && !e.repeat && st.cameraMode === 'flight') {
+        if (st.activeRealm.kind === 'space' && st.nearbyPlanetIndex !== null) {
+          st.enterPlanet(st.nearbyPlanetIndex);
+          return;
+        }
+      }
+      if (code === 'KeyR' && !e.repeat && st.activeRealm.kind === 'planet') {
+        st.exitPlanetToOrbit();
+        return;
+      }
+
+      keysRef.current.add(code);
+      if (
+        inAvatarMode &&
+        (code === 'Space' || code === 'ArrowUp' || code === 'ArrowDown' || code === 'ArrowLeft' || code === 'ArrowRight')
+      ) {
+        e.preventDefault();
+      }
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      keysRef.current.delete(e.code);
+    };
+
+    const onBlur = () => {
+      keysRef.current.clear();
+      dragRef.current.active = false;
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      const st = useUniverseStore.getState();
+      if (st.arrivalOpen || st.compareOpen || st.atlasOpen || st.realmTransition) return;
+      if (st.cameraMode !== 'flight' && st.cameraMode !== 'atelier' && st.activeRealm.kind !== 'planet') return;
+      if (e.button !== 0 && e.button !== 2) return;
+      dragRef.current.active = true;
+      dragRef.current.lastX = e.clientX;
+      dragRef.current.lastY = e.clientY;
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!dragRef.current.active) return;
+      const dx = e.clientX - dragRef.current.lastX;
+      const dy = e.clientY - dragRef.current.lastY;
+      dragRef.current.lastX = e.clientX;
+      dragRef.current.lastY = e.clientY;
+      if (Math.abs(dx) + Math.abs(dy) > 0.5) {
+        dragRef.current.userDragged = true;
+      }
+      flightRigState.camOrbitYaw = wrapAngle(flightRigState.camOrbitYaw - dx * 0.0065);
+      flightRigState.camOrbitPitch = THREE.MathUtils.clamp(
+        flightRigState.camOrbitPitch + dy * 0.0055,
+        -0.78,
+        1.08,
+      );
+    };
+
+    const onPointerUp = () => {
+      dragRef.current.active = false;
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      const st = useUniverseStore.getState();
+      if (st.arrivalOpen || st.compareOpen || st.atlasOpen || st.realmTransition) return;
+      if (st.cameraMode !== 'flight' && st.cameraMode !== 'atelier' && st.activeRealm.kind !== 'planet') return;
+      const minD = st.cameraMode === 'atelier' ? 1.8 : 2.1;
+      const maxD = st.cameraMode === 'atelier' ? 5.2 : 16.5;
+      flightRigState.camDistance = THREE.MathUtils.clamp(
+        flightRigState.camDistance + e.deltaY * 0.0045,
+        minD,
+        maxD,
+      );
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+    dom.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+    dom.addEventListener('wheel', onWheel, { passive: true });
+
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+      dom.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+      dom.removeEventListener('wheel', onWheel);
+    };
+  }, [gl]);
+
   useFrame((_, delta) => {
-    const enteredFlight = prevCameraModeRef.current !== 'flight' && cameraMode === 'flight';
-    prevCameraModeRef.current = cameraMode;
-    if (cameraMode !== 'flight') return;
-
+    if (controlsPaused) {
+      keysRef.current.clear();
+      dragRef.current.active = false;
+      clearTouchFlightInput();
+      return;
+    }
     const dt = Math.min(delta, 0.05);
-    const targetIdx =
-      autopilotDestination?.kind === 'planet' ? autopilotDestination.index : journeyStationIndex;
-    computeSunlitVantage(targetIdx, _destPos, _planetPos);
+    const inPlanet = activeRealm.kind === 'planet';
+    if (!manualFlight) {
+      keysRef.current.clear();
+      clearTouchFlightInput();
+    }
+    const active = cameraMode === 'flight' || cameraMode === 'atelier' || inPlanet;
+    const enteredFlight = prevCameraModeRef.current !== 'flight' &&
+      prevCameraModeRef.current !== 'atelier' && cameraMode === 'flight';
+    prevCameraModeRef.current = cameraMode;
 
-    const switchedTarget = enteredFlight || prevDestIndexRef.current !== targetIdx ||
-      previousReducedMotion.current !== reducedMotion;
-    previousReducedMotion.current = reducedMotion;
-    // On entering Chapter 1-3 or advancing to a new chapter's world, start Traveler ~12u back
-    // along the collinear sunlit-gibbous approach ray so the sunlit planet is hero-framed from Frame 1
-    if (switchedTarget) {
-      const vDir = _destPos.clone().sub(_planetPos).normalize();
-      flightRigState.position
-        .copy(_destPos)
-        .addScaledVector(vDir, 12)
-        .add(new THREE.Vector3(0, 1.2, 0));
-      const faceDir = _planetPos.clone().sub(flightRigState.position).normalize();
-      flightRigState.yaw = Math.atan2(-faceDir.x, -faceDir.z);
-      flightRigState.prevYaw = flightRigState.yaw;
-      flightRigState.pitch = Math.asin(THREE.MathUtils.clamp(faceDir.y, -0.65, 0.65));
-      const glideDir = _destPos.clone().sub(flightRigState.position).normalize();
-      flightRigState.velocity.copy(glideDir).multiplyScalar(14);
-      prevDestIndexRef.current = targetIdx;
-      if (reducedMotion) {
-        flightRigState.position.copy(_destPos);
+    if (!active) return;
+    if (!reducedMotion) cameraMotion.current += dt;
+
+    if (entryCooldownRef.current > 0) {
+      entryCooldownRef.current = Math.max(0, entryCooldownRef.current - dt);
+    }
+
+    // Sync active emote timer
+    if (activeEmote !== prevEmoteRef.current) {
+      prevEmoteRef.current = activeEmote;
+      flightRigState.emote = activeEmote;
+      flightRigState.emoteTime = 0;
+    } else if (flightRigState.emote !== 'none') {
+      flightRigState.emoteTime += dt;
+    }
+
+    // Trigger barrel roll animation
+    if (barrelRollNonce !== prevBarrelNonceRef.current) {
+      prevBarrelNonceRef.current = barrelRollNonce;
+      flightRigState.barrelRollVel = Math.PI * 3.4;
+    }
+    if (Math.abs(flightRigState.barrelRollVel) > 0.05 || Math.abs(flightRigState.barrelRoll) > 0.01) {
+      flightRigState.barrelRoll += flightRigState.barrelRollVel * dt;
+      flightRigState.barrelRollVel *= Math.exp(-dt * 2.8);
+      if (flightRigState.barrelRoll >= Math.PI * 2) {
+        flightRigState.barrelRoll = 0;
+        flightRigState.barrelRollVel = 0;
+      }
+    }
+
+    // Handle realm switch (entering or leaving a planet!)
+    const realmKey = inPlanet ? `planet:${activeRealm.signIndex}` : 'space';
+    const switchedRealm = realmKey !== prevRealmKeyRef.current;
+    prevRealmKeyRef.current = realmKey;
+
+    if (switchedRealm) {
+      dragRef.current.userDragged = false;
+      entryCooldownRef.current = 2.0;
+      if (inPlanet) {
+        const gY = samplePlanetTerrainHeight(activeRealm.signIndex, 0, 12);
+        flightRigState.position.set(0, gY + 1.02, 12);
         flightRigState.velocity.set(0, 0, 0);
+        flightRigState.yaw = 0; // Face toward central planetary landmark & horizon (-Z)
+        flightRigState.prevYaw = 0;
+        flightRigState.pitch = 0;
+        flightRigState.bankRoll = 0;
         flightRigState.glideBlend = 0;
-        if (autopilotDestination) clearAutopilot();
+        flightRigState.grounded = true;
+        flightRigState.camOrbitYaw = 0.16;
+        flightRigState.camOrbitPitch = -0.02;
+        flightRigState.camDistance = 4.6;
+        guidedApproach.current = !reducedMotion && !manualFlight;
+      } else {
+        guidedApproach.current = false;
+        // Exited back to space right outside that planet
+        const idx = journeyStationIndex;
+        computeSunlitVantage(idx, _destPos, _planetPos);
+        flightRigState.position.copy(_destPos);
+        const faceDir = _planetPos.clone().sub(flightRigState.position).normalize();
+        flightRigState.yaw = Math.atan2(-faceDir.x, -faceDir.z);
+        flightRigState.prevYaw = flightRigState.yaw;
+        flightRigState.pitch = Math.asin(THREE.MathUtils.clamp(faceDir.y, -0.65, 0.65));
+        flightRigState.velocity.set(0, 0, 0);
+        flightRigState.grounded = false;
+        flightRigState.camOrbitYaw = 0;
+        flightRigState.camOrbitPitch = 0.14;
+        flightRigState.camDistance = 5.0;
       }
     }
 
-    // Smooth collinear glide into sunlit orbit, always facing the hero planet
-    const toDest = _destPos.clone().sub(flightRigState.position);
-    const dist = toDest.length();
+    // Apply camera preset transitions smoothly unless user manually dragged
+    if (cameraPreset !== prevPresetRef.current) {
+      prevPresetRef.current = cameraPreset;
+      dragRef.current.userDragged = false;
+    }
 
-    const toBody = _planetPos.clone().sub(flightRigState.position).normalize();
-    const faceYaw = Math.atan2(-toBody.x, -toBody.z);
-    const facePitch = Math.asin(THREE.MathUtils.clamp(toBody.y, -0.7, 0.7)) - 0.03;
-    let dyaw = faceYaw - flightRigState.yaw;
-    while (dyaw > Math.PI) dyaw -= Math.PI * 2;
-    while (dyaw < -Math.PI) dyaw += Math.PI * 2;
-    flightRigState.yaw += dyaw * Math.min(1, dt * 6.0);
-    flightRigState.pitch += (facePitch - flightRigState.pitch) * Math.min(1, dt * 6.0);
+    if (!dragRef.current.userDragged) {
+      const targetYaw =
+        cameraMode === 'atelier' || cameraPreset === 'portrait'
+          ? Math.PI - 0.24
+          : cameraPreset === 'cinematic'
+            ? 1.12
+            : manualFlight || reducedMotion ? 0 : Math.sin(cameraMotion.current * 0.6) * 0.18;
+      const targetPitch =
+        cameraMode === 'atelier' || cameraPreset === 'portrait'
+          ? 0.08
+          : cameraPreset === 'cinematic'
+            ? 0.06
+            : inPlanet
+              ? -0.02
+              : 0.12;
+      const targetDist =
+        cameraMode === 'atelier'
+          ? 2.45
+          : cameraPreset === 'portrait'
+            ? 2.65
+            : cameraPreset === 'cinematic'
+              ? 4.4
+              : inPlanet
+                ? 4.5
+                : 5.0;
+      const k = 1 - Math.exp(-dt * 7.0);
+      flightRigState.camOrbitYaw = wrapAngle(
+        flightRigState.camOrbitYaw + wrapAngle(targetYaw - flightRigState.camOrbitYaw) * k,
+      );
+      flightRigState.camOrbitPitch = THREE.MathUtils.lerp(flightRigState.camOrbitPitch, targetPitch, k);
+      flightRigState.camDistance = THREE.MathUtils.lerp(flightRigState.camDistance, targetDist, k);
+    }
 
-    if (!reducedMotion && autopilotDestination && dist > 1.2) {
-      const dir = toDest.normalize();
-      const autoSpeed = THREE.MathUtils.clamp(dist * 1.55, 4.5, 22);
-      flightRigState.velocity.lerp(dir.multiplyScalar(autoSpeed), 1 - Math.exp(-dt * 5.2));
+    // Read directional inputs from the optional keyboard and touch controls.
+    const keys = keysRef.current;
+    const touch = touchFlightInput.held;
+    let inFwd = Number(touch.has('forward')) - Number(touch.has('back'));
+    let inStrafe = Number(touch.has('right')) - Number(touch.has('left'));
+    let inVert = Number(touch.has('up')) - Number(touch.has('down'));
+    if (keys.has('KeyW') || keys.has('ArrowUp')) inFwd += 1;
+    if (keys.has('KeyS') || keys.has('ArrowDown')) inFwd -= 1;
+    if (keys.has('KeyD') || keys.has('ArrowRight')) inStrafe += 1;
+    if (keys.has('KeyA') || keys.has('ArrowLeft')) inStrafe -= 1;
+    if (keys.has('Space')) inVert += 1;
+    if (keys.has('KeyC') || keys.has('ControlLeft') || keys.has('ControlRight')) inVert -= 1;
+    const isBoost = keys.has('ShiftLeft') || keys.has('ShiftRight') || touch.has('boost');
+    if (touchFlightInput.jumpRequested) {
+      if (activeRealm.kind === 'planet' && !planetFlightMode) jumpFromSurface(activeRealm.signIndex);
+      touchFlightInput.jumpRequested = false;
+    }
+    const hasManualInput = Math.abs(inFwd) > 0.02 || Math.abs(inStrafe) > 0.02 || Math.abs(inVert) > 0.02;
+
+    if (manualFlight || reducedMotion) guidedApproach.current = false;
+    if (hasManualInput && cameraMode === 'flight') {
+      // Gently release sitting/standing emotes when actively flying/walking (keep wave & soar!)
+      if (flightRigState.emote === 'meditate' || flightRigState.emote === 'inspect' || flightRigState.emote === 'wonder') {
+        useUniverseStore.getState().setActiveEmote('none');
+      }
+    }
+
+    // =========================================================================
+    // MODE A: AVATAR STUDIO (ATELIER) — Crisp Front-3/4 Studio Portrait
+    // =========================================================================
+    if (cameraMode === 'atelier') {
+      flightRigState.velocity.set(0, 0, 0);
+      flightRigState.speed = 0;
+      flightRigState.glideBlend = 0;
+      flightRigState.boostAmount = 0;
+      flightRigState.yawVel = 0;
+      flightRigState.vertVel = 0;
+      flightRigState.gazeYaw = 0;
+      flightRigState.gazePitch = 0;
+      const orbitWorldYaw = flightRigState.yaw + flightRigState.camOrbitYaw;
+      const dist = flightRigState.camDistance;
+      const cp = Math.cos(flightRigState.camOrbitPitch);
+      const sp = Math.sin(flightRigState.camOrbitPitch);
+      const isDesktop = window.innerWidth >= 860;
+      _desiredCam.set(
+        flightRigState.position.x + Math.sin(orbitWorldYaw) * cp * dist,
+        flightRigState.position.y + 0.35 + sp * dist,
+        flightRigState.position.z + Math.cos(orbitWorldYaw) * cp * dist,
+      );
+      _right.set(Math.cos(orbitWorldYaw), 0, -Math.sin(orbitWorldYaw));
+      // Offset camera to camera-right (+_right) so avatar frames cleanly in the open LEFT half beside the right-hand Studio drawer!
+      if (isDesktop) {
+        _desiredCam.addScaledVector(_right, 0.66);
+      }
+      camera.position.lerp(_desiredCam, 1 - Math.exp(-dt * 9.0));
+      _lookAtPt.copy(flightRigState.position).add(new THREE.Vector3(0, isDesktop ? 0.22 : -0.55, 0));
+      if (isDesktop) _lookAtPt.addScaledVector(_right, 0.66);
+      camera.lookAt(_lookAtPt);
+      return;
+    }
+
+    // =========================================================================
+    // MODE B: INSIDE ANY OF THE 12 CONSENSUS PLANETS (WALK + RUN + JUMP + FLY!)
+    // =========================================================================
+    if (inPlanet) {
+      const signIndex = activeRealm.signIndex;
+      const realm = PLANETARY_REALMS[signIndex];
+      const camYaw = flightRigState.yaw + flightRigState.camOrbitYaw;
+      const camFwdX = -Math.sin(camYaw);
+      const camFwdZ = -Math.cos(camYaw);
+      const camRightX = Math.cos(camYaw);
+      const camRightZ = -Math.sin(camYaw);
+
+      const groundY = samplePlanetTerrainHeight(signIndex, flightRigState.position.x, flightRigState.position.z);
+      const footOffset = 0.92; // MakeHuman body bbox min Y = -0.90
+
+      // If walking off the edge of a floating cloud/solar sanctuary platform, launch effortlessly into flight!
+      if (realm.isFloatingDeck && !planetFlightMode && groundY < -5) {
+        useUniverseStore.getState().setPlanetFlightMode(true);
+      }
+
+      if (planetFlightMode) {
+        // Full 3D atmospheric flight inside the planet!
+        flightRigState.grounded = false;
+        const maxSpeed = isBoost ? 28 : 15;
+        const moveX = camFwdX * inFwd + camRightX * inStrafe;
+        const moveZ = camFwdZ * inFwd + camRightZ * inStrafe;
+        const horizLen = Math.hypot(moveX, moveZ);
+        const targetVx = horizLen > 0.01 ? (moveX / Math.max(1, horizLen)) * maxSpeed : 0;
+        const targetVz = horizLen > 0.01 ? (moveZ / Math.max(1, horizLen)) * maxSpeed : 0;
+        const targetVy = inVert * (isBoost ? 16 : 10.5);
+
+        const accel = hasManualInput ? 6.0 : 4.2;
+        flightRigState.velocity.x = THREE.MathUtils.lerp(flightRigState.velocity.x, targetVx, 1 - Math.exp(-dt * accel));
+        flightRigState.velocity.y = THREE.MathUtils.lerp(flightRigState.velocity.y, targetVy, 1 - Math.exp(-dt * accel));
+        flightRigState.velocity.z = THREE.MathUtils.lerp(flightRigState.velocity.z, targetVz, 1 - Math.exp(-dt * accel));
+
+        flightRigState.position.addScaledVector(flightRigState.velocity, dt);
+
+        // Turn avatar smoothly toward horizontal flight vector
+        if (horizLen > 0.05) {
+          const desiredYaw = Math.atan2(-moveX, -moveZ);
+          const dy = wrapAngle(desiredYaw - flightRigState.yaw);
+          flightRigState.yaw = wrapAngle(flightRigState.yaw + dy * (1 - Math.exp(-dt * 7.5)));
+          // Keep camera smoothly aligned behind flight if user wasn't orbiting to portrait
+          if (!dragRef.current.userDragged && cameraPreset === 'chase') {
+            flightRigState.camOrbitYaw = wrapAngle(flightRigState.camOrbitYaw - dy * (1 - Math.exp(-dt * 5.0)));
+          }
+        }
+
+        // Soft touchdown onto planetary surface/deck when descending near ground
+        const newGroundY = samplePlanetTerrainHeight(signIndex, flightRigState.position.x, flightRigState.position.z);
+        if (flightRigState.position.y <= newGroundY + footOffset + 0.08 && flightRigState.velocity.y <= 0.2) {
+          flightRigState.position.y = newGroundY + footOffset;
+          flightRigState.velocity.y = 0;
+          flightRigState.grounded = true;
+          useUniverseStore.getState().setPlanetFlightMode(false);
+        }
+
+        // Soar high past atmospheric ceiling -> automatically return to space orbit!
+        if (flightRigState.position.y > 84 && entryCooldownRef.current <= 0) {
+          useUniverseStore.getState().exitPlanetToOrbit();
+        }
+      } else {
+        // Grounded bipedal walking / sprinting / jumping on planetary terrain!
+        const walkMax = isBoost ? 11.8 : 6.4;
+        const moveX = camFwdX * inFwd + camRightX * inStrafe;
+        const moveZ = camFwdZ * inFwd + camRightZ * inStrafe;
+        const horizLen = Math.hypot(moveX, moveZ);
+        const targetVx = horizLen > 0.01 ? (moveX / Math.max(1, horizLen)) * walkMax : 0;
+        if (guidedApproach.current && flightRigState.position.z <= 4.3) guidedApproach.current = false;
+        const targetVz = guidedApproach.current
+          ? -Math.min(2.6, Math.max(0.6, flightRigState.position.z - 4))
+          : horizLen > 0.01 ? (moveZ / Math.max(1, horizLen)) * walkMax : 0;
+
+        const accel = horizLen > 0.01 ? 10.0 : 9.5;
+        flightRigState.velocity.x = THREE.MathUtils.lerp(flightRigState.velocity.x, targetVx, 1 - Math.exp(-dt * accel));
+        flightRigState.velocity.z = THREE.MathUtils.lerp(flightRigState.velocity.z, targetVz, 1 - Math.exp(-dt * accel));
+
+        // Planet-authentic gravity (low floaty leaps on Moon & Pluto!)
+        const grav = 14.5 * Math.max(0.28, realm.gravityG);
+        if (!flightRigState.grounded) {
+          flightRigState.velocity.y -= grav * dt;
+        }
+
+        flightRigState.position.addScaledVector(flightRigState.velocity, dt);
+        const newGroundY = samplePlanetTerrainHeight(signIndex, flightRigState.position.x, flightRigState.position.z);
+        if (flightRigState.position.y <= newGroundY + footOffset) {
+          flightRigState.position.y = newGroundY + footOffset;
+          flightRigState.velocity.y = 0;
+          flightRigState.grounded = true;
+        } else if (flightRigState.position.y > newGroundY + footOffset + 0.35) {
+          flightRigState.grounded = false;
+        }
+
+        if (horizLen > 0.05) {
+          const desiredYaw = Math.atan2(-moveX, -moveZ);
+          const dy = wrapAngle(desiredYaw - flightRigState.yaw);
+          flightRigState.yaw = wrapAngle(flightRigState.yaw + dy * (1 - Math.exp(-dt * 11.0)));
+        }
+
+        const horizSpd = Math.hypot(flightRigState.velocity.x, flightRigState.velocity.z);
+        if (flightRigState.grounded && horizSpd > 0.15) {
+          flightRigState.walkPhase += dt * horizSpd * 1.45;
+        }
+      }
+
+      // Soft horizontal exploration boundary inside planet
+      const radFromCenter = Math.hypot(flightRigState.position.x, flightRigState.position.z);
+      if (radFromCenter > 118) {
+        const inv = 118 / radFromCenter;
+        flightRigState.position.x *= inv;
+        flightRigState.position.z *= inv;
+      }
     } else {
-      flightRigState.velocity.multiplyScalar(Math.exp(-dt * 5.2));
-      if (autopilotDestination && dist <= 1.5) {
-        clearAutopilot();
+      // =========================================================================
+      // MODE C: DEEP SPACE 6-DOF FLIGHT + CHAPTER AUTOPILOT HANDOFF
+      // =========================================================================
+      const targetIdx =
+        autopilotDestination?.kind === 'planet' ? autopilotDestination.index : journeyStationIndex;
+      computeSunlitVantage(targetIdx, _destPos, _planetPos);
+
+      const switchedTarget =
+        (enteredFlight || previousDestination.current !== autopilotDestination || previousReducedMotion.current !== reducedMotion) &&
+        autopilotDestination !== null;
+      previousDestination.current = autopilotDestination;
+      previousReducedMotion.current = reducedMotion;
+
+      if (switchedTarget) {
+        dragRef.current.userDragged = false;
+        if (enteredFlight && !switchedRealm && !reducedMotion) {
+          _travelPos.copy(_destPos).sub(_planetPos).normalize();
+          flightRigState.position.copy(_destPos).addScaledVector(_travelPos, 24);
+        }
+        const travel = orbitTravel.current;
+        travel.start.copy(flightRigState.position);
+        const distance = travel.start.distanceTo(_destPos);
+        travel.control.copy(travel.start).lerp(_destPos, 0.5);
+        travel.control.y += Math.min(28, distance * 0.22);
+        travel.elapsed = 0;
+        travel.duration = THREE.MathUtils.clamp(distance / 45, 1.05, 3.2);
+        flightRigState.velocity.set(0, 0, 0);
+        if (reducedMotion) {
+          flightRigState.position.copy(_destPos);
+          flightRigState.glideBlend = 0;
+        }
+      }
+
+      flightRigState.grounded = false;
+
+      if (autopilotDestination) {
+        const travel = orbitTravel.current;
+        travel.elapsed = Math.min(travel.duration, travel.elapsed + Math.min(delta, 0.12));
+        const progress = reducedMotion ? 1 : travel.elapsed / travel.duration;
+        const t = progress * progress * (3 - 2 * progress);
+        _travelPos.copy(travel.start).multiplyScalar((1 - t) ** 2)
+          .addScaledVector(travel.control, 2 * t * (1 - t))
+          .addScaledVector(_destPos, t * t);
+        if (dt > 0) {
+          flightRigState.velocity.copy(_travelPos).sub(flightRigState.position).multiplyScalar(1 / dt);
+        }
+        const toBody = _planetPos.clone().sub(flightRigState.position).normalize();
+        const faceYaw = Math.atan2(-toBody.x, -toBody.z);
+        const facePitch = Math.asin(THREE.MathUtils.clamp(toBody.y, -0.7, 0.7)) - 0.02;
+        const facingBlend = reducedMotion ? 1 : Math.min(1, dt * 6);
+        flightRigState.yaw = wrapAngle(flightRigState.yaw + wrapAngle(faceYaw - flightRigState.yaw) * facingBlend);
+        flightRigState.pitch += (facePitch - flightRigState.pitch) * facingBlend;
+        if (progress === 1) clearAutopilot();
+      } else {
+        // FULL MANUAL 6-DOF FREE SPACE FLIGHT!
+        const camYaw = flightRigState.yaw + flightRigState.camOrbitYaw;
+        const cp = Math.cos(flightRigState.camOrbitPitch);
+        const sp = Math.sin(flightRigState.camOrbitPitch);
+        _forward.set(-Math.sin(camYaw) * cp, -sp * 0.65, -Math.cos(camYaw) * cp).normalize();
+        _right.set(Math.cos(camYaw), 0, -Math.sin(camYaw)).normalize();
+
+        _moveDir.set(0, 0, 0);
+        _moveDir.addScaledVector(_forward, inFwd);
+        _moveDir.addScaledVector(_right, inStrafe);
+        _moveDir.y += inVert * 0.85;
+
+        const maxSpd = isBoost ? 38 : 19;
+        if (_moveDir.lengthSq() > 0.001) {
+          _moveDir.normalize();
+          flightRigState.velocity.lerp(_moveDir.clone().multiplyScalar(maxSpd), 1 - Math.exp(-dt * 4.8));
+          // Turn avatar smoothly toward active flight direction
+          const horizSpd = Math.hypot(_moveDir.x, _moveDir.z);
+          if (horizSpd > 0.08 && inFwd >= -0.1) {
+            const desiredYaw = Math.atan2(-_moveDir.x, -_moveDir.z);
+            const dy = wrapAngle(desiredYaw - flightRigState.yaw);
+            flightRigState.yaw = wrapAngle(flightRigState.yaw + dy * (1 - Math.exp(-dt * 7.2)));
+            if (!dragRef.current.userDragged && cameraPreset === 'chase') {
+              flightRigState.camOrbitYaw = wrapAngle(flightRigState.camOrbitYaw - dy * (1 - Math.exp(-dt * 5.0)));
+            }
+          }
+          const targetPitch = Math.asin(THREE.MathUtils.clamp(_moveDir.y, -0.75, 0.75));
+          flightRigState.pitch = THREE.MathUtils.lerp(flightRigState.pitch, targetPitch, 1 - Math.exp(-dt * 5.0));
+        } else {
+          // Graceful weightless deceleration into calm hover
+          flightRigState.velocity.multiplyScalar(Math.exp(-dt * 3.8));
+          flightRigState.pitch = THREE.MathUtils.lerp(flightRigState.pitch, 0, 1 - Math.exp(-dt * 3.5));
+        }
+      }
+
+      flightRigState.position.addScaledVector(flightRigState.velocity, dt);
+
+      // Keep traveler inside the solar system bounds (r <= 240)
+      if (flightRigState.position.length() > 240) {
+        flightRigState.position.setLength(240);
+      }
+
+      // Continuous Proximity Detection for ALL 12 Consensus Planets + Automatic Atmospheric Entry!
+      let closestIdx: number | null = null;
+      let closestSurfDist = Infinity;
+      let autoEnterIdx: number | null = null;
+      for (let i = 0; i < ZODIAC_SIGNS.length; i++) {
+        const s = ZODIAC_SIGNS[i];
+        const dx = flightRigState.position.x - s.position[0];
+        const dy = flightRigState.position.y - s.position[1];
+        const dz = flightRigState.position.z - s.position[2];
+        const d = Math.hypot(dx, dy, dz);
+        const surfDist = d - s.visual.radius;
+        const promptSurfRadius = s.visual.radius * 3.4 + 14;
+        const entryRadius = s.visual.radius * 1.48;
+        if (surfDist < promptSurfRadius && surfDist < closestSurfDist) {
+          closestSurfDist = surfDist;
+          closestIdx = i;
+        }
+        if (d < entryRadius && manualFlight && entryCooldownRef.current <= 0) {
+          autoEnterIdx = i;
+        }
+      }
+
+      if (!manualFlight) {
+        closestIdx = targetIdx;
+      }
+
+      const stNow = useUniverseStore.getState();
+      if (stNow.nearbyPlanetIndex !== closestIdx) {
+        stNow.setNearbyPlanet(closestIdx);
+      }
+      if (autoEnterIdx !== null && !stNow.realmTransition) {
+        stNow.enterPlanet(autoEnterIdx);
+        return;
       }
     }
 
-    flightRigState.position.addScaledVector(flightRigState.velocity, dt);
+    // =========================================================================
+    // SHARED KINEMATICS SIGNALS (Velocity, Banking, Strafe, Swim Phase & Gaze)
+    // =========================================================================
     flightRigState.speed = flightRigState.velocity.length();
+    const fwdX = -Math.sin(flightRigState.yaw);
+    const fwdZ = -Math.cos(flightRigState.yaw);
+    const rgtX = Math.cos(flightRigState.yaw);
+    const rgtZ = -Math.sin(flightRigState.yaw);
+    flightRigState.forwardSpeed = flightRigState.velocity.x * fwdX + flightRigState.velocity.z * fwdZ;
+    flightRigState.strafeSpeed = flightRigState.velocity.x * rgtX + flightRigState.velocity.z * rgtZ;
 
-    // Fluid kinematics for celestial silk & gentle breathing
-    let dYaw = flightRigState.yaw - flightRigState.prevYaw;
-    while (dYaw > Math.PI) dYaw -= Math.PI * 2;
-    while (dYaw < -Math.PI) dYaw += Math.PI * 2;
+    const dYaw = wrapAngle(flightRigState.yaw - flightRigState.prevYaw);
     flightRigState.prevYaw = flightRigState.yaw;
-    const instYawVel = dt > 1e-4 ? THREE.MathUtils.clamp(dYaw / dt, -3.5, 3.5) : 0;
-    flightRigState.yawVel = THREE.MathUtils.lerp(flightRigState.yawVel, instYawVel, 1 - Math.exp(-dt * 7.5));
-    flightRigState.vertVel = THREE.MathUtils.lerp(flightRigState.vertVel, flightRigState.velocity.y, 1 - Math.exp(-dt * 6.0));
-    const tgtGlide = Math.min(1, Math.pow(Math.min(1, flightRigState.speed / 16), 0.8));
-    flightRigState.glideBlend = THREE.MathUtils.lerp(flightRigState.glideBlend, tgtGlide, 1 - Math.exp(-dt * 5.0));
-    if (!reducedMotion) flightRigState.swimPhase += dt * (1.35 + flightRigState.glideBlend * 1.75);
+    const instYawVel = dt > 1e-4 ? THREE.MathUtils.clamp(dYaw / dt, -4.0, 4.0) : 0;
+    flightRigState.yawVel = THREE.MathUtils.lerp(flightRigState.yawVel, instYawVel, 1 - Math.exp(-dt * 8.0));
+    flightRigState.vertVel = THREE.MathUtils.lerp(flightRigState.vertVel, flightRigState.velocity.y, 1 - Math.exp(-dt * 6.5));
+
+    const tgtGlide = flightRigState.grounded
+      ? 0
+      : Math.min(1, Math.pow(Math.min(1, flightRigState.speed / 15), 0.78));
+    flightRigState.glideBlend = THREE.MathUtils.lerp(flightRigState.glideBlend, tgtGlide, 1 - Math.exp(-dt * 5.2));
+    if (!reducedMotion) {
+      flightRigState.swimPhase += dt * (1.35 + flightRigState.glideBlend * 2.1);
+    }
     flightRigState.bankRoll = THREE.MathUtils.lerp(
       flightRigState.bankRoll,
-      THREE.MathUtils.clamp(flightRigState.yawVel * 0.18, -0.32, 0.32),
+      THREE.MathUtils.clamp(flightRigState.yawVel * 0.20, -0.45, 0.45),
+      1 - Math.exp(-dt * 6.5),
+    );
+    flightRigState.boostAmount = THREE.MathUtils.lerp(
+      flightRigState.boostAmount,
+      isBoost && flightRigState.speed > 10 && !flightRigState.grounded ? 1 : 0,
       1 - Math.exp(-dt * 6.0),
     );
-    flightRigState.boostAmount = 0;
-    flightRigState.focusZoom = 0;
 
-    // Cinematic over-the-shoulder framing keeping Traveler & sunlit planet 100% clear of Chapter Card:
-    // Desktop: card on left -> Traveler at ~56% X, Planet at ~68% X
-    // Mobile portrait: card on bottom -> Traveler & Planet elevated in upper 50% of screen
-    const cp = Math.cos(flightRigState.pitch);
-    _forward
-      .set(-Math.sin(flightRigState.yaw) * cp, Math.sin(flightRigState.pitch), -Math.cos(flightRigState.yaw) * cp)
-      .normalize();
-    _right.crossVectors(_forward, _up).normalize();
+    // Natural Human Gaze Tracking: make subtle eye contact when user orbits camera in front of avatar!
+    const absOrbit = Math.abs(wrapAngle(flightRigState.camOrbitYaw));
+    if (absOrbit > 1.75) {
+      const lookBackYaw = wrapAngle(Math.PI - flightRigState.camOrbitYaw);
+      flightRigState.gazeYaw = THREE.MathUtils.lerp(
+        flightRigState.gazeYaw,
+        THREE.MathUtils.clamp(lookBackYaw * 0.55, -0.48, 0.48),
+        1 - Math.exp(-dt * 5.0),
+      );
+      flightRigState.gazePitch = THREE.MathUtils.lerp(
+        flightRigState.gazePitch,
+        THREE.MathUtils.clamp(flightRigState.camOrbitPitch * 0.45, -0.25, 0.25),
+        1 - Math.exp(-dt * 5.0),
+      );
+    } else {
+      flightRigState.gazeYaw = THREE.MathUtils.lerp(flightRigState.gazeYaw, 0, 1 - Math.exp(-dt * 4.0));
+      flightRigState.gazePitch = THREE.MathUtils.lerp(flightRigState.gazePitch, 0, 1 - Math.exp(-dt * 4.0));
+    }
 
+    // =========================================================================
+    // CINEMATIC 360° ORBIT / CHASE / PORTRAIT CAMERA FRAMING
+    // =========================================================================
     const aspect = window.innerWidth / Math.max(1, window.innerHeight);
-    const isPortrait = aspect < 0.8;
-    const backDist = isPortrait ? 6.2 : 5.2;
-    const camRight = isPortrait ? 0.32 : 1.05;
-    const camUp = isPortrait ? 1.0 : 0.82;
+    const isPortraitScreen = aspect < 0.8;
+    const isFrontPortrait = absOrbit > 1.75 || cameraPreset === 'portrait';
+    const orbitWorldYaw = flightRigState.yaw + flightRigState.camOrbitYaw;
+    const dist = flightRigState.camDistance + flightRigState.boostAmount * 0.85;
+    const cp = Math.cos(flightRigState.camOrbitPitch);
+    const sp = Math.sin(flightRigState.camOrbitPitch);
 
-    _desiredCam
-      .copy(flightRigState.position)
-      .addScaledVector(_forward, -backDist)
-      .addScaledVector(_right, camRight)
-      .addScaledVector(_up, camUp);
+    // Orbit around avatar's upper torso/head height
+    const focusY = isFrontPortrait ? 0.34 : 0.42;
+    _desiredCam.set(
+      flightRigState.position.x + Math.sin(orbitWorldYaw) * cp * dist,
+      flightRigState.position.y + focusY + sp * dist,
+      flightRigState.position.z + Math.cos(orbitWorldYaw) * cp * dist,
+    );
 
-    if (reducedMotion || switchedTarget || camera.position.distanceTo(_desiredCam) > 22) {
+    // Prevent camera from clipping below terrain inside a planet
+    if (inPlanet) {
+      const camGround = samplePlanetTerrainHeight(activeRealm.signIndex, _desiredCam.x, _desiredCam.z);
+      if (_desiredCam.y < camGround + 0.85) {
+        _desiredCam.y = camGround + 0.85;
+      }
+    }
+
+    // Subtle right framing shift in Space Chapter view so left narrative card stays clear of hero planet
+    _right.set(Math.cos(orbitWorldYaw), 0, -Math.sin(orbitWorldYaw));
+    const showChapterShift = !inPlanet && !manualFlight && !isFrontPortrait && !isPortraitScreen;
+    if (showChapterShift) {
+      _desiredCam.addScaledVector(_right, 0.95);
+    }
+
+    if (reducedMotion || switchedRealm || camera.position.distanceTo(_desiredCam) > 28) {
       camera.position.copy(_desiredCam);
     } else {
       camera.position.lerp(_desiredCam, 1 - Math.exp(-dt * 9.5));
     }
 
-    if (isPortrait) {
-      _lookAtPt.copy(_planetPos).addScaledVector(_right, -0.4).addScaledVector(_up, -6.5);
+    if (showChapterShift && !dragRef.current.userDragged) {
+      // Hero framing during scripted chapters: show avatar + sunlit planet clearly
+      const targetIdx =
+        autopilotDestination?.kind === 'planet' ? autopilotDestination.index : journeyStationIndex;
+      _planetPos.set(...ZODIAC_SIGNS[targetIdx].position);
+      _lookAtPt.copy(_planetPos).addScaledVector(_right, -7.5).addScaledVector(_up, 0.35);
+      _lookAtPt.lerp(flightRigState.position.clone().add(new THREE.Vector3(0, 0.35, 0)), 0.35);
     } else {
-      _lookAtPt.copy(_planetPos).addScaledVector(_right, -9.0).addScaledVector(_up, 0.25);
+      _lookAtPt.copy(flightRigState.position).add(new THREE.Vector3(0, focusY, 0));
+      if (!isPortraitScreen && !isFrontPortrait && !inPlanet) {
+        _lookAtPt.addScaledVector(_right, 0.35);
+      }
     }
-    camera.lookAt(_lookAtPt);
+    if (reducedMotion || enteredFlight || switchedRealm || dragRef.current.userDragged) {
+      cameraFocus.current.copy(_lookAtPt);
+    } else {
+      cameraFocus.current.lerp(_lookAtPt, 1 - Math.exp(-dt * 8));
+    }
+    camera.lookAt(cameraFocus.current);
   });
 
   return null;

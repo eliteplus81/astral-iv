@@ -16,6 +16,7 @@ export function useModalFocus<T extends HTMLElement>(
     panel.focus({ preventScroll: true });
 
     function handleKey(event: KeyboardEvent) {
+      if (document.querySelector('dialog[open]')) return;
       if (event.key === 'Escape' && onDismiss) {
         event.preventDefault();
         onDismiss();

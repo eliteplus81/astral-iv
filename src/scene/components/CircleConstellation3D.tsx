@@ -65,21 +65,29 @@ function SummonedEtherealFigure({
           const rx = Math.cos(flightRigState.yaw);
           const rz = -Math.sin(flightRigState.yaw);
           desiredRef.current.set(
-            flightRigState.position.x + fx * 2.85 + rx * 1.65,
-            flightRigState.position.y + 0.30 + Math.sin(t * 1.9 + member.coreIndex) * 0.14,
-            flightRigState.position.z + fz * 2.85 + rz * 1.65,
+            flightRigState.position.x + fx * 1.45 + rx * 2.15,
+            flightRigState.position.y + (flightRigState.grounded ? 0 : 0.22 + Math.sin(t * 1.8 + member.coreIndex) * 0.14),
+            flightRigState.position.z + fz * 1.45 + rz * 2.15,
           );
           posRef.current.lerp(desiredRef.current, 1 - Math.exp(-dt * 4.8));
           poseBuf.position.copy(posRef.current);
-          poseBuf.yaw = flightRigState.yaw + 0.42;
+          poseBuf.yaw = flightRigState.yaw + (flightRigState.grounded ? -0.18 : 0.24);
           poseBuf.pitch = flightRigState.pitch * 0.34;
           poseBuf.roll = flightRigState.bankRoll * 0.72;
           poseBuf.speed = flightRigState.speed;
+          poseBuf.forwardSpeed = flightRigState.forwardSpeed;
+          poseBuf.strafeSpeed = flightRigState.strafeSpeed;
           poseBuf.glide = flightRigState.glideBlend;
           poseBuf.boost = flightRigState.boostAmount * 0.85;
           poseBuf.yawVel = flightRigState.yawVel * 0.65;
           poseBuf.vertVel = flightRigState.vertVel * 0.65;
           poseBuf.swimPhase = flightRigState.swimPhase + 1.2;
+          poseBuf.walkPhase = flightRigState.walkPhase + 1.4;
+          poseBuf.grounded = flightRigState.grounded;
+          poseBuf.emote = flightRigState.emote;
+          poseBuf.emoteTime = Math.max(0, flightRigState.emoteTime - 0.18);
+          poseBuf.gazeYaw = -0.25;
+          poseBuf.gazePitch = flightRigState.gazePitch * 0.7;
           poseBuf.scale = scale;
         } else {
           poseBuf.position.set(
@@ -118,9 +126,13 @@ export function CircleConstellation3D() {
   const activeExteriorIndex = useUniverseStore((s) => s.activeExteriorIndex);
   const circleMembers = useUniverseStore((s) => s.circleMembers);
   const circleOpen = useUniverseStore((s) => s.circleOpen);
+  const arrivalOpen = useUniverseStore((s) => s.arrivalOpen);
+  const atlasOpen = useUniverseStore((s) => s.atlasOpen);
+  const atelierOpen = useUniverseStore((s) => s.atelierOpen);
   const selectedCompanionId = useUniverseStore((s) => s.selectedCompanionId);
   const beamFilter = useUniverseStore((s) => s.beamFilter);
   const cameraMode = useUniverseStore((s) => s.cameraMode);
+  const activeRealm = useUniverseStore((s) => s.activeRealm);
 
   const selfCoreIndex = userCoreIndex ?? (activeExteriorIndex + 8) % 12;
   const selectedCompanion = useMemo(
@@ -190,14 +202,19 @@ export function CircleConstellation3D() {
     };
   }, [dualBridgeMeshes]);
 
-  if (!circleOpen || circleMembers.length === 0) return null;
+  const showWingman = !arrivalOpen && !atlasOpen && !atelierOpen && selectedCompanion &&
+    (cameraMode === 'flight' || activeRealm.kind === 'planet');
+
+  if (circleMembers.length === 0 || (!circleOpen && !showWingman)) return null;
 
   const isTeamMode = false;
 
   return (
     <group name="circle-constellation-3d">
-      {/* 1. Dual Relational High-Signal Bridges (active only during 1-on-1 Compare Someone) */}
+      {/* 1. Dual Relational High-Signal Bridges (active in space during 1-on-1 Compare Someone) */}
       {!isTeamMode &&
+        circleOpen &&
+        activeRealm.kind === 'space' &&
         dualBridgeMeshes.map((b) => (
           <mesh key={b.key} geometry={b.geo}>
             <meshBasicMaterial
@@ -211,12 +228,12 @@ export function CircleConstellation3D() {
           </mesh>
         ))}
 
-      {/* 2. Summoned Companion Wingman in Flight Mode */}
-      {!isTeamMode && selectedCompanion && cameraMode === 'flight' && (
+      {/* 2. Summoned Companion Wingman in Flight Mode AND Inside Planetary Realms! */}
+      {!isTeamMode && showWingman && selectedCompanion && (
         <SummonedEtherealFigure
           member={selectedCompanion}
           position={[8, 15, 58]}
-          scale={0.92}
+          scale={0.96}
           followFlightWingman
         />
       )}
