@@ -14,8 +14,8 @@ export function ZodiacRing({ detailedGraphics }: { detailedGraphics: boolean }) 
   const activeExteriorIndex = useUniverseStore((s) => s.activeExteriorIndex);
   const focusedPlanetIndex = useUniverseStore((s) => s.focusedPlanetIndex);
   const cameraMode = useUniverseStore((s) => s.cameraMode);
-  const showFourSignGeometry = useUniverseStore((s) => s.showFourSignGeometry);
-  const showOrbitGuides = useUniverseStore((s) => s.cosmos.showOrbitGuides);
+  const showFourSignGeometry = useUniverseStore((s) => !s.hudHidden && s.showFourSignGeometry);
+  const showOrbitGuides = useUniverseStore((s) => !s.hudHidden && s.cosmos.showOrbitGuides);
   const planetScale = useUniverseStore((s) => s.cosmos.planetScale);
   const ignitionStage = useUniverseStore((s) => s.ignitionStage);
   const reducedMotion = useUniverseStore((s) => s.reducedMotion);

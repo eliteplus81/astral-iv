@@ -23,14 +23,14 @@ import {
   resolveBirthDateToCore,
 } from '../framework/zodiac';
 import { etherealAudio } from '../audio/etherealAudio';
-import { decodeSavedProfile, type SavedProfile } from './readingProfile';
+import { decodeSavedProfile, type ReadingChapter, type SavedProfile } from './readingProfile';
 
 export type CameraViewMode = 'flight' | 'atelier' | 'overview' | 'planet' | 'nexus';
 export type CameraPresetId = 'chase' | 'portrait' | 'cinematic';
 export type DrawerTab = 'guide' | 'manual' | 'situations' | 'learn';
 export type CircleTab = 'dual' | 'team' | 'share';
 export type IgnitionStage = 0 | 1 | 2 | 3;
-export type StoryStep = 0 | 1 | 2 | 3 | 4 | 5;
+export type StoryStep = 0 | ReadingChapter;
 
 export type ActiveRealm =
   | { kind: 'space' }
@@ -100,9 +100,30 @@ const initialExterior = initialProfile
   ? getArchetypeByCore(initialProfile.coreIndex).exterior.index
   : 6;
 const savedAvatar = typeof window !== 'undefined' ? loadSavedAvatar() : null;
+const initialChapter = initialProfile ? initialProfile.chapter ?? 4 : 0;
+
+function getChapterView(exteriorIndex: number, step: StoryStep) {
+  const arch = getArchetypeByExterior(exteriorIndex);
+  if (step === 1 || step === 2 || step === 3) {
+    const index = [arch.core.index, arch.exterior.index, arch.internals[0].index][step - 1];
+    return {
+      cameraMode: 'flight' as const,
+      ignitionStage: step,
+      journeyStationIndex: index,
+      autopilotDestination: { kind: 'planet' as const, index },
+    };
+  }
+  return {
+    cameraMode: 'overview' as const,
+    ignitionStage: 0 as const,
+    journeyStationIndex: exteriorIndex,
+    autopilotDestination: null,
+  };
+}
 
 interface UniverseState {
   userCoreIndex: number | null;
+  isSampleReading: boolean;
   birthMonth: number;
   birthDay: number;
 
@@ -163,6 +184,7 @@ interface UniverseState {
   reducedMotion: boolean;
   sceneReady: boolean;
   webglContextLost: boolean;
+  hudHidden: boolean;
 
   beginStory: (coreIndex: number, month: number, day: number) => void;
   previewSampleStory: () => void;
@@ -204,6 +226,7 @@ interface UniverseState {
   openDrawer: (tab?: DrawerTab) => void;
   setSceneReady: (ready: boolean) => void;
   setWebglContextLost: (lost: boolean) => void;
+  setHudHidden: (hidden: boolean) => void;
 }
 
 let transitionTimer: ReturnType<typeof setTimeout> | null = null;
@@ -222,10 +245,11 @@ function cancelRealmTransition() {
 
 export const useUniverseStore = create<UniverseState>((set, get) => ({
   userCoreIndex: initialProfile?.coreIndex ?? null,
+  isSampleReading: false,
   birthMonth: initialProfile?.month ?? SAMPLE_BIRTH_DATE.month,
   birthDay: initialProfile?.day ?? SAMPLE_BIRTH_DATE.day,
 
-  storyStep: initialProfile ? 4 : 0,
+  storyStep: initialChapter,
   compareOpen: false,
   comparePerson: null,
 
@@ -256,13 +280,11 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
   snapshotDataUrl: null,
 
   lockedTarget: null,
-  autopilotDestination: null,
-  journeyStationIndex: initialExterior,
+  ...getChapterView(initialExterior, initialChapter),
   pointerLocked: false,
   audioEnabled: false,
 
   arrivalOpen: initialProfile === null,
-  ignitionStage: 0,
 
   drawerOpen: false,
   drawerTab: 'guide',
@@ -271,12 +293,12 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
   activeExteriorIndex: initialExterior,
   focusedPlanetIndex: null,
   hoveredPlanetIndex: null,
-  cameraMode: 'overview',
   showFourSignGeometry: true,
   qualityTier: detectAutoQuality(),
   reducedMotion: detectReducedMotion(),
   sceneReady: false,
   webglContextLost: false,
+  hudHidden: false,
 
   beginStory: (coreIndex, month, day) => {
     if (!validateBirthDate(month, day)) return;
@@ -284,11 +306,12 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
     const resolution = resolveBirthDateToCore(month, day);
     const n = coreIndex === resolution.cuspAlternateCoreIndex ? coreIndex : resolution.coreIndex;
     const arch = getArchetypeByCore(n);
-    persistProfile({ coreIndex: n, month, day });
+    persistProfile({ coreIndex: n, month, day, chapter: 1 });
     etherealAudio.setElement(arch.exterior.element);
     etherealAudio.playLockChime(arch.core.index);
     set((state) => ({
       userCoreIndex: n,
+      isSampleReading: false,
       birthMonth: month,
       birthDay: day,
       activeExteriorIndex: arch.exterior.index,
@@ -322,6 +345,7 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
       birthMonth: sampleMonth,
       birthDay: sampleDay,
       userCoreIndex: res.coreIndex,
+      isSampleReading: true,
       activeExteriorIndex: arch.exterior.index,
       journeyStationIndex: arch.core.index,
       avatar: attuneAvatarToExterior(arch.exterior.index, state.avatar, state.activeExteriorIndex),
@@ -363,94 +387,23 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
       return;
     }
 
-    const arch = getArchetypeByExterior(state.activeExteriorIndex);
-    if (step === 1) {
-      etherealAudio.playLockChime(arch.core.index);
-      set({
-        storyStep: 1,
-        ...guidedTravel,
-        activeRealm: { kind: 'space' },
-        realmTransition: null,
-        arrivalOpen: false,
-        atelierOpen: false,
-        atlasOpen: false,
-        compareOpen: false,
-        circleOpen: false,
-        ignitionStage: 1,
-        cameraMode: 'flight',
-        focusedPlanetIndex: null,
-        journeyStationIndex: arch.core.index,
-        autopilotDestination: { kind: 'planet', index: arch.core.index },
-      });
-    } else if (step === 2) {
-      etherealAudio.playLockChime(arch.exterior.index);
-      set({
-        storyStep: 2,
-        ...guidedTravel,
-        activeRealm: { kind: 'space' },
-        realmTransition: null,
-        arrivalOpen: false,
-        atelierOpen: false,
-        atlasOpen: false,
-        compareOpen: false,
-        circleOpen: false,
-        ignitionStage: 2,
-        cameraMode: 'flight',
-        focusedPlanetIndex: null,
-        journeyStationIndex: arch.exterior.index,
-        autopilotDestination: { kind: 'planet', index: arch.exterior.index },
-      });
-    } else if (step === 3) {
-      etherealAudio.playLockChime(arch.internals[0].index);
-      set({
-        storyStep: 3,
-        ...guidedTravel,
-        activeRealm: { kind: 'space' },
-        realmTransition: null,
-        arrivalOpen: false,
-        atelierOpen: false,
-        atlasOpen: false,
-        compareOpen: false,
-        circleOpen: false,
-        ignitionStage: 3,
-        cameraMode: 'flight',
-        focusedPlanetIndex: null,
-        journeyStationIndex: arch.internals[0].index,
-        autopilotDestination: { kind: 'planet', index: arch.internals[0].index },
-      });
-    } else if (step === 4) {
-      set({
-        storyStep: 4,
-        ...guidedTravel,
-        activeRealm: { kind: 'space' },
-        realmTransition: null,
-        arrivalOpen: false,
-        atelierOpen: false,
-        atlasOpen: false,
-        compareOpen: false,
-        circleOpen: false,
-        ignitionStage: 0,
-        cameraMode: 'overview',
-        focusedPlanetIndex: null,
-        autopilotDestination: null,
-      });
-    } else {
-      set({
-        storyStep: 5,
-        ...guidedTravel,
-        activeRealm: { kind: 'space' },
-        realmTransition: null,
-        arrivalOpen: false,
-        atelierOpen: false,
-        atlasOpen: false,
-        compareOpen: false,
-        circleOpen: false,
-        ignitionStage: 0,
-        cameraMode: 'overview',
-        focusedPlanetIndex: null,
-        autopilotDestination: null,
-      });
-    }
+    const profile = state.isSampleReading ? null : loadSavedProfile();
+    if (profile && profile.coreIndex === state.userCoreIndex) persistProfile({ ...profile, chapter: step });
+    const view = getChapterView(state.activeExteriorIndex, step);
+    if (view.autopilotDestination) etherealAudio.playLockChime(view.autopilotDestination.index);
+    set({
+      storyStep: step,
+      ...guidedTravel,
+      ...view,
+      activeRealm: { kind: 'space' },
+      realmTransition: null,
+      arrivalOpen: false,
+      atelierOpen: false,
+      atlasOpen: false,
+      compareOpen: false,
+      circleOpen: false,
+      focusedPlanetIndex: null,
+    });
   },
 
   nextStoryStep: () => {
@@ -471,24 +424,19 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
 
   openArrival: () => {
     cancelRealmTransition();
+    if (get().atelierOpen) get().closeAtelier();
     set({
       arrivalOpen: true,
-      ...guidedTravel,
       atelierOpen: false,
       atlasOpen: false,
       compareOpen: false,
       circleOpen: false,
-      activeRealm: { kind: 'space' },
       realmTransition: null,
-      cameraMode: 'overview',
-      autopilotDestination: null,
     });
   },
 
   closeArrival: () => {
-    const st = get();
-    const targetStep: StoryStep = st.storyStep === 0 ? 4 : st.storyStep;
-    st.setStoryStep(targetStep);
+    if (get().storyStep > 0) set({ arrivalOpen: false });
   },
 
   openCompare: () => {
@@ -783,4 +731,5 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
   setSceneReady: (ready) => set({ sceneReady: ready }),
 
   setWebglContextLost: (lost) => set({ webglContextLost: lost }),
+  setHudHidden: (hidden) => set({ hudHidden: hidden }),
 }));

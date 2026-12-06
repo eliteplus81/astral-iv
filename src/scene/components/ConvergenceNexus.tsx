@@ -138,7 +138,7 @@ export function ConvergenceNexus() {
   const innerRingRef = useRef<THREE.Mesh>(null);
 
   const reducedMotion = useUniverseStore((s) => s.reducedMotion);
-  const showOrbitGuides = useUniverseStore((s) => s.cosmos.showOrbitGuides);
+  const showOrbitGuides = useUniverseStore((s) => !s.hudHidden && s.cosmos.showOrbitGuides);
   const focusNexus = useUniverseStore((s) => s.focusNexus);
 
   const starMat = useMemo(

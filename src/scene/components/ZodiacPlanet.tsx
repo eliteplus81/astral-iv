@@ -446,6 +446,7 @@ export function ZodiacPlanet({ sign, role, detailedGraphics }: ZodiacPlanetProps
   const reducedMotion = useUniverseStore((s) => s.reducedMotion);
   const showFourSignGeometry = useUniverseStore((s) => s.showFourSignGeometry);
   const arrivalOpen = useUniverseStore((s) => s.arrivalOpen);
+  const hudHidden = useUniverseStore((s) => s.hudHidden);
   const cosmos = useUniverseStore((s) => s.cosmos);
   const focusPlanet = useUniverseStore((s) => s.focusPlanet);
   const setHoveredPlanet = useUniverseStore((s) => s.setHoveredPlanet);
@@ -765,7 +766,7 @@ export function ZodiacPlanet({ sign, role, detailedGraphics }: ZodiacPlanetProps
       </group>
 
       {/* Clean astronomical callout pill (shown in Whole Map overview & distant planets, hidden up close in flight/atelier!) */}
-      {badgeTexture?.texture && !isFocused && !arrivalOpen && cameraMode === 'overview' && (
+      {badgeTexture?.texture && !hudHidden && !isFocused && !arrivalOpen && cameraMode === 'overview' && (
         <sprite
           position={[0, r * targetScaleMult + (badgeTexture.isRole ? 4.4 : 3.6), 0]}
           scale={badgeTexture.isRole ? [12.4, 3.1, 1] : [10.0, 2.5, 1]}

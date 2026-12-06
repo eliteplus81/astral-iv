@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -9,6 +9,8 @@ import {
   Footprints,
   Globe,
   Info,
+  Maximize,
+  Minimize,
   Orbit,
   RotateCw,
   Settings,
@@ -86,6 +88,8 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
   const setWorldsOpen = useUniverseStore((s) => s.setAtlasOpen);
   const sceneReady = useUniverseStore((s) => s.sceneReady);
   const webglContextLost = useUniverseStore((s) => s.webglContextLost);
+  const hudHidden = useUniverseStore((s) => s.hudHidden);
+  const setHudHidden = useUniverseStore((s) => s.setHudHidden);
 
   const setStoryStep = useUniverseStore((s) => s.setStoryStep);
   const nextStoryStep = useUniverseStore((s) => s.nextStoryStep);
@@ -111,6 +115,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
   const [cmpMonth, setCmpMonth] = useState(1);
   const [cmpDay, setCmpDay] = useState(5);
   const [refExpanded, setRefExpanded] = useState(false);
+  const hudToggleRef = useRef<HTMLButtonElement>(null);
   const closeWorlds = useCallback(() => setWorldsOpen(false), [setWorldsOpen]);
   const compareDialogRef = useModalFocus<HTMLElement>(compareOpen, closeCompare, '#btn-compare-someone');
   const worldsDialogRef = useModalFocus<HTMLElement>(worldsOpen, closeWorlds, '#btn-worlds-atlas');
@@ -146,16 +151,34 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
   const currentPlanetSign = isInsidePlanet ? ZODIAC_SIGNS[activeRealm.signIndex] : null;
   const currentRealmMeta = isInsidePlanet ? PLANETARY_REALMS[activeRealm.signIndex] : null;
   const nearbySign = !isInsidePlanet && nearbyPlanetIndex !== null ? ZODIAC_SIGNS[nearbyPlanetIndex] : null;
-  const canExplore =
+  const canClearView =
     showStoryChrome &&
     sceneReady &&
     !webglContextLost &&
     !compareOpen &&
     !atelierOpen &&
-    !worldsOpen &&
-    (cameraMode === 'flight' || isInsidePlanet);
+    !worldsOpen;
+  const hideHud = canClearView && hudHidden;
+  const canExplore = canClearView && (cameraMode === 'flight' || isInsidePlanet);
   const showMobilityDock = canExplore && manualFlight;
-  const showOrbitExplore = canExplore && !isInsidePlanet;
+  const showOrbitExplore = canExplore && !isInsidePlanet && !hideHud;
+  const canToggleHud = canClearView && !realmTransition;
+
+  useEffect(() => {
+    if (!canToggleHud) return;
+    function handleViewShortcut(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (document.querySelector('dialog[open]')) return;
+      if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]')) return;
+      if (event.key.toLowerCase() === 'h' || (event.key === 'Escape' && hideHud)) {
+        event.preventDefault();
+        setHudHidden(!hideHud);
+        hudToggleRef.current?.focus({ preventScroll: true });
+      }
+    }
+    window.addEventListener('keydown', handleViewShortcut);
+    return () => window.removeEventListener('keydown', handleViewShortcut);
+  }, [canToggleHud, hideHud, setHudHidden]);
 
   // Target sign for Chapter 1-3 quick "Enter Planet" action
   const activeChapterSign =
@@ -168,7 +191,21 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
           : null;
 
   return (
-    <div className="hud-layer">
+    <div className={`hud-layer ${canClearView ? 'has-view-toggle' : ''} ${hideHud ? 'is-clear-view' : ''}`}>
+      {canClearView && (
+        <button
+          ref={hudToggleRef}
+          type="button"
+          className="hud-chip view-toggle hud-interactive"
+          aria-keyshortcuts={hideHud ? 'H Escape' : 'H'}
+          title={hideHud ? 'Show HUD (H or Esc)' : 'Hide HUD (H)'}
+          disabled={!canToggleHud}
+          onClick={() => setHudHidden(!hideHud)}
+        >
+          {hideHud ? <Minimize size={14} aria-hidden="true" /> : <Maximize size={14} aria-hidden="true" />}
+          <span>{hideHud ? 'Show HUD' : 'Hide HUD'}</span>
+        </button>
+      )}
       {/* Atmospheric Planetary Entry / Exit Transition Overlay */}
       {realmTransition && (
         <div
@@ -194,7 +231,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
       )}
 
       {/* Persistent Editorial Header */}
-      <header className="hud-top" inert={arrivalOpen || compareOpen || atelierOpen || worldsOpen || Boolean(realmTransition)}>
+      <header className="hud-top" hidden={hideHud} inert={arrivalOpen || compareOpen || atelierOpen || worldsOpen || Boolean(realmTransition)}>
         <button
           type="button"
           className="brand-block hud-interactive"
@@ -212,7 +249,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
 
         {showStoryChrome && (
           <nav className="utility-cluster hud-interactive" aria-label="Reading actions">
-            <button type="button" className="hud-chip" onClick={onOpenSettings}>
+            <button type="button" className="hud-chip settings-chip" onClick={onOpenSettings} aria-label="Settings">
               <Settings size={14} />
               <span>Settings</span>
             </button>
@@ -232,6 +269,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
             <button
               type="button"
               id="btn-avatar-studio"
+              aria-label="Avatar"
               className={`hud-chip ${atelierOpen ? 'is-active' : ''}`}
               onClick={() => {
                 setWorldsOpen(false);
@@ -246,6 +284,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
             <button
               type="button"
               id="btn-compare-someone"
+              aria-label="Compare"
               className={`hud-chip ${compareOpen ? 'is-active' : ''}`}
               onClick={() => {
                 setWorldsOpen(false);
@@ -290,7 +329,10 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
 
       {/* INSIDE PLANET REALM COMPACT LOCATION BANNER */}
       {showStoryChrome && isInsidePlanet && currentPlanetSign && currentRealmMeta && !compareOpen && !atelierOpen && !worldsOpen && (
-        <aside className="planet-realm-banner hud-interactive" aria-live="polite" inert={Boolean(realmTransition)}>
+        <aside className={`planet-realm-banner hud-interactive ${hideHud ? 'is-compact' : ''}`}
+          aria-label={currentRealmMeta.realmTitle} inert={Boolean(realmTransition)}>
+          {!hideHud && (
+          <>
           <div className="planet-realm-eyebrow">
             <Compass size={12} />
             <span>
@@ -299,12 +341,17 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
             </span>
           </div>
           <h2 className="planet-realm-title">{currentRealmMeta.realmTitle}</h2>
-          <p className="planet-realm-copy">{currentRealmMeta.landmarkPrompt}</p>
-          <div className="planet-realm-meta">
-            <span>{currentRealmMeta.atmosphereLabel}</span>
-            <span>·</span>
-            <span>{currentPlanetSign.element} · {currentPlanetSign.sells}</span>
-          </div>
+          <details className="planet-realm-details">
+            <summary>About this world</summary>
+            <p className="planet-realm-copy">{currentRealmMeta.landmarkPrompt}</p>
+            <div className="planet-realm-meta">
+              <span>{currentRealmMeta.atmosphereLabel}</span>
+              <span>·</span>
+              <span>{currentPlanetSign.element} · {currentPlanetSign.sells}</span>
+            </div>
+          </details>
+          </>
+          )}
           <div className="planet-realm-actions">
             <button
               type="button"
@@ -313,9 +360,9 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
               onClick={exitPlanetToOrbit}
             >
               <Orbit size={14} />
-              <span>Return to orbit{showMobilityDock ? ' (R)' : ''}</span>
+              <span>Return to orbit{showMobilityDock && !hideHud ? ' (R)' : ''}</span>
             </button>
-            {canExplore && (
+            {canExplore && !hideHud && (
               <button type="button" className="lens-btn" onClick={() => setManualFlight(!manualFlight)}>
                 {manualFlight ? 'Stop exploring' : 'Explore freely'}
               </button>
@@ -328,7 +375,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
                 onClick={() => setPlanetFlightMode(!planetFlightMode)}
               >
                 {planetFlightMode ? <Footprints size={14} /> : <Wind size={14} />}
-                <span>{planetFlightMode ? 'Walk Surface (F)' : 'Fly Sky (F)'}</span>
+                <span>{planetFlightMode ? 'Walk' : 'Fly'}{hideHud ? '' : ' (F)'}</span>
               </button>
             )}
           </div>
@@ -340,7 +387,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
         inert={Boolean(realmTransition)}
       >
       {/* CHAPTERS 1-4: Narrative Card (Space Mode Only, hidden when inside planet or Atelier) */}
-      {showStoryChrome && !isInsidePlanet && !compareOpen && !atelierOpen && !worldsOpen && storyStep >= 1 && storyStep <= 4 && (
+      {!hideHud && showStoryChrome && !isInsidePlanet && !compareOpen && !atelierOpen && !worldsOpen && storyStep >= 1 && storyStep <= 4 && (
         <article className="story-card hud-interactive" aria-live="polite">
           {sceneReady && destination?.kind === 'planet' && (
             <p className="story-travel-status">Approaching {ZODIAC_SIGNS[destination.index].rulingPlanet} · {ZODIAC_SIGNS[destination.index].name}</p>
@@ -537,11 +584,14 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
             >
               <Globe size={14} />
               <span>
-                Enter {nearbySign.rulingPlanet} ({nearbySign.name}) · Press E
+                Enter {nearbySign.rulingPlanet} ({nearbySign.name}){hideHud ? '' : ' · Press E'}
               </span>
             </button>
           )}
 
+          {!hideHud && (
+          <details className="flight-extras">
+            <summary>Camera &amp; gestures</summary>
           <div className="mobility-dock-row">
             {/* Expressive Human Gestures */}
             <div className="dock-group" role="group" aria-label="Human expressions">
@@ -599,6 +649,8 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
               ? 'WASD Move · Space Jump · Shift Run/Boost · F Fly/Walk · R Return'
               : 'WASD Fly · Space Up · C Down · Shift Boost · E Land'}
           </div>
+          </details>
+          )}
           <TouchFlightControls walking={isInsidePlanet && !planetFlightMode} />
         </section>
           )}
@@ -669,10 +721,10 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
                         className="dock-chip is-active"
                         onClick={() => {
                           setWorldsOpen(false);
-                          enterPlanet(s.index);
+                          if (!isHere) enterPlanet(s.index);
                         }}
                       >
-                        Enter {s.rulingPlanet} →
+                        {isHere ? 'Back to this world' : `Enter ${s.rulingPlanet} →`}
                       </button>
                     </div>
                   </div>
@@ -690,6 +742,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
       {showStoryChrome && !isInsidePlanet && !compareOpen && !atelierOpen && !worldsOpen && storyStep === 5 && (
         <aside
           className="story-reading-sheet hud-interactive"
+          hidden={hideHud}
           role="region"
           aria-label="Living Your Archetype Reading"
         >
@@ -892,6 +945,10 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
                   character.
                 </span>
               </div>
+              <button type="button" className="lens-btn" onClick={() => setStoryStep(1)}>
+                <RotateCw size={14} aria-hidden="true" />
+                Replay reading
+              </button>
             </div>
           </div>
         </aside>
@@ -1077,7 +1134,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
       )}
 
       {/* BOTTOM 5-CHAPTER PROGRESS BAR (Space Mode) */}
-      {showStoryChrome && !isInsidePlanet && !compareOpen && !atelierOpen && !worldsOpen && (
+      {!hideHud && showStoryChrome && !isInsidePlanet && !compareOpen && !atelierOpen && !worldsOpen && (
         <nav className="story-progress-bar hud-interactive" aria-label="Reading chapters" inert={Boolean(realmTransition)}>
           {CHAPTERS.map((ch) => {
             const isCurrent = storyStep === ch.step;

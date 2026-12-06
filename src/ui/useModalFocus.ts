@@ -12,7 +12,9 @@ export function useModalFocus<T extends HTMLElement>(
   useEffect(() => {
     const panel = ref.current;
     if (!active || !panel) return;
-    const opener = document.activeElement;
+    const focused = document.activeElement;
+    const opener = focused instanceof HTMLElement && focused !== document.body ? focused : null;
+    const openedByKeyboard = opener?.matches(':focus-visible');
     panel.focus({ preventScroll: true });
 
     function handleKey(event: KeyboardEvent) {
@@ -38,9 +40,9 @@ export function useModalFocus<T extends HTMLElement>(
       document.removeEventListener('keydown', handleKey);
       requestAnimationFrame(() => {
         if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
-        const target = opener instanceof HTMLElement && opener.isConnected && opener !== document.body
-          ? opener : returnFocusSelector ? document.querySelector<HTMLElement>(returnFocusSelector) : null;
-        target?.focus({ preventScroll: true });
+        const previous = opener?.isConnected && !opener.closest('[inert], [hidden]') ? opener : null;
+        const fallback = returnFocusSelector ? document.querySelector<HTMLElement>(returnFocusSelector) : null;
+        (openedByKeyboard ? previous ?? fallback : fallback ?? previous)?.focus({ preventScroll: true });
       });
     };
   }, [active, onDismiss, returnFocusSelector]);

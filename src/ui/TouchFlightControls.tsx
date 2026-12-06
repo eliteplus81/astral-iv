@@ -14,9 +14,14 @@ const directions: readonly { action: TouchFlightAction; label: string; text: str
 
 export function TouchFlightControls({ walking }: { walking: boolean }) {
   useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden) clearTouchFlightInput();
+    };
     window.addEventListener('blur', clearTouchFlightInput);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => {
       window.removeEventListener('blur', clearTouchFlightInput);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       clearTouchFlightInput();
     };
   }, []);

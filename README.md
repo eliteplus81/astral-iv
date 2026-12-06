@@ -29,6 +29,10 @@ Open **12 Planets** to enter any of the twelve themed realms or fly to it from o
 
 The reading flies to each chapter automatically. Entering a world lands the Traveler and gives a short walk toward its landmark. With reduced motion enabled, the Traveler settles at the landing point.
 
+A personal reading resumes at its saved chapter. **Replay reading** at the end starts again with the same birthday and customization. A sample reading keeps your saved progress intact.
+
+Choose **Hide HUD** (H) for a clear view. Movement and landing controls stay available while exploring. Choose **Show HUD** or press Escape to restore the reading and menus.
+
 - **Keyboard and mouse:** Drag to look around. Choose **Explore freely** to move with WASD, land with E, return to orbit with R, or switch between walking and flying with F.
 - **Touch:** Drag to look around. Choose **Explore freely** to reveal the on-screen movement controls.
 

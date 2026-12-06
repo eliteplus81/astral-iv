@@ -173,4 +173,29 @@ await test('Astral IV reading regression checks', async (suite) => {
     current().setStoryStep(2);
     assert.equal(current().manualFlight, false);
   });
+
+  await suite.test('saved progress survives sample play and birthday edits preserve the current landing', () => {
+    current().beginStory(2, 6, 10);
+    current().setStoryStep(3);
+    const key = 'astral_iv_profile_v1';
+    const saved = storage.get(key);
+    assert.equal(decodeSavedProfile(saved).chapter, 3);
+    assert.equal(decodeSavedProfile('{"coreIndex":2,"chapter":6}').chapter, undefined);
+
+    current().enterPlanet(0);
+    current().setManualFlight(true);
+    current().setPlanetFlightMode(true);
+    current().openArrival();
+    current().closeArrival();
+    assert.deepEqual(current().activeRealm, { kind: 'planet', signIndex: 0 });
+    assert.equal(current().manualFlight, true);
+    assert.equal(current().planetFlightMode, true);
+    assert.equal(current().storyStep, 3);
+
+    current().previewSampleStory();
+    current().setStoryStep(5);
+    assert.equal(storage.get(key), saved);
+    current().beginStory(2, 6, 10);
+    assert.equal(decodeSavedProfile(storage.get(key)).chapter, 1);
+  });
 });

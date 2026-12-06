@@ -96,11 +96,36 @@ button:focus-visible {
   pointer-events: auto;
 }
 
+.hud-layer [hidden] {
+  display: none;
+}
+
+.view-toggle {
+  position: absolute;
+  z-index: 20;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  min-height: 40px;
+  background: #131a2b;
+}
+
+@media (min-width: 769px) {
+  .view-toggle {
+    top: 20px;
+    right: 24px;
+  }
+
+  .has-view-toggle .hud-top {
+    right: 142px;
+  }
+}
+
 /* ============================================================
    TOP EDITORIAL HEADER & UTILITY BAR
    ============================================================ */
 .hud-top {
   position: absolute;
+  z-index: 19;
   top: 20px;
   left: 24px;
   right: 24px;
@@ -2490,6 +2515,37 @@ button:focus-visible {
   }
 }
 
+@media (max-width: 480px) {
+  .utility-cluster {
+    gap: 4px;
+  }
+
+  .utility-cluster .hud-chip {
+    flex-shrink: 0;
+    min-height: 36px;
+  }
+
+  .utility-cluster :is(#btn-avatar-studio, #btn-compare-someone, #btn-change-birthday, #btn-toggle-audio) {
+    min-width: 36px;
+    padding-inline: 8px;
+  }
+
+  .utility-cluster :is(#btn-avatar-studio, #btn-compare-someone, #btn-change-birthday) span {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .utility-cluster .settings-chip {
+    min-width: 36px;
+    padding-inline: 8px;
+  }
+
+  .utility-cluster .settings-chip span {
+    display: none;
+  }
+}
+
 /* ============================================================
    SINGLE CONTINUOUS 5-CHAPTER GUIDED COSMIC READING
    ============================================================ */
@@ -2562,6 +2618,14 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+@media (max-height: 540px) {
+  .hud-layer .story-card {
+    max-height: min(46dvh, calc(100dvh - 164px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
 }
 
 .story-eyebrow {
@@ -3134,6 +3198,43 @@ button:focus-visible {
   margin-top: 4px;
 }
 
+.planet-realm-details {
+  color: var(--ink-secondary);
+  font-size: 0.75rem;
+}
+
+.planet-realm-details .planet-realm-copy {
+  margin: 6px 0;
+}
+
+.planet-realm-details summary,
+.flight-extras summary {
+  cursor: pointer;
+}
+
+.is-clear-view .planet-realm-banner.is-compact {
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  right: 126px;
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+
+.planet-realm-banner.is-compact .planet-realm-actions {
+  gap: 4px;
+  margin: 0;
+}
+
+.planet-realm-banner.is-compact button {
+  min-height: 40px;
+  background: #131a2b;
+  pointer-events: auto;
+}
+
 .story-enter-btn {
   border-color: rgba(255, 228, 107, 0.36);
   background: rgba(255, 228, 107, 0.10);
@@ -3177,13 +3278,50 @@ button:focus-visible {
   pointer-events: none;
 }
 
-.flight-story-layout:not(.is-inactive) > .story-card,
-.flight-actions .mobility-dock {
+.flight-story-layout:not(.is-inactive) > .story-card {
   position: relative;
   inset: auto;
   width: 100%;
   max-width: 100%;
   min-width: 0;
+}
+
+.flight-actions .mobility-dock {
+  position: relative;
+  inset: auto;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+.mobility-dock > .enter-planet-pill,
+.mobility-dock .touch-flight-button,
+.flight-extras > summary,
+.flight-extras button {
+  pointer-events: auto;
+}
+
+.flight-extras {
+  align-self: flex-end;
+  max-width: 100%;
+}
+
+.flight-extras > summary {
+  width: fit-content;
+  margin-inline-start: auto;
+  padding: 6px 10px;
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  background: #131a2b;
+  color: var(--ink-secondary);
+  font-size: 0.75rem;
+}
+
+.flight-extras .mobility-dock-row {
+  margin-top: 6px;
+}
+
+.is-clear-view .flight-story-layout:not(.is-inactive) {
+  bottom: max(16px, env(safe-area-inset-bottom));
 }
 
 .flight-actions {
