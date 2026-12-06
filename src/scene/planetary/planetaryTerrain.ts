@@ -50,7 +50,7 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
   {
     signIndex: 0, // Aries · Mars
     realmTitle: 'Valles Marineris Rim',
-    atmosphereLabel: 'Thin CO₂ Dust Atmosphere · 0.38g',
+    atmosphereLabel: 'Dusty air · 38% of Earth gravity',
     gravityG: 0.38,
     surfaceKind: 'canyon',
     isFloatingDeck: false,
@@ -70,12 +70,12 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     ambientTint: '#8C4D34',
     particleColor: '#E29E74',
     skyFeature: 'marsMoons',
-    landmarkPrompt: 'Rust-red iron-oxide cliffs overlooking Valles Marineris under Phobos & Deimos.',
+    landmarkPrompt: 'Red cliffs overlook Valles Marineris. Look up for Mars’s two moons.',
   },
   {
     signIndex: 1, // Taurus · Venus (Aphrodite Highlands)
     realmTitle: 'Aphrodite Basalt Highlands',
-    atmosphereLabel: 'Golden Sulfuric Cloud Vault · 0.90g',
+    atmosphereLabel: 'Sulfuric clouds · 90% of Earth gravity',
     gravityG: 0.9,
     surfaceKind: 'rocky',
     isFloatingDeck: false,
@@ -95,12 +95,12 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     ambientTint: '#B4823E',
     particleColor: '#F5CE86',
     skyFeature: 'venusVault',
-    landmarkPrompt: 'Terraced volcanic basalt plateaus bathed in dense golden-amber Venusian cloud light.',
+    landmarkPrompt: 'Volcanic terraces sit beneath thick, golden clouds.',
   },
   {
     signIndex: 2, // Gemini · Mercury (Terminator Ridge)
     realmTitle: 'Kuiper Terminator Ridge',
-    atmosphereLabel: 'Airless Exosphere · 0.38g',
+    atmosphereLabel: 'Almost no atmosphere · 38% of Earth gravity',
     gravityG: 0.38,
     surfaceKind: 'crater',
     isFloatingDeck: false,
@@ -120,12 +120,12 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     ambientTint: '#364154',
     particleColor: '#C8D8EC',
     skyFeature: 'mercuryGiantSun',
-    landmarkPrompt: 'Razor-sharp silver crater rim where Mercury’s colossal Sun rises over pitch-black space.',
+    landmarkPrompt: 'Sunlight cuts across a crater rim and into Mercury’s dark sky.',
   },
   {
     signIndex: 3, // Cancer · The Moon (Luna)
     realmTitle: 'Sea of Tranquility',
-    atmosphereLabel: 'Airless Lunar Regolith · 0.16g',
+    atmosphereLabel: 'Airless surface · 16% of Earth gravity',
     gravityG: 0.16,
     surfaceKind: 'crater',
     isFloatingDeck: false,
@@ -145,12 +145,12 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     ambientTint: '#3E4E68',
     particleColor: '#D6E4F5',
     skyFeature: 'earthrise',
-    landmarkPrompt: 'Silent silver lunar maria and sunlit crater walls with blue Earth hanging in the starfield.',
+    landmarkPrompt: 'Walk across a crater plain with Earth on the horizon.',
   },
   {
     signIndex: 4, // Leo · The Sun (Sol)
     realmTitle: 'Helios Corona Sanctuary',
-    atmosphereLabel: 'Magnetic Plasma Chromosphere',
+    atmosphereLabel: 'Hot solar plasma',
     gravityG: 0.5,
     surfaceKind: 'solarSanctuary',
     isFloatingDeck: true,
@@ -170,12 +170,12 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     ambientTint: '#DC7228',
     particleColor: '#FFE496',
     skyFeature: 'solarProminences',
-    landmarkPrompt: 'Suspended obsidian-gold sanctuary above convective solar plasma and magnetic flare arches.',
+    landmarkPrompt: 'Look for arches of solar plasma from the floating platform.',
   },
   {
     signIndex: 5, // Virgo · Mercury (Caloris Basin)
     realmTitle: 'Caloris Basin Observatory',
-    atmosphereLabel: 'Airless Silicate Exosphere · 0.38g',
+    atmosphereLabel: 'Almost no atmosphere · 38% of Earth gravity',
     gravityG: 0.38,
     surfaceKind: 'crater',
     isFloatingDeck: false,
@@ -195,12 +195,12 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     ambientTint: '#5E5648',
     particleColor: '#E4D8C0',
     skyFeature: 'mercuryCalorisSun',
-    landmarkPrompt: 'Concentric bronze-silicate impact scarps and terraced Caloris rings beneath blinding starlight.',
+    landmarkPrompt: 'Follow the rings of an impact basin across the horizon.',
   },
   {
     signIndex: 6, // Libra · Venus (Morning Star Cloud Deck)
     realmTitle: '55km Rose-Gold Cloud Deck',
-    atmosphereLabel: 'Habitable Upper Cloud Layer · 0.90g',
+    atmosphereLabel: 'Upper clouds · 90% of Earth gravity',
     gravityG: 0.9,
     surfaceKind: 'cloudDeck',
     isFloatingDeck: true,
@@ -220,12 +220,12 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     ambientTint: '#C49A94',
     particleColor: '#F8E4D8',
     skyFeature: 'venusRoseClouds',
-    landmarkPrompt: 'Serene floating brass-and-marble cloud promenade sailing high above Venus’s rose-ivory clouds.',
+    landmarkPrompt: 'A floating walkway looks out over the rose-colored clouds of Venus.',
   },
   {
     signIndex: 7, // Scorpio · Pluto
     realmTitle: 'Sputnik Planitia Glacier',
-    atmosphereLabel: 'Blue Nitrogen-Methane Haze · 0.06g',
+    atmosphereLabel: 'Thin haze · 6% of Earth gravity',
     gravityG: 0.06,
     surfaceKind: 'glacier',
     isFloatingDeck: false,
@@ -245,12 +245,12 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     ambientTint: '#365884',
     particleColor: '#A8D2F8',
     skyFeature: 'plutoCharon',
-    landmarkPrompt: 'Polygonal nitrogen-ice plains and dark crimson tholin peaks under colossal Charon.',
+    landmarkPrompt: 'Dark ridges rise out of an icy plain. Charon hangs overhead.',
   },
   {
     signIndex: 8, // Sagittarius · Jupiter
     realmTitle: 'Great Red Storm Canyons',
-    atmosphereLabel: 'Ammonia Thunderhead Deck · 2.5g',
+    atmosphereLabel: 'Ammonia clouds · 2.5× Earth gravity',
     gravityG: 1.0,
     surfaceKind: 'cloudDeck',
     isFloatingDeck: true,
@@ -270,12 +270,12 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     ambientTint: '#A6623E',
     particleColor: '#F2CCA6',
     skyFeature: 'jupiterStorms',
-    landmarkPrompt: 'Soaring sky-bridge framed by colossal ochre and ivory Jovian ammonia cloud canyons.',
+    landmarkPrompt: 'A sky bridge crosses the clouds of Jupiter’s Great Red Spot.',
   },
   {
     signIndex: 9, // Capricorn · Saturn
     realmTitle: 'Cassini Ring-Shadow Horizon',
-    atmosphereLabel: 'Golden Stratospheric Haze · 1.06g',
+    atmosphereLabel: 'High haze · 106% of Earth gravity',
     gravityG: 1.06,
     surfaceKind: 'cloudDeck',
     isFloatingDeck: true,
@@ -295,12 +295,12 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     ambientTint: '#9C8A68',
     particleColor: '#F4E4C2',
     skyFeature: 'saturnSkyRings',
-    landmarkPrompt: 'Floating obsidian-gold sanctuary beneath Saturn’s colossal shimmering ice rings arching across the sky.',
+    landmarkPrompt: 'Look up from the platform to see Saturn’s rings stretch across the sky.',
   },
   {
     signIndex: 10, // Aquarius · Uranus
     realmTitle: 'Sideways Cyan Cloud Expanse',
-    atmosphereLabel: 'Methane Ice Crystal Haze · 0.89g',
+    atmosphereLabel: 'Methane haze · 89% of Earth gravity',
     gravityG: 0.89,
     surfaceKind: 'cloudDeck',
     isFloatingDeck: true,
@@ -320,12 +320,12 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     ambientTint: '#52A4B8',
     particleColor: '#C8F4FC',
     skyFeature: 'uranusVerticalRings',
-    landmarkPrompt: 'Luminous aquamarine cloud sea bisected by Uranus’s delicate vertical gossamer ring arc.',
+    landmarkPrompt: 'Uranus’s tilted rings cross a sea of blue-green clouds.',
   },
   {
     signIndex: 11, // Pisces · Neptune
     realmTitle: 'Supersonic Azure Abyss',
-    atmosphereLabel: 'Deep Cobalt Methane Storms · 1.14g',
+    atmosphereLabel: 'Methane storms · 114% of Earth gravity',
     gravityG: 1.14,
     surfaceKind: 'cloudDeck',
     isFloatingDeck: true,
@@ -345,7 +345,7 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     ambientTint: '#2E62B0',
     particleColor: '#B8DCFF',
     skyFeature: 'neptuneTriton',
-    landmarkPrompt: 'Deep royal-blue methane storm expanse streaked with racing cirrus and diamond-ice mist under Triton.',
+    landmarkPrompt: 'High clouds race over blue storms with Triton visible overhead.',
   },
 ] as const;
 

@@ -21,15 +21,14 @@ export function CosmicHud({
   const webglContextLost = useUniverseStore((s) => s.webglContextLost);
   const isInsidePlanet = useUniverseStore((s) => s.activeRealm.kind === 'planet');
   const unavailable = sceneFailed || webglContextLost;
-  const status = unavailable ? '3D unavailable. Your reading is still available.'
-    : sceneTimedOut ? '3D took too long to start. Reading mode is active.'
-    : readingMode ? 'Reading mode.'
-    : softwareDeferred ? 'Software graphics detected. Your reading is ready.'
-    : 'Preparing the 3D scene…';
+  const status = unavailable ? '3D stopped. You can keep reading.'
+    : sceneTimedOut ? '3D took too long to load. Reading mode is on.'
+    : softwareDeferred ? 'Your device is using software graphics. Reading mode is ready.'
+    : 'Loading the 3D scene…';
 
   return (
     <>
-      {(!sceneReady || unavailable) && (
+      {(unavailable || sceneTimedOut || (!readingMode && !sceneReady)) && (
         <div className={isInsidePlanet ? 'scene-status is-in-realm' : 'scene-status'}>
           <span role="status">{status}</span>
           {unavailable && !arrivalOpen && !compareOpen && (

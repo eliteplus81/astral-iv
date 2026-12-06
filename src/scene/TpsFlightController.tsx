@@ -62,7 +62,7 @@ export function TpsFlightController() {
   const { camera, gl } = useThree();
 
   const keysRef = useRef<Set<string>>(new Set());
-  const dragRef = useRef({ active: false, lastX: 0, lastY: 0, userDragged: false });
+  const dragRef = useRef({ pointerId: null as number | null, lastX: 0, lastY: 0, userDragged: false });
   const prevCameraModeRef = useRef<string>('');
   const previousDestination = useRef<ReturnType<typeof useUniverseStore.getState>['autopilotDestination']>(null);
   const prevRealmKeyRef = useRef<string>('space');
@@ -186,21 +186,21 @@ export function TpsFlightController() {
 
     const onBlur = () => {
       keysRef.current.clear();
-      dragRef.current.active = false;
+      dragRef.current.pointerId = null;
     };
 
     const onPointerDown = (e: PointerEvent) => {
       const st = useUniverseStore.getState();
       if (st.arrivalOpen || st.compareOpen || st.atlasOpen || st.realmTransition) return;
       if (st.cameraMode !== 'flight' && st.cameraMode !== 'atelier' && st.activeRealm.kind !== 'planet') return;
-      if (e.button !== 0 && e.button !== 2) return;
-      dragRef.current.active = true;
+      if (dragRef.current.pointerId !== null || (e.button !== 0 && e.button !== 2)) return;
+      dragRef.current.pointerId = e.pointerId;
       dragRef.current.lastX = e.clientX;
       dragRef.current.lastY = e.clientY;
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      if (!dragRef.current.active) return;
+      if (dragRef.current.pointerId !== e.pointerId) return;
       const dx = e.clientX - dragRef.current.lastX;
       const dy = e.clientY - dragRef.current.lastY;
       dragRef.current.lastX = e.clientX;
@@ -216,8 +216,8 @@ export function TpsFlightController() {
       );
     };
 
-    const onPointerUp = () => {
-      dragRef.current.active = false;
+    const onPointerUp = (e: PointerEvent) => {
+      if (dragRef.current.pointerId === e.pointerId) dragRef.current.pointerId = null;
     };
 
     const onWheel = (e: WheelEvent) => {
@@ -257,7 +257,7 @@ export function TpsFlightController() {
   useFrame((_, delta) => {
     if (controlsPaused) {
       keysRef.current.clear();
-      dragRef.current.active = false;
+      dragRef.current.pointerId = null;
       clearTouchFlightInput();
       return;
     }
@@ -384,8 +384,8 @@ export function TpsFlightController() {
     // Read directional inputs from the optional keyboard and touch controls.
     const keys = keysRef.current;
     const touch = touchFlightInput.held;
-    let inFwd = Number(touch.has('forward')) - Number(touch.has('back'));
-    let inStrafe = Number(touch.has('right')) - Number(touch.has('left'));
+    let inFwd = touchFlightInput.forward;
+    let inStrafe = touchFlightInput.strafe;
     let inVert = Number(touch.has('up')) - Number(touch.has('down'));
     if (keys.has('KeyW') || keys.has('ArrowUp')) inFwd += 1;
     if (keys.has('KeyS') || keys.has('ArrowDown')) inFwd -= 1;
@@ -625,7 +625,8 @@ export function TpsFlightController() {
         const maxSpd = isBoost ? 38 : 19;
         if (_moveDir.lengthSq() > 0.001) {
           _moveDir.normalize();
-          flightRigState.velocity.lerp(_moveDir.clone().multiplyScalar(maxSpd), 1 - Math.exp(-dt * 4.8));
+          const throttle = Math.min(1, Math.hypot(inFwd, inStrafe, inVert));
+          flightRigState.velocity.lerp(_moveDir.clone().multiplyScalar(maxSpd * throttle), 1 - Math.exp(-dt * 4.8));
           // Turn avatar smoothly toward active flight direction
           const horizSpd = Math.hypot(_moveDir.x, _moveDir.z);
           if (horizSpd > 0.08 && inFwd >= -0.1) {

@@ -1,4 +1,4 @@
-import { Sparkles, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import {
   AVATAR_STYLE_OPTIONS,
   BODY_FORM_OPTIONS,
@@ -62,9 +62,8 @@ export function AvatarAtelierSheet() {
     >
       <div className="drawer-head">
         <div>
-          <div className="drawer-eyebrow">Traveler Studio · Drag to Inspect 360°</div>
-          <h2 className="drawer-title">Customize Avatar</h2>
-          <div className="drawer-subline">Live PBR skin, hair, tailored textiles &amp; optional aura</div>
+          <h2 className="drawer-title">Avatar studio</h2>
+          <div className="drawer-subline">Drag the scene to see your avatar from another angle.</div>
         </div>
         <button
           type="button"
@@ -81,7 +80,7 @@ export function AvatarAtelierSheet() {
         <div className="drawer-section-stack">
           {/* Style & Body Form */}
           <section className="manual-block">
-            <div className="block-label">Form &amp; Render Style</div>
+            <div className="block-label">Body and art style</div>
             <div className="atelier-pill-row">
               {BODY_FORM_OPTIONS.map((opt) => (
                 <button
@@ -108,7 +107,7 @@ export function AvatarAtelierSheet() {
 
           {/* Facial Anthropometry / Heritage Morphs */}
           <section className="manual-block">
-            <div className="block-label">Facial Features &amp; Heritage</div>
+            <div className="block-label">Appearance presets</div>
             <div className="atelier-pill-row">
               {HERITAGE_OPTIONS.map((h) => (
                 <button
@@ -132,9 +131,9 @@ export function AvatarAtelierSheet() {
             </div>
           </section>
 
-          {/* Skin Tone */}
+          {/* Skin tone */}
           <section className="manual-block">
-            <div className="block-label">Skin Tone</div>
+            <div className="block-label">Skin tone</div>
             <div className="atelier-swatch-row">
               {SKIN_PRESETS.map((p) => (
                 <button
@@ -152,7 +151,7 @@ export function AvatarAtelierSheet() {
 
           {/* Hair Style & Color */}
           <section className="manual-block">
-            <div className="block-label">Hairstyle &amp; Color</div>
+            <div className="block-label">Hair</div>
             <div className="atelier-pill-row" style={{ marginBottom: 10 }}>
               {HAIR_STYLE_LABELS.map((hs) => (
                 <button
@@ -200,7 +199,7 @@ export function AvatarAtelierSheet() {
 
           {/* Attire */}
           <section className="manual-block">
-            <div className="block-label">Attire &amp; Palette</div>
+            <div className="block-label">Clothes</div>
             <div className="atelier-pill-row" style={{ marginBottom: 10 }}>
               {GARMENT_STYLE_LABELS.map((gs) => (
                 <button
@@ -232,11 +231,10 @@ export function AvatarAtelierSheet() {
             </div>
           </section>
 
-          {/* Optional Celestial Accents */}
+          {/* Accessories */}
           <section className="manual-block">
             <div className="block-label">
-              <Sparkles size={12} style={{ display: 'inline', marginRight: 5 }} />
-              Optional Celestial Accents
+              Accessories
             </div>
             <div className="atelier-pill-row" style={{ marginBottom: 10 }}>
               {CROWN_OPTIONS.map((c) => (
@@ -256,14 +254,14 @@ export function AvatarAtelierSheet() {
                 className={`atelier-chip ${avatar.showRibbons ? 'is-selected' : ''}`}
                 onClick={() => updateAvatar({ showRibbons: !avatar.showRibbons })}
               >
-                Silk Ribbons: {avatar.showRibbons ? 'On' : 'Off'}
+                Ribbons {avatar.showRibbons ? 'On' : 'Off'}
               </button>
               <button
                 type="button"
                 className={`atelier-chip ${avatar.showOrbitMoons ? 'is-selected' : ''}`}
                 onClick={() => updateAvatar({ showOrbitMoons: !avatar.showOrbitMoons })}
               >
-                Orbit Moons: {avatar.showOrbitMoons ? 'On' : 'Off'}
+                Orbiting moons {avatar.showOrbitMoons ? 'On' : 'Off'}
               </button>
             </div>
           </section>

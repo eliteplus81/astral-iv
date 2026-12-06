@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { ArrowRight, Settings, X } from 'lucide-react';
-import { APP_CONFIG } from '../config/app';
 import { BIRTH_MONTHS } from '../framework/birthDate';
 import { getArchetypeByCore, resolveBirthDateToCore, ZODIAC_SIGNS } from '../framework/zodiac';
 import { useUniverseStore } from '../store/useUniverseStore';
@@ -43,12 +42,9 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
     >
       <div className="arrival-card story-welcome-card">
         <div className="arrival-header">
-          <div>
-            <div className="arrival-eyebrow">{APP_CONFIG.name}</div>
-            <h2 id="arrival-heading" className="arrival-title">
-              Why One Sign Never Tells Your Whole Story
-            </h2>
-          </div>
+          <h2 id="arrival-heading" className="arrival-title">
+            {userCoreIndex === null ? 'Find your four signs' : 'Change your birthday'}
+          </h2>
           <div className="arrival-header-actions">
             <button type="button" className="drawer-close-btn" onClick={onOpenSettings} aria-label="Settings" title="Settings">
               <Settings size={16} />
@@ -67,14 +63,14 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
         </div>
 
         <p className="arrival-lead">
-          Traditional horoscopes reduce you to a single label. Enter your birthday to glide across
-          the <strong>4 connected worlds</strong> that shape what drives you privately, how people
-          genuinely experience you outwardly, and what keeps your judgment grounded.
+          {userCoreIndex === null
+            ? 'Explore what drives you, how you show up, and two perspectives that help you weigh a decision.'
+            : 'Changing your date starts a new reading from Chapter 1.'}
         </p>
 
         <div className="date-select-row">
           <label className="field-group">
-            <span className="field-label">Birth Month</span>
+            <span className="field-label">Birth month</span>
             <select
               id="select-birth-month"
               className="field-select"
@@ -118,8 +114,7 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
         {dateRes.isCusp && dateRes.cuspAlternateCoreIndex !== null && (
           <div className="cusp-alert">
             <span className="cusp-text">
-              <strong>Boundary date:</strong> Because solar transitions shift slightly by year,
-              choose the sign that fits your birthday:
+              Your birthday falls near a sign change. If you know your birth sign, select it here.
             </span>
             <div className="cusp-toggle-row">
               {[dateRes.coreIndex, dateRes.cuspAlternateCoreIndex].map((ci) => {
@@ -140,17 +135,10 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
           </div>
         )}
 
-        <div className="welcome-whisper-preview">
-          <span>
-            {previewArch.core.glyph}{'\uFE0E'} {previewArch.core.name} Inner Engine →{' '}
-            <strong>
-              {previewArch.exterior.glyph}{'\uFE0E'} {previewArch.exterior.name} Outward Style
-            </strong>
-          </span>
-          <span className="welcome-whisper-sub">
-            Outward Gift: {previewArch.exterior.sells}
-          </span>
-        </div>
+        <dl className="welcome-reading-preview">
+          <div><dt>Inner drive</dt><dd>{previewArch.core.name}</dd></div>
+          <div><dt>Outward style</dt><dd>{previewArch.exterior.name}</dd></div>
+        </dl>
 
         <div className="welcome-cta-stack">
           <button
@@ -159,7 +147,7 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
             className="lens-btn is-primary welcome-primary-btn"
             onClick={() => beginStory(selectedCoreIndex, birthMonth, birthDay)}
           >
-            <span>Begin My Reading</span>
+            <span>{userCoreIndex === null ? 'Start my reading' : 'Start a new reading'}</span>
             <ArrowRight size={15} />
           </button>
 
@@ -170,10 +158,11 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
               className="welcome-sample-link"
               onClick={previewSampleStory}
             >
-              Just curious? Preview a sample reading →
+              Try a sample
             </button>
           )}
         </div>
+        <p className="arrival-note">Your reading stays in this browser. It’s a symbolic guide for reflection.</p>
       </div>
     </div>
   );

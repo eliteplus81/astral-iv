@@ -38,7 +38,7 @@ export function DisplaySettings({
           onChange={(event) => onDisplayChange(event.currentTarget.value as DisplayMode)}>
           <option value="balanced">Balanced 3D</option>
           <option value="detailed">Detailed 3D</option>
-          <option value="reading">Reading mode</option>
+          <option value="reading">Reading mode (no 3D)</option>
         </select>
       </label>
       <label className="display-settings-check">
@@ -59,7 +59,7 @@ export function DisplaySettings({
             <span className="field-label">Planet labels</span>
             <select className="field-select" value={cosmos.labelMode} onChange={(event) =>
               updateCosmos({ labelMode: event.currentTarget.value as CosmosSettings['labelMode'] })}>
-              <option value="roles">Reading planets</option>
+              <option value="roles">Worlds in your reading</option>
               <option value="all">All planets</option>
               <option value="off">Off</option>
             </select>

@@ -2,7 +2,7 @@ export type QualityTier = 'ultra' | 'balanced';
 
 export const APP_CONFIG = {
   name: 'ASTRAL IV',
-  subtitle: 'Four-Sign Archetype Reading',
+  subtitle: 'Your four-sign reading',
   milestone: 'Four-Sign Archetype Reading',
   defaultQuality: 'ultra' as QualityTier,
 } as const;

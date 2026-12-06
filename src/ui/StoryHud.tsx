@@ -4,8 +4,8 @@ import {
   ArrowRight,
   Calendar,
   Camera,
-  ChevronDown,
   Compass,
+  Ellipsis,
   Footprints,
   Globe,
   Info,
@@ -14,7 +14,6 @@ import {
   Orbit,
   RotateCw,
   Settings,
-  ShieldAlert,
   Sparkles,
   User,
   Users,
@@ -33,7 +32,7 @@ import {
   SITUATIONS,
   type SituationId,
 } from '../framework/operatingManual';
-import { getArchetypeByCore, ZODIAC_SIGNS } from '../framework/zodiac';
+import { ZODIAC_SIGNS } from '../framework/zodiac';
 import { PLANETARY_REALMS } from '../scene/planetary/planetaryTerrain';
 import { useUniverseStore, type CameraPresetId, type StoryStep } from '../store/useUniverseStore';
 import { AvatarAtelierSheet } from './AvatarAtelierSheet';
@@ -41,11 +40,11 @@ import { TouchFlightControls } from './TouchFlightControls';
 import { useModalFocus } from './useModalFocus';
 
 const CHAPTERS: readonly { step: StoryStep; short: string }[] = [
-  { step: 1, short: '1 · Inner Engine' },
-  { step: 2, short: '2 · Outward Style' },
+  { step: 1, short: '1 · Inner drive' },
+  { step: 2, short: '2 · Outward style' },
   { step: 3, short: '3 · Balance' },
-  { step: 4, short: '4 · Whole Map' },
-  { step: 5, short: '5 · Living It' },
+  { step: 4, short: '4 · Whole map' },
+  { step: 5, short: '5 · In practice' },
 ];
 
 const EMOTE_BUTTONS: readonly { id: AvatarEmoteId; label: string; keyHint: string }[] = [
@@ -57,7 +56,7 @@ const EMOTE_BUTTONS: readonly { id: AvatarEmoteId; label: string; keyHint: strin
 ];
 
 const CAMERA_PRESETS: readonly { id: CameraPresetId; label: string }[] = [
-  { id: 'chase', label: 'Chase' },
+  { id: 'chase', label: 'Behind' },
   { id: 'portrait', label: 'Face' },
   { id: 'cinematic', label: 'Side' },
 ];
@@ -114,7 +113,8 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
   const [cmpName, setCmpName] = useState('');
   const [cmpMonth, setCmpMonth] = useState(1);
   const [cmpDay, setCmpDay] = useState(5);
-  const [refExpanded, setRefExpanded] = useState(false);
+  const [expandedChapter, setExpandedChapter] = useState<StoryStep | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const hudToggleRef = useRef<HTMLButtonElement>(null);
   const closeWorlds = useCallback(() => setWorldsOpen(false), [setWorldsOpen]);
   const compareDialogRef = useModalFocus<HTMLElement>(compareOpen, closeCompare, '#btn-compare-someone');
@@ -130,7 +130,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
   );
   const arch = manual.archetype;
   const selfCoreIndex = userCoreIndex ?? arch.core.index;
-  const extEl = ELEMENT_PLAIN[arch.exterior.element];
+  const element = ELEMENT_PLAIN[arch.core.element];
   const extMod = MODALITY_PLAIN[arch.exterior.modality];
   const coreMod = MODALITY_PLAIN[arch.core.modality];
   const protocol = manual.situations[activeSituation];
@@ -161,16 +161,31 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
   const hideHud = canClearView && hudHidden;
   const canExplore = canClearView && (cameraMode === 'flight' || isInsidePlanet);
   const showMobilityDock = canExplore && manualFlight;
-  const showOrbitExplore = canExplore && !isInsidePlanet && !hideHud;
+  const showOrbitExplore = canExplore && !isInsidePlanet && (!hideHud || manualFlight);
   const canToggleHud = canClearView && !realmTransition;
+  const chapterExpanded = expandedChapter === storyStep;
+  const nextChapter = CHAPTERS.find((chapter) => chapter.step === storyStep + 1);
+
+  function toggleExploration() {
+    setManualFlight(!manualFlight);
+    if (window.matchMedia('(max-width: 768px), (any-pointer: coarse)').matches) {
+      setHudHidden(!manualFlight);
+    }
+  }
 
   useEffect(() => {
-    if (!canToggleHud) return;
+    if (!canToggleHud && !mobileMenuOpen) return;
     function handleViewShortcut(event: KeyboardEvent) {
       if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
       if (document.querySelector('dialog[open]')) return;
+      if (event.key === 'Escape' && mobileMenuOpen) {
+        event.preventDefault();
+        setMobileMenuOpen(false);
+        document.getElementById('btn-more-actions')?.focus();
+        return;
+      }
       if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]')) return;
-      if (event.key.toLowerCase() === 'h' || (event.key === 'Escape' && hideHud)) {
+      if (canToggleHud && (event.key.toLowerCase() === 'h' || (event.key === 'Escape' && hideHud))) {
         event.preventDefault();
         setHudHidden(!hideHud);
         hudToggleRef.current?.focus({ preventScroll: true });
@@ -178,7 +193,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
     }
     window.addEventListener('keydown', handleViewShortcut);
     return () => window.removeEventListener('keydown', handleViewShortcut);
-  }, [canToggleHud, hideHud, setHudHidden]);
+  }, [canToggleHud, hideHud, mobileMenuOpen, setHudHidden]);
 
   // Target sign for Chapter 1-3 quick "Enter Planet" action
   const activeChapterSign =
@@ -190,6 +205,11 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
           ? arch.internals[0]
           : null;
 
+  const chapterName = storyStep === 1 ? 'Inner drive'
+    : storyStep === 2 ? 'Outward style'
+    : storyStep === 3 ? 'Balance'
+    : 'Your whole map';
+
   return (
     <div className={`hud-layer ${canClearView ? 'has-view-toggle' : ''} ${hideHud ? 'is-clear-view' : ''}`}>
       {canClearView && (
@@ -197,6 +217,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
           ref={hudToggleRef}
           type="button"
           className="hud-chip view-toggle hud-interactive"
+          aria-label={hideHud ? 'Show HUD' : 'Hide HUD'}
           aria-keyshortcuts={hideHud ? 'H Escape' : 'H'}
           title={hideHud ? 'Show HUD (H or Esc)' : 'Hide HUD (H)'}
           disabled={!canToggleHud}
@@ -216,16 +237,16 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
         >
           <div className="realm-transition-inner">
             <span className="realm-transition-eyebrow">
-              {realmTransition.phase === 'entering' ? 'Atmospheric Descent' : 'Orbital Launch'}
+              {realmTransition.phase === 'entering' ? 'Landing on' : 'Leaving'}
             </span>
             <h2 className="realm-transition-title">
               {realmTransition.phase === 'entering'
                 ? `${ZODIAC_SIGNS[realmTransition.signIndex].rulingPlanet} · ${ZODIAC_SIGNS[realmTransition.signIndex].name}`
-                : 'Returning to Solar Orbit'}
+                : ZODIAC_SIGNS[realmTransition.signIndex].rulingPlanet}
             </h2>
-            <p className="realm-transition-sub">
-              {PLANETARY_REALMS[realmTransition.signIndex].realmTitle}
-            </p>
+            {realmTransition.phase === 'entering' && (
+              <p className="realm-transition-sub">{PLANETARY_REALMS[realmTransition.signIndex].realmTitle}</p>
+            )}
           </div>
         </div>
       )}
@@ -241,14 +262,14 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
             else if (atelierOpen) closeAtelier();
             else if (storyStep > 0) setStoryStep(4);
           }}
-          aria-label="ASTRAL IV Four-Sign Archetype Reading"
+          aria-label="Astral IV, open the whole map"
         >
           <h1 className="brand-title">{APP_CONFIG.name}</h1>
           <span className="brand-subtitle">{APP_CONFIG.subtitle}</span>
         </button>
 
         {showStoryChrome && (
-          <nav className="utility-cluster hud-interactive" aria-label="Reading actions">
+          <nav className={`utility-cluster hud-interactive ${mobileMenuOpen ? 'is-menu-open' : ''}`} aria-label="Reading actions">
             <button type="button" className="hud-chip settings-chip" onClick={onOpenSettings} aria-label="Settings">
               <Settings size={14} />
               <span>Settings</span>
@@ -256,6 +277,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
             <button
               type="button"
               id="btn-worlds-atlas"
+              aria-label="World atlas"
               className={`hud-chip ${worldsOpen ? 'is-active' : ''}`}
               onClick={() => {
                 setWorldsOpen(!worldsOpen);
@@ -263,9 +285,33 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
               }}
             >
               <Globe size={14} />
-              <span>12 Planets</span>
+              <span>World atlas</span>
             </button>
 
+            <button
+              type="button"
+              id="btn-more-actions"
+              className="hud-chip mobile-menu-toggle"
+              aria-label="More actions"
+              aria-controls="reading-extra-actions"
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
+              <Ellipsis size={18} aria-hidden="true" />
+            </button>
+            <div id="reading-extra-actions" className="reading-extra-actions">
+            {!isInsidePlanet && (
+              <label className="mobile-chapter-picker field-group">
+                <span className="field-label">Chapter</span>
+                <select className="field-select" value={storyStep} onChange={(event) => {
+                  setStoryStep(Number(event.currentTarget.value) as StoryStep);
+                  setMobileMenuOpen(false);
+                  document.getElementById('btn-more-actions')?.focus();
+                }}>
+                  {CHAPTERS.map((chapter) => <option key={chapter.step} value={chapter.step}>{chapter.short}</option>)}
+                </select>
+              </label>
+            )}
             <button
               type="button"
               id="btn-avatar-studio"
@@ -308,9 +354,10 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
               aria-label="Change birthday"
             >
               <Calendar size={14} />
-              <span>
+              <span className="birthday-signs">
                 {arch.core.glyph}{'\uFE0E'} → {arch.exterior.glyph}{'\uFE0E'}
               </span>
+              <span className="mobile-action-label">Change birthday</span>
             </button>
 
             <button
@@ -322,7 +369,9 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
               aria-label={audioEnabled ? 'Mute ambient sound' : 'Play calm ambient sound'}
             >
               {audioEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+              <span className="mobile-action-label">{audioEnabled ? 'Mute sound' : 'Play sound'}</span>
             </button>
+            </div>
           </nav>
         )}
       </header>
@@ -333,21 +382,19 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
           aria-label={currentRealmMeta.realmTitle} inert={Boolean(realmTransition)}>
           {!hideHud && (
           <>
-          <div className="planet-realm-eyebrow">
+          <h2 className="planet-realm-title">{currentRealmMeta.realmTitle}</h2>
+          <div className="planet-realm-meta">
             <Compass size={12} />
             <span>
-              {currentPlanetSign.name} · Ruled by {currentPlanetSign.rulingPlanet}
-              {currentPlanetSign.traditionalCoRuler ? ` (Co-ruler ${currentPlanetSign.traditionalCoRuler})` : ''}
+              {currentPlanetSign.rulingPlanet} · {currentPlanetSign.name}
             </span>
           </div>
-          <h2 className="planet-realm-title">{currentRealmMeta.realmTitle}</h2>
           <details className="planet-realm-details">
             <summary>About this world</summary>
             <p className="planet-realm-copy">{currentRealmMeta.landmarkPrompt}</p>
             <div className="planet-realm-meta">
               <span>{currentRealmMeta.atmosphereLabel}</span>
-              <span>·</span>
-              <span>{currentPlanetSign.element} · {currentPlanetSign.sells}</span>
+              {currentPlanetSign.traditionalCoRuler && <span>Traditional ruler: {currentPlanetSign.traditionalCoRuler}</span>}
             </div>
           </details>
           </>
@@ -362,8 +409,8 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
               <Orbit size={14} />
               <span>Return to orbit{showMobilityDock && !hideHud ? ' (R)' : ''}</span>
             </button>
-            {canExplore && !hideHud && (
-              <button type="button" className="lens-btn" onClick={() => setManualFlight(!manualFlight)}>
+            {canExplore && (!hideHud || manualFlight) && (
+              <button type="button" className="lens-btn" onClick={toggleExploration}>
                 {manualFlight ? 'Stop exploring' : 'Explore freely'}
               </button>
             )}
@@ -388,74 +435,54 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
       >
       {/* CHAPTERS 1-4: Narrative Card (Space Mode Only, hidden when inside planet or Atelier) */}
       {!hideHud && showStoryChrome && !isInsidePlanet && !compareOpen && !atelierOpen && !worldsOpen && storyStep >= 1 && storyStep <= 4 && (
-        <article className="story-card hud-interactive" aria-live="polite">
+        <article className={`story-card hud-interactive ${chapterExpanded ? 'is-text-open' : ''}`} aria-live="polite">
+          <div className="mobile-reading-head">
+            <div>
+              <h2>{chapterName}</h2>
+              {storyStep === 3 ? <p>{arch.internals[0].name} &amp; {arch.internals[1].name}</p>
+                : activeChapterSign && <p>{activeChapterSign.name} · {activeChapterSign.rulingPlanet}</p>}
+            </div>
+            <button type="button" className="lens-btn" aria-expanded={chapterExpanded} aria-controls="chapter-text"
+              onClick={() => setExpandedChapter(chapterExpanded ? null : storyStep)}>
+              {chapterExpanded ? 'Less' : 'Read'}
+            </button>
+          </div>
+          <div id="chapter-text" className="chapter-text">
           {sceneReady && destination?.kind === 'planet' && (
             <p className="story-travel-status">Approaching {ZODIAC_SIGNS[destination.index].rulingPlanet} · {ZODIAC_SIGNS[destination.index].name}</p>
           )}
           {storyStep === 1 && (
             <>
-              <div className="story-eyebrow is-core">
-                Chapter 1 of 5 · Inner Engine · {arch.core.rulingPlanet}
-              </div>
-              <h2 className="story-title">
-                <span style={{ color: '#FFE46B' }}>{arch.core.glyph}{'\uFE0E'}</span>{' '}
-                {arch.core.name} ({arch.core.rulingPlanet})
-              </h2>
-              <p className="story-copy">
-                Your birthday begins on <strong>{arch.core.rulingPlanet}</strong>.{' '}
-                <strong>{arch.core.name}</strong> is your private engine—shaped by{' '}
-                <strong style={{ color: extEl.color }}>
-                  {arch.core.element} ({extEl.shortTag})
-                </strong>{' '}
-                and {/^[AEIOU]/i.test(coreMod.plainName) ? 'an' : 'a'}{' '}
-                <strong>{coreMod.plainName}</strong> rhythm.
+              <h2 className="story-title">Inner drive</h2>
+              <p className="story-signature">
+                <span aria-hidden="true">{arch.core.glyph}{'\uFE0E'}</span> {arch.core.name} · {arch.core.rulingPlanet}
               </p>
-              <div className="story-highlight">
-                <span className="story-hl-label">Inner Rhythm</span>
-                <p>{coreMod.plainMeaning}</p>
-              </div>
+              <p className="story-copy">
+                Your birth sign represents what motivates you in private. Its element,{' '}
+                <strong>{arch.core.element}</strong>, points toward {element.shortTag.toLowerCase()}.
+              </p>
+              <p className="story-copy"><strong>{coreMod.plainName}.</strong> {coreMod.plainMeaning}</p>
             </>
           )}
 
           {storyStep === 2 && (
             <>
-              <div className="story-eyebrow is-ext">
-                Chapter 2 of 5 · Outward Style (+4) · {arch.exterior.rulingPlanet}
-              </div>
-              <h2 className="story-title">
-                <span style={{ color: arch.exterior.visual.secondaryColor }}>
-                  {arch.exterior.glyph}{'\uFE0E'}
-                </span>{' '}
-                {arch.exterior.name} ({arch.exterior.rulingPlanet})
-              </h2>
-              <p className="story-copy">
-                Follow the golden arc four worlds forward to{' '}
-                <strong>{arch.exterior.rulingPlanet}</strong>.{' '}
-                <strong>{arch.exterior.name}</strong> is not a mask—it is the genuine energy people
-                feel from you in work, friendship, and life.
+              <h2 className="story-title">Outward style</h2>
+              <p className="story-signature">
+                <span aria-hidden="true">{arch.exterior.glyph}{'\uFE0E'}</span> {arch.exterior.name} · {arch.exterior.rulingPlanet}
               </p>
-              <div className="story-highlight is-gift">
-                <span className="story-hl-label">What You Naturally Bring</span>
-                <div className="story-gift-title">{arch.exterior.sells}</div>
-                <div className="story-gift-quote">“{arch.exterior.proposition}”</div>
-              </div>
+              <p className="story-copy">
+                Four signs ahead of your birth sign, {arch.exterior.name} represents how people may experience you.
+              </p>
+              <p className="story-copy"><strong>What you bring.</strong> {arch.exterior.sells}.</p>
             </>
           )}
 
           {storyStep === 3 && (
             <>
-              <div className="story-eyebrow is-int">
-                Chapter 3 of 5 · Balance Scale (±3) · {arch.internals[0].rulingPlanet} &amp; {arch.internals[1].rulingPlanet}
-              </div>
-              <h2 className="story-title">
-                <span style={{ color: '#C4B5FD' }}>
-                  {arch.internals[0].glyph}{'\uFE0E'} {arch.internals[1].glyph}{'\uFE0E'}
-                </span>{' '}
-                {arch.internals[0].name} &amp; {arch.internals[1].name}
-              </h2>
+              <h2 className="story-title">Balance</h2>
               <p className="story-copy">
-                Two equal opposite worlds lock into place along the violet axis, keeping your
-                judgment grounded so your outward momentum never tips out of balance.
+                Three signs on either side of your birth sign form an opposite pair. Treat them as two equally useful ways to weigh a decision.
               </p>
               <div className="story-balance-pair">
                 <button
@@ -486,29 +513,27 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
 
           {storyStep === 4 && (
             <>
-              <div className="story-eyebrow">Chapter 4 of 5 · The Complete Picture</div>
-              <h2 className="story-title">Your Four-Part Blueprint</h2>
+              <h2 className="story-title">Your whole map</h2>
               <blockquote className="story-directive">“{manual.governingDirective}”</blockquote>
               <p className="story-copy">
-                Notice your <strong>Tempo Flip</strong>: outwardly you lead with{' '}
-                <strong>{extMod.plainName}</strong> ({arch.exterior.name} · {arch.exterior.rulingPlanet}), while underneath you are
-                powered by <strong>{coreMod.plainName}</strong> ({arch.core.name} · {arch.core.rulingPlanet}).
+                Your outward pace is <strong>{extMod.plainName}</strong>. Your private pace is{' '}
+                <strong>{coreMod.plainName}</strong>. Notice when you switch between them.
               </p>
               <div className="story-blueprint-row">
                 <div>
-                  <span>Inner Engine</span>
+                  <span>Inner drive</span>
                   <strong>
                     {arch.core.glyph}{'\uFE0E'} {arch.core.name} · {arch.core.rulingPlanet}
                   </strong>
                 </div>
                 <div>
-                  <span>Outward Style</span>
+                  <span>Outward style</span>
                   <strong>
                     {arch.exterior.glyph}{'\uFE0E'} {arch.exterior.name} · {arch.exterior.rulingPlanet}
                   </strong>
                 </div>
                 <div>
-                  <span>Balance (±3)</span>
+                  <span>Balance</span>
                   <strong>
                     {arch.internals[0].name} · {arch.internals[1].name}
                   </strong>
@@ -516,6 +541,8 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
               </div>
             </>
           )}
+
+          </div>
 
           <div className="story-nav-row">
             {storyStep > 1 && (
@@ -537,7 +564,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
                 onClick={() => enterPlanet(activeChapterSign.index)}
               >
                 <Globe size={14} />
-                <span>Enter {activeChapterSign.rulingPlanet}</span>
+                <span>Land on {activeChapterSign.rulingPlanet}</span>
               </button>
             )}
             <button
@@ -545,19 +572,24 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
               id="btn-story-next"
               className="lens-btn is-primary"
               onClick={nextStoryStep}
+              aria-label={nextChapter ? `Next chapter, ${nextChapter.short.slice(4)}` : 'Next chapter'}
             >
-              <span>
+              <span className="next-chapter-label">
                 {storyStep === 1
-                  ? 'Next: Outward Style'
+                  ? 'Next: Outward style'
                   : storyStep === 2
-                    ? 'Next: Balance Scale'
+                    ? 'Next: Balance'
                     : storyStep === 3
-                      ? 'Next: Whole Map'
-                      : 'Next: Living It'}
+                      ? 'Next: Whole map'
+                      : 'Next: In practice'}
               </span>
+              <span className="next-chapter-short">Next</span>
               <ArrowRight size={14} />
             </button>
           </div>
+          {showOrbitExplore && !manualFlight && (
+            <button type="button" className="mobile-explore" onClick={toggleExploration}>Explore freely</button>
+          )}
         </article>
       )}
 
@@ -566,10 +598,10 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
           {showOrbitExplore && (
             <button
               type="button"
-              className="lens-btn hud-interactive"
-              onClick={() => setManualFlight(!manualFlight)}
+              className={`lens-btn hud-interactive flight-mode-action ${manualFlight ? 'is-manual' : ''}`}
+              onClick={toggleExploration}
             >
-              {manualFlight ? 'Resume guided travel' : 'Explore freely'}
+              {manualFlight ? 'Resume reading' : 'Explore freely'}
             </button>
           )}
           {showMobilityDock && (
@@ -584,7 +616,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
             >
               <Globe size={14} />
               <span>
-                Enter {nearbySign.rulingPlanet} ({nearbySign.name}){hideHud ? '' : ' · Press E'}
+                Land on {nearbySign.rulingPlanet}
               </span>
             </button>
           )}
@@ -666,13 +698,12 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
           className="story-reading-sheet worlds-sheet hud-interactive"
           role="dialog"
           aria-modal="true"
-          aria-label="12 Consensus Zodiac Planets"
+          aria-labelledby="world-atlas-title"
         >
           <div className="drawer-head">
             <div>
-              <div className="drawer-eyebrow">Astrological Consensus Planetary Rulers</div>
-              <h2 className="drawer-title">Enter Any of the 12 Worlds</h2>
-              <div className="drawer-subline">Fly to orbit or descend directly onto each planet&apos;s surface</div>
+              <h2 className="drawer-title" id="world-atlas-title">World atlas</h2>
+              <p className="drawer-subline">Choose a landing site. Each sign has its own world.</p>
             </div>
             <button
               type="button"
@@ -692,12 +723,12 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
                 const isHere = isInsidePlanet && activeRealm.signIndex === s.index;
                 const roleTag =
                   s.index === arch.core.index
-                    ? 'Your Inner Engine'
+                    ? 'Inner drive'
                     : s.index === arch.exterior.index
-                      ? 'Your Outward Style'
+                      ? 'Outward style'
                       : s.index === arch.internals[0].index || s.index === arch.internals[1].index
-                        ? 'Your Balance Scale'
-                        : s.element;
+                        ? 'Balance'
+                        : null;
                 return (
                   <div key={s.name} className={`world-atlas-card ${isHere ? 'is-current' : ''}`}>
                     <div className="world-atlas-head">
@@ -709,9 +740,8 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
                         <strong>
                           {s.glyph}{'\uFE0E'} {s.name} · {s.rulingPlanet}
                         </strong>
-                        <small>{s.planetSubtitle}</small>
                       </div>
-                      <span className="world-atlas-role">{roleTag}</span>
+                      {roleTag && <span className="world-atlas-role">{roleTag}</span>}
                     </div>
                     <p className="world-atlas-desc">{realm.realmTitle}</p>
                     <div className="world-atlas-actions">
@@ -744,23 +774,12 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
           className="story-reading-sheet hud-interactive"
           hidden={hideHud}
           role="region"
-          aria-label="Living Your Archetype Reading"
+          aria-labelledby="practice-title"
         >
           <div className="drawer-head">
             <div>
-              <div className="drawer-eyebrow">Chapter 5 of 5 · Living Your Archetype</div>
-              <div className="drawer-title-row">
-                <span
-                  className="drawer-glyph"
-                  style={{ color: arch.exterior.visual.secondaryColor }}
-                >
-                  {arch.exterior.glyph}{'\uFE0E'}
-                </span>
-                <h2 className="drawer-title">{arch.exterior.name} Archetype</h2>
-              </div>
-              <div className="drawer-subline">
-                {arch.core.name} ({arch.core.rulingPlanet}) Engine · {arch.exterior.rulingPlanet} Style
-              </div>
+              <h2 className="drawer-title" id="practice-title">In practice</h2>
+              <p className="drawer-subline">Your {arch.exterior.name} outward style in everyday situations.</p>
             </div>
             <button
               type="button"
@@ -776,175 +795,77 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
           <div className="drawer-scroll">
             <div className="drawer-section-stack">
               <section className="manual-block">
-                <div className="block-label">Governing Principle</div>
-                <blockquote className="directive-quote">“{manual.governingDirective}”</blockquote>
-                <div className="sells-pill-row">
-                  <span className="block-label">What You Naturally Bring</span>
-                  <div className="sells-headline">{arch.exterior.sells}</div>
-                  <div className="sells-sub">“{arch.exterior.proposition}”</div>
+                <label className="field-group">
+                  <span className="field-label">What are you working through?</span>
+                  <select
+                    id="select-situation"
+                    className="field-select"
+                    value={activeSituation}
+                    onChange={(event) => setActiveSituation(event.target.value as SituationId)}
+                  >
+                    {SITUATIONS.map((situation) => (
+                      <option key={situation.id} value={situation.id}>{situation.label}</option>
+                    ))}
+                  </select>
+                </label>
+                <div className="reading-practice" aria-live="polite">
+                  <h3 className="protocol-headline">{protocol.headline}</h3>
+                  <dl className="reading-steps">
+                    <div><dt>Start here</dt><dd>{protocol.leadWith}</dd></div>
+                    <div><dt>Check first</dt><dd>{protocol.internalCheck}</dd></div>
+                    <div><dt>Set a limit</dt><dd>{protocol.hardBoundary}</dd></div>
+                    <div><dt>Take the next step</dt><dd>{protocol.closingDirective}</dd></div>
+                  </dl>
                 </div>
               </section>
 
-              <section className="manual-block">
-                <div className="block-label">How Your 4 Parts Work Together</div>
+              <details className="reading-disclosure">
+                <summary>How your four signs work together</summary>
                 <ol className="sequence-list">
-                  {manual.operatingSequence.map((step, i) => (
-                    <li key={`${step.signName}-${i}`} className="sequence-item">
-                      <span className="seq-index">0{i + 1}</span>
-                      <div className="seq-body">
-                        <div className="seq-head">
-                          <strong>{step.signName}</strong> — {step.verb}
-                          <span className="seq-role">{step.role}</span>
-                        </div>
+                  {manual.operatingSequence.map((step, index) => (
+                    <li key={step.signName}>
+                      <span className="seq-role">{index + 1}</span>
+                      <div>
+                        <strong>{step.verb}</strong> <span className="reading-sign">{step.signName}</span>
                         <p className="seq-copy">{step.instruction}</p>
                       </div>
                     </li>
                   ))}
                 </ol>
-              </section>
+              </details>
 
-              <section className="manual-block">
-                <div className="block-label">Growth Path</div>
-                <div className="contrast-table">
-                  <div className="contrast-head">
-                    <span>When Unbalanced</span>
-                    <span>When Developed</span>
-                  </div>
-                  {manual.masteryMatrix.map((row, idx) => (
-                    <div key={idx} className="contrast-row">
-                      <span className="contrast-weak">{row.underdeveloped}</span>
-                      <span className="contrast-strong">{row.developed}</span>
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              <section className="manual-block">
-                <div className="block-label risk-label">
-                  <ShieldAlert size={13} />
-                  <span>Blind Spot to Watch · {manual.centralRisk.name}</span>
-                </div>
+              <details className="reading-disclosure">
+                <summary>What to watch for</summary>
+                <h3 className="reading-subtitle">{manual.centralRisk.name}</h3>
                 <p className="block-copy">{manual.centralRisk.mechanism}</p>
                 <ul className="counterweight-list">
-                  {manual.centralRisk.counterweights.map((cw) => (
-                    <li key={cw}>{cw}</li>
-                  ))}
+                  {manual.centralRisk.counterweights.map((item) => <li key={item}>{item}</li>)}
                 </ul>
-              </section>
+              </details>
 
-              <section className="manual-block">
-                <div className="block-label">Practical Guidance by Moment</div>
-                <label className="field-group" style={{ marginBottom: 10 }}>
-                  <span className="field-label">Choose a real-life moment</span>
-                  <select
-                    id="select-situation"
-                    className="field-select"
-                    value={activeSituation}
-                    onChange={(e) => setActiveSituation(e.target.value as SituationId)}
-                  >
-                    {SITUATIONS.map((sit) => (
-                      <option key={sit.id} value={sit.id}>
-                        {sit.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+              <details className="reading-disclosure">
+                <summary>Habits to practice</summary>
+                <dl className="reading-steps reading-habits">
+                  {manual.masteryMatrix.map((row) => (
+                    <div key={row.underdeveloped}>
+                      <dt>{row.underdeveloped}</dt>
+                      <dd>{row.developed}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="block-copy"><strong>At work.</strong> {manual.commercialSpecialization}</p>
+              </details>
 
-                <div className="protocol-card" style={{ paddingTop: 4, borderTop: 'none' }}>
-                  <h3 className="protocol-headline">{protocol.headline}</h3>
-                  <div className="protocol-step">
-                    <span className="protocol-tag">01 · Lead With {arch.exterior.name}</span>
-                    <p>{protocol.leadWith}</p>
-                  </div>
-                  <div className="protocol-step">
-                    <span className="protocol-tag">02 · Check Your Inner Engine &amp; Balance</span>
-                    <p>{protocol.internalCheck}</p>
-                  </div>
-                  <div className="protocol-step is-boundary">
-                    <span className="protocol-tag">03 · Clear Boundary</span>
-                    <p>{protocol.hardBoundary}</p>
-                  </div>
-                  <div className="protocol-step is-close">
-                    <span className="protocol-tag">04 · Best Next Move</span>
-                    <p>{protocol.closingDirective}</p>
-                  </div>
-                </div>
-              </section>
-
-              <section className="manual-block">
-                <div className="block-label">Work &amp; Natural Edge</div>
-                <p className="block-copy">{manual.commercialSpecialization}</p>
-                <p className="block-copy" style={{ marginTop: 6 }}>
-                  {manual.businessOrientationNote}
-                </p>
-              </section>
-
-              <section className="manual-block story-compare-cta-box">
-                <div className="block-label">Curious About Someone Else?</div>
+              <details className="reading-disclosure">
+                <summary>How your map is made</summary>
                 <p className="block-copy">
-                  Enter a partner, friend, or teammate&apos;s birthday to see how your two four-part
-                  archetypes connect across the cosmos.
+                  Your birth sign is the starting point. Count four signs forward for your outward style.
+                  The signs three steps before and after your birth sign make up the balance pair.
                 </p>
-                <button
-                  type="button"
-                  id="btn-reading-compare"
-                  className="lens-btn is-primary"
-                  style={{ marginTop: 8 }}
-                  onClick={openCompare}
-                >
-                  <Users size={14} />
-                  <span>Compare With Someone</span>
-                </button>
-              </section>
+                <p className="block-copy">Use the reading as a prompt. Base important decisions on what you observe and can verify.</p>
+              </details>
 
-              <section className="manual-block">
-                <button
-                  type="button"
-                  className="story-ref-toggle"
-                  onClick={() => setRefExpanded((v) => !v)}
-                  aria-expanded={refExpanded}
-                >
-                  <span>How all 12 signs &amp; ruling planets follow the +4 rule</span>
-                  <ChevronDown
-                    size={14}
-                    style={{
-                      transform: refExpanded ? 'rotate(180deg)' : 'none',
-                      transition: 'transform 0.2s ease',
-                    }}
-                  />
-                </button>
-                {refExpanded && (
-                  <div className="story-ref-list">
-                    {ZODIAC_SIGNS.map((coreSign) => {
-                      const mapped = getArchetypeByCore(coreSign.index);
-                      const isMine = mapped.exterior.index === activeExteriorIndex;
-                      return (
-                        <div
-                          key={coreSign.name}
-                          className={`story-ref-row ${isMine ? 'is-mine' : ''}`}
-                        >
-                          <span>
-                            {coreSign.glyph}{'\uFE0E'} {coreSign.name} ({coreSign.rulingPlanet}) →{' '}
-                            <strong>
-                              {mapped.exterior.glyph}{'\uFE0E'} {mapped.exterior.name}
-                            </strong>
-                          </span>
-                          <span className="story-ref-gift">{mapped.exterior.sells}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </section>
 
-              <div className="provenance-foot">
-                <Info size={13} />
-                <span>
-                  ASTRAL IV is a custom symbolic four-sign model for reflection—not a clinical
-                  personality test. Real decisions should always rest on real-world evidence and
-                  character.
-                </span>
-              </div>
               <button type="button" className="lens-btn" onClick={() => setStoryStep(1)}>
                 <RotateCw size={14} aria-hidden="true" />
                 Replay reading
@@ -962,16 +883,11 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
           className="story-reading-sheet hud-interactive"
           role="dialog"
           aria-modal="true"
-          aria-label="Compare With Someone"
+          aria-labelledby="compare-title"
         >
           <div className="drawer-head">
             <div>
-              <div className="drawer-eyebrow">1-on-1 Connection</div>
-              <h2 className="drawer-title">Compare With Someone</h2>
-              <div className="drawer-subline">
-                Your Anchor: {arch.exterior.glyph}{'\uFE0E'} {arch.exterior.name} ({arch.core.name}{' '}
-                Engine)
-              </div>
+              <h2 className="drawer-title" id="compare-title">Compare readings</h2>
             </div>
             <button
               type="button"
@@ -989,13 +905,11 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
               {!comparePerson || !dualAnalysis ? (
                 <section className="manual-block">
                   <p className="block-copy" style={{ marginBottom: 12 }}>
-                    Enter a partner, friend, family member, or colleague&apos;s birthday to light up
-                    the bridge between your two four-part maps—and summon their companion avatar in
-                    flight and inside every planet.
+                    Enter another birthday to see what your readings share and where your approaches differ.
                   </p>
 
                   <label className="field-group" style={{ marginBottom: 10 }}>
-                    <span className="field-label">Their First Name (Optional)</span>
+                    <span className="field-label">First name (optional)</span>
                     <input
                       id="inp-compare-name"
                       type="text"
@@ -1009,7 +923,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
 
                   <div className="date-select-row" style={{ marginBottom: 14 }}>
                     <label className="field-group">
-                      <span className="field-label">Birth Month</span>
+                      <span className="field-label">Birth month</span>
                       <select
                         id="sel-compare-month"
                         className="field-select"
@@ -1050,7 +964,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
                     className="lens-btn is-primary"
                     onClick={() => setComparePerson(cmpName, cmpMonth, Math.min(cmpDay, cmpMaxDays))}
                   >
-                    <span>See Our Connection</span>
+                    <span>Show comparison</span>
                     <ArrowRight size={14} />
                   </button>
                 </section>
@@ -1079,16 +993,15 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
                   </section>
 
                   <section className="manual-block">
-                    <div className="block-label">How You Show Up Together</div>
-                    <p className="block-copy">{dualAnalysis.commercialComplement}</p>
-                    <p className="block-copy" style={{ marginTop: 6 }}>
+                    <h3 className="block-label">How you approach things</h3>
+                    <p className="block-copy">
                       {dualAnalysis.modalityNote}
                     </p>
                   </section>
 
                   {dualAnalysis.exactCrossEchoes.length > 0 && (
                     <section className="manual-block">
-                      <div className="block-label">Where Your Maps Directly Meet</div>
+                      <h3 className="block-label">Where your signs overlap</h3>
                       <ul className="counterweight-list">
                         {dualAnalysis.exactCrossEchoes.map((echo) => (
                           <li key={echo}>{echo}</li>
@@ -1098,17 +1011,17 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
                   )}
 
                   <section className="manual-block">
-                    <div className="block-label">How to Connect Best</div>
+                    <h3 className="block-label">Try this together</h3>
                     <div className="protocol-step" style={{ marginBottom: 8 }}>
-                      <span className="protocol-tag">Natural Strength</span>
+                      <span className="protocol-tag">Use each other’s strengths</span>
                       <p>{dualAnalysis.protocol.leverage}</p>
                     </div>
                     <div className="protocol-step is-boundary" style={{ marginBottom: 8 }}>
-                      <span className="protocol-tag">Watch Out For</span>
+                      <span className="protocol-tag">Notice where you get stuck</span>
                       <p>{dualAnalysis.protocol.watchpoint}</p>
                     </div>
                     <div className="protocol-step is-close">
-                      <span className="protocol-tag">Working Rhythm</span>
+                      <span className="protocol-tag">Agree who does what</span>
                       <p>{dualAnalysis.protocol.ownership}</p>
                     </div>
                   </section>
@@ -1124,7 +1037,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
                     className="lens-btn"
                     onClick={clearComparePerson}
                   >
-                    Compare Someone Else
+                    Compare another person
                   </button>
                 </>
               )}

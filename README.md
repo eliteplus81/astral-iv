@@ -4,11 +4,11 @@ An interactive 3D cosmic reading application built with **React 19**, **TypeScri
 
 Enter a birthday (Month & Day) to glide automatically across the four connected worlds of the **Four-Sign Zodiac Archetype Framework** (`docs/Four_Sign_Zodiac_Framework.md`):
 
-1. **Inner Engine** — Your birth-date sign (private motivation and rhythm)
+1. **Inner drive** — Your birth-date sign (private motivation and rhythm)
 2. **Outward Style (+4 Steps / +120°)** — Same elemental family, your genuine outward presence and natural gift
-3. **Balance Scale (±3 Steps / ±90°)** — Two equal opposite counterweights that keep judgment grounded
+3. **Balance (±3 Steps / ±90°)** — Two signs that offer different ways to steady your judgment
 4. **Whole Map** — Complete 12-world solar system blueprint, Governing Principle, and Tempo Flip
-5. **Living It** — Scrollable personal reading with 4-part flow, growth path, blind spot, practical moment-by-moment guidance, and 1-on-1 **Compare Someone**
+5. **In practice** — A four-part reading and concrete steps for situations you may recognize
 
 ## Run Locally
 
@@ -25,7 +25,7 @@ Open the local URL printed by Vite (typically `http://localhost:5173`).
 
 ## Explore the worlds
 
-Open **12 Planets** to enter any of the twelve themed realms or fly to it from orbit. Use **Avatar Studio** to customize your Traveler and **Compare** to read a second birthday's archetype alongside yours. The reading remains available when WebGL is unavailable. Add `?mode=reading` to open it without starting WebGL. **Enable 3D** is available in reading mode and when the app detects software graphics.
+Open the **World atlas** to visit any of the twelve worlds. Use **Avatar** to customize your Traveler or **Compare** to read two birthdays side by side. The reading remains available when WebGL is unavailable. Add `?mode=reading` to start without WebGL. **Enable 3D** is available in reading mode and when the app detects software graphics.
 
 The reading flies to each chapter automatically. Entering a world lands the Traveler and gives a short walk toward its landmark. With reduced motion enabled, the Traveler settles at the landing point.
 
@@ -34,7 +34,7 @@ A personal reading resumes at its saved chapter. **Replay reading** at the end s
 Choose **Hide HUD** (H) for a clear view. Movement and landing controls stay available while exploring. Choose **Show HUD** or press Escape to restore the reading and menus.
 
 - **Keyboard and mouse:** Drag to look around. Choose **Explore freely** to move with WASD, land with E, return to orbit with R, or switch between walking and flying with F.
-- **Touch:** Drag to look around. Choose **Explore freely** to reveal the on-screen movement controls.
+- **Touch:** **Explore freely** clears the display. Drag in the lower-left movement area to steer with the thumbstick, or drag the open scene to look around. Use the right-side controls to rise, descend, or boost. **Resume reading** returns to your chapter. On phones, open **More actions** to jump to another chapter.
 
 ## Scripts
 

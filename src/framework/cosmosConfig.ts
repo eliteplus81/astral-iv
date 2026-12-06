@@ -31,7 +31,7 @@ export interface CosmosThemeDefinition {
 export const COSMOS_THEMES: readonly CosmosThemeDefinition[] = [
   {
     id: 'prismatic',
-    label: 'Milky Way Deep Field',
+    label: 'Deep field',
     tagline: 'True dark-space Milky Way Great Rift with subtle 4-element nebulae & spectral stars',
     swatchGradient: 'linear-gradient(135deg, #060912 0%, #C88A52 34%, #4B7EB8 68%, #7358A8 100%)',
     voidDeep: '#010205',
@@ -46,7 +46,7 @@ export const COSMOS_THEMES: readonly CosmosThemeDefinition[] = [
   },
   {
     id: 'observatory',
-    label: 'Hubble Deep Obsidian',
+    label: 'Dark sky',
     tagline: 'Pitch-black astronomical observatory sky for razor-sharp planet crescents & orbits',
     swatchGradient: 'linear-gradient(135deg, #010205 0%, #101A2E 58%, #D4B882 100%)',
     voidDeep: '#010103',
@@ -61,7 +61,7 @@ export const COSMOS_THEMES: readonly CosmosThemeDefinition[] = [
   },
   {
     id: 'nebula_bloom',
-    label: 'JWST Cosmic Cliffs',
+    label: 'Nebula bloom',
     tagline: 'Carina & Orion-inspired burnt-amber dust pillars, H-alpha crimson & O-III sapphire gas',
     swatchGradient: 'linear-gradient(135deg, #B83B5E 0%, #D97E36 42%, #4D5EBF 76%, #2C8FA8 100%)',
     voidDeep: '#030207',
@@ -76,7 +76,7 @@ export const COSMOS_THEMES: readonly CosmosThemeDefinition[] = [
   },
   {
     id: 'aurelian_dawn',
-    label: 'Golden Zodiacal Dawn',
+    label: 'Golden dawn',
     tagline: 'Sunlit champagne-gold interstellar dust veil & warm twilight galactic core',
     swatchGradient: 'linear-gradient(135deg, #D9B372 0%, #B86B4B 48%, #3B6B94 100%)',
     voidDeep: '#060408',
@@ -141,7 +141,7 @@ export const ELEMENT_PLAIN: Record<
 > = {
   Fire: {
     emoji: '🔥',
-    shortTag: 'Spark & Momentum',
+    shortTag: 'energy and action',
     plainTitle: 'Fire · Energy & Bold Visibility',
     plainMeaning: 'Drives action, personal presence, courage, and inspiring people toward what is possible.',
     color: '#FF6B35',
@@ -149,7 +149,7 @@ export const ELEMENT_PLAIN: Record<
   },
   Earth: {
     emoji: '🌿',
-    shortTag: 'Craft & Reality',
+    shortTag: 'practical work',
     plainTitle: 'Earth · Building & Real Results',
     plainMeaning: 'Turns ideas into tangible quality, dependable processes, skill, and long-term execution.',
     color: '#34D399',
@@ -157,7 +157,7 @@ export const ELEMENT_PLAIN: Record<
   },
   Air: {
     emoji: '🌬️',
-    shortTag: 'Ideas & People',
+    shortTag: 'ideas and people',
     plainTitle: 'Air · Thinking & Connection',
     plainMeaning: 'Connects information, builds social relationships, and designs smarter interconnected systems.',
     color: '#56C4FF',
@@ -165,7 +165,7 @@ export const ELEMENT_PLAIN: Record<
   },
   Water: {
     emoji: '🌊',
-    shortTag: 'Depth & Intuition',
+    shortTag: 'feelings and intuition',
     plainTitle: 'Water · Emotion & Insight',
     plainMeaning: 'Reads what lies beneath the surface—emotional trust, psychological depth, and creative vision.',
     color: '#A78BFA',
@@ -183,23 +183,23 @@ export const MODALITY_PLAIN: Record<
   }
 > = {
   Cardinal: {
-    plainName: 'Starter Tempo',
+    plainName: 'Starter',
     shortVerb: 'Initiates & launches',
-    plainMeaning: 'Opens doors, sets direction, and gets things moving first.',
+    plainMeaning: 'You tend to set direction and get things moving.',
     flipExplanation:
       'Outwardly you initiate and set the pace (Starter), while privately your engine stays flexible, curious, and analytical (Adapter).',
   },
   Fixed: {
-    plainName: 'Anchor Tempo',
+    plainName: 'Anchor',
     shortVerb: 'Holds steady & builds',
-    plainMeaning: 'Stays consistent, deepens conviction, and excels at durable business execution.',
+    plainMeaning: 'You tend to stay with a goal and build steadily.',
     flipExplanation:
       'Outwardly you project steadiness and reliability (Anchor), powered underneath by a proactive initiating drive (Starter)—which is why Fixed Exteriors are naturally business-minded.',
   },
   Mutable: {
-    plainName: 'Adapter Tempo',
+    plainName: 'Adapter',
     shortVerb: 'Flexes & connects',
-    plainMeaning: 'Adjusts smoothly, translates across perspectives, and refines work in motion.',
+    plainMeaning: 'You tend to adapt as you go and connect different points of view.',
     flipExplanation:
       'Outwardly you appear flexible and quick to adapt (Adapter), yet privately you are anchored by deep persistence and firm resolve (Anchor).',
   },

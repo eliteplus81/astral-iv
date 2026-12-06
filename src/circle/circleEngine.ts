@@ -26,12 +26,6 @@ import {
 } from '../framework/zodiac';
 import { getOperatingManualByExterior } from '../framework/operatingManual';
 
-const MODALITY_CORE_MAP: Record<ZodiacModality, ZodiacModality> = {
-  Cardinal: 'Mutable',
-  Fixed: 'Cardinal',
-  Mutable: 'Fixed',
-};
-
 export interface CircleMember {
   id: string;
   name: string;
@@ -370,12 +364,12 @@ export function analyzeDualConstellation(
 
   if (self.exterior.index === other.exterior.index) {
     exactCrossEchoes.push(
-      `Identical ${self.exterior.name} Architecture — you share the exact same Exterior, Core (${self.core.name}), and ±90° Internals. High mutual shorthand, but guard against doubling the same blind spot (${selfManual.centralRisk.name}).`,
+      `You share all four signs. Notice when you both fall back on the same habit.`,
     );
   } else {
     if (self.exterior.index === other.core.index) {
       exactCrossEchoes.push(
-        `Your ${self.exterior.name} Exterior matches ${otherName}'s ${other.core.name} Core — what you naturally project outwardly speaks directly to their private underlying drive.`,
+        `${self.exterior.name} is your outward style and ${otherName}’s inner drive. Ask whether they recognize that trait in themselves.`,
       );
       bridges.push({
         kind: 'cross_echo',
@@ -388,7 +382,7 @@ export function analyzeDualConstellation(
     }
     if (other.exterior.index === self.core.index) {
       exactCrossEchoes.push(
-        `${otherName}'s ${other.exterior.name} Exterior matches your ${self.core.name} Core — their outward craft directly activates your underlying identity.`,
+        `${other.exterior.name} is ${otherName}’s outward style and your inner drive. Notice when they express a trait you tend to keep private.`,
       );
       bridges.push({
         kind: 'cross_echo',
@@ -401,7 +395,7 @@ export function analyzeDualConstellation(
     }
     if (otherIntIdx.includes(self.exterior.index)) {
       exactCrossEchoes.push(
-        `Your ${self.exterior.name} Exterior matches one of ${otherName}'s ±90° Internals — you embody externally a psychological dimension they hold privately.`,
+        `${self.exterior.name} is your outward style and one of ${otherName}’s balance signs. Compare how you each use that perspective.`,
       );
       bridges.push({
         kind: 'cross_echo',
@@ -414,7 +408,7 @@ export function analyzeDualConstellation(
     }
     if (selfIntIdx.includes(other.exterior.index)) {
       exactCrossEchoes.push(
-        `${otherName}'s ${other.exterior.name} Exterior matches one of your ±90° Internals — they bring into clear daylight an internal lens you carry privately.`,
+        `${other.exterior.name} is ${otherName}’s outward style and one of your balance signs. Compare how you each use that perspective.`,
       );
       bridges.push({
         kind: 'cross_echo',
@@ -428,12 +422,12 @@ export function analyzeDualConstellation(
     const sharedInternals = self.internals.filter((s) => otherIntIdx.includes(s.index));
     if (sharedInternals.length === 2) {
       exactCrossEchoes.push(
-        `Shared ±90° Internal Axis (${sharedInternals[0].name} & ${sharedInternals[1].name}) — even with different Exteriors, you weigh decisions through the same inner polarities.`,
+        `You share ${sharedInternals[0].name} and ${sharedInternals[1].name} as balance signs. Try weighing a decision together from both perspectives.`,
       );
     }
     if (self.exterior.element === other.exterior.element) {
       exactCrossEchoes.push(
-        `Same Forward Elemental Cycle (${self.exterior.element}) — your Exteriors sit 120° apart on the exact same elemental triangle, sharing native language with complementary roles.`,
+        `Your outward styles share the ${self.exterior.element} element. Look for common ground in how you approach a task.`,
       );
     }
   }
@@ -441,15 +435,11 @@ export function analyzeDualConstellation(
   // Modality pairing note (strictly from confirmed Modality Inversion table)
   const mA = self.exterior.modality;
   const mB = other.exterior.modality;
-  const hasFixed = mA === 'Fixed' || mB === 'Fixed';
+  const pace = { Cardinal: 'starting things', Fixed: 'keeping things steady', Mutable: 'adapting as you go' };
   const modalityNote =
     mA === mB
-      ? `Both carry ${mA} Exteriors with ${MODALITY_CORE_MAP[mA]} Cores & Internals — symmetrical pacing, so define explicit decision tie-breakers early.`
-      : `${mA} Exterior (${MODALITY_CORE_MAP[mA]} Core) paired with ${mB} Exterior (${MODALITY_CORE_MAP[mB]} Core) balances outward tempo with distinct underlying drive.${
-          hasFixed
-            ? ' Includes a Fixed Exterior (Cardinal Core), bringing confirmed business-minded durability and sustained initiative.'
-            : ''
-        }`;
+      ? `You both lean toward ${pace[mA]}. Agree who decides if you get stuck.`
+      : `Your outward style favors ${pace[mA]}. ${otherName}’s favors ${pace[mB]}. Ask when each approach would help.`;
 
   const commercialComplement = `You naturally sell "${self.exterior.sells}" (${selfManual.commercialSpecialization.split(',')[0].toLowerCase()}), while ${otherName} sells "${other.exterior.sells}" (${otherManual.commercialSpecialization.split(',')[0].toLowerCase()}).`;
 
@@ -461,10 +451,10 @@ export function analyzeDualConstellation(
     modalityNote,
     commercialComplement,
     protocol: {
-      leverage: `Lead external moments where "${self.exterior.sells}" opens the door, and let ${otherName} anchor moments requiring "${other.exterior.sells}".`,
-      watchpoint: `Watch for colliding friction between your risk (${selfManual.centralRisk.name}) and theirs (${otherManual.centralRisk.name})—name scope and deadlines in writing before tension builds.`,
-      ownership: `Assign clear single-owner domains aligned to each person's verified skill rather than asking either side to imitate the other's Exterior.`,
-      grounding: `Use this constellation as a communication map, never a verdict: real partnerships always stand on demonstrated reliability, shared standards, and concrete track record.`,
+      leverage: `Look for a task where your strength, ${self.exterior.sells.toLowerCase()}, and ${otherName}’s strength, ${other.exterior.sells.toLowerCase()}, can both help.`,
+      watchpoint: `Compare what each of you may need to watch for: ${selfManual.centralRisk.name.toLowerCase()} and ${otherManual.centralRisk.name.toLowerCase()}. Agree on scope and deadlines early.`,
+      ownership: 'Give each task one owner. Choose based on what each person has shown they can do.',
+      grounding: 'Use this as a conversation starter. Base important decisions on what people actually do.',
     },
   };
 }
