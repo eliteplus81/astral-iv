@@ -50,7 +50,7 @@ The last column is the exterior's value proposition. In this framework, selling 
 
 ## The Tempo Flip
 
-The app presents modality as a difference in rhythm between the exterior and the core. Cardinal maps to Starter, fixed to Sustainer, and mutable to Adapter.
+The app presents modality as a difference in rhythm between the exterior and the core. Cardinal maps to Starter, fixed to Anchor, and mutable to Adapter.
 
 | Exterior modality | Core and internal modality | Interpretive lens |
 | --- | --- | --- |
@@ -62,7 +62,9 @@ The framework associates fixed exteriors with a particular form of business-mind
 
 ## Using a reading
 
-The five chapters introduce the Inner Engine, Outward Style, Balance Scale, Whole Map, and Living It. The final chapter offers prompts for negotiation, decisions, creative blocks, relationship friction, and collaboration. A Libra reading might explore how social connection and decisive disagreement support each other when a boundary needs to be set.
+The five chapters introduce Inner drive, Outward style, Balance, Whole map, and In practice. The final chapter opens with a specific exercise for the outward sign. It uses the core to set the aim, the internal pair to check the decision from two directions, and the outward sign to make the result visible. Each exercise ends with a way to check what happened and names the source for its practical method. The World atlas opens all twelve guides without changing a saved reading.
+
+The sign mapping comes from this framework. Research links support the methods used in the exercises. Further prompts cover negotiation, decisions, creative blocks, disagreements, and collaboration.
 
 **Compare Someone** examines two archetypes' exterior value propositions, differences in tempo, and exact sign matches across roles. For example, an Aries core maps to a Leo exterior with Cancer and Capricorn internally. A second reading with a Cancer exterior shares a sign with one of that first archetype's internal perspectives, so the comparison can explore how the same sign is expressed in different roles.
 

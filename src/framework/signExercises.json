@@ -1,0 +1,254 @@
+[
+  {
+    "sign": "Aries",
+    "title": "Make the first move small enough to take",
+    "premise": "A group project is idle because everyone is waiting for a complete plan. Use action to produce something the group can react to.",
+    "goal": "Sagittarius sets the target. What would make this project worth starting? Name one change you want to see by Friday.",
+    "checks": [
+      "Pisces checks the room. Ask one person what makes starting feel risky or awkward. Use what they say to pick a reversible first move.",
+      "Virgo checks the logistics. Confirm that you can make that move in 15 minutes with the tools and permission you have."
+    ],
+    "balanceFocus": [
+      "Ask what makes starting risky",
+      "Confirm what you can do in 15 minutes"
+    ],
+    "action": "Link the action to a cue. “When tomorrow’s meeting ends, I’ll draft a three-line proposal and share it with the group.” Use your actual cue and first step.",
+    "review": "Check whether the cue happened and the draft went out. If the cue happened without the action, shrink the action or choose a cue you reliably notice.",
+    "source": {
+      "credit": "Gollwitzer & Sheeran · Implementation intentions, meta-analysis (2006)",
+      "url": "https://www.socmot.uni-konstanz.de/publications/implementation-intentions-and-goal-achievement-meta-analysis-effects-and-processes",
+      "application": "The research behind this exercise concerns specific if–then plans that link a situation to a response."
+    }
+  },
+  {
+    "sign": "Taurus",
+    "title": "Make a result someone else can see",
+    "premise": "Your household keeps replacing a shared item late. Use a repeatable process to make the improvement visible.",
+    "goal": "Capricorn defines a result that will matter in a month. Choose fewer last-minute replacements or fewer emergency errands.",
+    "checks": [
+      "Aries picks the first trial. Change one thing for a week, such as marking the reorder point on the container.",
+      "Libra asks everyone who shares the item whether the signal is clear and who can act on it."
+    ],
+    "balanceFocus": [
+      "Choose one change to try",
+      "Check who can keep the routine going"
+    ],
+    "action": "Write down what you expect, run the one-week trial, and count how often the item runs out. Keep the old routine available while the trial runs.",
+    "review": "Compare the count with a typical week. Keep the change if it helps without shifting the workload unfairly. Otherwise change one variable and try again.",
+    "source": {
+      "credit": "Institute for Healthcare Improvement · Testing Changes",
+      "url": "https://www.ihi.org/library/model-for-improvement/testing-changes",
+      "application": "The Plan–Do–Study–Act guide supplies the small trial, observation, and adjustment cycle. This exercise applies it to an everyday process."
+    }
+  },
+  {
+    "sign": "Gemini",
+    "title": "Follow a claim to its first source",
+    "premise": "A screenshot in a group chat says an event has moved. Use information and data to make the next decision easier.",
+    "goal": "Aquarius asks which decision the group needs to make. “Which location should we go to?” sets the boundary for your search.",
+    "checks": [
+      "Taurus looks for a tangible record. Find a dated notice from the event organizer or venue.",
+      "Scorpio checks for distortion. Look for a cropped date, a stale repost, or multiple posts that cite the same original."
+    ],
+    "balanceFocus": [
+      "Find a dated original record",
+      "Look for what was cropped or reposted"
+    ],
+    "action": "Open a new tab and identify who first published the claim. Check the organizer’s update or an independent source before posting the time and place with a link.",
+    "review": "Ask whether someone can reproduce your answer from the link. If the earliest notice and later update disagree, show the dates and label the remaining uncertainty.",
+    "source": {
+      "credit": "Wineburg & McGrew · Lateral Reading and the Nature of Expertise (2019)",
+      "url": "https://openarchive.stanford.edu/node/2559",
+      "application": "The study examines how expert fact-checkers leave a page to investigate its source and claims elsewhere."
+    }
+  },
+  {
+    "sign": "Cancer",
+    "title": "Give someone a chance to correct your understanding",
+    "premise": "A friend says a conversation bothered them. Use connection to find out what they meant before offering a fix.",
+    "goal": "Pisces makes room for what the friend may be feeling. Hold that as a possibility you can check with them.",
+    "checks": [
+      "Gemini returns to the words they actually used. Pick one phrase to ask about instead of supplying their motive.",
+      "Sagittarius checks the larger meaning. Ask what they would like to be different in the next conversation."
+    ],
+    "balanceFocus": [
+      "Quote what the person actually said",
+      "Ask what they want to change next time"
+    ],
+    "action": "Summarize what you heard in one sentence and ask, “Did I get that right?” If they correct you, reflect the correction before asking whether they want ideas.",
+    "review": "The observable outcome is whether they confirm or correct the summary. Agreement on the underlying issue can come later.",
+    "source": {
+      "credit": "Weger and colleagues · The Relative Effectiveness of Active Listening (2014)",
+      "url": "https://doi.org/10.1080/10904018.2013.813234",
+      "application": "The study compared active listening, advice, and simple acknowledgments in initial interactions. The exercise borrows the listening behavior."
+    }
+  },
+  {
+    "sign": "Leo",
+    "title": "Describe your contribution in a scene",
+    "premise": "You are writing an introduction for a portfolio, club, or interview. Use a concrete example to show how you contribute as a person.",
+    "goal": "Aries picks a moment when you took the initiative. Choose something you actually did, in a specific place and time.",
+    "checks": [
+      "Cancer asks one person who saw it what they remember and how it affected them.",
+      "Capricorn checks the record. Identify what changed, what someone else did, and what you can substantiate."
+    ],
+    "balanceFocus": [
+      "Ask a witness what they observed",
+      "Check your contribution against the record"
+    ],
+    "action": "Write three lines: the situation, what you did, and what changed. Credit the collaborators and choose a second story if the first relies on a vague adjective.",
+    "review": "Hand the lines to someone who was not there. Ask what strength they inferred and which behavior gave them that impression.",
+    "source": {
+      "credit": "University of Michigan · Reflected Best Self Exercise",
+      "url": "https://available-inventions.umich.edu/product/reflected-best-self-program-rbse",
+      "application": "The original method uses stories from other people to identify strengths. This is a shorter, one-example adaptation."
+    }
+  },
+  {
+    "sign": "Virgo",
+    "title": "Practise the part that breaks",
+    "premise": "A skill is nearly reliable, but one step keeps going wrong. Use practical competence to isolate and improve that step.",
+    "goal": "Taurus names the result in observable terms. For a presentation, try “a listener can repeat the decision and deadline.”",
+    "checks": [
+      "Leo makes one sample another person can see or hear. A 45-second recording works better than describing the problem in general.",
+      "Aquarius asks where the process fails. Compare preparation, delivery, and handoff before choosing a single step to change."
+    ],
+    "balanceFocus": [
+      "Make a sample someone can see",
+      "Find the step where the process breaks"
+    ],
+    "action": "Ask for feedback on the sample against your stated result. Change one technique, repeat the same short task, and request feedback against the same target.",
+    "review": "Compare the two samples. Keep the change if the second sample meets the target more often, then practise it once under slightly different conditions.",
+    "source": {
+      "credit": "Hattie & Timperley · The Power of Feedback (2007)",
+      "url": "https://journals.sagepub.com/doi/10.3102/003465430298487",
+      "application": "This review discusses feedback about a goal, current progress, and next steps in learning. The field exercise applies that structure to a small work sample."
+    }
+  },
+  {
+    "sign": "Libra",
+    "title": "Trade on priorities while keeping your limit",
+    "premise": "A teammate requests a deadline change. Use social connection to uncover what each of you needs and make the agreement explicit.",
+    "goal": "Gemini identifies the possible trades: date, scope, or who takes which part of the work.",
+    "checks": [
+      "Virgo writes one term you can deliver and one limit you need to hold. Check capacity and ownership before suggesting a trade.",
+      "Pisces asks what the teammate is worried about losing. Hear their answer before treating it as a priority you both share."
+    ],
+    "balanceFocus": [
+      "Write the term you can deliver",
+      "Ask what the other person needs to protect"
+    ],
+    "action": "Offer two workable options with different trade-offs. “I can finish A on Tuesday, or A and B on Thursday. Which solves the problem you’re facing?”",
+    "review": "Write the agreed scope, owner, and date in one message. Check that both parties can state the trade and that your limit survived the discussion.",
+    "source": {
+      "credit": "Galinsky and colleagues · Perspective taking in negotiation (2008)",
+      "url": "https://journals.sagepub.com/doi/10.1111/j.1467-9280.2008.02096.x",
+      "application": "The experiments examined perspective taking and finding agreement in negotiation tasks. This exercise uses direct questions to check your understanding of the other party."
+    }
+  },
+  {
+    "sign": "Scorpio",
+    "title": "Give an intuition a rival explanation",
+    "premise": "A colleague has gone quiet on a shared task. Use intuition to spot a pattern, then test what could be causing it.",
+    "goal": "Cancer identifies what you want to protect. Keep the relationship workable and find out whether the task needs help.",
+    "checks": [
+      "Libra writes two plausible explanations, such as competing work or an unclear handoff. Consider how the situation looks from each person’s position.",
+      "Aries chooses one check that could disprove your first explanation. Ask a direct question about the handoff or the task status."
+    ],
+    "balanceFocus": [
+      "Name two plausible explanations",
+      "Find a question that can rule one out"
+    ],
+    "action": "Write the two explanations beside the facts you have. Ask “What, if anything, is blocking your next step?” and update the possibilities when you hear the reply.",
+    "review": "Point to the observation that changed your confidence. If both explanations still fit, settle the immediate task and leave their motive open.",
+    "source": {
+      "credit": "Richards J. Heuer Jr. · Analysis of Competing Hypotheses",
+      "url": "https://www.cia.gov/resources/csi/static/Pyschology-of-Intelligence-Analysis.pdf#page=123",
+      "application": "The method compares how well different explanations fit the evidence, with particular attention to evidence that rules one out."
+    }
+  },
+  {
+    "sign": "Sagittarius",
+    "title": "Give the exciting idea a test date",
+    "premise": "You want to start a shared activity, but excitement alone has never got it onto the calendar.",
+    "goal": "Leo names the vivid result. Picture one specific moment you would be glad to have made happen.",
+    "checks": [
+      "Scorpio looks for the real obstacle. Name the one barrier most likely to stop you, even if it is closer to home than the obvious one.",
+      "Taurus makes the test tangible. Pick a date, a small version of the activity, and the minimum resources needed."
+    ],
+    "balanceFocus": [
+      "Name the obstacle that could stop you",
+      "Pick a date and a small version"
+    ],
+    "action": "Invite people to that small version. Give the obstacle a response in advance, such as moving to a shorter route if weather makes the original plan unworkable.",
+    "review": "Record who committed and what actually happened. If the test falls through, use the named obstacle to decide what to revise before expanding the idea.",
+    "source": {
+      "credit": "Wang, Wang & Gai · Mental contrasting and implementation intentions, meta-analysis (2021)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8149892/",
+      "application": "The review examines pairing a desired result with an actual obstacle and a plan for responding to it. Results vary across uses."
+    }
+  },
+  {
+    "sign": "Capricorn",
+    "title": "Let past projects set the deadline",
+    "premise": "You need to promise a completion date for a project with several handoffs. Use long-term planning to make the promise credible.",
+    "goal": "Virgo defines what “finished” means, including the review, revision, and delivery that often sit outside the first estimate.",
+    "checks": [
+      "Sagittarius asks what might change the scale of the job, including a larger scope or an unfamiliar dependency.",
+      "Gemini collects actual durations for three comparable jobs and asks what explains the spread."
+    ],
+    "balanceFocus": [
+      "Find what could expand the scope",
+      "Look up actual times for similar work"
+    ],
+    "action": "Set a likely range using those durations. Put the riskiest dependency on the calendar before committing and agree on the condition that triggers a revised date.",
+    "review": "After delivery, compare actual duration with the range. Record the largest missed dependency so the next estimate can use it.",
+    "source": {
+      "credit": "Buehler, Griffin & Ross · Exploring the “Planning Fallacy” (1994)",
+      "url": "https://web.mit.edu/curhan/www/docs/Articles/biases/67_J_Personality_and_Social_Psychology_366%2C_1994.pdf",
+      "application": "The studies found that people often focused on their present plan when forecasting completion. One experiment tested connecting relevant past experience to the new estimate."
+    }
+  },
+  {
+    "sign": "Aquarius",
+    "title": "Find what keeps the bottleneck alive",
+    "premise": "The same handoff breaks every week, even after reminders. Use systems thinking to examine the conditions that reproduce it.",
+    "goal": "Libra defines whose experience counts. Ask the sender and receiver what a successful handoff looks like.",
+    "checks": [
+      "Capricorn maps where the delay or missing information enters. Use one actual handoff and its timestamps.",
+      "Cancer asks who quietly absorbs the cost. Check whether your proposed fix displaces work onto them."
+    ],
+    "balanceFocus": [
+      "Trace a real handoff using timestamps",
+      "Find who bears the cost of the delay"
+    ],
+    "action": "Draw a loop from the missing handoff to the later follow-up that hides it. Test one change, such as showing the next owner a checklist at the point where they take over.",
+    "review": "Count incomplete handoffs and extra work for both sides over the next week. Keep the change only if the problem shrinks without reappearing elsewhere.",
+    "source": {
+      "credit": "Donella Meadows · Leverage Points: Places to Intervene in a System",
+      "url": "https://donellameadows.org/archives/leverage-points-places-to-intervene-in-a-system/",
+      "application": "Meadows describes how information flows and feedback influence a system. This is a small observation exercise drawn from that approach."
+    }
+  },
+  {
+    "sign": "Pisces",
+    "title": "Turn an image into a rough draft",
+    "premise": "You have the mood of a story, design, or side project in mind, but every version stalls. Give the imagined result something another person can experience.",
+    "goal": "Scorpio names the underlying feeling or question. Write one line about what you want someone to notice or feel.",
+    "checks": [
+      "Aquarius keeps one constraint in view. Specify a length, medium, or number of parts before you step away.",
+      "Leo chooses a form for the first version: three sentences, a one-minute voice note, or a quick sketch."
+    ],
+    "balanceFocus": [
+      "Keep one project constraint in view",
+      "Choose a form for the first draft"
+    ],
+    "action": "Spend ten minutes on the problem, take a short low-demand break, then make one rough version on your return. Save it before starting another.",
+    "review": "Show the draft to one person and ask what came through. Compare their answer with your intended effect and choose one revision.",
+    "source": {
+      "credit": "Sio & Ormerod · Does Incubation Enhance Problem Solving? (2009)",
+      "url": "https://openresearch.surrey.ac.uk/esploro/outputs/journalArticle/Does-incubation-enhance-problem-solving-A/99512444302346",
+      "application": "The meta-analysis found that effects of setting a problem aside varied with the task and break conditions. Treat the pause as something to try and observe."
+    }
+  }
+]

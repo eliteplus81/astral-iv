@@ -1,3 +1,5 @@
+@import './typefaces.css';
+
 :root {
   /* Deep Cosmic Obsidian & High-Contrast Glass Scrims (WCAG AA safe over vivid polychromatic worlds) */
   --void-deep: #040712;
@@ -8,8 +10,11 @@
   --glass-border-strong: rgba(214, 228, 255, 0.30);
 
   /* Typography */
-  --font-display: 'Cormorant Garamond', Georgia, serif;
-  --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-display: Radley, Georgia, serif;
+  --font-identity: Fahkwang, 'Century Gothic', system-ui, sans-serif;
+  --font-instrument: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-sans: system-ui, sans-serif;
+  --ink-paper: #f1ddc2;
   --font-mono: ui-monospace, 'Cascadia Mono', monospace;
   --type-reading: 1rem;
   --type-control: 0.875rem;
@@ -148,21 +153,24 @@ button:focus-visible {
 }
 
 .brand-title {
-  font-family: var(--font-display);
-  font-size: 1.42rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.24em;
+  font-family: var(--font-identity);
+  font-size: 1.45rem;
   font-weight: 500;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.105em;
   line-height: 1;
   color: var(--ink-primary);
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
 }
 
-.brand-subtitle {
-  font-family: var(--font-mono);
-  font-size: 0.60rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-secondary);
+.brand-edition {
+  color: var(--ink-paper);
+  font-size: 0.82em;
+  letter-spacing: 0.035em;
+  padding-inline-start: 0.4em;
+  border-inline-start: 1px solid currentColor;
 }
 
 .utility-cluster {
@@ -584,9 +592,9 @@ button:focus-visible {
 }
 
 .arrival-title {
-  font-family: var(--font-display);
+  font-family: var(--font-identity);
   font-size: clamp(2rem, 5vw, 2.85rem);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.02;
   letter-spacing: -0.026em;
   text-wrap: balance;
@@ -2440,9 +2448,6 @@ button:focus-visible {
     font-size: 1.18rem;
   }
 
-  .brand-subtitle {
-    font-size: 0.54rem;
-  }
 
   .utility-cluster {
     width: 100%;
@@ -3214,7 +3219,6 @@ button:focus-visible {
     letter-spacing: 0.1em;
   }
 
-  .hud-top .brand-subtitle,
   .hud-top .utility-cluster > .hud-chip span {
     display: none;
   }
@@ -3302,7 +3306,7 @@ button:focus-visible {
     bottom: max(12px, env(safe-area-inset-bottom));
   }
 
-  .hud-layer .flight-story-layout > .story-card {
+  .hud-layer .flight-story-layout:not(.is-inactive) > .story-card {
     bottom: auto;
   }
 
@@ -3973,13 +3977,6 @@ button:focus-visible {
   color: var(--ink-muted);
 }
 
-.world-atlas-dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  box-shadow: 0 0 10px currentColor;
-}
 
 .world-atlas-role {
   font-family: var(--font-mono);
@@ -4123,4 +4120,357 @@ button:focus-visible {
   .story-reading-sheet.atelier-sheet .drawer-head {
     padding-block: 10px;
   }
+}
+
+/* Opening, reading, and flight use different typographic rhythms. */
+.arrival-intro,
+.arrival-form {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+
+.arrival-card.is-first-arrival {
+  position: relative;
+  border-radius: 16px;
+}
+
+.is-first-arrival .arrival-title {
+  font-size: clamp(1.9rem, 7vw, 3.35rem);
+  line-height: 1;
+  text-wrap: initial;
+}
+
+.is-first-arrival .arrival-title em {
+  display: block;
+  margin-top: 0.08em;
+  font: italic 400 1.26em/0.96 var(--font-display);
+  letter-spacing: -0.04em;
+  color: var(--ink-paper);
+}
+
+.is-first-arrival .arrival-lead {
+  max-width: 32ch;
+}
+
+.welcome-reading-preview dd {
+  margin-top: 0.12em;
+  color: var(--ink-paper);
+  font-weight: 400;
+}
+
+.hud-chip,
+.view-toggle,
+.lens-btn,
+.story-step-pill,
+.dock-chip,
+.touch-flight-button,
+.flight-extras > summary,
+.welcome-reading-preview dt,
+.story-blueprint-row span,
+.story-signature,
+.mobile-reading-head p,
+.world-atlas-head small,
+.world-atlas-role,
+.realm-transition-eyebrow,
+.planet-realm-eyebrow {
+  font-family: var(--font-instrument);
+  font-weight: 600;
+  letter-spacing: 0.045em;
+}
+
+.hud-chip,
+.view-toggle,
+.lens-btn,
+.dock-chip,
+.flight-extras > summary {
+  font-size: 0.96rem;
+}
+
+.story-step-pill,
+.welcome-reading-preview dt,
+.story-blueprint-row span,
+.story-signature,
+.mobile-reading-head p,
+.world-atlas-head small,
+.world-atlas-role {
+  font-size: 0.875rem;
+}
+
+.story-blueprint-row span,
+.world-atlas-head small,
+.world-atlas-role {
+  text-transform: uppercase;
+}
+
+.touch-flight-button {
+  font-size: 0.8rem;
+  letter-spacing: 0.025em;
+}
+
+.worlds-sheet .drawer-title,
+.display-settings-header h2,
+.atelier-sheet .drawer-title {
+  font: 600 clamp(1.55rem, 4vw, 2.1rem)/1 var(--font-instrument);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.planet-realm-title,
+.realm-transition-title {
+  font-family: var(--font-identity);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.story-title,
+.mobile-reading-head h2,
+.drawer-title,
+.reading-subtitle {
+  font-weight: 400;
+}
+
+.story-title {
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.story-card .story-copy,
+.reading-steps dd,
+.reading-disclosure .seq-copy {
+  font-family: var(--font-display);
+  font-size: 1.13rem;
+  line-height: 1.45;
+  color: #e1e5ee;
+}
+
+.story-directive {
+  padding-left: 12px;
+  border-left-width: 1px;
+  color: var(--ink-paper);
+  font-size: 1.31rem;
+  line-height: 1.35;
+}
+
+.story-reading-sheet:not(.worlds-sheet, .atelier-sheet) .drawer-title {
+  font-size: clamp(2rem, 4.5vw, 2.8rem);
+  letter-spacing: -0.035em;
+}
+
+.protocol-headline {
+  font: italic 400 clamp(1.45rem, 4vw, 1.95rem)/1.11 var(--font-display);
+  color: var(--ink-paper);
+}
+
+.reading-practice {
+  gap: 18px;
+}
+
+.reading-practice .reading-steps {
+  gap: 0;
+  border-top: 1px solid var(--glass-border);
+}
+
+.reading-practice .reading-steps > div {
+  display: grid;
+  grid-template-columns: minmax(76px, 0.95fr) minmax(0, 2.3fr);
+  gap: 10px;
+  padding-block: 9px;
+  align-items: start;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.reading-practice .reading-steps > div:last-child {
+  border-bottom: 0;
+}
+
+.reading-steps dt {
+  font: 600 0.9rem/1.18 var(--font-instrument);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-paper);
+}
+
+.reading-disclosure summary {
+  font-family: var(--font-instrument);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.045em;
+}
+
+.worlds-grid {
+  gap: 0;
+}
+
+.world-atlas-card {
+  border: 0;
+  border-bottom: 1px solid var(--glass-border);
+  border-radius: 0;
+  background: none;
+  padding-inline: 4px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 10px;
+}
+
+.world-atlas-symbol {
+  flex: 0 0 1.65rem;
+  font-size: 1.38rem;
+  text-align: center;
+  line-height: 1;
+}
+
+.world-atlas-head strong {
+  font: 500 1.23rem/1.15 var(--font-identity);
+  letter-spacing: -0.024em;
+}
+
+.world-atlas-role {
+  justify-self: start;
+}
+
+@media (min-width: 800px) {
+  .arrival-card.is-first-arrival {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 36px;
+    width: min(780px, 100%);
+    padding: 42px 36px 38px;
+  }
+
+  .is-first-arrival .arrival-header-actions {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+  }
+
+  .is-first-arrival .arrival-form {
+    padding-inline-start: 24px;
+    border-inline-start: 1px solid var(--glass-border-strong);
+  }
+
+  .is-first-arrival .arrival-note {
+    text-align: start;
+  }
+}
+
+@media (max-width: 768px), (max-height: 540px) and (max-width: 950px) {
+  .story-card .lens-btn,
+  .reading-extra-actions button.hud-chip {
+    font-size: 0.96rem;
+  }
+
+  .mobile-reading-head h2 {
+    font-size: 1.58rem;
+  }
+
+  .mobile-reading-head p {
+    line-height: 1.15;
+  }
+
+  .chapter-text .story-blueprint-row span {
+    letter-spacing: 0.04em;
+  }
+}
+
+@media (max-width: 370px) {
+  .reading-practice .reading-steps > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+}
+
+.sign-exercise {
+  display: grid;
+  gap: 12px;
+  color: #e1e5ee;
+}
+
+.sign-exercise-title {
+  font: italic 400 clamp(1.65rem, 5vw, 2.2rem)/1.06 var(--font-display);
+  letter-spacing: -0.025em;
+  color: var(--ink-paper);
+  overflow-wrap: anywhere;
+}
+
+.sign-exercise-premise,
+.sign-exercise-steps dd {
+  font: 400 1.12rem/1.46 var(--font-display);
+  max-width: 60ch;
+}
+
+.sign-exercise-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-block-start: 4px;
+}
+
+.sign-exercise-steps > div {
+  padding-block: 10px;
+  border-top: 1px solid var(--glass-border);
+}
+
+.sign-exercise-steps dt,
+.atlas-back {
+  font: 600 0.9rem/1.25 var(--font-instrument);
+  letter-spacing: 0.065em;
+  color: var(--ink-paper);
+}
+
+.sign-exercise-steps dt {
+  margin-block-end: 3px;
+  text-transform: uppercase;
+}
+
+.sign-exercise-steps ul {
+  padding-inline-start: 1.15em;
+}
+
+.sign-exercise-steps li + li {
+  margin-block-start: 5px;
+}
+
+.sign-exercise-source a {
+  display: block;
+  color: var(--ink-paper);
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.atlas-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin-block-end: 4px;
+}
+
+.world-atlas-actions {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+}
+
+.world-atlas-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  row-gap: 4px;
+}
+
+.world-atlas-head .world-atlas-role {
+  grid-column: 2;
+}
+
+.world-atlas-symbol {
+  width: 1.65rem;
+}
+
+.world-atlas-desc {
+  grid-column: 1;
 }

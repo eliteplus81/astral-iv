@@ -1005,6 +1005,59 @@
     @media (max-width: 768px), (max-height: 540px) { .story-card { max-height: 48dvh; overflow-y: auto; } }
 
 
+      /* EMBEDDED_TYPEFACES */
+    :root {
+      --font-display: Radley, 'Iowan Old Style', Georgia, serif;
+      --font-identity: Fahkwang, 'Century Gothic', system-ui, sans-serif;
+      --font-instrument: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+      --font-sans: system-ui, sans-serif;
+      --ink-paper: #f1ddc2;
+    }
+    .brand-title {
+      display: flex;
+      align-items: baseline;
+      gap: .24em;
+      font-family: var(--font-identity);
+      font-weight: 500;
+      letter-spacing: .105em;
+    }
+    .brand-edition {
+      color: var(--ink-paper);
+      font-size: .82em;
+      letter-spacing: .035em;
+      padding-inline-start: .4em;
+      border-inline-start: 1px solid currentColor;
+    }
+    .arrival-title {
+      font-family: var(--font-identity);
+      font-weight: 500;
+      text-wrap: initial;
+    }
+    .arrival-title em {
+      display: block;
+      margin-top: .08em;
+      font: italic 400 1.26em/.96 var(--font-display);
+      letter-spacing: -.04em;
+      color: var(--ink-paper);
+    }
+    .hud-chip, .lens-btn, .story-step-pill, .lens-label, .offline-steps dt, .manual-block summary {
+      font-family: var(--font-instrument);
+      font-weight: 600;
+      font-size: .95rem;
+      letter-spacing: .045em;
+    }
+    .story-title, .drawer-title { font-weight: 400; }
+    .protocol-headline {
+      font: italic 400 1.55rem/1.12 var(--font-display);
+      color: var(--ink-paper);
+    }
+    .offline-steps dd, .story-copy {
+      font-family: var(--font-display);
+      font-size: 1.13rem;
+      line-height: 1.45;
+    }
+    .offline-steps dt { color: var(--ink-paper); }
+
   </style>
 </head>
 <body>
@@ -1016,8 +1069,7 @@
     <!-- Ultra-Quiet Persistent Header (ZERO developer toolbar or multi-app tabs) -->
     <header class="hud-top">
       <button id="btn-brand-home" class="brand-block hud-interactive" type="button" aria-label="ASTRAL IV Your four-sign reading">
-        <h1 class="brand-title">ASTRAL IV</h1>
-        <span class="brand-subtitle">Your four-sign reading</span>
+        <h1 class="brand-title">ASTRAL <span class="brand-edition">IV</span></h1>
       </button>
 
       <nav id="top-controls" class="utility-cluster hud-interactive is-hidden" aria-label="Reading actions">
@@ -1079,7 +1131,7 @@
         <div class="arrival-head">
           <div>
 
-            <h2 id="arrival-heading" class="arrival-title">Find your four signs</h2>
+            <h2 id="arrival-heading" class="arrival-title">Find your <em>four signs</em></h2>
           </div>
           <button id="btn-arrival-close" class="close-btn is-hidden" type="button" aria-label="Return to reading">✕</button>
         </div>
@@ -5523,6 +5575,35 @@
       if (nextBtn) nextBtn.addEventListener('click', nextStoryStep);
     }
 
+    const SIGN_EXERCISES = [] /* EMBEDDED_SIGN_EXERCISES */;
+
+    function offlineSignExercise(index) {
+      const item = SIGN_EXERCISES[index];
+      if (!item) return '';
+      return `
+        <section class="manual-block">
+          <h3 class="protocol-headline">${esc(item.title)}</h3>
+          <p class="block-copy">${esc(item.premise)}</p>
+          <dl class="offline-steps">
+            <div><dt>Try it</dt><dd>${esc(item.action)}</dd></div>
+            <div><dt>Review what happened</dt><dd>${esc(item.review)}</dd></div>
+          </dl>
+          <details class="manual-block">
+            <summary>How the four signs shape this exercise</summary>
+            <dl class="offline-steps">
+            <div><dt>Set the aim</dt><dd>${esc(item.goal)}</dd></div>
+            <div><dt>Check both sides</dt><dd><ul class="cw-list">${item.checks.map(check => `<li>${esc(check)}</li>`).join('')}</ul></dd></div>
+            </dl>
+          </details>
+          <details class="manual-block">
+            <summary>Research behind the exercise</summary>
+            <p class="block-copy">${esc(item.source.application)}</p>
+            <p class="block-copy">The sign pairing comes from the Four-Sign Framework. The source describes the practical method.</p>
+            <a href="${esc(item.source.url)}" target="_blank" rel="noopener noreferrer">${esc(item.source.credit)}</a>
+          </details>
+        </section>`;
+    }
+
     function renderReadingSheet() {
       const arch = getArchetypeByExterior(state.activeExterior);
       const ext = arch.exterior;
@@ -5537,7 +5618,9 @@
 
       readingScroll.innerHTML = `
         <div class="drawer-section-stack">
-          <section class="manual-block">
+          ${offlineSignExercise(ext.index)}
+          <details class="manual-block" ${SIGN_EXERCISES.length ? '' : 'open'}>
+            <summary>More practice situations</summary>
             <label class="field-group">
               <span class="lens-label">What are you working through?</span>
               <select id="select-situation" class="field-select">
@@ -5548,7 +5631,7 @@
             <dl class="offline-steps">
               ${labels.map((label, index) => `<div><dt>${label}</dt><dd>${esc(steps[index + 1])}</dd></div>`).join('')}
             </dl>
-          </section>
+          </details>
           <details class="manual-block">
             <summary>How your four signs work together</summary>
             <ol class="seq-list">

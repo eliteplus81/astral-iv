@@ -1,0 +1,28 @@
+@font-face {
+  font-family: Fahkwang;
+  src: url('/fonts/fahkwang-medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Radley;
+  src: url('/fonts/radley-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Radley;
+  src: url('/fonts/radley-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('/fonts/barlow-condensed-semibold.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}

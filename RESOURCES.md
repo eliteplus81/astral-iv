@@ -98,8 +98,9 @@ Every planet, moon, ring system, star, galaxy, nebula, ribbon, particle wake, an
 
 | Resource | Usage | Source / License |
 | :--- | :--- | :--- |
-| **Cormorant Garamond** | Editorial display serif headings & quotes (React `index.html`) | Google Fonts — **SIL Open Font License 1.1 (OFL-1.1)** |
-| **Space Grotesk** | Clean geometric sans-serif UI body copy (React `index.html`) | Google Fonts — **SIL Open Font License 1.1 (OFL-1.1)** |
+| **Fahkwang** | Wordmark, openings, world names, and landings | [SIL Open Font License 1.1](public/fonts/fahkwang-OFL.txt) |
+| **Radley** | Reading titles, book-style prose, and italic exercises | [SIL Open Font License 1.1](public/fonts/radley-OFL.txt) |
+| **Barlow Condensed** | Navigation, flight actions, and field labels | [SIL Open Font License 1.1](public/fonts/barlowcondensed-OFL.txt) |
 | **JetBrains Mono** | Eyebrow metadata & structural tags (React `index.html`) | Google Fonts — **SIL Open Font License 1.1 (OFL-1.1)** |
 | **System Font Fallback** | Standalone offline HTML (`standalone/astral_iv_offline.html`) | OS-native serif/sans/monospace stacks (zero network requests / zero CDN) |
 | **Lucide Icons** | UI icons (`lucide-react` in React; minimal inline `<svg>` in standalone HTML) | Lucide (`lucide.dev`) — **ISC License** |
@@ -122,6 +123,6 @@ These tools were used during development and asset compilation and are **not req
 
 - **Codebase & Shaders:** Custom-authored for ASTRAL IV.
 - **Third-Party Runtime & Build Packages:** Exclusively permissive open-source licenses (**MIT**, **ISC**, **Zlib**, **Apache-2.0**).
-- **Fonts:** **SIL Open Font License 1.1 (OFL-1.1)** (or OS-native fonts in the offline build).
+- **Fonts:** **SIL Open Font License 1.1 (OFL-1.1)**. The built offline edition embeds the faces and notices.
 - **3D Character Base Assets:** **100% CC0 1.0 Public Domain** (MakeHuman/MPFB2 CC0 packs and VRoid official CC0 samples).
 - **Copyleft / Non-Commercial Restrictions:** None.

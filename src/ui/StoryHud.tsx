@@ -32,10 +32,12 @@ import {
   SITUATIONS,
   type SituationId,
 } from '../framework/operatingManual';
+import { SIGN_EXERCISES } from '../framework/signExercises';
 import { ZODIAC_SIGNS } from '../framework/zodiac';
 import { PLANETARY_REALMS } from '../scene/planetary/planetaryTerrain';
 import { useUniverseStore, type CameraPresetId, type StoryStep } from '../store/useUniverseStore';
 import { AvatarAtelierSheet } from './AvatarAtelierSheet';
+import { SignExercise } from './SignExercise';
 import { TouchFlightControls } from './TouchFlightControls';
 import { useModalFocus } from './useModalFocus';
 
@@ -115,8 +117,13 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
   const [cmpDay, setCmpDay] = useState(5);
   const [expandedChapter, setExpandedChapter] = useState<StoryStep | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [atlasExerciseIndex, setAtlasExerciseIndex] = useState<number | null>(null);
   const hudToggleRef = useRef<HTMLButtonElement>(null);
-  const closeWorlds = useCallback(() => setWorldsOpen(false), [setWorldsOpen]);
+  const atlasBackRef = useRef<HTMLButtonElement>(null);
+  const closeWorlds = useCallback(() => {
+    setWorldsOpen(false);
+    setAtlasExerciseIndex(null);
+  }, [setWorldsOpen]);
   const compareDialogRef = useModalFocus<HTMLElement>(compareOpen, closeCompare, '#btn-compare-someone');
   const worldsDialogRef = useModalFocus<HTMLElement>(worldsOpen, closeWorlds, '#btn-worlds-atlas');
 
@@ -124,11 +131,17 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
     if (compareOpen) compareDialogRef.current?.focus({ preventScroll: true });
   }, [compareDialogRef, compareOpen, comparePerson]);
 
+  useEffect(() => {
+    if (atlasExerciseIndex !== null) atlasBackRef.current?.focus();
+  }, [atlasExerciseIndex]);
+
   const manual = useMemo(
     () => getOperatingManualByExterior(activeExteriorIndex),
     [activeExteriorIndex],
   );
   const arch = manual.archetype;
+  const personalExercise = SIGN_EXERCISES[arch.exterior.index];
+  const atlasExercise = atlasExerciseIndex === null ? null : SIGN_EXERCISES[atlasExerciseIndex];
   const selfCoreIndex = userCoreIndex ?? arch.core.index;
   const element = ELEMENT_PLAIN[arch.core.element];
   const extMod = MODALITY_PLAIN[arch.exterior.modality];
@@ -264,8 +277,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
           }}
           aria-label="Astral IV, open the whole map"
         >
-          <h1 className="brand-title">{APP_CONFIG.name}</h1>
-          <span className="brand-subtitle">{APP_CONFIG.subtitle}</span>
+          <h1 className="brand-title">{APP_CONFIG.wordmark[0]} <span className="brand-edition">{APP_CONFIG.wordmark[1]}</span></h1>
         </button>
 
         {showStoryChrome && (
@@ -280,6 +292,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
               aria-label="World atlas"
               className={`hud-chip ${worldsOpen ? 'is-active' : ''}`}
               onClick={() => {
+                setAtlasExerciseIndex(null);
                 setWorldsOpen(!worldsOpen);
                 if (atelierOpen) closeAtelier();
               }}
@@ -461,7 +474,8 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
                 Your birth sign represents what motivates you in private. Its element,{' '}
                 <strong>{arch.core.element}</strong>, points toward {element.shortTag.toLowerCase()}.
               </p>
-              <p className="story-copy"><strong>{coreMod.plainName}.</strong> {coreMod.plainMeaning}</p>
+              <p className="story-copy">{personalExercise.premise}</p>
+              <p className="story-copy">{personalExercise.goal}</p>
             </>
           )}
 
@@ -471,10 +485,8 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
               <p className="story-signature">
                 <span aria-hidden="true">{arch.exterior.glyph}{'\uFE0E'}</span> {arch.exterior.name} · {arch.exterior.rulingPlanet}
               </p>
-              <p className="story-copy">
-                Four signs ahead of your birth sign, {arch.exterior.name} represents how people may experience you.
-              </p>
               <p className="story-copy"><strong>What you bring.</strong> {arch.exterior.sells}.</p>
+              <p className="story-copy">{personalExercise.action}</p>
             </>
           )}
 
@@ -494,7 +506,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
                   <strong>
                     {arch.internals[0].glyph}{'\uFE0E'} {arch.internals[0].name} · {arch.internals[0].rulingPlanet}
                   </strong>
-                  <span>{arch.internals[0].sells}</span>
+                  <span>{personalExercise.balanceFocus[0]}</span>
                 </button>
                 <button
                   type="button"
@@ -505,7 +517,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
                   <strong>
                     {arch.internals[1].glyph}{'\uFE0E'} {arch.internals[1].name} · {arch.internals[1].rulingPlanet}
                   </strong>
-                  <span>{arch.internals[1].sells}</span>
+                  <span>{personalExercise.balanceFocus[1]}</span>
                 </button>
               </div>
             </>
@@ -702,22 +714,31 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
         >
           <div className="drawer-head">
             <div>
-              <h2 className="drawer-title" id="world-atlas-title">World atlas</h2>
-              <p className="drawer-subline">Choose a landing site. Each sign has its own world.</p>
+              {atlasExercise && (
+                <button type="button" ref={atlasBackRef} className="atlas-back" onClick={() => {
+                  const previous = atlasExerciseIndex;
+                  setAtlasExerciseIndex(null);
+                  requestAnimationFrame(() => document.getElementById(`btn-sign-guide-${previous}`)?.focus());
+                }}>
+                  <ArrowLeft size={14} aria-hidden="true" /> All signs
+                </button>
+              )}
+              <h2 className="drawer-title" id="world-atlas-title">{atlasExercise ? `${atlasExercise.sign} guide` : 'World atlas'}</h2>
+              {!atlasExercise && <p className="drawer-subline">Open a sign guide or visit its world.</p>}
             </div>
             <button
               type="button"
               id="btn-worlds-close"
               className="drawer-close-btn"
-              onClick={() => setWorldsOpen(false)}
+              onClick={closeWorlds}
               aria-label="Close planets list"
             >
               <X size={16} />
             </button>
           </div>
 
-          <div className="drawer-scroll">
-            <div className="worlds-grid">
+          <div key={atlasExercise?.sign ?? 'atlas'} className="drawer-scroll">
+            {atlasExercise ? <SignExercise exercise={atlasExercise} /> : <div className="worlds-grid">
               {ZODIAC_SIGNS.map((s) => {
                 const realm = PLANETARY_REALMS[s.index];
                 const isHere = isInsidePlanet && activeRealm.signIndex === s.index;
@@ -732,20 +753,22 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
                 return (
                   <div key={s.name} className={`world-atlas-card ${isHere ? 'is-current' : ''}`}>
                     <div className="world-atlas-head">
-                      <span
-                        className="world-atlas-dot"
-                        style={{ backgroundColor: s.visual.secondaryColor }}
-                      />
+                      <span className="world-atlas-symbol" aria-hidden="true" style={{ color: s.visual.secondaryColor }}>
+                        {s.glyph}{'\uFE0E'}
+                      </span>
                       <div>
-                        <strong>
-                          {s.glyph}{'\uFE0E'} {s.name} · {s.rulingPlanet}
-                        </strong>
+                        <strong>{s.name}</strong>
+                        <small>{s.rulingPlanet}</small>
                       </div>
                       {roleTag && <span className="world-atlas-role">{roleTag}</span>}
                     </div>
                     <p className="world-atlas-desc">{realm.realmTitle}</p>
                     <div className="world-atlas-actions">
-                      <button
+                      <button type="button" className="dock-chip" id={`btn-sign-guide-${s.index}`}
+                        aria-label={`Open ${s.name} guide`} onClick={() => setAtlasExerciseIndex(s.index)}>
+                        Open guide
+                      </button>
+                      {sceneReady && !webglContextLost && <button
                         type="button"
                         id={`btn-enter-planet-${s.index}`}
                         className="dock-chip is-active"
@@ -755,12 +778,12 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
                         }}
                       >
                         {isHere ? 'Back to this world' : `Enter ${s.rulingPlanet} →`}
-                      </button>
+                      </button>}
                     </div>
                   </div>
                 );
               })}
-            </div>
+            </div>}
           </div>
         </aside>
       )}
@@ -794,7 +817,9 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
 
           <div className="drawer-scroll">
             <div className="drawer-section-stack">
-              <section className="manual-block">
+              <SignExercise exercise={personalExercise} />
+              <details className="manual-block reading-disclosure">
+                <summary>More practice situations</summary>
                 <label className="field-group">
                   <span className="field-label">What are you working through?</span>
                   <select
@@ -817,7 +842,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
                     <div><dt>Take the next step</dt><dd>{protocol.closingDirective}</dd></div>
                   </dl>
                 </div>
-              </section>
+              </details>
 
               <details className="reading-disclosure">
                 <summary>How your four signs work together</summary>

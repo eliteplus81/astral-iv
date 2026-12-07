@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], [tabindex="0"]';
+const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], details > summary:first-of-type, [tabindex="0"]';
 
 export function useModalFocus<T extends HTMLElement>(
   active: boolean,

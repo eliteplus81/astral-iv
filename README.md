@@ -8,7 +8,7 @@ Enter a birthday (Month & Day) to glide automatically across the four connected 
 2. **Outward Style (+4 Steps / +120°)** — Same elemental family, your genuine outward presence and natural gift
 3. **Balance (±3 Steps / ±90°)** — Two signs that offer different ways to steady your judgment
 4. **Whole Map** — Complete 12-world solar system blueprint, Governing Principle, and Tempo Flip
-5. **In practice** — A four-part reading and concrete steps for situations you may recognize
+5. **In practice** — An exercise for your outward sign, with two checks, a concrete action, a way to observe the result, and a link to the underlying method
 
 ## Run Locally
 
@@ -57,7 +57,7 @@ npm exec --yes --package=wrangler@4.169.0 -- wrangler deploy --config wrangler.w
 npm exec --yes --package=wrangler@4.169.0 -- wrangler deploy --config wrangler.worker.jsonc
 ```
 
-The reading runs in the browser, with the birthday stored on the device. Planetary surface exploration, flight, and Avatar Studio are part of the hosted experience. The standalone edition keeps the guided reading and comparison in a single file, requires WebGL, and uses system fonts. The hosted app loads its typography from Google Fonts.
+The reading runs in the browser, with the birthday stored on the device. Planetary surface exploration, flight, Avatar Studio, and the twelve sign guides in the World atlas are part of the hosted experience. The built standalone edition includes the guided reading, its sign exercises, comparison, and embedded fonts in a single file. It requires WebGL. Both editions use self-hosted or embedded Fahkwang, Radley, and Barlow Condensed.
 
 ## Project Structure
 

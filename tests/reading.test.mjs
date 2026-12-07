@@ -18,12 +18,27 @@ await test('Astral IV reading regression checks', async (suite) => {
   suite.after(() => { delete globalThis.localStorage; });
 
   const { validateBirthDate } = await server.ssrLoadModule('/src/framework/birthDate.ts');
-  const { getArchetypeByCore, resolveBirthDateToCore } = await server.ssrLoadModule('/src/framework/zodiac.ts');
+  const { getArchetypeByCore, getArchetypeByExterior, resolveBirthDateToCore, ZODIAC_SIGNS } = await server.ssrLoadModule('/src/framework/zodiac.ts');
+  const { SIGN_EXERCISES } = await server.ssrLoadModule('/src/framework/signExercises.ts');
   const { decodeSavedProfile } = await server.ssrLoadModule('/src/store/readingProfile.ts');
   const { useUniverseStore } = await server.ssrLoadModule('/src/store/useUniverseStore.ts');
   const { loadSavedAvatar } = await server.ssrLoadModule('/src/avatar/avatarConfig.ts');
   const { analyzeDualConstellation } = await server.ssrLoadModule('/src/circle/circleEngine.ts');
   const current = useUniverseStore.getState;
+
+  await suite.test('each outward sign has a distinct exercise with correctly mapped perspectives', () => {
+    assert.deepEqual(SIGN_EXERCISES.map((entry) => entry.sign), ZODIAC_SIGNS.map((sign) => sign.name));
+    assert.equal(new Set(SIGN_EXERCISES.map(({ title }) => title)).size, 12);
+    assert.equal(new Set(SIGN_EXERCISES.map(({ source }) => source.url)).size, 12);
+    for (const [index, entry] of SIGN_EXERCISES.entries()) {
+      const { core, internals } = getArchetypeByExterior(index);
+      assert(entry.goal.startsWith(core.name));
+      assert.equal(entry.checks.length, 2);
+      assert.equal(entry.balanceFocus.length, 2);
+      for (const [i, sign] of internals.entries()) assert(entry.checks[i].startsWith(sign.name));
+      assert.equal(new URL(entry.source.url).protocol, 'https:');
+    }
+  });
 
   await suite.test('calendar boundaries, leap day, and all four-sign rotations', () => {
     const starts = [20, 19, 21, 20, 21, 21, 23, 23, 23, 23, 22, 22];

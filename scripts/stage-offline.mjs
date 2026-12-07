@@ -1,8 +1,22 @@
-import { copyFile, mkdir } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const output = new URL('../dist/offline/', import.meta.url);
+const source = new URL('../standalone/astral_iv_offline.html', import.meta.url);
+const typefaces = await readFile(new URL('../src/typefaces.css', import.meta.url), 'utf8');
+const licenses = await Promise.all(['fahkwang', 'radley', 'barlowcondensed'].map((name) =>
+  readFile(new URL(`../public/fonts/${name}-OFL.txt`, import.meta.url), 'utf8')));
+const fontUrls = [...typefaces.matchAll(/url\('(\/fonts\/[a-z-]+\.woff2)'\)/g)];
+const embedded = await Promise.all(fontUrls.map(async ([, path]) => {
+  const font = await readFile(new URL(`../public${path}`, import.meta.url));
+  return [path, `data:font/woff2;base64,${font.toString('base64')}`];
+}));
+const css = embedded.reduce((text, [path, dataUrl]) => text.replace(path, dataUrl), typefaces);
+const exerciseText = await readFile(new URL('../src/framework/signExercises.json', import.meta.url), 'utf8');
+const exerciseData = JSON.stringify(JSON.parse(exerciseText)).replaceAll('<', '\\u003c');
+const html = await readFile(source, 'utf8');
+const result = html
+  .replace('/* EMBEDDED_TYPEFACES */', `/* ${licenses.join('\n\n').replaceAll('*/', '* /')} */\n${css}`)
+  .replace('[] /* EMBEDDED_SIGN_EXERCISES */', exerciseData);
+
 await mkdir(output, { recursive: true });
-await copyFile(
-  new URL('../standalone/astral_iv_offline.html', import.meta.url),
-  new URL('astral_iv_offline.html', output),
-);
+await writeFile(new URL('astral_iv_offline.html', output), result);

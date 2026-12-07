@@ -40,10 +40,11 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
       aria-modal="true"
       aria-labelledby="arrival-heading"
     >
-      <div className="arrival-card story-welcome-card">
+      <div className={`arrival-card story-welcome-card ${userCoreIndex === null ? 'is-first-arrival' : ''}`}>
+        <div className="arrival-intro">
         <div className="arrival-header">
           <h2 id="arrival-heading" className="arrival-title">
-            {userCoreIndex === null ? 'Find your four signs' : 'Change your birthday'}
+            {userCoreIndex === null ? <>Find your <em>four signs</em></> : 'Change your birthday'}
           </h2>
           <div className="arrival-header-actions">
             <button type="button" className="drawer-close-btn" onClick={onOpenSettings} aria-label="Settings" title="Settings">
@@ -67,7 +68,9 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
             ? 'Explore what drives you, how you show up, and two perspectives that help you weigh a decision.'
             : 'Changing your date starts a new reading from Chapter 1.'}
         </p>
+        </div>
 
+        <div className="arrival-form">
         <div className="date-select-row">
           <label className="field-group">
             <span className="field-label">Birth month</span>
@@ -163,6 +166,7 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
           )}
         </div>
         <p className="arrival-note">Your reading stays in this browser. It’s a symbolic guide for reflection.</p>
+        </div>
       </div>
     </div>
   );

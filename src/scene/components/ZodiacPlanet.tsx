@@ -234,12 +234,12 @@ function createAstronomicalLabelTexture(
   ctx.stroke();
 
   ctx.fillStyle = accentHex;
-  ctx.font = '600 17px "JetBrains Mono", monospace';
+  ctx.font = '600 19px "Barlow Condensed", system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(eyebrow.toUpperCase(), canvas.width / 2, 54);
 
   ctx.fillStyle = '#F7F9FF';
-  ctx.font = '600 30px "Space Grotesk", sans-serif';
+  ctx.font = '500 28px Fahkwang, system-ui, sans-serif';
   ctx.fillText(`${signName}  ·  ${rulingPlanet}`, canvas.width / 2, 95);
 
   const texture = new THREE.CanvasTexture(canvas);
