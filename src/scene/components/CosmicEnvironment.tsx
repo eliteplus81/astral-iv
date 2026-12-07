@@ -1,28 +1,30 @@
 import { useEffect, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { ZODIAC_SIGNS } from '../../framework/zodiac';
+import { PLANETARY_REALMS } from '../planetary/planetaryTerrain';
 import { useUniverseStore } from '../../store/useUniverseStore';
 
-function buildEnvironment(gl: THREE.WebGLRenderer, signIndex: number | null) {
+function buildEnvironment(gl: THREE.WebGLRenderer, signIndex: number | null, resolution: number) {
     const pmrem = new THREE.PMREMGenerator(gl);
 
     const envScene = new THREE.Scene();
 
-    const sign = signIndex === null ? null : ZODIAC_SIGNS[signIndex];
-    const isInsidePlanet = sign !== null;
+    const realm = signIndex === null ? null : PLANETARY_REALMS[signIndex] ?? PLANETARY_REALMS[0];
+    const isInsidePlanet = realm !== null;
 
-    // 1. Sky / Space hemisphere dome
+    // 1. Sky / Space hemisphere dome matched directly to the active realm's sky & ground bounce
     const domeGeo = new THREE.SphereGeometry(50, 32, 16);
-    const zenith = new THREE.Color(isInsidePlanet && sign ? sign.visual.rimColor : '#091122').multiplyScalar(
-      isInsidePlanet ? 0.55 : 0.45,
+    const zenith = new THREE.Color(isInsidePlanet && realm ? realm.skyZenith : '#0A1428').lerp(
+      new THREE.Color('#283C5C'),
+      isInsidePlanet ? 0.18 : 0.22,
     );
-    const horizon = new THREE.Color(isInsidePlanet && sign ? sign.visual.accentColor : '#283854').multiplyScalar(
-      isInsidePlanet ? 0.85 : 0.35,
+    const horizon = new THREE.Color(isInsidePlanet && realm ? realm.skyHorizon : '#304668').multiplyScalar(
+      isInsidePlanet ? 1.15 : 0.55,
     );
-    const nadir = new THREE.Color(isInsidePlanet && sign ? sign.visual.primaryColor : '#060810').multiplyScalar(
-      isInsidePlanet ? 0.45 : 0.30,
+    const nadir = new THREE.Color(isInsidePlanet && realm ? realm.terrainColorMid : '#0E1422').multiplyScalar(
+      isInsidePlanet ? 0.85 : 0.38,
     );
+    const sunCol = new THREE.Color(isInsidePlanet && realm ? realm.sunColor : '#FFF3DC');
 
     const domeMat = new THREE.ShaderMaterial({
       side: THREE.BackSide,
@@ -30,6 +32,7 @@ function buildEnvironment(gl: THREE.WebGLRenderer, signIndex: number | null) {
         uZenith: { value: zenith },
         uHorizon: { value: horizon },
         uNadir: { value: nadir },
+        uSunCol: { value: sunCol },
       },
       vertexShader: `
         varying vec3 vDir;
@@ -43,20 +46,23 @@ function buildEnvironment(gl: THREE.WebGLRenderer, signIndex: number | null) {
         uniform vec3 uZenith;
         uniform vec3 uHorizon;
         uniform vec3 uNadir;
+        uniform vec3 uSunCol;
         void main() {
           float y = vDir.y;
           vec3 col = y >= 0.0
-            ? mix(uHorizon, uZenith, pow(clamp(y, 0.0, 1.0), 0.65))
-            : mix(uHorizon, uNadir, pow(clamp(-y, 0.0, 1.0), 0.55));
-          // Warm solar key hotspot for crisp natural catchlights on eyes & metals
-          vec3 sunDir = normalize(vec3(0.45, 0.55, 0.65));
-          float sunHot = pow(max(0.0, dot(vDir, sunDir)), 48.0);
-          float sunGlow = pow(max(0.0, dot(vDir, sunDir)), 6.0);
-          // Cool cosmic rim fill on opposite side
-          vec3 rimDir = normalize(vec3(-0.65, 0.25, -0.70));
-          float rimGlow = pow(max(0.0, dot(vDir, rimDir)), 8.0);
-          col += vec3(4.5, 4.1, 3.5) * sunHot + vec3(0.65, 0.56, 0.42) * sunGlow;
-          col += vec3(0.32, 0.46, 0.68) * rimGlow;
+            ? mix(uHorizon, uZenith, pow(clamp(y, 0.0, 1.0), 0.58))
+            : mix(uHorizon, uNadir, pow(clamp(-y, 0.0, 1.0), 0.52));
+          // Crisp multi-lobe HDR solar key + atmospheric horizon band + cool sky bounce for realistic PBR metals/stone
+          vec3 sunDir = normalize(vec3(0.54, 0.50, 0.66));
+          float sunCore = pow(max(0.0, dot(vDir, sunDir)), 140.0);
+          float sunHot = pow(max(0.0, dot(vDir, sunDir)), 24.0);
+          float sunGlow = pow(max(0.0, dot(vDir, sunDir)), 4.0);
+          float horizonBand = exp(-abs(y) * 5.2);
+          vec3 rimDir = normalize(vec3(-0.64, 0.34, -0.68));
+          float rimGlow = pow(max(0.0, dot(vDir, rimDir)), 5.0);
+          col += uHorizon * horizonBand * 0.42;
+          col += uSunCol * (sunCore * 9.5 + sunHot * 3.2 + sunGlow * 0.65);
+          col += mix(uHorizon, vec3(0.48, 0.64, 0.86), 0.45) * rimGlow * 0.52;
           gl_FragColor = vec4(col, 1.0);
         }
       `,
@@ -65,7 +71,7 @@ function buildEnvironment(gl: THREE.WebGLRenderer, signIndex: number | null) {
     envScene.add(domeMesh);
 
     try {
-      return pmrem.fromScene(envScene, 0, 0.1, 100, { size: 128 });
+      return pmrem.fromScene(envScene, 0, 0.1, 100, { size: resolution });
     } finally {
       domeGeo.dispose();
       domeMat.dispose();
@@ -73,10 +79,10 @@ function buildEnvironment(gl: THREE.WebGLRenderer, signIndex: number | null) {
     }
 }
 
-export function CosmicEnvironment() {
+export function CosmicEnvironment({ resolution = 64 }: { resolution?: number }) {
   const { gl, scene } = useThree();
   const signIndex = useUniverseStore((s) => s.activeRealm.kind === 'planet' ? s.activeRealm.signIndex : null);
-  const cache = useRef(new Map<number | null, THREE.WebGLRenderTarget>());
+  const cache = useRef(new Map<string, THREE.WebGLRenderTarget>());
 
   useEffect(() => {
     const previousEnvironment = scene.environment;
@@ -90,10 +96,11 @@ export function CosmicEnvironment() {
 
   useEffect(() => {
     const targets = cache.current;
-    const existing = targets.get(signIndex);
+    const key = `${signIndex ?? 'space'}:${resolution}`;
+    const existing = targets.get(key);
     if (existing) {
-      targets.delete(signIndex);
-      targets.set(signIndex, existing);
+      targets.delete(key);
+      targets.set(key, existing);
       scene.environment = existing.texture;
       return;
     }
@@ -101,11 +108,11 @@ export function CosmicEnvironment() {
     // Let the new scene paint with its direct lights before generating reflections.
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
-        const target = generateReflection(gl, signIndex);
+        const target = generateReflection(gl, signIndex, resolution);
         if (!target) return;
-        targets.set(signIndex, target);
+        targets.set(key, target);
         scene.environment = target.texture;
-        if (targets.size > 3) {
+        if (targets.size > 4) {
           const oldest = targets.keys().next();
           if (!oldest.done) {
             targets.get(oldest.value)?.dispose();
@@ -115,14 +122,14 @@ export function CosmicEnvironment() {
       });
     });
     return () => cancelAnimationFrame(frame);
-  }, [gl, scene, signIndex]);
+  }, [gl, resolution, scene, signIndex]);
 
   return null;
 }
 
-function generateReflection(gl: THREE.WebGLRenderer, signIndex: number | null) {
+function generateReflection(gl: THREE.WebGLRenderer, signIndex: number | null, resolution: number) {
   try {
-    return buildEnvironment(gl, signIndex);
+    return buildEnvironment(gl, signIndex, resolution);
   } catch (error) {
     console.warn('Planet reflections could not be generated.', error);
     return null;

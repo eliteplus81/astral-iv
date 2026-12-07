@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { createPortal, useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
@@ -24,6 +24,7 @@ import {
   type SkinnedAnimePaletteUniforms,
 } from './skinnedAnimeMaterial';
 import { getArchetypeByExterior, ZODIAC_SIGNS, type FourSignArchetype } from '../framework/zodiac';
+import { PLANETARY_REALMS, samplePlanetTerrainHeight } from '../scene/planetary/planetaryTerrain';
 import { useUniverseStore } from '../store/useUniverseStore';
 
 const REALIST_M_GLB_URL = '/models/astral_realist_m.glb';
@@ -231,7 +232,13 @@ export function SculptedEtherealFigure({
     const hairMeshes: Record<string, THREE.Object3D> = {};
     const blinkEntries: { inf: number[]; idx: number }[] = [];
     const heritageEntries: { inf: number[]; iA?: number; iB?: number; iC?: number }[] = [];
-    const createdMats: THREE.ShaderMaterial[] = [];
+    const createdMats: THREE.Material[] = [];
+    // Dedicated double-sided skinned depth material so MakeHuman & VRoid SkinnedMeshes cast razor-sharp full-body shadows!
+    const skinnedDepthMat = new THREE.MeshDepthMaterial({
+      depthPacking: THREE.RGBADepthPacking,
+      side: THREE.DoubleSide,
+    });
+    createdMats.push(skinnedDepthMat);
 
     cloned.traverse((obj) => {
       if ((obj as THREE.Bone).isBone) {
@@ -243,9 +250,16 @@ export function SculptedEtherealFigure({
         const origMat = Array.isArray(sm.material) ? sm.material[0] : sm.material;
         const slotKey = (origMat?.name || sm.name.replace(/^mesh_/, '')) as string;
         const cfg = ANIME_PART_CONFIGS[slotKey];
+        const casts = cfg ? !cfg.transparent : true;
+        sm.castShadow = casts;
+        sm.receiveShadow = true;
+        if (casts) {
+          sm.customDepthMaterial = skinnedDepthMat;
+        }
         if (cfg) {
           const tex = (origMat as THREE.MeshStandardMaterial | undefined)?.map ?? null;
           const customMat = createSkinnedAnimeMaterial(tex, cfg, sharedUniforms);
+          customMat.shadowSide = THREE.DoubleSide;
           sm.material = customMat;
           sm.renderOrder = cfg.renderOrder;
           createdMats.push(customMat);
@@ -449,16 +463,22 @@ export function SculptedEtherealFigure({
       scale: s,
     });
 
-    // Live world-space lighting adaptation (space solar key + nearest planet bounce OR planetary sky lighting!)
+    // Live world-space lighting adaptation (space solar key + nearest planet bounce OR actual planetary sky lighting!)
     if (activeRealm.kind === 'planet') {
-      const pSign = ZODIAC_SIGNS[activeRealm.signIndex];
-      _tmpSun.set(0.48, 0.62, 0.62).normalize();
+      const realm = PLANETARY_REALMS[activeRealm.signIndex] ?? PLANETARY_REALMS[0];
+      const el = realm.sunElevation;
+      const az = realm.sunAzimuth;
+      // Match PlanetaryRealm's exact shadow-casting directional key light so sunlit highlights align 1:1 with cast shadows!
+      const sx = Math.cos(el) * Math.sin(az);
+      const sy = Math.sin(el);
+      const sz = -Math.cos(el) * Math.cos(az);
+      _tmpSun.set(sx * 1.15, Math.max(0.38, sy + 0.08), sz * 0.28 + 0.52).normalize();
       sharedUniforms.uSunDir.value.copy(_tmpSun);
-      _tmpColor.set(pSign.visual.accentColor).lerp(new THREE.Color('#FFF7EA'), 0.58);
+      _tmpColor.set(realm.sunColor).lerp(new THREE.Color('#FFF8EE'), 0.32);
       sharedUniforms.uSunColor.value.copy(_tmpColor);
-      _tmpColor.set(pSign.visual.rimColor).multiplyScalar(0.68);
+      _tmpColor.set(realm.skyHorizon).lerp(new THREE.Color('#DCE8F8'), 0.24);
       sharedUniforms.uSkyColor.value.copy(_tmpColor);
-      _tmpColor.set(pSign.visual.primaryColor).multiplyScalar(0.55);
+      _tmpColor.set(realm.terrainColorMid).lerp(new THREE.Color(realm.ambientTint), 0.45);
       sharedUniforms.uBounceColor.value.copy(_tmpColor);
     } else {
       // Direction toward Central Star (0,0,0), blended gently upward so face & shoulders catch warm cinema key light
@@ -674,6 +694,7 @@ export function SculptedEtherealFigure({
  */
 export function EtherealAvatar() {
   const trailRef = useRef<THREE.Points>(null);
+  const shadowRef = useRef<THREE.Mesh>(null);
   const avatar = useUniverseStore((s) => s.avatar);
   const activeExteriorIndex = useUniverseStore((s) => s.activeExteriorIndex);
   const cameraMode = useUniverseStore((s) => s.cameraMode);
@@ -683,6 +704,34 @@ export function EtherealAvatar() {
     () => getArchetypeByExterior(activeExteriorIndex),
     [activeExteriorIndex],
   );
+
+  // Soft radial contact shadow disc that anchors the Traveler's feet on every planetary terrain, ramp, or sky bridge
+  const contactShadow = useMemo(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const grad = ctx.createRadialGradient(32, 32, 3, 32, 32, 30);
+      grad.addColorStop(0.0, 'rgba(4, 6, 12, 0.72)');
+      grad.addColorStop(0.45, 'rgba(4, 6, 12, 0.38)');
+      grad.addColorStop(1.0, 'rgba(4, 6, 12, 0.0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 64, 64);
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    const geo = new THREE.PlaneGeometry(0.95, 0.95);
+    geo.rotateX(-Math.PI / 2);
+    const mat = new THREE.MeshBasicMaterial({
+      map: tex,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    });
+    return { geo, mat, tex };
+  }, []);
 
   // Ultra-fine crisp micro-starlight slipstream (ONLY visible when boosting/gliding fast — NO giant cotton balls!)
   const trailData = useMemo(() => {
@@ -724,10 +773,36 @@ export function EtherealAvatar() {
       trailData.geo.dispose();
       trailData.mat.dispose();
       trailData.sprTex.dispose();
+      contactShadow.geo.dispose();
+      contactShadow.mat.dispose();
+      contactShadow.tex.dispose();
     };
-  }, [trailData]);
+  }, [contactShadow, trailData]);
 
   useFrame((state) => {
+    if (shadowRef.current) {
+      if (activeRealm.kind === 'planet') {
+        const feetY = flightRigState.position.y - 0.92;
+        const gY = samplePlanetTerrainHeight(
+          activeRealm.signIndex,
+          flightRigState.position.x,
+          flightRigState.position.z,
+          feetY,
+        );
+        const alt = Math.max(0, feetY - gY);
+        const showShadow = gY > -10 && alt < 6.5;
+        shadowRef.current.visible = showShadow;
+        if (showShadow) {
+          shadowRef.current.position.set(flightRigState.position.x, gY + 0.032, flightRigState.position.z);
+          const s = 1.0 + alt * 0.14;
+          shadowRef.current.scale.set(s, 1, s);
+          // Subtle tight boot-sole ambient occlusion complementing the real directional shadow map
+          contactShadow.mat.opacity = 0.28 * Math.exp(-alt * 0.65);
+        }
+      } else {
+        shadowRef.current.visible = false;
+      }
+    }
     if (!trailRef.current) return;
     const t = state.clock.elapsedTime;
     const arr = trailData.positions;
@@ -772,38 +847,52 @@ export function EtherealAvatar() {
     [],
   );
 
+  const samplePlayerPose = useMemo(
+    () => (t: number) => {
+      poseBuf.position.copy(flightRigState.position);
+      poseBuf.yaw = cameraMode === 'atelier' ? flightRigState.yaw + t * 0.25 : flightRigState.yaw;
+      poseBuf.pitch = flightRigState.pitch;
+      poseBuf.roll = flightRigState.bankRoll;
+      poseBuf.speed = flightRigState.speed;
+      poseBuf.forwardSpeed = flightRigState.forwardSpeed;
+      poseBuf.strafeSpeed = flightRigState.strafeSpeed;
+      poseBuf.glide = flightRigState.glideBlend;
+      poseBuf.boost = flightRigState.boostAmount;
+      poseBuf.yawVel = flightRigState.yawVel;
+      poseBuf.vertVel = flightRigState.vertVel;
+      poseBuf.swimPhase = flightRigState.swimPhase;
+      poseBuf.walkPhase = flightRigState.walkPhase;
+      poseBuf.grounded = flightRigState.grounded;
+      poseBuf.emote = flightRigState.emote;
+      poseBuf.emoteTime = flightRigState.emoteTime;
+      poseBuf.barrelRoll = flightRigState.barrelRoll;
+      poseBuf.gazeYaw = flightRigState.gazeYaw;
+      poseBuf.gazePitch = flightRigState.gazePitch;
+      poseBuf.inAtelier = cameraMode === 'atelier';
+      return poseBuf;
+    },
+    [cameraMode, poseBuf],
+  );
+
   return (
     <>
       <points ref={trailRef} geometry={trailData.geo} material={trailData.mat} frustumCulled={false} />
-      <SculptedEtherealFigure
-        avatar={avatar}
-        archetype={archetype}
-        visible={visible}
-        enableRibbons
-        samplePose={(t) => {
-          poseBuf.position.copy(flightRigState.position);
-          poseBuf.yaw = cameraMode === 'atelier' ? flightRigState.yaw + t * 0.25 : flightRigState.yaw;
-          poseBuf.pitch = flightRigState.pitch;
-          poseBuf.roll = flightRigState.bankRoll;
-          poseBuf.speed = flightRigState.speed;
-          poseBuf.forwardSpeed = flightRigState.forwardSpeed;
-          poseBuf.strafeSpeed = flightRigState.strafeSpeed;
-          poseBuf.glide = flightRigState.glideBlend;
-          poseBuf.boost = flightRigState.boostAmount;
-          poseBuf.yawVel = flightRigState.yawVel;
-          poseBuf.vertVel = flightRigState.vertVel;
-          poseBuf.swimPhase = flightRigState.swimPhase;
-          poseBuf.walkPhase = flightRigState.walkPhase;
-          poseBuf.grounded = flightRigState.grounded;
-          poseBuf.emote = flightRigState.emote;
-          poseBuf.emoteTime = flightRigState.emoteTime;
-          poseBuf.barrelRoll = flightRigState.barrelRoll;
-          poseBuf.gazeYaw = flightRigState.gazeYaw;
-          poseBuf.gazePitch = flightRigState.gazePitch;
-          poseBuf.inAtelier = cameraMode === 'atelier';
-          return poseBuf;
-        }}
+      <mesh
+        ref={shadowRef}
+        geometry={contactShadow.geo}
+        material={contactShadow.mat}
+        visible={false}
+        renderOrder={2}
       />
+      <Suspense fallback={null}>
+        <SculptedEtherealFigure
+          avatar={avatar}
+          archetype={archetype}
+          visible={visible}
+          enableRibbons
+          samplePose={samplePlayerPose}
+        />
+      </Suspense>
     </>
   );
 }

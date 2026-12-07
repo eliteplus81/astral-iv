@@ -215,9 +215,9 @@ void main() {
     vec3 sssRadius = mix(vec3(0.34, 0.14, 0.08), vec3(0.56, 0.24, 0.14), smoothstep(0.04, 0.45, skinLum));
     vec3 sssWrap = clamp((vec3(ndl) + sssRadius) / (1.0 + sssRadius), 0.0, 1.0);
     // Warm capillary blood scatter band right at the shadow terminator
-    float termBand = exp(-pow((ndl0 + 0.04) * 3.1, 2.0));
-    vec3 dermalTint = mix(vec3(0.62, 0.14, 0.06), vec3(0.92, 0.24, 0.14), smoothstep(0.04, 0.45, skinLum));
-    vec3 sssGlow = alb * dermalTint * termBand * 0.34;
+    float termBand = exp(-pow((ndl0 + 0.04) * 3.0, 2.0));
+    vec3 dermalTint = mix(vec3(0.66, 0.16, 0.07), vec3(0.96, 0.28, 0.16), smoothstep(0.04, 0.45, skinLum));
+    vec3 sssGlow = alb * dermalTint * termBand * 0.44;
     // Backlit ear/finger thin translucency
     float backScatter = pow(clamp(dot(-V, Lkey), 0.0, 1.0), 3.0) * pow(1.0 - ndv0, 2.0);
     vec3 translucency = dermalTint * alb * backScatter * 0.42;
@@ -249,46 +249,53 @@ void main() {
     float metalMask = smoothstep(0.24, 0.76, t.b);
     float isLeather = step(1.5, uMatBoost);
 
-    // High-frequency procedural micro-normal (twill fabric weave vs pebble leather grain)
-    vec2 wUv = vUv * mix(320.0, 180.0, isLeather);
+    // High-frequency procedural micro-normal (fine wool/herringbone twill vs grained oiled leather)
+    vec2 wUv = vUv * mix(220.0, 150.0, isLeather);
+    float macroFold = vnoise2(vUv * 18.0 + vec2(0.0, vUv.x * 3.5));
     float h0, hx, hy;
     if (isLeather > 0.5) {
-      h0 = vnoise2(wUv) * 0.7 + vnoise2(wUv * 2.1 + vec2(3.1)) * 0.3;
-      hx = vnoise2(wUv + vec2(0.4, 0.0)) * 0.7 + vnoise2((wUv + vec2(0.4, 0.0)) * 2.1 + vec2(3.1)) * 0.3;
-      hy = vnoise2(wUv + vec2(0.0, 0.4)) * 0.7 + vnoise2((wUv + vec2(0.0, 0.4)) * 2.1 + vec2(3.1)) * 0.3;
+      h0 = vnoise2(wUv) * 0.65 + vnoise2(wUv * 2.2 + vec2(3.1)) * 0.35;
+      hx = vnoise2(wUv + vec2(0.4, 0.0)) * 0.65 + vnoise2((wUv + vec2(0.4, 0.0)) * 2.2 + vec2(3.1)) * 0.35;
+      hy = vnoise2(wUv + vec2(0.0, 0.4)) * 0.65 + vnoise2((wUv + vec2(0.0, 0.4)) * 2.2 + vec2(3.1)) * 0.35;
     } else {
-      float diag0 = sin((wUv.x + wUv.y) * 1.4) * 0.5 + 0.5;
-      float cross0 = sin((wUv.x - wUv.y) * 1.4) * 0.5 + 0.5;
-      h0 = mix(diag0, cross0, 0.45) * 0.7 + vnoise2(wUv * 0.35) * 0.3;
+      float diag0 = sin((wUv.x + wUv.y) * 1.45) * 0.5 + 0.5;
+      float cross0 = sin((wUv.x - wUv.y) * 1.45) * 0.5 + 0.5;
+      h0 = mix(diag0, cross0, 0.45) * 0.62 + vnoise2(wUv * 0.32) * 0.28 + macroFold * 0.10;
       vec2 wX = wUv + vec2(0.45, 0.0);
-      hx = mix(sin((wX.x + wX.y) * 1.4) * 0.5 + 0.5, sin((wX.x - wX.y) * 1.4) * 0.5 + 0.5, 0.45) * 0.7 + vnoise2(wX * 0.35) * 0.3;
+      hx = mix(sin((wX.x + wX.y) * 1.45) * 0.5 + 0.5, sin((wX.x - wX.y) * 1.45) * 0.5 + 0.5, 0.45) * 0.62 + vnoise2(wX * 0.32) * 0.28 + vnoise2((vUv + vec2(0.002, 0.0)) * 18.0) * 0.10;
       vec2 wY = wUv + vec2(0.0, 0.45);
-      hy = mix(sin((wY.x + wY.y) * 1.4) * 0.5 + 0.5, sin((wY.x - wY.y) * 1.4) * 0.5 + 0.5, 0.45) * 0.7 + vnoise2(wY * 0.35) * 0.3;
+      hy = mix(sin((wY.x + wY.y) * 1.45) * 0.5 + 0.5, sin((wY.x - wY.y) * 1.45) * 0.5 + 0.5, 0.45) * 0.62 + vnoise2(wY * 0.32) * 0.28 + vnoise2((vUv + vec2(0.0, 0.002)) * 18.0) * 0.10;
     }
-    vec3 N = perturbFromHeight(N0, vW, vUv, h0, hx, hy, mix(0.42, 0.58, isLeather));
+    vec3 N = perturbFromHeight(N0, vW, vUv, h0, hx, hy, mix(0.62, 0.72, isLeather));
 
-    // Rich tailored fabric albedo: foldLum provides real crease occlusion (ZERO neon lace glow!)
-    vec3 leatherBase = mix(uGar1 * 0.34 + vec3(0.025, 0.020, 0.018), uGar1 * 0.56 + vec3(0.045, 0.036, 0.030), foldLum);
-    vec3 wovenBase = mix(uGar1, mix(uGar1, uGar2, 0.44), secMask) * (0.24 + 0.86 * foldLum);
+    // Tailored dark oiled-espresso leather boots vs sleek matte-wool modern explorer techwear
+    // Tone down medieval hem/collar secMask stripes into refined tone-on-tone tailored panel seams
+    float scuff = vnoise2(vUv * 42.0);
+    vec3 leatherBase = mix(vec3(0.018, 0.012, 0.010), vec3(0.056, 0.036, 0.025), clamp(foldLum * 0.78 + scuff * 0.22, 0.0, 1.0));
+    vec3 subtleTrim = mix(uGar1 * 1.18, uGar2 * 0.72, 0.34);
+    vec3 wovenBase = mix(uGar1, subtleTrim, secMask * 0.65) * (0.40 + 0.74 * foldLum) * (0.91 + 0.18 * macroFold);
     vec3 baseCol = mix(wovenBase, leatherBase, isLeather);
 
     float ndl = max(0.0, dot(N, Lkey));
-    float fill = max(0.0, dot(N, Lfill)) * 0.30;
-    vec3 ambLight = mix(uBounceColor * 0.24 + vec3(0.032, 0.036, 0.045), uSkyColor * 0.30 + vec3(0.068, 0.075, 0.092), hemi);
+    float fill = max(0.0, dot(N, Lfill)) * 0.22;
+    vec3 ambLight = mix(uBounceColor * 0.26 + vec3(0.032, 0.036, 0.044), uSkyColor * 0.36 + vec3(0.072, 0.080, 0.098), hemi);
 
-    // Cloth Charlie microfiber sheen (soft matte woven look) vs leather GGX specular
+    // Cloth Charlie microfiber velvet grazing sheen vs oiled-leather crisp GGX specular highlights
     vec3 H = normalize(Lkey + V);
     float ndh = max(0.0, dot(N, H));
-    float clothRough = mix(0.84, 0.54, secMask * 0.5);
-    float sheenTerm = D_Charlie(clothRough, ndh) * (0.14 + 0.10 * (1.0 - ndv0)) * (ndl * 0.75 + 0.25);
-    vec3 clothSpec = mix(baseCol * 1.2 + vec3(0.08), uGar2 * 0.75 + vec3(0.12), secMask) * sheenTerm * 0.16;
-    vec3 leatherSpec = ggxSpecular(N, V, Lkey, 0.46, vec3(0.04)) * uSunColor * 0.72;
+    float clothRough = mix(0.74, 0.44, secMask * 0.5);
+    float sheenTerm = D_Charlie(clothRough, ndh) * (0.28 + 0.22 * (1.0 - ndv0)) * (ndl * 0.74 + 0.26);
+    vec3 clothSpec = mix(baseCol * 1.45 + vec3(0.11), uGar2 * 0.75 + vec3(0.14), secMask) * sheenTerm * 0.36;
+    float leatherRough = mix(0.20, 0.34, scuff);
+    vec3 leatherSpec = ggxSpecular(N, V, Lkey, leatherRough, vec3(0.056)) * uSunColor * 1.35;
     vec3 R = reflect(-V, N);
-    vec3 envRefl = samplePhysicalEnv(R, uSkyColor, uBounceColor, Lkey, uSunColor, mix(0.78, 0.46, isLeather)) *
-                   F_Schlick(ndv0, vec3(0.035)) * mix(0.16, 0.48, isLeather);
+    vec3 envRefl = samplePhysicalEnv(R, uSkyColor, uBounceColor, Lkey, uSunColor, mix(0.70, leatherRough, isLeather)) *
+                   F_Schlick(ndv0, vec3(mix(0.044, 0.062, isLeather))) * mix(0.28, 0.88, isLeather);
+    float clothRim = pow(1.0 - ndv0, 3.0) * (0.35 + 0.65 * max(0.0, dot(N0, Lrim) * 0.5 + 0.5));
+    vec3 atmoRim = (uSkyColor * 0.48 + uSunColor * 0.34) * clothRim * 0.44;
 
-    vec3 clothOrLeather = baseCol * (ambLight + ndl * uSunColor * 0.98 + fill * (uSkyColor * 0.35 + vec3(0.32))) +
-                          mix(clothSpec, leatherSpec, isLeather) + envRefl;
+    vec3 clothOrLeather = baseCol * (ambLight + ndl * uSunColor * 1.44 + fill * (uSkyColor * 0.32 + vec3(0.30))) +
+                          mix(clothSpec, leatherSpec, isLeather) + envRefl + atmoRim;
 
     // Brushed metallic hardware / embroidery thread (real metallic PBR reflections!)
     vec3 metalF0 = uTrim;
@@ -322,17 +329,17 @@ void main() {
     float sin1 = sqrt(max(0.0, 1.0 - th1 * th1));
     float sin2 = sqrt(max(0.0, 1.0 - th2 * th2));
     float ndlKey = max(0.0, dot(N0, Lkey));
-    float specR = pow(sin1, 64.0) * 0.085 * smoothstep(-0.05, 0.45, ndlKey);
-    float specTRT = pow(sin2, 18.0) * 0.095 * smoothstep(-0.10, 0.35, ndlKey);
+    float specR = pow(sin1, 46.0) * 0.24 * smoothstep(-0.08, 0.42, ndlKey);
+    float specTRT = pow(sin2, 16.0) * 0.28 * smoothstep(-0.12, 0.35, ndlKey);
 
     float ndl = clamp(dot(N, Lkey) * 0.72 + 0.28, 0.0, 1.0);
-    float fill = max(0.0, dot(N, Lfill)) * 0.22;
-    vec3 ambLight = mix(uBounceColor * 0.18 + vec3(0.025), uSkyColor * 0.24 + vec3(0.055), hemi);
-    vec3 dif = hairBase * (ambLight * rootAO + ndl * uSunColor * 0.86 + fill * (uSkyColor * 0.25 + vec3(0.28)));
-    vec3 hiCol1 = mix(vec3(0.95, 0.92, 0.88), uHair * 1.5 + vec3(0.06), 0.52);
-    vec3 hiCol2 = uHair * 1.65 + vec3(0.05, 0.038, 0.028);
-    float rim = pow(1.0 - ndv0, 4.0) * max(0.0, dot(N0, Lrim) * 0.5 + 0.5);
-    vec3 rimCol = (uHair * 1.2 + uSkyColor * 0.20 + vec3(0.03)) * rim * 0.20;
+    float fill = max(0.0, dot(N, Lfill)) * 0.28;
+    vec3 ambLight = mix(uBounceColor * 0.22 + vec3(0.032), uSkyColor * 0.30 + vec3(0.068), hemi);
+    vec3 dif = hairBase * (ambLight * rootAO + ndl * uSunColor * 0.92 + fill * (uSkyColor * 0.30 + vec3(0.32)));
+    vec3 hiCol1 = mix(vec3(0.96, 0.94, 0.90), uHair * 1.5 + vec3(0.10), 0.46);
+    vec3 hiCol2 = uHair * 1.85 + vec3(0.08, 0.056, 0.042);
+    float rim = pow(1.0 - ndv0, 3.6) * max(0.0, dot(N0, Lrim) * 0.5 + 0.5);
+    vec3 rimCol = (uHair * 1.3 + uSkyColor * 0.32 + uSunColor * 0.20) * rim * 0.34;
 
     col = dif + (hiCol1 * specR + hiCol2 * specTRT) * uSunColor * strand + rimCol;
   } else if (uMatType < 4.5) {
@@ -415,6 +422,8 @@ void main() {
   }
 
   gl_FragColor = vec4(col, outA);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
 }
 `;
 
@@ -525,7 +534,7 @@ export function createSkinnedAnimeMaterial(
     side: cfg.doubleSided ? THREE.DoubleSide : THREE.FrontSide,
     transparent: cfg.transparent,
     depthWrite: cfg.depthWrite,
-    toneMapped: false,
+    toneMapped: true,
     uniforms: {
       uTex: { value: tex },
       uTime: sharedUniforms.uTime,

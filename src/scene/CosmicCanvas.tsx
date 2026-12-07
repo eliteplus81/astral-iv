@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Bloom, EffectComposer, ToneMapping, Vignette } from '@react-three/postprocessing';
-import { ToneMappingMode } from 'postprocessing';
+import { Bloom, EffectComposer, SSAO, ToneMapping, Vignette } from '@react-three/postprocessing';
+import { BlendFunction, ToneMappingMode } from 'postprocessing';
 import * as THREE from 'three';
 import { UNIVERSE_SCALE } from '../config/app';
 import { ZODIAC_SIGNS } from '../framework/zodiac';
@@ -18,6 +18,16 @@ import { SpiralGalaxies } from './components/SpiralGalaxies';
 import { ZodiacRing } from './components/ZodiacRing';
 import { PlanetaryRealm } from './planetary/PlanetaryRealm';
 import { SceneErrorBoundary } from './SceneErrorBoundary';
+
+/** Keeps WebGLRenderer toneMapping synced so AgX runs exactly once (never double-tonemapped!) */
+function ToneMappingSync({ usePostProcessing }: { usePostProcessing: boolean }) {
+  const gl = useThree((state) => state.gl);
+  useEffect(() => {
+    gl.toneMapping = usePostProcessing ? THREE.NoToneMapping : THREE.AgXToneMapping;
+    gl.toneMappingExposure = 1.02;
+  }, [gl, usePostProcessing]);
+  return null;
+}
 
 /** Signals warmup completion after initial GPU frames compile & draw cleanly */
 function WarmupTracker() {
@@ -106,28 +116,29 @@ export function CosmicCanvas({ softwareRenderer, softwareAccepted, onDetectSoftw
 
   const renderScene = rendererReady && (!softwareRenderer || softwareAccepted);
   const detailedGraphics = qualityTier === 'ultra' && !softwareRenderer;
-  const usePostProcessing = renderScene && detailedGraphics;
-  const dpr: number | [number, number] = softwareRenderer ? 0.55 : detailedGraphics ? [1, 1.5] : [0.85, 1];
+  const usePostProcessing = renderScene && !softwareRenderer;
+  const dpr: number | [number, number] = softwareRenderer ? 0.55 : detailedGraphics ? [1.25, 2] : [1, 1.5];
   const isInsidePlanet = activeRealm.kind === 'planet';
   const showAvatar = cameraMode === 'flight' || cameraMode === 'atelier' || isInsidePlanet;
 
   return (
     <div className="canvas-layer">
       <Canvas
+        shadows={!softwareRenderer}
         dpr={dpr}
         frameloop={softwareRenderer ? 'never' : 'always'}
         camera={{
           position: UNIVERSE_SCALE.overviewCameraPos,
-          fov: 46,
+          fov: 43,
           near: 0.25,
           far: 2600,
         }}
         gl={{
-          antialias: false,
+          antialias: !softwareRenderer,
           powerPreference: 'high-performance',
           // Avoid double tone-mapping when EffectComposer runs AgX!
           toneMapping: usePostProcessing ? THREE.NoToneMapping : THREE.AgXToneMapping,
-          toneMappingExposure: 1.0,
+          toneMappingExposure: 1.02,
         }}
         onPointerMissed={() => {
           const mode = useUniverseStore.getState().cameraMode;
@@ -154,9 +165,12 @@ export function CosmicCanvas({ softwareRenderer, softwareAccepted, onDetectSoftw
         }}
       >
         <color attach="background" args={['#010205']} />
+        <ToneMappingSync usePostProcessing={usePostProcessing} />
         {softwareRenderer && renderScene && <RenderClock fps={24} />}
         {renderScene && <WarmupTracker />}
-        {sceneReady && usePostProcessing && !webglContextLost && <CosmicEnvironment />}
+        {sceneReady && !softwareRenderer && !webglContextLost && (
+          <CosmicEnvironment resolution={detailedGraphics ? 256 : 128} />
+        )}
 
         {/* Keep space materials alive so returning to orbit reuses compiled shaders. */}
         {renderScene && (
@@ -187,16 +201,42 @@ export function CosmicCanvas({ softwareRenderer, softwareAccepted, onDetectSoftw
         {renderScene && <TpsFlightController />}
         {renderScene && !isInsidePlanet && <CosmicCameraRig />}
 
-        {/* Restrained selective HDR bloom + single-pass AgX filmic tone mapping */}
-        {usePostProcessing && (
-          <EffectComposer multisampling={0}>
+        {/* Cinema Post-Processing: Planetary Real-Time SSAO + 4x MSAA + Selective HDR Bloom + AgX Filmic Tone Mapping */}
+        {usePostProcessing && isInsidePlanet && (
+          <EffectComposer key="planet-fx" enableNormalPass multisampling={4}>
+            <SSAO
+              blendFunction={BlendFunction.MULTIPLY}
+              samples={16}
+              rings={4}
+              luminanceInfluence={0.58}
+              radius={0.14}
+              bias={0.025}
+              intensity={1.45}
+              worldDistanceThreshold={32}
+              worldDistanceFalloff={10}
+              worldProximityThreshold={1.2}
+              worldProximityFalloff={0.5}
+              depthAwareUpsampling
+            />
             <Bloom
               mipmapBlur
-              luminanceThreshold={1.08}
-              luminanceSmoothing={0.28}
-              intensity={reducedMotion ? 0.22 : 0.36}
+              luminanceThreshold={1.14}
+              luminanceSmoothing={0.30}
+              intensity={reducedMotion ? 0.16 : detailedGraphics ? 0.32 : 0.24}
             />
-            <Vignette offset={0.34} darkness={0.38} />
+            <Vignette offset={0.36} darkness={0.28} />
+            <ToneMapping mode={ToneMappingMode.AGX} />
+          </EffectComposer>
+        )}
+        {usePostProcessing && !isInsidePlanet && (
+          <EffectComposer key="space-fx" multisampling={4}>
+            <Bloom
+              mipmapBlur
+              luminanceThreshold={1.12}
+              luminanceSmoothing={0.30}
+              intensity={reducedMotion ? 0.16 : detailedGraphics ? 0.34 : 0.26}
+            />
+            <Vignette offset={0.36} darkness={0.28} />
             <ToneMapping mode={ToneMappingMode.AGX} />
           </EffectComposer>
         )}

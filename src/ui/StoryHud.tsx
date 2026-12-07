@@ -241,28 +241,35 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
         </button>
       )}
       {/* Atmospheric Planetary Entry / Exit Transition Overlay */}
-      {realmTransition && (
-        <div
-          className={`realm-transition-veil is-${realmTransition.phase}`}
-          style={{
-            background: `radial-gradient(circle at 50% 50%, ${ZODIAC_SIGNS[realmTransition.signIndex].visual.rimColor}33 0%, rgba(3, 5, 12, 0.94) 72%)`,
-          }}
-        >
-          <div className="realm-transition-inner">
-            <span className="realm-transition-eyebrow">
-              {realmTransition.phase === 'entering' ? 'Landing on' : 'Leaving'}
-            </span>
-            <h2 className="realm-transition-title">
-              {realmTransition.phase === 'entering'
-                ? `${ZODIAC_SIGNS[realmTransition.signIndex].rulingPlanet} · ${ZODIAC_SIGNS[realmTransition.signIndex].name}`
-                : ZODIAC_SIGNS[realmTransition.signIndex].rulingPlanet}
-            </h2>
-            {realmTransition.phase === 'entering' && (
-              <p className="realm-transition-sub">{PLANETARY_REALMS[realmTransition.signIndex].realmTitle}</p>
-            )}
+      {realmTransition && (() => {
+        const tSign = ZODIAC_SIGNS[realmTransition.signIndex];
+        const tRealm = PLANETARY_REALMS[realmTransition.signIndex];
+        return (
+          <div
+            className={`realm-transition-veil is-${realmTransition.phase}`}
+            style={{
+              background:
+                realmTransition.phase === 'entering'
+                  ? `radial-gradient(ellipse 90% 62% at 50% 62%, ${tRealm.skyHorizon}5c 0%, ${tRealm.skyZenith}cc 52%, rgba(3, 5, 12, 0.96) 100%)`
+                  : `radial-gradient(ellipse 85% 58% at 50% 35%, ${tRealm.skyHorizon}44 0%, rgba(4, 7, 16, 0.94) 68%)`,
+            }}
+          >
+            <div className="realm-transition-inner">
+              <span className="realm-transition-eyebrow">
+                {realmTransition.phase === 'entering' ? 'Landing on' : 'Leaving'}
+              </span>
+              <h2 className="realm-transition-title">
+                {realmTransition.phase === 'entering'
+                  ? `${tSign.rulingPlanet} · ${tSign.name}`
+                  : tSign.rulingPlanet}
+              </h2>
+              {realmTransition.phase === 'entering' && (
+                <p className="realm-transition-sub">{tRealm.realmTitle}</p>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Persistent Editorial Header */}
       <header className="hud-top" hidden={hideHud} inert={arrivalOpen || compareOpen || atelierOpen || worldsOpen || Boolean(realmTransition)}>

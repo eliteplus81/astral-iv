@@ -28,7 +28,7 @@ export interface AvatarProfile {
 }
 
 export const AVATAR_STYLE_OPTIONS: readonly { id: AvatarStyleId; label: string }[] = [
-  { id: 'realist', label: '✦ Realist' },
+  { id: 'realist', label: '◇ Custom Realist' },
   { id: 'anime', label: '✧ Stylized' },
 ];
 
@@ -117,10 +117,10 @@ export const ELEMENT_GARMENT_PALETTE: Record<
   'Fire' | 'Earth' | 'Air' | 'Water',
   { garmentPrimary: string; garmentSecondary: string; trimFinish: TrimFinishId }
 > = {
-  Fire: { garmentPrimary: '#2E1815', garmentSecondary: '#C87D4B', trimFinish: 'copper' },
-  Earth: { garmentPrimary: '#1A2822', garmentSecondary: '#BFA472', trimFinish: 'champagne' },
-  Air: { garmentPrimary: '#1A2434', garmentSecondary: '#9CB4CC', trimFinish: 'silver' },
-  Water: { garmentPrimary: '#1B1D32', garmentSecondary: '#9B94C4', trimFinish: 'silver' },
+  Fire: { garmentPrimary: '#302A2E', garmentSecondary: '#D88D54', trimFinish: 'copper' },
+  Earth: { garmentPrimary: '#2E3B35', garmentSecondary: '#CEB482', trimFinish: 'champagne' },
+  Air: { garmentPrimary: '#2A384A', garmentSecondary: '#B2CBE0', trimFinish: 'silver' },
+  Water: { garmentPrimary: '#2C334E', garmentSecondary: '#A8B8E0', trimFinish: 'silver' },
 };
 
 export const DEFAULT_AVATAR: AvatarProfile = {
@@ -133,8 +133,8 @@ export const DEFAULT_AVATAR: AvatarProfile = {
   hairStyle: 'flowing',
   hairColor: '#1B1A18',
   garmentStyle: 'tunic',
-  garmentPrimary: '#1A2434',
-  garmentSecondary: '#9CB4CC',
+  garmentPrimary: '#2A384A',
+  garmentSecondary: '#B2CBE0',
   iridescence: 0.14,
   trimFinish: 'silver',
   crownStyle: 'none',

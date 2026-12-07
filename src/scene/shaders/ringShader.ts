@@ -105,5 +105,7 @@ export const RING_FRAGMENT = /* glsl */ `
 
     if (alpha < 0.008) discard;
     gl_FragColor = vec4(finalCol, clamp(alpha, 0.0, 0.92));
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
   }
 `;

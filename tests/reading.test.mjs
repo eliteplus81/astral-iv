@@ -24,6 +24,13 @@ await test('Astral IV reading regression checks', async (suite) => {
   const { useUniverseStore } = await server.ssrLoadModule('/src/store/useUniverseStore.ts');
   const { loadSavedAvatar } = await server.ssrLoadModule('/src/avatar/avatarConfig.ts');
   const { analyzeDualConstellation } = await server.ssrLoadModule('/src/circle/circleEngine.ts');
+  const {
+    PLANETARY_REALMS,
+    getRouteCenterX,
+    isOnFloatingStructure,
+    samplePlanetTerrainHeight,
+    sampleTerrainBaseHeight,
+  } = await server.ssrLoadModule('/src/scene/planetary/planetaryTerrain.ts');
   const current = useUniverseStore.getState;
 
   await suite.test('each outward sign has a distinct exercise with correctly mapped perspectives', () => {
@@ -218,5 +225,46 @@ await test('Astral IV reading regression checks', async (suite) => {
     assert.equal(storage.get(key), saved);
     current().beginStory(2, 6, 10);
     assert.equal(decodeSavedProfile(storage.get(key)).chapter, 1);
+  });
+
+  await suite.test('all 12 planetary realms provide continuous spawn routes, bridges, and drop-off collision', () => {
+    assert.equal(PLANETARY_REALMS.length, 12);
+    for (const realm of PLANETARY_REALMS) {
+      let prevY = samplePlanetTerrainHeight(realm.signIndex, 0, 12);
+      assert(Number.isFinite(prevY) && prevY >= -0.5 && prevY <= 1.5, `spawn height invalid on realm ${realm.signIndex}`);
+      for (let z = 11.5; z >= 4.0; z -= 0.5) {
+        const y = samplePlanetTerrainHeight(realm.signIndex, 0, z);
+        assert(Number.isFinite(y) && y >= -0.5, `guided walk dropped on realm ${realm.signIndex} at z=${z}`);
+        assert(Math.abs(y - prevY) < 0.85, `steep cliff during guided walk on realm ${realm.signIndex} at z=${z}`);
+        prevY = y;
+      }
+
+      if (realm.isFloatingDeck) {
+        // Every floating world must have a continuous walkable bridge/walkway out to z=-20 along its centerline
+        for (let z = 12; z >= -20; z -= 1) {
+          const cx = getRouteCenterX(realm.signIndex, z);
+          assert.equal(
+            isOnFloatingStructure(realm.signIndex, cx, z),
+            true,
+            `floating walkway gap on realm ${realm.signIndex} at (${cx}, ${z})`,
+          );
+        }
+        // Stepping far off the edge must drop below -5 to trigger seamless takeoff into flight
+        assert(samplePlanetTerrainHeight(realm.signIndex, 32, 0) < -5);
+      }
+    }
+
+    // Aries · Mars cantilevered bridge sits over a true deep Valles Marineris chasm and allows flying underneath
+    assert.equal(samplePlanetTerrainHeight(0, 0, -16, 0.2), 0.22);
+    assert(sampleTerrainBaseHeight(0, 0, -28) < -8);
+    assert(samplePlanetTerrainHeight(0, 0, -20, -6) < -4);
+
+    // Libra · Venus features twin balanced cantilevered scale wings reaching (±16, -6)
+    assert.equal(isOnFloatingStructure(6, -16, -6), true);
+    assert.equal(isOnFloatingStructure(6, 16, -6), true);
+
+    // Sagittarius · Jupiter sky bridge rises smoothly at mid-span and Capricorn · Saturn ramp ascends to +2.8
+    assert(samplePlanetTerrainHeight(8, 0, -7.5) > 2.2);
+    assert(samplePlanetTerrainHeight(9, 0, -20.5) > 2.7);
   });
 });

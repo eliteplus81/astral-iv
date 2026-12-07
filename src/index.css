@@ -126,7 +126,7 @@ button:focus-visible {
   }
 
   .has-view-toggle .hud-top {
-    right: 142px;
+    right: 162px;
   }
 }
 
@@ -3390,13 +3390,23 @@ button:focus-visible {
     display: none;
   }
 
-  .story-reading-sheet:not(.atelier-sheet),
-  .planet-realm-banner:not(.is-compact) {
+  .story-reading-sheet:not(.atelier-sheet) {
     top: max(62px, calc(env(safe-area-inset-top) + 50px));
+    bottom: max(12px, env(safe-area-inset-bottom));
   }
 
-  .story-reading-sheet:not(.atelier-sheet) {
+  .planet-realm-banner:not(.is-compact) {
+    top: auto;
     bottom: max(12px, env(safe-area-inset-bottom));
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    width: auto;
+    padding: 10px 14px;
+    gap: 5px;
+  }
+
+  .planet-realm-banner:not(.is-compact) .planet-realm-title {
+    font-size: 1.25rem;
   }
 }
 
@@ -3508,10 +3518,11 @@ button:focus-visible {
 
 .realm-transition-inner {
   text-align: center;
-  padding: 28px 36px;
-  border-radius: 20px;
-  background: rgba(6, 10, 20, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 24px 36px;
+  border-radius: 22px;
+  background: rgba(6, 10, 20, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 72px rgba(0, 0, 0, 0.42);
 }
 
 .realm-transition-eyebrow {
@@ -3539,17 +3550,17 @@ button:focus-visible {
 
 .planet-realm-banner {
   position: absolute;
-  top: 86px;
+  bottom: 24px;
   left: 24px;
-  width: min(370px, calc(100vw - 48px));
-  padding: 16px 18px;
+  width: min(356px, calc(100vw - 48px));
+  padding: 14px 16px;
   border-radius: 18px;
-  background: rgba(7, 11, 22, 0.74);
+  background: rgba(7, 11, 22, 0.78);
   border: 1px solid rgba(214, 228, 255, 0.18);
   backdrop-filter: blur(16px);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .planet-realm-eyebrow {
@@ -3609,6 +3620,7 @@ button:focus-visible {
 
 .is-clear-view .planet-realm-banner.is-compact {
   top: max(12px, env(safe-area-inset-top));
+  bottom: auto;
   left: max(12px, env(safe-area-inset-left));
   right: 126px;
   width: fit-content;
@@ -3626,8 +3638,16 @@ button:focus-visible {
 
 .planet-realm-banner.is-compact button {
   min-height: 40px;
-  background: #131a2b;
+  background: rgba(15, 22, 38, 0.9);
+  border-color: var(--glass-border-strong);
+  color: var(--ink-primary);
   pointer-events: auto;
+}
+
+.planet-realm-banner.is-compact button.is-primary {
+  background: var(--accent-primary);
+  border-color: transparent;
+  color: #041314;
 }
 
 .story-enter-btn {
@@ -4103,12 +4123,13 @@ button:focus-visible {
     display: none;
   }
 
-  .planet-realm-banner {
-    top: max(90px, env(safe-area-inset-top) + 80px);
+  .planet-realm-banner:not(.is-compact) {
+    top: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
     left: 12px;
     right: 12px;
     width: auto;
-    padding: 12px 14px;
+    padding: 11px 14px;
   }
 
   .story-reading-sheet.atelier-sheet {
@@ -4119,6 +4140,33 @@ button:focus-visible {
 
   .story-reading-sheet.atelier-sheet .drawer-head {
     padding-block: 10px;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 560px) {
+  .planet-realm-banner:not(.is-compact) {
+    top: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: max(12px, env(safe-area-inset-left));
+    right: auto;
+    width: min(312px, 43vw);
+    padding: 9px 12px;
+    gap: 4px;
+  }
+
+  .planet-realm-banner:not(.is-compact) .planet-realm-title {
+    font-size: 1.12rem;
+  }
+
+  .planet-realm-banner:not(.is-compact) .planet-realm-actions {
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .planet-realm-banner:not(.is-compact) .lens-btn {
+    padding: 6px 10px;
+    min-height: 34px;
+    font-size: 0.85rem;
   }
 }
 

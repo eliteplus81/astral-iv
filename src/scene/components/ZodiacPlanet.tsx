@@ -45,6 +45,8 @@ const ATMO_FRAGMENT = /* glsl */ `
     float twilight = exp(-pow((dot(N, sunDir) + 0.04) * 4.2, 2.0)) * (1.0 - uIsStar);
     vec3 col = mix(uRimColor, vec3(1.0, 0.60, 0.32), twilight * 0.48);
     gl_FragColor = vec4(col * 1.15, halo * uIntensity * (0.03 + 0.78 * daySide));
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
   }
 `;
 
@@ -116,6 +118,8 @@ const CLOUD_FRAGMENT = /* glsl */ `
     float twilight = exp(-pow((ndl + 0.04) * 5.0, 2.0));
     vec3 col = uCloudColor * (0.025 + day * 1.18 * vec3(1.0, 0.96, 0.90)) + vec3(0.95, 0.52, 0.28) * twilight * 0.22;
     gl_FragColor = vec4(col, alpha * smoothstep(-0.26, 0.14, ndl));
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
   }
 `;
 
@@ -181,6 +185,8 @@ const MOON_FRAGMENT = /* glsl */ `
     vec3 regolith = uColor * mix(0.52, 1.14, maria) + vec3(0.10) * rim;
     vec3 lit = regolith * (0.025 + diff * 1.42 * vec3(1.0, 0.96, 0.90));
     gl_FragColor = vec4(lit, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
   }
 `;
 

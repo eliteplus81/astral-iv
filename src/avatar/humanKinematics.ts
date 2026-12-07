@@ -199,8 +199,8 @@ export function solveHumanKinematics(params: {
     hipOffY = strideBounce - runBlend * 0.028;
     hipOffZ = 0;
     hipRotX = 0.02 * walkSpeedNorm;
-    hipRotY = Math.sin(wp) * (0.09 + runBlend * 0.07) * walkSpeedNorm + (1 - walkSpeedNorm) * (isMale ? -0.04 : -0.07);
-    hipRotZ = -Math.cos(wp) * 0.045 * walkSpeedNorm + (1 - walkSpeedNorm) * (isMale ? 0.015 : 0.035);
+    hipRotY = Math.sin(wp) * (0.09 + runBlend * 0.07) * walkSpeedNorm + (1 - walkSpeedNorm) * (isMale ? -0.075 : -0.105);
+    hipRotZ = -Math.cos(wp) * 0.045 * walkSpeedNorm + (1 - walkSpeedNorm) * (isMale ? 0.024 : 0.042);
   } else {
     // Buoyant zero-G float bob + fluid swimming hip wave
     hipOffX = Math.sin(t * 0.78) * 0.022 * (1 - glide * 0.7);
@@ -325,16 +325,19 @@ export function solveHumanKinematics(params: {
   let rWristZ = -0.05;
 
   if (grounded) {
-    // Natural human bipedal standing / walking / sprinting arm swing
+    // Natural human bipedal standing / walking / sprinting arm swing (relaxed arms resting naturally at sides)
     const swing = Math.sin(wp) * (0.34 + runBlend * 0.42) * walkSpeedNorm;
-    lAbduct = (isMale ? 0.15 : 0.12) + runBlend * 0.08;
-    rAbduct = (isMale ? 0.15 : 0.12) + runBlend * 0.08;
-    lFlex = -swing + (1 - walkSpeedNorm) * 0.04;
-    rFlex = swing + (1 - walkSpeedNorm) * 0.04;
-    lElbow = forearmNeutralX + 0.12 + walkSpeedNorm * 0.26 + runBlend * 0.62 + Math.max(0, -swing) * 0.35;
-    rElbow = forearmNeutralX + 0.12 + walkSpeedNorm * 0.26 + runBlend * 0.62 + Math.max(0, swing) * 0.35;
-    lCurlIn = 0.08 + runBlend * 0.22;
+    const idleW = 1 - Math.min(1, walkSpeedNorm * 2.5);
+    lAbduct = (isMale ? 0.085 : 0.065) + runBlend * 0.09 + breath * 0.012 * idleW;
+    rAbduct = (isMale ? 0.095 : 0.075) + runBlend * 0.09 - breath * 0.010 * idleW;
+    lFlex = -swing + idleW * (0.05 + Math.sin(t * 0.85) * 0.025);
+    rFlex = swing + idleW * (0.02 + Math.sin(t * 0.85 + 1.6) * 0.025);
+    lElbow = forearmNeutralX + 0.16 + walkSpeedNorm * 0.24 + runBlend * 0.62 + Math.max(0, -swing) * 0.35 + idleW * 0.04;
+    rElbow = forearmNeutralX + 0.12 + walkSpeedNorm * 0.24 + runBlend * 0.62 + Math.max(0, swing) * 0.35;
+    lCurlIn = 0.10 + runBlend * 0.22;
     rCurlIn = 0.08 + runBlend * 0.22;
+    lShZ = -0.035 + breath * 0.014;
+    rShZ = 0.035 - breath * 0.014;
   } else {
     // Zero-G Hover -> Buoyant Cruise -> Aerodynamic Soar!
     const bankWing = THREE.MathUtils.clamp(yawVel * 0.22 + strafeNorm * 0.28, -0.35, 0.35);
@@ -473,14 +476,16 @@ export function solveHumanKinematics(params: {
       lFootX = sinL * 0.18 * walkSpeedNorm - liftL * 0.12 * walkSpeedNorm;
       rFootX = sinR * 0.18 * walkSpeedNorm - liftR * 0.12 * walkSpeedNorm;
     } else {
-      // Grounded natural relaxed stance (slight contrapposto weight rest)
-      lHipX = 0.03;
+      // Grounded natural relaxed stance (subtle organic contrapposto weight rest)
+      lHipX = 0.05;
       rHipX = -0.03;
-      lHipZ = restLegAdduct - 0.03;
-      rHipZ = -restLegAdduct + 0.03;
-      lKneeX = -0.08;
-      rKneeX = -0.04;
-      lFootX = 0.04;
+      lHipY = 0.04;
+      rHipY = -0.02;
+      lHipZ = restLegAdduct - 0.028;
+      rHipZ = -restLegAdduct + 0.022;
+      lKneeX = -0.105;
+      rKneeX = -0.042;
+      lFootX = 0.05;
       rFootX = 0.02;
     }
   } else {

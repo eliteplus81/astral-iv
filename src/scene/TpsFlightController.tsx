@@ -31,10 +31,11 @@ function computeSunlitVantage(planetIndex: number, outDest: THREE.Vector3, outPl
   outPlanet.set(...s.position);
   const radOut = outPlanet.clone().setY(0).normalize();
   const tang = new THREE.Vector3(-radOut.z, 0, radOut.x);
-  // 72° sunlit-gibbous flyby vantage: rich sunlit geology + crisp ring shadow
-  const vDir = radOut.multiplyScalar(-0.28).addScaledVector(tang, 0.96).normalize();
-  const standOff = s.visual.radius * 3.1 + 7.5;
-  outDest.copy(outPlanet).addScaledVector(vDir, standOff).add(new THREE.Vector3(0, 1.8, 0));
+  // Inward-tangential 44° sunlit gibbous vantage: frames the planet against open deep space
+  // with crisp crescent terminator and ring shadow, well clear of adjacent zodiac neighbors.
+  const vDir = radOut.multiplyScalar(-0.72).addScaledVector(tang, 0.69).normalize();
+  const standOff = s.visual.radius * 2.55 + 6.0;
+  outDest.copy(outPlanet).addScaledVector(vDir, standOff).add(new THREE.Vector3(0, 2.2, 0));
 }
 
 const EMOTE_HOTKEYS: Record<string, AvatarEmoteId> = {
@@ -90,8 +91,9 @@ export function TpsFlightController() {
   const barrelRollNonce = useUniverseStore((s) => s.barrelRollNonce);
   const planetFlightMode = useUniverseStore((s) => s.planetFlightMode);
   const manualFlight = useUniverseStore((s) => s.manualFlight);
+  const realmTransition = useUniverseStore((s) => s.realmTransition);
   const controlsPaused = useUniverseStore(
-    (s) => s.arrivalOpen || s.compareOpen || s.atlasOpen || Boolean(s.realmTransition),
+    (s) => s.arrivalOpen || s.compareOpen || s.atlasOpen,
   );
   const clearAutopilot = useUniverseStore((s) => s.clearAutopilot);
 
@@ -268,6 +270,33 @@ export function TpsFlightController() {
     }
     const dt = Math.min(delta, 0.05);
     const inPlanet = activeRealm.kind === 'planet';
+
+    // Atmospheric entry dive / orbital ascent camera feel during realm transitions (preserving exact store timers)
+    if (realmTransition) {
+      keysRef.current.clear();
+      dragRef.current.pointerId = null;
+      clearTouchFlightInput();
+      if (!reducedMotion) {
+        if (realmTransition.phase === 'entering' && !inPlanet) {
+          const targetSign = ZODIAC_SIGNS[realmTransition.signIndex];
+          _planetPos.set(...targetSign.position);
+          _travelPos.copy(_planetPos).sub(flightRigState.position);
+          if (_travelPos.lengthSq() > 4) {
+            _travelPos.normalize();
+            flightRigState.position.addScaledVector(_travelPos, dt * 16.0);
+            camera.position.addScaledVector(_travelPos, dt * 18.0);
+          }
+          camera.lookAt(_planetPos);
+        } else if (realmTransition.phase === 'exiting' && inPlanet) {
+          flightRigState.position.y += dt * 4.8;
+          camera.position.addScaledVector(_up, dt * 5.2);
+          _lookAtPt.copy(flightRigState.position).add(new THREE.Vector3(0, 6.5, -18));
+          camera.lookAt(_lookAtPt);
+        }
+      }
+      return;
+    }
+
     if (!manualFlight) {
       manualOrbit.current = null;
       keysRef.current.clear();
@@ -328,9 +357,9 @@ export function TpsFlightController() {
         flightRigState.bankRoll = 0;
         flightRigState.glideBlend = 0;
         flightRigState.grounded = true;
-        flightRigState.camOrbitYaw = 0.16;
-        flightRigState.camOrbitPitch = -0.02;
-        flightRigState.camDistance = 4.6;
+        flightRigState.camOrbitYaw = 0.14;
+        flightRigState.camOrbitPitch = reducedMotion ? -0.03 : 0.12;
+        flightRigState.camDistance = reducedMotion ? 4.6 : 5.3;
         guidedApproach.current = !reducedMotion && !manualFlight;
       } else {
         guidedApproach.current = false;
@@ -489,8 +518,13 @@ export function TpsFlightController() {
       const signIndex = activeRealm.signIndex;
       const realm = PLANETARY_REALMS[signIndex];
 
-      const groundY = samplePlanetTerrainHeight(signIndex, flightRigState.position.x, flightRigState.position.z);
       const footOffset = 0.92; // MakeHuman body bbox min Y = -0.90
+      const groundY = samplePlanetTerrainHeight(
+        signIndex,
+        flightRigState.position.x,
+        flightRigState.position.z,
+        flightRigState.position.y - footOffset,
+      );
 
       // If walking off the edge of a floating cloud/solar sanctuary platform, launch effortlessly into flight!
       if (realm.isFloatingDeck && !planetFlightMode && groundY < -5) {
@@ -509,7 +543,12 @@ export function TpsFlightController() {
         flightRigState.position.addScaledVector(flightRigState.velocity, dt);
 
         // Soft touchdown onto planetary surface/deck when descending near ground
-        const newGroundY = samplePlanetTerrainHeight(signIndex, flightRigState.position.x, flightRigState.position.z);
+        const newGroundY = samplePlanetTerrainHeight(
+          signIndex,
+          flightRigState.position.x,
+          flightRigState.position.z,
+          flightRigState.position.y - footOffset,
+        );
         if (flightRigState.position.y <= newGroundY + footOffset + 0.08 && flightRigState.velocity.y <= 0.2) {
           flightRigState.position.y = newGroundY + footOffset;
           flightRigState.velocity.y = 0;
@@ -541,7 +580,12 @@ export function TpsFlightController() {
         }
 
         flightRigState.position.addScaledVector(flightRigState.velocity, dt);
-        const newGroundY = samplePlanetTerrainHeight(signIndex, flightRigState.position.x, flightRigState.position.z);
+        const newGroundY = samplePlanetTerrainHeight(
+          signIndex,
+          flightRigState.position.x,
+          flightRigState.position.z,
+          flightRigState.position.y - footOffset,
+        );
         if (flightRigState.position.y <= newGroundY + footOffset) {
           flightRigState.position.y = newGroundY + footOffset;
           flightRigState.velocity.y = 0;
@@ -582,7 +626,7 @@ export function TpsFlightController() {
         dragRef.current.userDragged = false;
         if (enteredFlight && !switchedRealm && !reducedMotion) {
           _travelPos.copy(_destPos).sub(_planetPos).normalize();
-          flightRigState.position.copy(_destPos).addScaledVector(_travelPos, 24);
+          flightRigState.position.copy(_destPos).addScaledVector(_travelPos, 16);
         }
         const travel = orbitTravel.current;
         travel.start.copy(flightRigState.position);
@@ -760,11 +804,11 @@ export function TpsFlightController() {
       }
     }
 
-    // Subtle right framing shift in Space Chapter view so left narrative card stays clear of hero planet
+    // Shift camera slightly left in Space Chapter view so BOTH Traveler and hero planet sit cleanly in the open right 62% clear of the left reading card!
     _right.set(Math.cos(orbitWorldYaw), 0, -Math.sin(orbitWorldYaw));
     const showChapterShift = !inPlanet && !manualFlight && !isFrontPortrait && !isPortraitScreen;
     if (showChapterShift) {
-      _desiredCam.addScaledVector(_right, 0.95);
+      _desiredCam.addScaledVector(_right, -1.25);
     }
 
     if (orbit || reducedMotion || switchedRealm || camera.position.distanceTo(_desiredCam) > 28) {
@@ -774,12 +818,12 @@ export function TpsFlightController() {
     }
 
     if (showChapterShift && !dragRef.current.userDragged) {
-      // Hero framing during scripted chapters: show avatar + sunlit planet clearly
+      // Hero framing during scripted chapters: show Traveler + sunlit planet clearly beside the left reading card
       const targetIdx =
         autopilotDestination?.kind === 'planet' ? autopilotDestination.index : journeyStationIndex;
       _planetPos.set(...ZODIAC_SIGNS[targetIdx].position);
-      _lookAtPt.copy(_planetPos).addScaledVector(_right, -7.5).addScaledVector(_up, 0.35);
-      _lookAtPt.lerp(flightRigState.position.clone().add(new THREE.Vector3(0, 0.35, 0)), 0.35);
+      _lookAtPt.copy(_planetPos).addScaledVector(_right, -5.0).addScaledVector(_up, 0.35);
+      _lookAtPt.lerp(flightRigState.position.clone().add(new THREE.Vector3(0, 0.35, 0)).addScaledVector(_right, -1.15), 0.38);
     } else {
       _lookAtPt.copy(flightRigState.position).add(new THREE.Vector3(0, focusY, 0));
       if (!orbit && !isPortraitScreen && !isFrontPortrait && !inPlanet) {

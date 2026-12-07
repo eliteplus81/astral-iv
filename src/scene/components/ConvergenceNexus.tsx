@@ -83,6 +83,8 @@ const CENTRAL_STAR_FRAGMENT = /* glsl */ `
     col = mix(col, vec3(1.0, 0.98, 0.92), smoothstep(0.25, 0.85, cells) * 0.72 + pow(ndotv, 1.4) * 0.45);
     col = col * limb + vec3(1.0, 0.68, 0.28) * pow(1.0 - ndotv, 2.8) * 0.85;
     gl_FragColor = vec4(col, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
   }
 `;
 

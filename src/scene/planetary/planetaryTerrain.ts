@@ -1,7 +1,8 @@
 /**
- * Deterministic Planetary Surface Height Sampler & Realm Metadata
- * Shared by TpsFlightController (ground walking/landing collision) and PlanetaryRealm (3D terrain mesh)
- * so avatar feet plant accurately on every planet's terrain or floating cloud sanctuary.
+ * Deterministic Planetary Surface Height Sampler, Bespoke Route Geometry & Realm Metadata
+ * Shared by TpsFlightController (ground walking/landing collision), EtherealAvatar (contact shadow & lighting),
+ * PlanetaryRealm (3D terrain mesh & path shading), and realmLandmarks (architectural structures)
+ * so avatar feet plant accurately on every planet's terrain, canyon overlook, stepped ramp, or sky bridge.
  */
 
 export type PlanetSurfaceKind = 'rocky' | 'canyon' | 'crater' | 'glacier' | 'cloudDeck' | 'solarSanctuary';
@@ -12,7 +13,7 @@ export interface PlanetaryRealmDescriptor {
   atmosphereLabel: string;
   gravityG: number;
   surfaceKind: PlanetSurfaceKind;
-  /** Whether the avatar starts on a floating sanctuary over a gas/star world */
+  /** Whether the avatar starts on a floating architectural deck/bridge over a gas/star world */
   isFloatingDeck: boolean;
   skyZenith: string;
   skyHorizon: string;
@@ -26,6 +27,8 @@ export interface PlanetaryRealmDescriptor {
   terrainColorLow: string;
   terrainColorMid: string;
   terrainColorHigh: string;
+  /** Distinct weathered stone/regolith tint used along the world's carved walkable trail */
+  routeColor: string;
   terrainRoughness: number;
   ambientTint: string;
   particleColor: string;
@@ -54,23 +57,24 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     gravityG: 0.38,
     surfaceKind: 'canyon',
     isFloatingDeck: false,
-    skyZenith: '#422218',
-    skyHorizon: '#C97B54',
-    skyNadir: '#2A130D',
-    fogColor: '#B86A46',
-    fogDensity: 0.0055,
-    sunColor: '#FFE4CC',
-    sunAngularSize: 0.022,
-    sunElevation: 0.36,
-    sunAzimuth: 0.65,
-    terrainColorLow: '#4B2114',
-    terrainColorMid: '#8B3E24',
-    terrainColorHigh: '#B6633E',
-    terrainRoughness: 0.94,
-    ambientTint: '#8C4D34',
-    particleColor: '#E29E74',
+    skyZenith: '#4C2519',
+    skyHorizon: '#D8875D',
+    skyNadir: '#34170E',
+    fogColor: '#C4734C',
+    fogDensity: 0.0048,
+    sunColor: '#FFE8D2',
+    sunAngularSize: 0.024,
+    sunElevation: 0.34,
+    sunAzimuth: 0.92,
+    terrainColorLow: '#5A2717',
+    terrainColorMid: '#9E492B',
+    terrainColorHigh: '#CE784C',
+    routeColor: '#B86A45',
+    terrainRoughness: 0.92,
+    ambientTint: '#B46848',
+    particleColor: '#F0AE82',
     skyFeature: 'marsMoons',
-    landmarkPrompt: 'Red cliffs overlook Valles Marineris. Look up for Mars’s two moons.',
+    landmarkPrompt: 'Red cliffs overlook Valles Marineris. Walk the rim bridge and look up for Phobos and Deimos.',
   },
   {
     signIndex: 1, // Taurus · Venus (Aphrodite Highlands)
@@ -79,23 +83,24 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     gravityG: 0.9,
     surfaceKind: 'rocky',
     isFloatingDeck: false,
-    skyZenith: '#664318',
-    skyHorizon: '#E2A64B',
-    skyNadir: '#36210C',
-    fogColor: '#C88D3B',
-    fogDensity: 0.0075,
-    sunColor: '#FFE4A8',
-    sunAngularSize: 0.055,
-    sunElevation: 0.44,
-    sunAzimuth: 0.45,
-    terrainColorLow: '#2E2014',
-    terrainColorMid: '#5E4124',
-    terrainColorHigh: '#9A7240',
-    terrainRoughness: 0.86,
-    ambientTint: '#B4823E',
-    particleColor: '#F5CE86',
+    skyZenith: '#6F491B',
+    skyHorizon: '#E8B157',
+    skyNadir: '#3E250E',
+    fogColor: '#CE9542',
+    fogDensity: 0.0062,
+    sunColor: '#FFEAAC',
+    sunAngularSize: 0.052,
+    sunElevation: 0.42,
+    sunAzimuth: 0.78,
+    terrainColorLow: '#3D2A1A',
+    terrainColorMid: '#745230',
+    terrainColorHigh: '#B68A52',
+    routeColor: '#987247',
+    terrainRoughness: 0.85,
+    ambientTint: '#C8944C',
+    particleColor: '#FAD794',
     skyFeature: 'venusVault',
-    landmarkPrompt: 'Volcanic terraces sit beneath thick, golden clouds.',
+    landmarkPrompt: 'Volcanic basalt steps ascend beneath golden clouds to the highland sanctuary.',
   },
   {
     signIndex: 2, // Gemini · Mercury (Terminator Ridge)
@@ -104,23 +109,24 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     gravityG: 0.38,
     surfaceKind: 'crater',
     isFloatingDeck: false,
-    skyZenith: '#02040A',
-    skyHorizon: '#0B1220',
-    skyNadir: '#030408',
-    fogColor: '#0A0F1A',
-    fogDensity: 0.0018,
-    sunColor: '#FFF7EA',
-    sunAngularSize: 0.095, // Enormous Mercury sun!
-    sunElevation: 0.22,
-    sunAzimuth: 0.55,
-    terrainColorLow: '#26282E',
-    terrainColorMid: '#4F535C',
-    terrainColorHigh: '#828792',
-    terrainRoughness: 0.96,
-    ambientTint: '#364154',
-    particleColor: '#C8D8EC',
+    skyZenith: '#040711',
+    skyHorizon: '#162034',
+    skyNadir: '#05070D',
+    fogColor: '#101828',
+    fogDensity: 0.0016,
+    sunColor: '#FFF8EC',
+    sunAngularSize: 0.088,
+    sunElevation: 0.24,
+    sunAzimuth: 0.88,
+    terrainColorLow: '#373B44',
+    terrainColorMid: '#6E7480',
+    terrainColorHigh: '#A9B0BC',
+    routeColor: '#9AA6BA',
+    terrainRoughness: 0.94,
+    ambientTint: '#647692',
+    particleColor: '#D4E4F8',
     skyFeature: 'mercuryGiantSun',
-    landmarkPrompt: 'Sunlight cuts across a crater rim and into Mercury’s dark sky.',
+    landmarkPrompt: 'Follow the sunlit terminator ridge toward Mercury’s twin solar mirrors.',
   },
   {
     signIndex: 3, // Cancer · The Moon (Luna)
@@ -129,23 +135,24 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     gravityG: 0.16,
     surfaceKind: 'crater',
     isFloatingDeck: false,
-    skyZenith: '#010308',
-    skyHorizon: '#070C16',
-    skyNadir: '#020306',
-    fogColor: '#060A14',
-    fogDensity: 0.0014,
-    sunColor: '#F5F7FF',
+    skyZenith: '#02050D',
+    skyHorizon: '#0E1626',
+    skyNadir: '#030509',
+    fogColor: '#0A101D',
+    fogDensity: 0.0013,
+    sunColor: '#F6F8FF',
     sunAngularSize: 0.032,
-    sunElevation: 0.34,
-    sunAzimuth: -0.75,
-    terrainColorLow: '#2D3038',
-    terrainColorMid: '#585C64',
-    terrainColorHigh: '#8B8F98',
-    terrainRoughness: 0.97,
-    ambientTint: '#3E4E68',
-    particleColor: '#D6E4F5',
+    sunElevation: 0.30,
+    sunAzimuth: -1.16, // Far left clear of top-left wordmark, raking craters toward Earthrise
+    terrainColorLow: '#424752',
+    terrainColorMid: '#787E8A',
+    terrainColorHigh: '#B6BCC6',
+    routeColor: '#9EA6B4',
+    terrainRoughness: 0.95,
+    ambientTint: '#6B82A6',
+    particleColor: '#DCE8F8',
     skyFeature: 'earthrise',
-    landmarkPrompt: 'Walk across a crater plain with Earth on the horizon.',
+    landmarkPrompt: 'Follow the lunar causeway to the crescent overlook with Earth rising ahead.',
   },
   {
     signIndex: 4, // Leo · The Sun (Sol)
@@ -154,23 +161,24 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     gravityG: 0.5,
     surfaceKind: 'solarSanctuary',
     isFloatingDeck: true,
-    skyZenith: '#2E0A04',
-    skyHorizon: '#E06818',
-    skyNadir: '#FF9828',
-    fogColor: '#B84A12',
-    fogDensity: 0.0042,
-    sunColor: '#FFF5D0',
-    sunAngularSize: 0.11,
-    sunElevation: 0.55,
-    sunAzimuth: 0.2,
-    terrainColorLow: '#882406',
-    terrainColorMid: '#E66812',
-    terrainColorHigh: '#FFD678',
+    skyZenith: '#3A0E05',
+    skyHorizon: '#EC741E',
+    skyNadir: '#FF9E2C',
+    fogColor: '#C85616',
+    fogDensity: 0.0038,
+    sunColor: '#FFF6D8',
+    sunAngularSize: 0.10,
+    sunElevation: 0.50,
+    sunAzimuth: 0.65,
+    terrainColorLow: '#9E2C08',
+    terrainColorMid: '#EE7418',
+    terrainColorHigh: '#FFE084',
+    routeColor: '#D6A454',
     terrainRoughness: 0.5,
-    ambientTint: '#DC7228',
-    particleColor: '#FFE496',
+    ambientTint: '#E68234',
+    particleColor: '#FFE8A4',
     skyFeature: 'solarProminences',
-    landmarkPrompt: 'Look for arches of solar plasma from the floating platform.',
+    landmarkPrompt: 'Cross the solar bridge beneath braided arches of rising plasma.',
   },
   {
     signIndex: 5, // Virgo · Mercury (Caloris Basin)
@@ -179,23 +187,24 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     gravityG: 0.38,
     surfaceKind: 'crater',
     isFloatingDeck: false,
-    skyZenith: '#03040A',
-    skyHorizon: '#141218',
-    skyNadir: '#050508',
-    fogColor: '#121016',
-    fogDensity: 0.002,
-    sunColor: '#FFF2DC',
-    sunAngularSize: 0.082,
+    skyZenith: '#05060E',
+    skyHorizon: '#1D1921',
+    skyNadir: '#07060B',
+    fogColor: '#18151C',
+    fogDensity: 0.0018,
+    sunColor: '#FFF3E0',
+    sunAngularSize: 0.076,
     sunElevation: 0.28,
-    sunAzimuth: 0.8,
-    terrainColorLow: '#36322C',
-    terrainColorMid: '#645C50',
-    terrainColorHigh: '#9C907E',
-    terrainRoughness: 0.95,
-    ambientTint: '#5E5648',
-    particleColor: '#E4D8C0',
+    sunAzimuth: 1.02,
+    terrainColorLow: '#4B443B',
+    terrainColorMid: '#827666',
+    terrainColorHigh: '#BFB29B',
+    routeColor: '#A8987E',
+    terrainRoughness: 0.93,
+    ambientTint: '#847864',
+    particleColor: '#ECE0C8',
     skyFeature: 'mercuryCalorisSun',
-    landmarkPrompt: 'Follow the rings of an impact basin across the horizon.',
+    landmarkPrompt: 'Follow the meridian walkway into Caloris Basin’s ringed observatory.',
   },
   {
     signIndex: 6, // Libra · Venus (Morning Star Cloud Deck)
@@ -204,23 +213,24 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     gravityG: 0.9,
     surfaceKind: 'cloudDeck',
     isFloatingDeck: true,
-    skyZenith: '#42364A',
-    skyHorizon: '#E8B8A8',
-    skyNadir: '#7A5B56',
-    fogColor: '#D6A49A',
-    fogDensity: 0.0052,
-    sunColor: '#FFF0DC',
-    sunAngularSize: 0.05,
-    sunElevation: 0.32,
-    sunAzimuth: 0.5,
-    terrainColorLow: '#8C6E6B',
-    terrainColorMid: '#CAA59A',
-    terrainColorHigh: '#F2DFD2',
-    terrainRoughness: 0.82,
-    ambientTint: '#C49A94',
-    particleColor: '#F8E4D8',
+    skyZenith: '#4C3D56',
+    skyHorizon: '#F0C2B2',
+    skyNadir: '#886660',
+    fogColor: '#DEAEA4',
+    fogDensity: 0.0046,
+    sunColor: '#FFF2E0',
+    sunAngularSize: 0.048,
+    sunElevation: 0.34,
+    sunAzimuth: 0.84,
+    terrainColorLow: '#9A7874',
+    terrainColorMid: '#D4B0A4',
+    terrainColorHigh: '#F7E7DC',
+    routeColor: '#E4CFC2',
+    terrainRoughness: 0.8,
+    ambientTint: '#D2A8A2',
+    particleColor: '#FCEAE0',
     skyFeature: 'venusRoseClouds',
-    landmarkPrompt: 'A floating walkway looks out over the rose-colored clouds of Venus.',
+    landmarkPrompt: 'A balanced floating promenade branches across Venus’s rose-gold clouds.',
   },
   {
     signIndex: 7, // Scorpio · Pluto
@@ -229,23 +239,24 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     gravityG: 0.06,
     surfaceKind: 'glacier',
     isFloatingDeck: false,
-    skyZenith: '#020512',
-    skyHorizon: '#2D6098',
-    skyNadir: '#050812',
-    fogColor: '#1B385C',
-    fogDensity: 0.0038,
-    sunColor: '#E6F0FF',
-    sunAngularSize: 0.011, // Tiny distant jewel-like Sun from Pluto!
-    sunElevation: 0.25,
-    sunAzimuth: -0.5,
-    terrainColorLow: '#2E1816',
-    terrainColorMid: '#6E5E58',
-    terrainColorHigh: '#CFC6BC',
-    terrainRoughness: 0.62,
-    ambientTint: '#365884',
-    particleColor: '#A8D2F8',
+    skyZenith: '#040B20',
+    skyHorizon: '#4480BE',
+    skyNadir: '#081022',
+    fogColor: '#2B5686',
+    fogDensity: 0.0032,
+    sunColor: '#EEF5FF',
+    sunAngularSize: 0.014,
+    sunElevation: 0.28,
+    sunAzimuth: -1.04,
+    terrainColorLow: '#522824', // Dark crimson Cthulhu tholin mountain bedrock
+    terrainColorMid: '#9EB4C8', // Pale blue-ivory nitrogen-ice glacier plain
+    terrainColorHigh: '#E4EFF8', // Bright sunlit nitrogen frost
+    routeColor: '#B8D4EA',
+    terrainRoughness: 0.56,
+    ambientTint: '#648EC0',
+    particleColor: '#BCE0FF',
     skyFeature: 'plutoCharon',
-    landmarkPrompt: 'Dark ridges rise out of an icy plain. Charon hangs overhead.',
+    landmarkPrompt: 'Dark tholin spires frame an icy nitrogen glacier beneath giant Charon.',
   },
   {
     signIndex: 8, // Sagittarius · Jupiter
@@ -254,23 +265,24 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     gravityG: 1.0,
     surfaceKind: 'cloudDeck',
     isFloatingDeck: true,
-    skyZenith: '#281512',
-    skyHorizon: '#CC7844',
-    skyNadir: '#522414',
-    fogColor: '#AA5C34',
-    fogDensity: 0.0058,
-    sunColor: '#FFE8CE',
-    sunAngularSize: 0.015,
-    sunElevation: 0.38,
-    sunAzimuth: 0.72,
-    terrainColorLow: '#5A2516',
-    terrainColorMid: '#AD5A32',
-    terrainColorHigh: '#E4C49E',
-    terrainRoughness: 0.85,
-    ambientTint: '#A6623E',
-    particleColor: '#F2CCA6',
+    skyZenith: '#341B16',
+    skyHorizon: '#D8844E',
+    skyNadir: '#622C18',
+    fogColor: '#B8683C',
+    fogDensity: 0.0048,
+    sunColor: '#FFECD4',
+    sunAngularSize: 0.017,
+    sunElevation: 0.36,
+    sunAzimuth: 0.96,
+    terrainColorLow: '#6E2E1B',
+    terrainColorMid: '#C0683C',
+    terrainColorHigh: '#EED0AA',
+    routeColor: '#D6A46E',
+    terrainRoughness: 0.84,
+    ambientTint: '#BC744C',
+    particleColor: '#F8D6B2',
     skyFeature: 'jupiterStorms',
-    landmarkPrompt: 'A sky bridge crosses the clouds of Jupiter’s Great Red Spot.',
+    landmarkPrompt: 'Cross the suspended sky bridge between Jupiter’s towering storm canyons.',
   },
   {
     signIndex: 9, // Capricorn · Saturn
@@ -279,23 +291,24 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     gravityG: 1.06,
     surfaceKind: 'cloudDeck',
     isFloatingDeck: true,
-    skyZenith: '#0B1120',
-    skyHorizon: '#C9A46B',
-    skyNadir: '#524028',
-    fogColor: '#8A7048',
-    fogDensity: 0.0036,
-    sunColor: '#FFF2D6',
-    sunAngularSize: 0.014,
+    skyZenith: '#10192E',
+    skyHorizon: '#D4AE74',
+    skyNadir: '#604B30',
+    fogColor: '#9A7E54',
+    fogDensity: 0.0032,
+    sunColor: '#FFF4DC',
+    sunAngularSize: 0.016,
     sunElevation: 0.30,
-    sunAzimuth: 0.42,
-    terrainColorLow: '#68543A',
-    terrainColorMid: '#A68D64',
-    terrainColorHigh: '#E4D2AE',
-    terrainRoughness: 0.82,
-    ambientTint: '#9C8A68',
-    particleColor: '#F4E4C2',
+    sunAzimuth: 0.98,
+    terrainColorLow: '#7A6344',
+    terrainColorMid: '#BA9E72',
+    terrainColorHigh: '#EFE0BE',
+    routeColor: '#D8C298',
+    terrainRoughness: 0.80,
+    ambientTint: '#B49E7A',
+    particleColor: '#F8EAC8',
     skyFeature: 'saturnSkyRings',
-    landmarkPrompt: 'Look up from the platform to see Saturn’s rings stretch across the sky.',
+    landmarkPrompt: 'Climb the citadel ramp toward Saturn’s arching rings and golden Titan.',
   },
   {
     signIndex: 10, // Aquarius · Uranus
@@ -304,23 +317,24 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     gravityG: 0.89,
     surfaceKind: 'cloudDeck',
     isFloatingDeck: true,
-    skyZenith: '#092434',
-    skyHorizon: '#68C2D4',
-    skyNadir: '#1B5264',
-    fogColor: '#4898AC',
-    fogDensity: 0.0048,
-    sunColor: '#E8FAFF',
-    sunAngularSize: 0.012,
-    sunElevation: 0.40,
-    sunAzimuth: -0.4,
-    terrainColorLow: '#1E5466',
-    terrainColorMid: '#4A96AA',
-    terrainColorHigh: '#A6E2EE',
-    terrainRoughness: 0.78,
-    ambientTint: '#52A4B8',
-    particleColor: '#C8F4FC',
+    skyZenith: '#0C2D40',
+    skyHorizon: '#74CEE0',
+    skyNadir: '#226276',
+    fogColor: '#54A6BA',
+    fogDensity: 0.0042,
+    sunColor: '#ECFBFF',
+    sunAngularSize: 0.014,
+    sunElevation: 0.38,
+    sunAzimuth: -0.96,
+    terrainColorLow: '#246276',
+    terrainColorMid: '#56A6BA',
+    terrainColorHigh: '#B6EAF4',
+    routeColor: '#A8E4EE',
+    terrainRoughness: 0.74,
+    ambientTint: '#66B8CC',
+    particleColor: '#D2F8FF',
     skyFeature: 'uranusVerticalRings',
-    landmarkPrompt: 'Uranus’s tilted rings cross a sea of blue-green clouds.',
+    landmarkPrompt: 'Walk the angled cyan skyway aligned with Uranus’s vertical rings.',
   },
   {
     signIndex: 11, // Pisces · Neptune
@@ -329,23 +343,24 @@ export const PLANETARY_REALMS: readonly PlanetaryRealmDescriptor[] = [
     gravityG: 1.14,
     surfaceKind: 'cloudDeck',
     isFloatingDeck: true,
-    skyZenith: '#050D28',
-    skyHorizon: '#2864BC',
-    skyNadir: '#0A1E52',
-    fogColor: '#1B4488',
-    fogDensity: 0.0052,
-    sunColor: '#DDEEFF',
-    sunAngularSize: 0.011,
+    skyZenith: '#071336',
+    skyHorizon: '#3272CE',
+    skyNadir: '#0E2864',
+    fogColor: '#22529C',
+    fogDensity: 0.0044,
+    sunColor: '#E4F2FF',
+    sunAngularSize: 0.013,
     sunElevation: 0.28,
-    sunAzimuth: 0.6,
-    terrainColorLow: '#0A1C4C',
-    terrainColorMid: '#1C4898',
-    terrainColorHigh: '#7EB6EE',
-    terrainRoughness: 0.72,
-    ambientTint: '#2E62B0',
-    particleColor: '#B8DCFF',
+    sunAzimuth: 0.94,
+    terrainColorLow: '#102866',
+    terrainColorMid: '#265BB2',
+    terrainColorHigh: '#92C6F8',
+    routeColor: '#7CB6F0',
+    terrainRoughness: 0.70,
+    ambientTint: '#447AC8',
+    particleColor: '#C6E4FF',
     skyFeature: 'neptuneTriton',
-    landmarkPrompt: 'High clouds race over blue storms with Triton visible overhead.',
+    landmarkPrompt: 'Follow the curving sapphire walkway over racing blue storms beneath Triton.',
   },
 ] as const;
 
@@ -380,61 +395,333 @@ function fbm2(x: number, z: number): number {
   return v;
 }
 
-/**
- * Exact deterministic ground height inside each planetary realm.
- * Always keeps a smooth, walkable landing/sanctuary clearing near (0, 0) while rising into
- * dramatic canyons, crater rims, nitrogen glaciers, or cloud valleys outward!
- */
-export function samplePlanetTerrainHeight(signIndex: number, x: number, z: number): number {
-  const realm = PLANETARY_REALMS[signIndex] ?? PLANETARY_REALMS[0];
-  const r = Math.hypot(x, z);
+function clamp01(v: number): number {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
 
-  // Floating sky-sanctuary worlds (Sun, Libra Venus cloud deck, Jupiter, Saturn, Uranus, Neptune):
-  // Smooth walkable central observatory terrace (r < 14.5) surrounded by vast flyable cloud/plasma sea below!
-  if (realm.isFloatingDeck) {
-    if (r < 14.5) {
-      return 0.0;
-    }
-    const cloudWave =
-      fbm2(x * 0.025 + signIndex * 3.1, z * 0.025 - signIndex * 2.4) * 14.0 +
-      Math.sin(x * 0.04 + signIndex) * Math.cos(z * 0.04) * 4.5;
-    return -24.0 + cloudWave;
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = clamp01((x - edge0) / (edge1 - edge0));
+  return t * t * (3 - 2 * t);
+}
+
+/** Shared horizontal centerline curve X(z) for sculpted winding routes & bridges */
+export function getRouteCenterX(signIndex: number, z: number): number {
+  if (signIndex === 2) {
+    // Gemini Mercury Terminator Ridge: curves gently rightward along terminator
+    return Math.sin(clamp01((12 - z) / 36) * Math.PI * 0.65) * 3.4;
   }
+  if (signIndex === 3) {
+    // Cancer Moon: quiet sweeping arc opening toward Earthrise
+    return -Math.sin(clamp01((12 - z) / 28) * Math.PI) * 2.2;
+  }
+  if (signIndex === 10) {
+    // Aquarius Uranus: angled 98°-echoing skyway drifting subtly rightward
+    const u = clamp01((5.2 - z) / 27.2);
+    return u * 3.8;
+  }
+  if (signIndex === 11) {
+    // Pisces Neptune: graceful S-curve sapphire bridge
+    const u = clamp01((5.5 - z) / 26.5);
+    return Math.sin(u * Math.PI) * 3.6;
+  }
+  return 0;
+}
 
-  // Smooth flat clearing around arrival pavilion (r < 14), blending naturally into planetary geology
-  const clearingBlend = Math.min(1, Math.max(0, (r - 12) / 18));
+/** Shared deck/bridge elevation helper for floating sky structures (returns null when off structure) */
+export function sampleFloatingStructureHeight(signIndex: number, x: number, z: number): number | null {
+  switch (signIndex) {
+    case 4: {
+      // Leo · The Sun: Arrival solar terrace -> arched gilded bridge -> elevated coronal dais
+      if (Math.hypot(x, z - 10) <= 6.3) return 0.0;
+      if (Math.hypot(x, z + 20) <= 8.3) return 1.4;
+      if (Math.abs(x) <= 2.75 && z <= 5.0 && z >= -13.0) {
+        const u = clamp01((5.0 - z) / 18.0);
+        return u * 1.4 + Math.sin(u * Math.PI) * 0.42;
+      }
+      return null;
+    }
+    case 6: {
+      // Libra · Venus: Arrival balcony -> central rose-gold promenade -> horizon belvedere + twin balanced scale wings!
+      if (Math.hypot(x, z - 10.5) <= 5.7) return 0.0;
+      if (Math.hypot(x, z + 24) <= 6.5) return 0.0;
+      if (Math.abs(x) <= 2.85 && z <= 6.2 && z >= -24.0) return 0.0;
+      // Twin cantilevered scale arms at z = -6
+      if (Math.abs(z + 6) <= 2.3 && Math.abs(x) <= 16.0) return 0.0;
+      if (Math.hypot(x + 16, z + 6) <= 4.5 || Math.hypot(x - 16, z + 6) <= 4.5) return 0.0;
+      return null;
+    }
+    case 8: {
+      // Sagittarius · Jupiter: Launch deck -> soaring arched suspension sky bridge -> Great Red Spot observatory deck
+      if (Math.hypot(x, z - 11) <= 6.3) return 0.0;
+      if (Math.hypot(x, z + 26) <= 7.9) return 0.0;
+      if (Math.abs(x) <= 2.9 && z <= 5.8 && z >= -20.5) {
+        const u = clamp01((5.8 - z) / 26.3);
+        return Math.sin(u * Math.PI) * 2.55;
+      }
+      return null;
+    }
+    case 9: {
+      // Capricorn · Saturn: Lower arrival terrace -> grand ascending citadel ramp -> upper ring-watcher plaza
+      if (Math.hypot(x, z - 10.5) <= 6.5) return 0.0;
+      if (Math.hypot(x, z + 20.5) <= 8.7) return 2.8;
+      if (Math.abs(x) <= 3.55 && z <= 4.8 && z >= -13.5) {
+        const u = clamp01((4.8 - z) / 18.3);
+        return smoothstep(0, 1, u) * 2.8;
+      }
+      return null;
+    }
+    case 10: {
+      // Aquarius · Uranus: Arrival ring deck -> angled cantilevered cyan glass skyway -> tilted ring observatory
+      if (Math.hypot(x, z - 10.5) <= 5.9) return 0.0;
+      if (Math.hypot(x - 3.8, z + 24) <= 6.7) return 1.2;
+      if (z <= 5.4 && z >= -22.2) {
+        const cx = getRouteCenterX(10, z);
+        if (Math.abs(x - cx) <= 2.95) {
+          const u = clamp01((5.4 - z) / 27.6);
+          return smoothstep(0, 1, u) * 1.2;
+        }
+      }
+      return null;
+    }
+    case 11: {
+      // Pisces · Neptune: Arrival wave deck -> graceful S-curve sapphire bridge -> dream-beacon pavilion
+      if (Math.hypot(x, z - 11) <= 5.9) return 0.0;
+      if (Math.hypot(x, z + 25.5) <= 7.5) return 0.0;
+      if (z <= 5.8 && z >= -20.8) {
+        const cx = getRouteCenterX(11, z);
+        if (Math.abs(x - cx) <= 2.85) {
+          const u = clamp01((5.8 - z) / 26.6);
+          return Math.sin(u * Math.PI) * 0.95;
+        }
+      }
+      return null;
+    }
+    default:
+      return null;
+  }
+}
+
+export function isOnFloatingStructure(signIndex: number, x: number, z: number): boolean {
+  return sampleFloatingStructureHeight(signIndex, x, z) !== null;
+}
+
+/**
+ * Pure geological / cloud-sea terrain height WITHOUT floating architectural bridges.
+ * Used to displace the planetary terrain/cloud-sea mesh cleanly under bridges and overlooks.
+ */
+export function sampleTerrainBaseHeight(signIndex: number, x: number, z: number): number {
+  const realm = PLANETARY_REALMS[signIndex] ?? PLANETARY_REALMS[0];
   const s = signIndex * 7.31;
 
-  if (realm.surfaceKind === 'canyon') {
-    // Mars Valles Marineris: terraced rust mesas & dramatic deep rift canyon
-    const canyonAxis = Math.abs(x * 0.65 - z * 0.76 + Math.sin(z * 0.025) * 18);
-    const rift = -Math.max(0, 1 - canyonAxis / 28) * 14.0;
-    const mesas = Math.max(0, fbm2(x * 0.018 + s, z * 0.018 - s)) * 22.0;
-    const micro = fbm2(x * 0.08 + s, z * 0.08) * 1.4;
-    return (rift + mesas + micro) * clearingBlend;
+  if (realm.isFloatingDeck) {
+    // Rich rolling cloud / plasma sea far beneath the floating structures
+    const swell =
+      fbm2(x * 0.022 + signIndex * 3.1, z * 0.022 - signIndex * 2.4) * 13.5 +
+      Math.sin(x * 0.036 + signIndex) * Math.cos(z * 0.034) * 5.2;
+    if (signIndex === 8) {
+      // Jupiter: dramatic storm canyon walls rising on the left & right flanks far outside the sky bridge!
+      const sideBank = smoothstep(24, 62, Math.abs(x)) * 22.0;
+      return -23.0 + swell + sideBank;
+    }
+    return -22.5 + swell;
   }
 
-  if (realm.surfaceKind === 'crater') {
-    // Mercury & Luna: sculpted impact basins, terraced crater walls & regolith undulations
-    const ringDist = Math.abs(r - 48);
-    const craterRim = Math.exp(-Math.pow(ringDist / 11, 2)) * 15.5;
-    const outerRim = Math.exp(-Math.pow(Math.abs(r - 92) / 14, 2)) * 22.0;
-    const h = fbm2(x * 0.024 + s, z * 0.024 + s * 0.5) * 7.5 + fbm2(x * 0.09, z * 0.09) * 1.2;
-    return (craterRim + outerRim + h) * clearingBlend;
+  const r = Math.hypot(x, z);
+
+  if (signIndex === 0) {
+    // Aries · Mars — True Valles Marineris Chasm plunging right ahead of the arrival rim!
+    // Arrival plateau around z > -4 stays smooth & walkable; deep red canyon cuts across z = -12..-64
+    const chasmCenterZ = -38 + Math.sin(x * 0.04) * 10.0 + x * 0.12;
+    const chasmDist = Math.abs(z - chasmCenterZ);
+    const chasmCut = -smoothstep(28, 9, chasmDist) * 23.0;
+    // Dramatic stepped Valles Marineris mesas on the distant far wall with an open canyon valley vista!
+    const valleyNotch = 1.0 - Math.exp(-Math.pow((x - 6) / 36, 2)) * 0.56;
+    const rawMesa = Math.max(0, fbm2(x * 0.024 + 2.1, z * 0.024) * 0.65 + 0.42);
+    const steppedMesa = Math.round(rawMesa * 5.0) / 5.0;
+    const farWall = smoothstep(-62, -106, z) * (16.0 + steppedMesa * 28.0) * valleyNotch;
+    const sideMesas =
+      smoothstep(18, 48, Math.abs(x)) *
+      (Math.round(Math.max(0, fbm2(x * 0.022 + s, z * 0.022 - s)) * 4.5) / 4.5) *
+      24.0;
+    const micro = fbm2(x * 0.08 + s, z * 0.08) * 1.1;
+    // Keep arrival rim clearing (z in [-2, 18], |x| < 12) smooth & level at y=0
+    const spawnDist = Math.hypot(x * 0.85, (z - 7.5) * 0.9);
+    const arrivalMask = smoothstep(8.5, 16.5, spawnDist);
+    return (chasmCut + farWall + sideMesas + micro) * arrivalMask;
   }
 
-  if (realm.surfaceKind === 'glacier') {
-    // Pluto Sputnik Planitia: smooth polygonal nitrogen-ice floor ringed by jagged Cthulhu water-ice peaks
-    const flatIce = fbm2(x * 0.06 + s, z * 0.06) * 0.45;
-    const mtnRing = Math.max(0, (r - 42) / 55);
-    const ridged = 1 - Math.abs(fbm2(x * 0.022 + s, z * 0.022 - s));
-    const peaks = mtnRing * mtnRing * ridged * ridged * 46.0;
-    return (flatIce + peaks) * clearingBlend;
+  if (signIndex === 1) {
+    // Taurus · Venus — Stepped Aphrodite columnar basalt highlands ascending toward the sanctuary arch!
+    const distPlaza = Math.hypot(x, z + 21);
+    const onCauseway = Math.abs(x) <= 5.4 && z <= 4 && z >= -18;
+    const rawBase = fbm2(x * 0.02 + s, z * 0.02 - s);
+    const terraced = Math.round(rawBase * 4.5) / 4.5;
+    const ridges = (1 - Math.abs(fbm2(x * 0.032, z * 0.032 + s))) * 15.0;
+    // Shallow glowing mineral depressions flanking the causeway at (±14, -7)
+    const poolL = Math.exp(-Math.pow(Math.hypot(x + 14.5, z + 7) / 6.2, 2)) * -2.6;
+    const poolR = Math.exp(-Math.pow(Math.hypot(x - 14.5, z + 7) / 6.2, 2)) * -2.6;
+    const naturalH = terraced * 13.0 + ridges * 0.72 + poolL + poolR + fbm2(x * 0.09, z * 0.09) * 1.0;
+
+    // Sculpted ceremonial ascent: y = 0 at spawn (z >= 3), gently stepping to y = 2.2 at sanctuary (z = -21)
+    const ascentU = clamp01((3.5 - z) / 19.5);
+    const causewayY = smoothstep(0, 1, ascentU) * 2.2;
+    const trailDist = Math.min(
+      Math.hypot(x, z - 10),
+      distPlaza,
+      onCauseway ? Math.abs(x) : Math.hypot(Math.max(0, Math.abs(x) - 4.8), Math.max(0, Math.max(z - 4, -18 - z))),
+    );
+    const corridorBlend = smoothstep(4.8, 12.5, trailDist);
+    const targetCorridorY = distPlaza < 11 ? 2.2 : z > 3.5 ? 0.0 : causewayY;
+    return targetCorridorY * (1 - corridorBlend) + naturalH * corridorBlend;
   }
 
-  // Taurus Venus rocky Aphrodite Highlands: terraced volcanic ridges
-  const base = fbm2(x * 0.02 + s, z * 0.02 - s);
-  const terraced = Math.round(base * 4) / 4;
-  const ridges = (1 - Math.abs(fbm2(x * 0.035, z * 0.035 + s))) * 14.0;
-  return (terraced * 12.0 + ridges * 0.8 + fbm2(x * 0.09, z * 0.09) * 1.3) * clearingBlend;
+  if (signIndex === 2) {
+    // Gemini · Mercury — Razor Kuiper Terminator Ridge threading between bright crater walls & deep shadow basins
+    const cx = getRouteCenterX(2, z);
+    const ridgeDist = Math.abs(x - cx);
+    const onRidgeBand = z <= 15 && z >= -28;
+    const spineY = smoothstep(10, -24, z) * 2.6;
+    // Dramatic flanking crater bowls on left/right + tall distant rim arc
+    const craterL = -Math.exp(-Math.pow(Math.hypot(x + 26, z + 8) / 16, 2)) * 8.5;
+    const craterR = -Math.exp(-Math.pow(Math.hypot(x - 28, z + 14) / 18, 2)) * 9.5;
+    const ringRim = Math.exp(-Math.pow((Math.hypot(x, z + 10) - 54) / 12, 2)) * 18.0;
+    const outerRim = Math.exp(-Math.pow((r - 96) / 16, 2)) * 24.0;
+    const naturalH = craterL + craterR + ringRim + outerRim + fbm2(x * 0.028 + s, z * 0.028) * 6.0;
+    const corridorDist = onRidgeBand
+      ? ridgeDist
+      : Math.min(Math.hypot(x, z - 12), Math.hypot(x - getRouteCenterX(2, -24), z + 24));
+    const blend = smoothstep(4.4, 12.0, corridorDist);
+    return spineY * (1 - blend) + naturalH * blend;
+  }
+
+  if (signIndex === 3) {
+    // Cancer · The Moon — Sculpted Mare Tranquillitatis basin with authentic concentric crater rims & crescent overlook
+    const cx = getRouteCenterX(3, z);
+    const distSpawn = Math.hypot(x, z - 10);
+    const distPlaza = Math.hypot(x, z + 19);
+    const distPath = z <= 12 && z >= -16 ? Math.abs(x - cx) : Math.min(distSpawn, distPlaza);
+    const corridorBlend = smoothstep(5.2, 13.5, Math.min(distPath, distSpawn - 2, distPlaza - 5));
+
+    // Classic crater wall enclosing the mare at r ~ 48 and secondary rim at r ~ 90, keeping front-right lower for Earthrise!
+    const earthGap = 1 - Math.exp(-Math.pow((x - 16) / 36, 2)) * smoothstep(-10, -45, z) * 0.55;
+    const mainRim = Math.exp(-Math.pow((Math.hypot(x, z + 6) - 52) / 11, 2)) * 16.5 * earthGap;
+    const outerRim = Math.exp(-Math.pow((r - 94) / 14, 2)) * 22.0;
+    // Mid-ground sculpted impact craters off to left & right sides
+    const c1 = Math.exp(-Math.pow((Math.hypot(x + 28, z + 6) - 10) / 3.2, 2)) * 3.8
+             - Math.exp(-Math.pow(Math.hypot(x + 28, z + 6) / 7.5, 2)) * 3.4;
+    const c2 = Math.exp(-Math.pow((Math.hypot(x - 32, z + 16) - 12) / 3.6, 2)) * 4.2
+             - Math.exp(-Math.pow(Math.hypot(x - 32, z + 16) / 8.8, 2)) * 3.8;
+    const regolith = fbm2(x * 0.025 + s, z * 0.025 + s * 0.4) * 5.2 + fbm2(x * 0.09, z * 0.09) * 0.9;
+    return (mainRim + outerRim + c1 + c2 + regolith) * corridorBlend;
+  }
+
+  if (signIndex === 5) {
+    // Virgo · Mercury — Concentric Caloris Basin rings & terraced observatory plaza
+    const distPlaza = Math.hypot(x, z + 21);
+    const distPath = z <= 14 && z >= -15 ? Math.abs(x) : Math.min(Math.hypot(x, z - 10), distPlaza);
+    const plazaY = smoothstep(-10.5, -14.5, z) * 0.85;
+
+    const ring1 = Math.exp(-Math.pow((Math.hypot(x, z + 21) - 36) / 7.5, 2)) * 11.5;
+    const ring2 = Math.exp(-Math.pow((Math.hypot(x, z + 21) - 68) / 11.5, 2)) * 21.0;
+    const scarp = fbm2(x * 0.024 + s, z * 0.024 - s) * 5.8 + fbm2(x * 0.085, z * 0.085) * 0.9;
+    const naturalH = ring1 + ring2 + scarp;
+
+    const corridorBlend = smoothstep(4.5, 11.5, Math.min(distPath, distPlaza - 5.5));
+    return plazaY * (1 - corridorBlend) + naturalH * corridorBlend;
+  }
+
+  // signIndex === 7: Scorpio · Pluto — Smooth pale nitrogen-ice Sputnik Planitia ringed by jagged crimson Cthulhu peaks
+  const flatIce = fbm2(x * 0.055 + s, z * 0.055) * 0.32;
+  // Glacial rift trench opening directly past the twin spire gate (z < -26)
+  const riftCut =
+    -smoothstep(-23, -34, z) *
+    smoothstep(-62, -48, z) *
+    Math.exp(-Math.pow(x / 16.5, 2)) *
+    7.8;
+  // Jagged water-ice / Cthulhu tholin mountain ring starting at r > 38 (clamped to realistic peak heights with an open horizon window for Charon!)
+  const charonWindow = 1 - Math.exp(-Math.pow((x - 16) / 44, 2)) * smoothstep(-18, -56, z) * 0.72;
+  const mtnRing = Math.min(1.0, Math.max(0, (r - 38) / 52));
+  const ridged = 1 - Math.abs(fbm2(x * 0.026 + s, z * 0.026 - s));
+  const peaks = mtnRing * mtnRing * ridged * ridged * 28.0 * charonWindow;
+  const distPath = z <= 14 && z >= -23 ? Math.abs(x) : Math.min(Math.hypot(x, z - 10), Math.hypot(x, z + 21));
+  const pathBlend = smoothstep(3.8, 10.0, distPath);
+  return (flatIce + riftCut + peaks) * pathBlend;
+}
+
+/**
+ * Walkable trail / plaza mask in [0, 1] used by the terrain shader to render crisp, readable
+ * pathways, stone margins, and sunlit ridges on all solid worlds.
+ */
+export function sampleRouteMask(signIndex: number, x: number, z: number): number {
+  const realm = PLANETARY_REALMS[signIndex] ?? PLANETARY_REALMS[0];
+  if (realm.isFloatingDeck) return 0;
+
+  if (signIndex === 0) {
+    // Mars rim approach trail from spawn (z=14) onto overlook bridge (z=4) + rim side-spur
+    const mainTrail =
+      z <= 15 && z >= 2 ? 1 - smoothstep(1.9, 3.6, Math.abs(x)) : 0;
+    const spawnPad = 1 - smoothstep(3.4, 5.2, Math.hypot(x, z - 11.5));
+    const rimSpur =
+      x >= 1 && x <= 18 ? (1 - smoothstep(1.5, 3.0, Math.abs(z - (3.5 - x * 0.35)))) * 0.85 : 0;
+    return Math.max(mainTrail, spawnPad, rimSpur);
+  }
+  if (signIndex === 1) {
+    const causeway = z <= 14 && z >= -16 ? 1 - smoothstep(3.2, 4.9, Math.abs(x)) : 0;
+    const plaza = 1 - smoothstep(7.2, 9.2, Math.hypot(x, z + 21));
+    return Math.max(causeway, plaza);
+  }
+  if (signIndex === 2) {
+    const cx = getRouteCenterX(2, z);
+    const spine = z <= 14 && z >= -26 ? 1 - smoothstep(2.2, 4.0, Math.abs(x - cx)) : 0;
+    const mirPlaza = 1 - smoothstep(4.6, 6.6, Math.hypot(x - getRouteCenterX(2, -24), z + 24));
+    return Math.max(spine, mirPlaza);
+  }
+  if (signIndex === 3) {
+    const cx = getRouteCenterX(3, z);
+    const causeway = z <= 14 && z >= -15 ? 1 - smoothstep(2.1, 3.8, Math.abs(x - cx)) : 0;
+    const amphitheater = 1 - smoothstep(7.8, 10.2, Math.hypot(x, z + 19));
+    return Math.max(causeway, amphitheater);
+  }
+  if (signIndex === 5) {
+    const meridian = z <= 14 && z >= -16 ? 1 - smoothstep(2.2, 3.6, Math.abs(x)) : 0;
+    const obsPlaza = 1 - smoothstep(7.8, 9.8, Math.hypot(x, z + 21));
+    return Math.max(meridian, obsPlaza);
+  }
+  if (signIndex === 7) {
+    const glacierTrail = z <= 14 && z >= -22 ? 1 - smoothstep(2.3, 4.0, Math.abs(x)) : 0;
+    const gatePlaza = 1 - smoothstep(5.4, 7.6, Math.hypot(x, z + 21));
+    return Math.max(glacierTrail, gatePlaza);
+  }
+  return 0;
+}
+
+/**
+ * Exact deterministic ground/deck collision height inside each planetary realm.
+ * Always synchronized 1:1 with both displaced terrain AND architectural walkways/bridges/ramps.
+ * Passing currentFeetY allows flying freely underneath Mars's cantilevered Valles Marineris bridge.
+ */
+export function samplePlanetTerrainHeight(
+  signIndex: number,
+  x: number,
+  z: number,
+  currentFeetY?: number,
+): number {
+  const realm = PLANETARY_REALMS[signIndex] ?? PLANETARY_REALMS[0];
+
+  if (realm.isFloatingDeck) {
+    const deckY = sampleFloatingStructureHeight(signIndex, x, z);
+    if (deckY !== null) return deckY;
+    return sampleTerrainBaseHeight(signIndex, x, z);
+  }
+
+  // Aries · Mars: Cantilevered iron-and-sandstone Valles Marineris overlook bridge & circular vista deck!
+  if (signIndex === 0) {
+    const onOverlookDeck = Math.hypot(x, z + 22) <= 5.3;
+    const onBridge = Math.abs(x) <= 2.9 && z <= 4.4 && z >= -22;
+    if ((onOverlookDeck || onBridge) && (currentFeetY === undefined || currentFeetY >= -1.2)) {
+      return 0.22;
+    }
+  }
+
+  return sampleTerrainBaseHeight(signIndex, x, z);
 }

@@ -122,5 +122,7 @@ export const NEBULA_SKYBOX_FRAGMENT = /* glsl */ `
     color += vec3(0.55, 0.56, 0.62) * zodiacal * 0.0022;
 
     gl_FragColor = vec4(color, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
   }
 `;
