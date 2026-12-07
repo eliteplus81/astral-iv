@@ -721,7 +721,9 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
 
   focusNexus: () => {
     const st = get();
-    if (!st.arrivalOpen && st.storyStep > 0) st.setStoryStep(4);
+    if (st.activeRealm.kind === 'space' && !st.manualFlight && !st.arrivalOpen && st.storyStep > 0) {
+      st.setStoryStep(4);
+    }
   },
 
   setHoveredPlanet: (index) => set({ hoveredPlanetIndex: index }),

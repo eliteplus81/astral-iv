@@ -240,6 +240,7 @@ export function ConvergenceNexus() {
       name="central-convergence-nexus"
       onClick={(e) => {
         e.stopPropagation();
+        if (e.delta > 4) return;
         focusNexus();
       }}
       onPointerOver={() => {

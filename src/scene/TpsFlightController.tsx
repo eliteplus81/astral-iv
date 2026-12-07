@@ -9,6 +9,7 @@ import { clearTouchFlightInput, touchFlightInput } from './flightInput';
 import { PLANETARY_REALMS, samplePlanetTerrainHeight } from './planetary/planetaryTerrain';
 
 const _forward = new THREE.Vector3();
+const _inputRight = new THREE.Vector3();
 const _right = new THREE.Vector3();
 const _up = new THREE.Vector3(0, 1, 0);
 const _moveDir = new THREE.Vector3();
@@ -63,6 +64,7 @@ export function TpsFlightController() {
 
   const keysRef = useRef<Set<string>>(new Set());
   const dragRef = useRef({ pointerId: null as number | null, lastX: 0, lastY: 0, userDragged: false });
+  const manualOrbit = useRef<{ yaw: number; targetYaw: number | null } | null>(null);
   const prevCameraModeRef = useRef<string>('');
   const previousDestination = useRef<ReturnType<typeof useUniverseStore.getState>['autopilotDestination']>(null);
   const prevRealmKeyRef = useRef<string>('space');
@@ -73,6 +75,7 @@ export function TpsFlightController() {
   const entryCooldownRef = useRef<number>(0);
   const previousReducedMotion = useRef(false);
   const guidedApproach = useRef(false);
+  const wasFlyingOnPlanet = useRef(false);
   const orbitTravel = useRef({ start: new THREE.Vector3(), control: new THREE.Vector3(), elapsed: 0, duration: 1 });
   const cameraMotion = useRef(0);
   const cameraFocus = useRef(new THREE.Vector3());
@@ -142,10 +145,6 @@ export function TpsFlightController() {
       // Toggle walk / aerial flight inside a planet
       if (st.activeRealm.kind === 'planet' && code === 'KeyF' && !e.repeat) {
         st.setPlanetFlightMode(!st.planetFlightMode);
-        if (!st.planetFlightMode) {
-          flightRigState.velocity.y = Math.max(flightRigState.velocity.y, 7.5);
-          flightRigState.grounded = false;
-        }
         return;
       }
 
@@ -208,7 +207,13 @@ export function TpsFlightController() {
       if (Math.abs(dx) + Math.abs(dy) > 0.5) {
         dragRef.current.userDragged = true;
       }
-      flightRigState.camOrbitYaw = wrapAngle(flightRigState.camOrbitYaw - dx * 0.0065);
+      const orbit = manualOrbit.current;
+      if (orbit) {
+        orbit.yaw = wrapAngle(orbit.yaw - dx * 0.0065);
+        orbit.targetYaw = null;
+      } else {
+        flightRigState.camOrbitYaw = wrapAngle(flightRigState.camOrbitYaw - dx * 0.0065);
+      }
       flightRigState.camOrbitPitch = THREE.MathUtils.clamp(
         flightRigState.camOrbitPitch + dy * 0.0055,
         -0.78,
@@ -264,6 +269,7 @@ export function TpsFlightController() {
     const dt = Math.min(delta, 0.05);
     const inPlanet = activeRealm.kind === 'planet';
     if (!manualFlight) {
+      manualOrbit.current = null;
       keysRef.current.clear();
       clearTouchFlightInput();
     }
@@ -308,6 +314,8 @@ export function TpsFlightController() {
     prevRealmKeyRef.current = realmKey;
 
     if (switchedRealm) {
+      manualOrbit.current = null;
+      wasFlyingOnPlanet.current = false;
       dragRef.current.userDragged = false;
       entryCooldownRef.current = 2.0;
       if (inPlanet) {
@@ -342,13 +350,26 @@ export function TpsFlightController() {
       }
     }
 
-    // Apply camera preset transitions smoothly unless user manually dragged
-    if (cameraPreset !== prevPresetRef.current) {
+    camera.getWorldDirection(_forward);
+    if (manualFlight && !manualOrbit.current) {
+      const yaw = switchedRealm || enteredFlight
+        ? flightRigState.yaw + flightRigState.camOrbitYaw
+        : Math.atan2(-_forward.x, -_forward.z);
+      if (!switchedRealm && !enteredFlight) {
+        flightRigState.camOrbitPitch = THREE.MathUtils.clamp(-Math.asin(_forward.y), -0.78, 1.08);
+      }
+      manualOrbit.current = { yaw, targetYaw: null };
+    }
+    const orbit = manualOrbit.current;
+
+    // A preset is an explicit camera move. Avatar turns never steer a manual camera.
+    const presetChanged = cameraPreset !== prevPresetRef.current;
+    if (presetChanged) {
       prevPresetRef.current = cameraPreset;
       dragRef.current.userDragged = false;
     }
 
-    if (!dragRef.current.userDragged) {
+    if (!dragRef.current.userDragged && (!orbit || presetChanged || orbit.targetYaw !== null)) {
       const targetYaw =
         cameraMode === 'atelier' || cameraPreset === 'portrait'
           ? Math.PI - 0.24
@@ -374,9 +395,19 @@ export function TpsFlightController() {
                 ? 4.5
                 : 5.0;
       const k = 1 - Math.exp(-dt * 7.0);
-      flightRigState.camOrbitYaw = wrapAngle(
-        flightRigState.camOrbitYaw + wrapAngle(targetYaw - flightRigState.camOrbitYaw) * k,
-      );
+      if (orbit) {
+        if (presetChanged) orbit.targetYaw = wrapAngle(flightRigState.yaw + targetYaw);
+        if (orbit.targetYaw !== null) {
+          const remaining = wrapAngle(orbit.targetYaw - orbit.yaw);
+          orbit.yaw = wrapAngle(orbit.yaw + remaining * k);
+          if (Math.abs(remaining) < 0.003 && Math.abs(targetPitch - flightRigState.camOrbitPitch) < 0.003
+            && Math.abs(targetDist - flightRigState.camDistance) < 0.015) orbit.targetYaw = null;
+        }
+      } else {
+        flightRigState.camOrbitYaw = wrapAngle(
+          flightRigState.camOrbitYaw + wrapAngle(targetYaw - flightRigState.camOrbitYaw) * k,
+        );
+      }
       flightRigState.camOrbitPitch = THREE.MathUtils.lerp(flightRigState.camOrbitPitch, targetPitch, k);
       flightRigState.camDistance = THREE.MathUtils.lerp(flightRigState.camDistance, targetDist, k);
     }
@@ -399,6 +430,15 @@ export function TpsFlightController() {
       touchFlightInput.jumpRequested = false;
     }
     const hasManualInput = Math.abs(inFwd) > 0.02 || Math.abs(inStrafe) > 0.02 || Math.abs(inVert) > 0.02;
+
+    // Read the rendered view, including pitch and terrain clearance. Walking
+    // uses its ground projection, while flight follows the camera sightline.
+    _inputRight.crossVectors(_forward, _up).normalize();
+    const walking = inPlanet && !planetFlightMode;
+    if (walking) _forward.setY(0).normalize();
+    _moveDir.copy(_forward).multiplyScalar(inFwd).addScaledVector(_inputRight, inStrafe);
+    if (!walking) _moveDir.addScaledVector(_up, inVert * 0.85);
+    _moveDir.multiplyScalar(1 / Math.max(1, _moveDir.length()));
 
     if (manualFlight || reducedMotion) guidedApproach.current = false;
     if (hasManualInput && cameraMode === 'flight') {
@@ -448,11 +488,6 @@ export function TpsFlightController() {
     if (inPlanet) {
       const signIndex = activeRealm.signIndex;
       const realm = PLANETARY_REALMS[signIndex];
-      const camYaw = flightRigState.yaw + flightRigState.camOrbitYaw;
-      const camFwdX = -Math.sin(camYaw);
-      const camFwdZ = -Math.cos(camYaw);
-      const camRightX = Math.cos(camYaw);
-      const camRightZ = -Math.sin(camYaw);
 
       const groundY = samplePlanetTerrainHeight(signIndex, flightRigState.position.x, flightRigState.position.z);
       const footOffset = 0.92; // MakeHuman body bbox min Y = -0.90
@@ -464,32 +499,14 @@ export function TpsFlightController() {
 
       if (planetFlightMode) {
         // Full 3D atmospheric flight inside the planet!
+        if (!wasFlyingOnPlanet.current && flightRigState.grounded) {
+          flightRigState.velocity.y = Math.max(flightRigState.velocity.y, 7.5);
+        }
         flightRigState.grounded = false;
         const maxSpeed = isBoost ? 28 : 15;
-        const moveX = camFwdX * inFwd + camRightX * inStrafe;
-        const moveZ = camFwdZ * inFwd + camRightZ * inStrafe;
-        const horizLen = Math.hypot(moveX, moveZ);
-        const targetVx = horizLen > 0.01 ? (moveX / Math.max(1, horizLen)) * maxSpeed : 0;
-        const targetVz = horizLen > 0.01 ? (moveZ / Math.max(1, horizLen)) * maxSpeed : 0;
-        const targetVy = inVert * (isBoost ? 16 : 10.5);
-
-        const accel = hasManualInput ? 6.0 : 4.2;
-        flightRigState.velocity.x = THREE.MathUtils.lerp(flightRigState.velocity.x, targetVx, 1 - Math.exp(-dt * accel));
-        flightRigState.velocity.y = THREE.MathUtils.lerp(flightRigState.velocity.y, targetVy, 1 - Math.exp(-dt * accel));
-        flightRigState.velocity.z = THREE.MathUtils.lerp(flightRigState.velocity.z, targetVz, 1 - Math.exp(-dt * accel));
-
+        _travelPos.copy(_moveDir).multiplyScalar(maxSpeed);
+        flightRigState.velocity.lerp(_travelPos, 1 - Math.exp(-dt * (hasManualInput ? 9 : 5.5)));
         flightRigState.position.addScaledVector(flightRigState.velocity, dt);
-
-        // Turn avatar smoothly toward horizontal flight vector
-        if (horizLen > 0.05) {
-          const desiredYaw = Math.atan2(-moveX, -moveZ);
-          const dy = wrapAngle(desiredYaw - flightRigState.yaw);
-          flightRigState.yaw = wrapAngle(flightRigState.yaw + dy * (1 - Math.exp(-dt * 7.5)));
-          // Keep camera smoothly aligned behind flight if user wasn't orbiting to portrait
-          if (!dragRef.current.userDragged && cameraPreset === 'chase') {
-            flightRigState.camOrbitYaw = wrapAngle(flightRigState.camOrbitYaw - dy * (1 - Math.exp(-dt * 5.0)));
-          }
-        }
 
         // Soft touchdown onto planetary surface/deck when descending near ground
         const newGroundY = samplePlanetTerrainHeight(signIndex, flightRigState.position.x, flightRigState.position.z);
@@ -507,18 +524,15 @@ export function TpsFlightController() {
       } else {
         // Grounded bipedal walking / sprinting / jumping on planetary terrain!
         const walkMax = isBoost ? 11.8 : 6.4;
-        const moveX = camFwdX * inFwd + camRightX * inStrafe;
-        const moveZ = camFwdZ * inFwd + camRightZ * inStrafe;
-        const horizLen = Math.hypot(moveX, moveZ);
-        const targetVx = horizLen > 0.01 ? (moveX / Math.max(1, horizLen)) * walkMax : 0;
+        const targetVx = _moveDir.x * walkMax;
         if (guidedApproach.current && flightRigState.position.z <= 4.3) guidedApproach.current = false;
         const targetVz = guidedApproach.current
           ? -Math.min(2.6, Math.max(0.6, flightRigState.position.z - 4))
-          : horizLen > 0.01 ? (moveZ / Math.max(1, horizLen)) * walkMax : 0;
+          : _moveDir.z * walkMax;
 
-        const accel = horizLen > 0.01 ? 10.0 : 9.5;
-        flightRigState.velocity.x = THREE.MathUtils.lerp(flightRigState.velocity.x, targetVx, 1 - Math.exp(-dt * accel));
-        flightRigState.velocity.z = THREE.MathUtils.lerp(flightRigState.velocity.z, targetVz, 1 - Math.exp(-dt * accel));
+        const walkBlend = 1 - Math.exp(-dt * 11);
+        flightRigState.velocity.x = THREE.MathUtils.lerp(flightRigState.velocity.x, targetVx, walkBlend);
+        flightRigState.velocity.z = THREE.MathUtils.lerp(flightRigState.velocity.z, targetVz, walkBlend);
 
         // Planet-authentic gravity (low floaty leaps on Moon & Pluto!)
         const grav = 14.5 * Math.max(0.28, realm.gravityG);
@@ -536,17 +550,12 @@ export function TpsFlightController() {
           flightRigState.grounded = false;
         }
 
-        if (horizLen > 0.05) {
-          const desiredYaw = Math.atan2(-moveX, -moveZ);
-          const dy = wrapAngle(desiredYaw - flightRigState.yaw);
-          flightRigState.yaw = wrapAngle(flightRigState.yaw + dy * (1 - Math.exp(-dt * 11.0)));
-        }
-
         const horizSpd = Math.hypot(flightRigState.velocity.x, flightRigState.velocity.z);
         if (flightRigState.grounded && horizSpd > 0.15) {
           flightRigState.walkPhase += dt * horizSpd * 1.45;
         }
       }
+      wasFlyingOnPlanet.current = planetFlightMode;
 
       // Soft horizontal exploration boundary inside planet
       const radFromCenter = Math.hypot(flightRigState.position.x, flightRigState.position.z);
@@ -610,40 +619,10 @@ export function TpsFlightController() {
         flightRigState.pitch += (facePitch - flightRigState.pitch) * facingBlend;
         if (progress === 1) clearAutopilot();
       } else {
-        // FULL MANUAL 6-DOF FREE SPACE FLIGHT!
-        const camYaw = flightRigState.yaw + flightRigState.camOrbitYaw;
-        const cp = Math.cos(flightRigState.camOrbitPitch);
-        const sp = Math.sin(flightRigState.camOrbitPitch);
-        _forward.set(-Math.sin(camYaw) * cp, -sp * 0.65, -Math.cos(camYaw) * cp).normalize();
-        _right.set(Math.cos(camYaw), 0, -Math.sin(camYaw)).normalize();
-
-        _moveDir.set(0, 0, 0);
-        _moveDir.addScaledVector(_forward, inFwd);
-        _moveDir.addScaledVector(_right, inStrafe);
-        _moveDir.y += inVert * 0.85;
-
+        // Free flight retains some glide, with faster steering than coasting.
         const maxSpd = isBoost ? 38 : 19;
-        if (_moveDir.lengthSq() > 0.001) {
-          _moveDir.normalize();
-          const throttle = Math.min(1, Math.hypot(inFwd, inStrafe, inVert));
-          flightRigState.velocity.lerp(_moveDir.clone().multiplyScalar(maxSpd * throttle), 1 - Math.exp(-dt * 4.8));
-          // Turn avatar smoothly toward active flight direction
-          const horizSpd = Math.hypot(_moveDir.x, _moveDir.z);
-          if (horizSpd > 0.08 && inFwd >= -0.1) {
-            const desiredYaw = Math.atan2(-_moveDir.x, -_moveDir.z);
-            const dy = wrapAngle(desiredYaw - flightRigState.yaw);
-            flightRigState.yaw = wrapAngle(flightRigState.yaw + dy * (1 - Math.exp(-dt * 7.2)));
-            if (!dragRef.current.userDragged && cameraPreset === 'chase') {
-              flightRigState.camOrbitYaw = wrapAngle(flightRigState.camOrbitYaw - dy * (1 - Math.exp(-dt * 5.0)));
-            }
-          }
-          const targetPitch = Math.asin(THREE.MathUtils.clamp(_moveDir.y, -0.75, 0.75));
-          flightRigState.pitch = THREE.MathUtils.lerp(flightRigState.pitch, targetPitch, 1 - Math.exp(-dt * 5.0));
-        } else {
-          // Graceful weightless deceleration into calm hover
-          flightRigState.velocity.multiplyScalar(Math.exp(-dt * 3.8));
-          flightRigState.pitch = THREE.MathUtils.lerp(flightRigState.pitch, 0, 1 - Math.exp(-dt * 3.5));
-        }
+        _travelPos.copy(_moveDir).multiplyScalar(maxSpd);
+        flightRigState.velocity.lerp(_travelPos, 1 - Math.exp(-dt * (hasManualInput ? 8.5 : 4.8)));
       }
 
       flightRigState.position.addScaledVector(flightRigState.velocity, dt);
@@ -692,6 +671,17 @@ export function TpsFlightController() {
     // =========================================================================
     // SHARED KINEMATICS SIGNALS (Velocity, Banking, Strafe, Swim Phase & Gaze)
     // =========================================================================
+    if (orbit) {
+      const horizontal = Math.hypot(_moveDir.x, _moveDir.z);
+      if (horizontal > 0.04) {
+        const yaw = Math.atan2(-_moveDir.x, -_moveDir.z);
+        const turn = wrapAngle(yaw - flightRigState.yaw);
+        flightRigState.yaw = wrapAngle(flightRigState.yaw + turn * (1 - Math.exp(-dt * 12)));
+      }
+      const pitch = walking ? 0 : Math.atan2(_moveDir.y, horizontal);
+      flightRigState.pitch = THREE.MathUtils.lerp(flightRigState.pitch, THREE.MathUtils.clamp(pitch, -0.75, 0.75), 1 - Math.exp(-dt * 7));
+      flightRigState.camOrbitYaw = wrapAngle(orbit.yaw - flightRigState.yaw);
+    }
     flightRigState.speed = flightRigState.velocity.length();
     const fwdX = -Math.sin(flightRigState.yaw);
     const fwdZ = -Math.cos(flightRigState.yaw);
@@ -749,7 +739,7 @@ export function TpsFlightController() {
     const aspect = window.innerWidth / Math.max(1, window.innerHeight);
     const isPortraitScreen = aspect < 0.8;
     const isFrontPortrait = absOrbit > 1.75 || cameraPreset === 'portrait';
-    const orbitWorldYaw = flightRigState.yaw + flightRigState.camOrbitYaw;
+    const orbitWorldYaw = orbit?.yaw ?? flightRigState.yaw + flightRigState.camOrbitYaw;
     const dist = flightRigState.camDistance + flightRigState.boostAmount * 0.85;
     const cp = Math.cos(flightRigState.camOrbitPitch);
     const sp = Math.sin(flightRigState.camOrbitPitch);
@@ -777,7 +767,7 @@ export function TpsFlightController() {
       _desiredCam.addScaledVector(_right, 0.95);
     }
 
-    if (reducedMotion || switchedRealm || camera.position.distanceTo(_desiredCam) > 28) {
+    if (orbit || reducedMotion || switchedRealm || camera.position.distanceTo(_desiredCam) > 28) {
       camera.position.copy(_desiredCam);
     } else {
       camera.position.lerp(_desiredCam, 1 - Math.exp(-dt * 9.5));
@@ -792,11 +782,11 @@ export function TpsFlightController() {
       _lookAtPt.lerp(flightRigState.position.clone().add(new THREE.Vector3(0, 0.35, 0)), 0.35);
     } else {
       _lookAtPt.copy(flightRigState.position).add(new THREE.Vector3(0, focusY, 0));
-      if (!isPortraitScreen && !isFrontPortrait && !inPlanet) {
+      if (!orbit && !isPortraitScreen && !isFrontPortrait && !inPlanet) {
         _lookAtPt.addScaledVector(_right, 0.35);
       }
     }
-    if (reducedMotion || enteredFlight || switchedRealm || dragRef.current.userDragged) {
+    if (orbit || reducedMotion || enteredFlight || switchedRealm || dragRef.current.userDragged) {
       cameraFocus.current.copy(_lookAtPt);
     } else {
       cameraFocus.current.lerp(_lookAtPt, 1 - Math.exp(-dt * 8));

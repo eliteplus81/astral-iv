@@ -36,6 +36,8 @@ Choose **Hide HUD** (H) for a clear view. Movement and landing controls stay ava
 - **Keyboard and mouse:** Drag to look around. Choose **Explore freely** to move with WASD, land with E, return to orbit with R, or switch between walking and flying with F.
 - **Touch:** **Explore freely** clears the display. Drag in the lower-left movement area to steer with the thumbstick, or drag the open scene to look around. Use the right-side controls to rise, descend, or boost. **Resume reading** returns to your chapter. On phones, open **More actions** to jump to another chapter.
 
+Movement follows the camera on keyboard and touch. On foot, forward follows the view along the ground. In flight, looking up or down changes the direction of forward movement. Turning the Traveler leaves the camera pointed where you aimed it.
+
 ## Scripts
 
 - `npm run dev` — Start the local Vite dev server with HMR
