@@ -2544,6 +2544,12 @@ button:focus-visible {
   }
 }
 
+@media (max-height: 460px) and (max-width: 950px) {
+  .hud-layer .story-card.is-text-open {
+    max-height: min(72dvh, calc(100dvh - 66px));
+  }
+}
+
 @media (max-width: 360px) {
   .utility-cluster .settings-chip {
     min-width: 36px;
@@ -3240,6 +3246,10 @@ button:focus-visible {
     display: none;
   }
 
+  .hud-top:has(.utility-cluster.is-menu-open):not([inert]) {
+    z-index: 23;
+  }
+
   .utility-cluster.is-menu-open .reading-extra-actions {
     position: absolute;
     top: 49px;
@@ -3247,6 +3257,9 @@ button:focus-visible {
     display: grid;
     gap: 4px;
     width: min(230px, calc(100vw - 24px));
+    max-height: calc(100dvh - 76px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 12px;
     border: 1px solid var(--glass-border-strong);
     border-radius: 12px;
@@ -3284,6 +3297,11 @@ button:focus-visible {
     max-height: min(46dvh, 420px);
     padding: 8px 12px;
     gap: 5px;
+    overflow: hidden;
+  }
+
+  .hud-layer .story-card.is-text-open {
+    max-height: min(55dvh, 420px);
   }
 
   .hud-layer .flight-story-layout:not(.is-inactive) {
@@ -3303,6 +3321,16 @@ button:focus-visible {
 
   .story-card.is-text-open .chapter-text {
     display: grid;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-inline-end: 4px;
+  }
+
+  .story-card .mobile-reading-head,
+  .story-card .story-nav-row,
+  .story-card .mobile-explore {
+    flex-shrink: 0;
   }
 
   .mobile-reading-head {
@@ -4042,12 +4070,6 @@ button:focus-visible {
     bottom: 62px;
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
-  }
-
-  .flight-story-layout:not(.is-inactive) > .story-card {
-    max-height: min(48dvh, 390px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
   }
 
   .flight-story-layout.has-manual-controls > .story-card {

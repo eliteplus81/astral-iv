@@ -24,11 +24,14 @@ export function TouchFlightControls({ walking }: { walking: boolean }) {
     const handleVisibilityChange = () => {
       if (document.hidden) reset();
     };
+    const orientation = window.matchMedia('(orientation: portrait)');
     window.addEventListener('blur', reset);
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    orientation.addEventListener('change', reset);
     return () => {
       window.removeEventListener('blur', reset);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      orientation.removeEventListener('change', reset);
       reset();
     };
   }, [walking]);
