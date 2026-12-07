@@ -22,8 +22,21 @@ await test('Astral IV reading regression checks', async (suite) => {
   const { SIGN_EXERCISES } = await server.ssrLoadModule('/src/framework/signExercises.ts');
   const { decodeSavedProfile } = await server.ssrLoadModule('/src/store/readingProfile.ts');
   const { useUniverseStore } = await server.ssrLoadModule('/src/store/useUniverseStore.ts');
-  const { loadSavedAvatar } = await server.ssrLoadModule('/src/avatar/avatarConfig.ts');
-  const { analyzeDualConstellation } = await server.ssrLoadModule('/src/circle/circleEngine.ts');
+  const {
+    DEFAULT_AVATAR,
+    getAvailableAvatarStyleOptions,
+    loadSavedAvatar,
+    persistAvatar,
+  } = await server.ssrLoadModule('/src/avatar/avatarConfig.ts');
+  const { setMixamoRuntimeManifestOverride } = await server.ssrLoadModule('/src/avatar/mixamoManifest.ts');
+  const { unpackRuntimeAsset } = await server.ssrLoadModule('/src/avatar/runtimePackCodec.ts');
+  const {
+    analyzeDualConstellation,
+    decodeShareToken,
+    encodeShareToken,
+  } = await server.ssrLoadModule('/src/circle/circleEngine.ts');
+  const { packGlbBufferToApak } = await import('../scripts/mixamoRuntimePlugin.mjs');
+  const { default: runtimeWorker } = await import('../cloudflare/runtime-worker.mjs');
   const {
     PLANETARY_REALMS,
     getRouteCenterX,
@@ -266,5 +279,102 @@ await test('Astral IV reading regression checks', async (suite) => {
     // Sagittarius · Jupiter sky bridge rises smoothly at mid-span and Capricorn · Saturn ramp ascends to +2.8
     assert(samplePlanetTerrainHeight(8, 0, -7.5) > 2.2);
     assert(samplePlanetTerrainHeight(9, 0, -20.5) > 2.7);
+  });
+
+  await suite.test('compiled Mixamo runtime packs round-trip cleanly, reject tampering, and fall back safely', async () => {
+    // 1. Share tokens preserve mixamo, realist, and anime styles across both body forms
+    for (const avatarStyle of ['mixamo', 'realist', 'anime']) {
+      for (const bodyForm of ['masculine', 'feminine']) {
+        const token = encodeShareToken(3, { ...DEFAULT_AVATAR, avatarStyle, bodyForm });
+        const decoded = decodeShareToken(token);
+        assert.ok(decoded, `failed to decode share token for ${avatarStyle}/${bodyForm}`);
+        assert.equal(decoded.coreIndex, 3);
+        assert.equal(decoded.avatar.avatarStyle, avatarStyle);
+        assert.equal(decoded.avatar.bodyForm, bodyForm);
+      }
+    }
+
+    // 2. Compiled AIVP v1 runtime container masks glTF bytes on the wire and verifies integrity on unpack
+    const fakeGlb = new Uint8Array(64);
+    fakeGlb.set([0x67, 0x6c, 0x54, 0x46, 0x02, 0x00, 0x00, 0x00, 64, 0, 0, 0], 0);
+    for (let i = 12; i < fakeGlb.length; i += 1) fakeGlb[i] = (i * 17) & 0xff;
+    const keyHex = '0123456789abcdef0123456789abcdef';
+    const { packed } = packGlbBufferToApak(fakeGlb, keyHex);
+    assert.equal(packed.subarray(0, 4).toString('ascii'), 'AIVP');
+    assert.equal(packed.includes(Buffer.from('glTF')), false);
+
+    const packedAb = packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength);
+    const unpacked = new Uint8Array(await unpackRuntimeAsset(packedAb, keyHex));
+    assert.deepEqual(unpacked, fakeGlb);
+
+    // Wrong key or tampered byte must fail cleanly
+    await assert.rejects(() => unpackRuntimeAsset(packedAb, 'fedcba9876543210fedcba9876543210'));
+    const tampered = new Uint8Array(packed);
+    tampered[tampered.length - 1] ^= 0xff;
+    await assert.rejects(() => unpackRuntimeAsset(tampered.buffer, keyHex));
+
+    // 3. When runtime packs are absent (e.g., public GitHub build), saved mixamo falls back to realist cleanly
+    persistAvatar({ ...DEFAULT_AVATAR, avatarStyle: 'mixamo', bodyForm: 'feminine' });
+    setMixamoRuntimeManifestOverride({ available: false, m: null, f: null, key: '' });
+    assert.equal(loadSavedAvatar()?.avatarStyle, 'realist');
+    assert.deepEqual(
+      getAvailableAvatarStyleOptions().map((o) => o.id),
+      ['realist', 'anime'],
+    );
+    setMixamoRuntimeManifestOverride({
+      available: true,
+      m: '/runtime/traveler-m-test.apak',
+      f: '/runtime/traveler-f-test.apak',
+      key: keyHex,
+    });
+    assert.equal(loadSavedAvatar()?.avatarStyle, 'mixamo');
+    assert.deepEqual(
+      getAvailableAvatarStyleOptions().map((o) => o.id),
+      ['mixamo', 'realist', 'anime'],
+    );
+    setMixamoRuntimeManifestOverride(null);
+
+    // 4. Cloudflare edge guard blocks direct downloads & cross-site hotlinks while allowing in-app fetches
+    const mockEnv = {
+      ASSETS: {
+        fetch: async () => new Response(packed, { status: 200 }),
+      },
+    };
+    const directRes = await runtimeWorker.fetch(
+      new Request('https://astral-iv.pages.dev/runtime/traveler-m-test.apak'),
+      mockEnv,
+    );
+    assert.equal(directRes.status, 403);
+
+    const navRes = await runtimeWorker.fetch(
+      new Request('https://astral-iv.pages.dev/runtime/traveler-m-test.apak', {
+        headers: { 'X-Astral-Client': '1', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Dest': 'document' },
+      }),
+      mockEnv,
+    );
+    assert.equal(navRes.status, 403);
+
+    const crossOriginRes = await runtimeWorker.fetch(
+      new Request('https://astral-iv.pages.dev/runtime/traveler-m-test.apak', {
+        headers: { 'X-Astral-Client': '1', 'Sec-Fetch-Site': 'cross-site' },
+      }),
+      mockEnv,
+    );
+    assert.equal(crossOriginRes.status, 403);
+
+    const appRes = await runtimeWorker.fetch(
+      new Request('https://astral-iv.pages.dev/runtime/traveler-m-test.apak', {
+        headers: {
+          'X-Astral-Client': '1',
+          'Sec-Fetch-Site': 'same-origin',
+          'Sec-Fetch-Mode': 'cors',
+          Referer: 'https://astral-iv.pages.dev/',
+        },
+      }),
+      mockEnv,
+    );
+    assert.equal(appRes.status, 200);
+    assert.equal(appRes.headers.get('Content-Type'), 'application/octet-stream');
+    assert.equal(appRes.headers.get('X-Robots-Tag'), 'noindex, nofollow');
   });
 });

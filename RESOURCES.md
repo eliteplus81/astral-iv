@@ -74,7 +74,7 @@ All four `.glb` (glTF 2.0 binary) character models in `public/models/` were comp
 | **VRoid Studio Official CC0 Sample Models** | `HairSample_Male` (`commercialUssageName: Allow`, `licenseName: CC0`) | Masculine stylized base body and garments | **CC0 1.0 Public Domain** |
 | **VRoid Studio Official CC0 Sample Models** | `Vita`, `Darkness Shibu`, `Sendagaya Shino` (`commercialUssageName: Allow`, `licenseName: CC0`) | Alternate shared stylized hair meshes (swept, bob, long straight) | **CC0 1.0 Public Domain** |
 
-*(Note: The single-spine guided reading currently uses the auto-attuned Global-Blend Celestial Realist Traveler by default; the stylized `.glb` models remain in `public/models/` for optional future use.)*
+*(Note: All four files shipped in `public/models/` and the public GitHub repository are 100% CC0 1.0 Public Domain. The hosted live production deployment additionally compiles optional local Mixamo motion-captured character packages from the gitignored `local-assets/mixamo/` directory into app-internal `.apak` runtime bundles served exclusively to the live game client under `/runtime/*`; raw Mixamo files are never committed to Git, never exposed as standalone downloadable `.glb` files, and never embedded in the standalone offline HTML download. Public clones without `local-assets/mixamo/` automatically build and run using the CC0 Celestial Realist default.)*
 
 ---
 
@@ -124,5 +124,5 @@ These tools were used during development and asset compilation and are **not req
 - **Codebase & Shaders:** Custom-authored for ASTRAL IV.
 - **Third-Party Runtime & Build Packages:** Exclusively permissive open-source licenses (**MIT**, **ISC**, **Zlib**, **Apache-2.0**).
 - **Fonts:** **SIL Open Font License 1.1 (OFL-1.1)**. The built offline edition embeds the faces and notices.
-- **3D Character Base Assets:** **100% CC0 1.0 Public Domain** (MakeHuman/MPFB2 CC0 packs and VRoid official CC0 samples).
+- **3D Character Base Assets (Public Repository & Offline Edition):** **100% CC0 1.0 Public Domain** (MakeHuman/MPFB2 CC0 packs and VRoid official CC0 samples). Optional hosted Cinema Mocap character packs (Adobe Mixamo, royalty-free for hosted games under Adobe's Mixamo Terms) are compiled exclusively at build time into non-downloadable in-app `.apak` runtime bundles and are excluded from the public repository and offline download.
 - **Copyleft / Non-Commercial Restrictions:** None.

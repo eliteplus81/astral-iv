@@ -58,8 +58,8 @@ export function encodeShareToken(coreIndex: number, avatar: AvatarProfile): stri
   const hStyleIdx = Math.max(0, HAIR_STYLE_LIST.indexOf(avatar.hairStyle));
   const hColIdx = Math.max(0, HAIR_PRESETS.findIndex((p) => p.hex.toLowerCase() === avatar.hairColor.toLowerCase()));
   const gStyleIdx = Math.max(0, GARMENT_STYLE_LIST.indexOf(avatar.garmentStyle));
-  const gStylePacked =
-    gStyleIdx + (avatar.bodyForm === 'masculine' ? 3 : 0) + (avatar.avatarStyle === 'realist' ? 6 : 0);
+  const styleOffset = avatar.avatarStyle === 'mixamo' ? 12 : avatar.avatarStyle === 'realist' ? 6 : 0;
+  const gStylePacked = gStyleIdx + (avatar.bodyForm === 'masculine' ? 3 : 0) + styleOffset;
   const gPalIdx = Math.max(0, GARMENT_PALETTES.findIndex((p) => p.primary.toLowerCase() === avatar.garmentPrimary.toLowerCase()));
   const trimIdx = Math.max(0, TRIM_LIST.indexOf(avatar.trimFinish));
   const crownIdx = Math.max(0, CROWN_STYLE_LIST.indexOf(avatar.crownStyle));
@@ -97,7 +97,7 @@ export function decodeShareToken(rawInput: string): DecodedShareToken | null {
   const skin = SKIN_PRESETS[skinIdx] ?? SKIN_PRESETS[4];
   const hairStyle = HAIR_STYLE_LIST[hStyleIdx] ?? DEFAULT_AVATAR.hairStyle;
   const hairCol = HAIR_PRESETS[hColIdx] ?? HAIR_PRESETS[0];
-  const avatarStyle: AvatarStyleId = gStyleRaw >= 6 ? 'realist' : 'anime';
+  const avatarStyle: AvatarStyleId = gStyleRaw >= 12 ? 'mixamo' : gStyleRaw >= 6 ? 'realist' : 'anime';
   const bodyForm: BodyFormId = (gStyleRaw % 6) >= 3 ? 'masculine' : 'feminine';
   const garmentStyle = GARMENT_STYLE_LIST[gStyleRaw % 3] ?? DEFAULT_AVATAR.garmentStyle;
   const gPal = GARMENT_PALETTES[gPalIdx] ?? GARMENT_PALETTES[0];

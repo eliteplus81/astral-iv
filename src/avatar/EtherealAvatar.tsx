@@ -1,9 +1,13 @@
-import { Suspense, useEffect, useMemo, useRef } from 'react';
+import { Suspense, useDeferredValue, useEffect, useMemo, useRef } from 'react';
 import { createPortal, useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { clone as cloneSkinnedScene } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { EYE_TONE_OPTIONS, HERITAGE_WEIGHTS, TRIM_COLORS, type AvatarProfile } from './avatarConfig';
+import { AvatarErrorBoundary } from './AvatarErrorBoundary';
+import { preloadMixamoCharacter } from './mixamoLoader';
+import { isMixamoRuntimeAvailable } from './mixamoManifest';
+import { MixamoTravelerFigure } from './MixamoAvatar';
 import {
   createKinematicsMemory,
   solveHumanKinematics,
@@ -874,6 +878,32 @@ export function EtherealAvatar() {
     [cameraMode, poseBuf],
   );
 
+  const useMixamo = avatar.avatarStyle === 'mixamo' && isMixamoRuntimeAvailable();
+  const deferredBodyForm = useDeferredValue(avatar.bodyForm);
+  const deferredMixamoAvatar = useMemo(
+    () => (deferredBodyForm === avatar.bodyForm ? avatar : { ...avatar, bodyForm: deferredBodyForm }),
+    [avatar, deferredBodyForm],
+  );
+
+  useEffect(() => {
+    if (useMixamo) {
+      preloadMixamoCharacter(avatar.bodyForm);
+      if (cameraMode === 'atelier') {
+        preloadMixamoCharacter(avatar.bodyForm === 'masculine' ? 'feminine' : 'masculine');
+      }
+    }
+  }, [useMixamo, avatar.bodyForm, cameraMode]);
+
+  const sculptedFallback = (
+    <SculptedEtherealFigure
+      avatar={avatar.avatarStyle === 'mixamo' ? { ...avatar, avatarStyle: 'realist' } : avatar}
+      archetype={archetype}
+      visible={visible}
+      enableRibbons
+      samplePose={samplePlayerPose}
+    />
+  );
+
   return (
     <>
       <points ref={trailRef} geometry={trailData.geo} material={trailData.mat} frustumCulled={false} />
@@ -885,13 +915,22 @@ export function EtherealAvatar() {
         renderOrder={2}
       />
       <Suspense fallback={null}>
-        <SculptedEtherealFigure
-          avatar={avatar}
-          archetype={archetype}
-          visible={visible}
-          enableRibbons
-          samplePose={samplePlayerPose}
-        />
+        {useMixamo ? (
+          <AvatarErrorBoundary
+            key={`${avatar.avatarStyle}:${deferredBodyForm}`}
+            fallback={sculptedFallback}
+          >
+            <MixamoTravelerFigure
+              avatar={deferredMixamoAvatar}
+              archetype={archetype}
+              visible={visible}
+              enableRibbons
+              samplePose={samplePlayerPose}
+            />
+          </AvatarErrorBoundary>
+        ) : (
+          sculptedFallback
+        )}
       </Suspense>
     </>
   );

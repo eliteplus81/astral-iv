@@ -1,0 +1,593 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { createPortal, useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
+import { clone as cloneSkinnedScene } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { TRIM_COLORS, type AvatarProfile } from './avatarConfig';
+import { useMixamoCharacter } from './mixamoLoader';
+import {
+  createHagoromoRibbonSim,
+  HAGOROMO_FRAGMENT,
+  HAGOROMO_VERTEX,
+  stepHagoromoRibbon,
+} from './sculptedAvatarGeometry';
+import type { FluidPoseInput } from './EtherealAvatar';
+import { ZODIAC_SIGNS, type FourSignArchetype } from '../framework/zodiac';
+import { useUniverseStore } from '../store/useUniverseStore';
+
+const HALO_SHARD_ANGLES = Array.from({ length: 8 }, (_, k) => (k / 8) * Math.PI * 2);
+
+const _anchorL = new THREE.Vector3();
+const _anchorR = new THREE.Vector3();
+const _backDir = new THREE.Vector3();
+const _rightDir = new THREE.Vector3();
+const _upDir = new THREE.Vector3(0, 1, 0);
+const _addQuat = new THREE.Quaternion();
+const _addEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+const _tmpRimColor = new THREE.Color();
+
+function damp(cur: number, target: number, lambda: number, dt: number): number {
+  return cur + (target - cur) * (1 - Math.exp(-lambda * dt));
+}
+
+export interface MixamoTravelerFigureProps {
+  avatar: AvatarProfile;
+  archetype: FourSignArchetype;
+  visible?: boolean;
+  scale?: number;
+  enableRibbons?: boolean;
+  phaseOffset?: number;
+  samplePose: (t: number, dt: number) => FluidPoseInput;
+}
+
+/**
+ * Cinema-Grade Mixamo Motion-Captured Traveler (Leonard & Kate)
+ *
+ * Drives a clean 65-bone Mixamo PBR skeleton with 8 baked studio mocap clips:
+ *   Idle (Breathing_Idle), WeightShift, Walk, Run, Jump, Hover (Floating), Fly (Flying), Wave
+ * Layered with:
+ *   - Velocity-matched stride playback (zero foot skating)
+ *   - Aerodynamic turn banking, flight climb/dive pitch, and Q-key barrel rolls
+ *   - Live post-mixer eye-contact head/neck gaze tracking & expressive emote overlays
+ *   - Full-body 2048px directional shadow casting, SSAO grounding & space rim sculpting
+ */
+export function MixamoTravelerFigure({
+  avatar,
+  archetype,
+  visible = true,
+  scale = 1,
+  enableRibbons = true,
+  phaseOffset = 0,
+  samplePose,
+}: MixamoTravelerFigureProps) {
+  const gltf = useMixamoCharacter(avatar.bodyForm);
+
+  const rootRef = useRef<THREE.Group>(null);
+  const rimLightRef = useRef<THREE.PointLight>(null);
+  const keyLightRef = useRef<THREE.PointLight>(null);
+  const haloOuterRef = useRef<THREE.Group>(null);
+  const haloInnerRef = useRef<THREE.Mesh>(null);
+  const moonRingRef = useRef<THREE.Group>(null);
+
+  const mixerRef = useRef<THREE.AnimationMixer | null>(null);
+  const actionsRef = useRef<Record<string, THREE.AnimationAction>>({});
+  const activeClipRef = useRef<string>('');
+  const idleTimerRef = useRef(0);
+  const idleVariantRef = useRef<'Idle' | 'WeightShift'>('Idle');
+  const rootRotRef = useRef({ x: 0, z: 0 });
+  const gazeRef = useRef({ yaw: 0, pitch: 0 });
+  const emoteBlendRef = useRef(0);
+  const lastGroundedRef = useRef(true);
+  const jumpAirTimerRef = useRef(0);
+
+  const reducedMotion = useUniverseStore((s) => s.reducedMotion);
+  const activeRealm = useUniverseStore((s) => s.activeRealm);
+  const planetFlightMode = useUniverseStore((s) => s.planetFlightMode);
+  const activeRealmKindRef = useRef(activeRealm.kind);
+  activeRealmKindRef.current = activeRealm.kind;
+
+  const trimHex = TRIM_COLORS[avatar.trimFinish].hex;
+  const extHex = archetype.exterior.visual.secondaryColor;
+  const irisHex = useMemo(() => {
+    const c = new THREE.Color(extHex);
+    c.lerp(new THREE.Color('#FFFFFF'), 0.36);
+    return `#${c.getHexString()}`;
+  }, [extHex]);
+
+  // Clone skeleton cleanly and calibrate PBR material response + shadows
+  const rig = useMemo(() => {
+    const cloned = cloneSkinnedScene(gltf.scene);
+    const bones: Record<string, THREE.Bone> = {};
+    const clonedMaterials: THREE.MeshStandardMaterial[] = [];
+
+    cloned.traverse((obj) => {
+      if ((obj as THREE.Bone).isBone) {
+        bones[obj.name] = obj as THREE.Bone;
+      }
+      const sm = obj as THREE.SkinnedMesh;
+      if (sm.isSkinnedMesh) {
+        sm.frustumCulled = false;
+        const low = sm.name.toLowerCase();
+        const isLash = low.includes('eyelash') || low.includes('eyelassh');
+        const isHair = low.includes('hair');
+        sm.castShadow = !isLash;
+        sm.receiveShadow = true;
+
+        const origMat = Array.isArray(sm.material) ? sm.material[0] : sm.material;
+        if (origMat instanceof THREE.MeshStandardMaterial) {
+          const mat = origMat.clone();
+          mat.shadowSide = THREE.DoubleSide;
+          mat.envMapIntensity = isHair ? 0.72 : 0.88;
+          if (mat.map) {
+            mat.map.colorSpace = THREE.SRGBColorSpace;
+            mat.map.anisotropy = 8;
+          }
+          if (mat.normalMap) {
+            mat.normalMap.anisotropy = 4;
+          }
+          mat.needsUpdate = true;
+          sm.material = mat;
+          clonedMaterials.push(mat);
+        }
+      }
+    });
+
+    return { cloned, bones, clonedMaterials };
+  }, [gltf.scene]);
+
+  // Adjust PBR envMapIntensity between sunlit planetary realms and dark deep space
+  useEffect(() => {
+    const inPlanet = activeRealm.kind === 'planet';
+    for (const mat of rig.clonedMaterials) {
+      const isHair = mat.name.includes('hair');
+      mat.envMapIntensity = inPlanet ? (isHair ? 0.78 : 0.96) : (isHair ? 0.65 : 0.76);
+    }
+  }, [activeRealm.kind, rig.clonedMaterials]);
+
+  // Bind THREE.AnimationMixer & all 8 Mixamo clips
+  useEffect(() => {
+    const mixer = new THREE.AnimationMixer(rig.cloned);
+    const actions: Record<string, THREE.AnimationAction> = {};
+
+    for (const clip of gltf.animations) {
+      const action = mixer.clipAction(clip);
+      if (clip.name === 'Jump') {
+        action.setLoop(THREE.LoopOnce, 1);
+        action.clampWhenFinished = true;
+      } else {
+        action.setLoop(THREE.LoopRepeat, Infinity);
+      }
+      actions[clip.name] = action;
+    }
+
+    mixerRef.current = mixer;
+    actionsRef.current = actions;
+    activeClipRef.current = '';
+    idleTimerRef.current = 0;
+    idleVariantRef.current = 'Idle';
+
+    const startClip = activeRealmKindRef.current === 'planet' ? 'Idle' : 'Hover';
+    const initial = actions[startClip] ?? actions.Idle ?? Object.values(actions)[0];
+    if (initial) {
+      initial.reset().play();
+      activeClipRef.current = initial.getClip().name;
+      mixer.update(0.15);
+    }
+
+    return () => {
+      mixer.stopAllAction();
+      mixer.uncacheRoot(rig.cloned);
+      mixerRef.current = null;
+      actionsRef.current = {};
+    };
+  }, [rig, gltf.animations]);
+
+  useEffect(() => {
+    return () => {
+      rig.clonedMaterials.forEach((m) => m.dispose());
+    };
+  }, [rig]);
+
+  // Optional celestial ribbons (OFF by default for pure photorealistic look)
+  const ribbonMats = useMemo(() => {
+    const ribbonL = new THREE.ShaderMaterial({
+      vertexShader: HAGOROMO_VERTEX,
+      fragmentShader: HAGOROMO_FRAGMENT,
+      side: THREE.DoubleSide,
+      transparent: true,
+      depthWrite: false,
+      uniforms: {
+        uPrimary: { value: new THREE.Color(avatar.garmentSecondary) },
+        uSecondary: { value: new THREE.Color(extHex) },
+        uTime: { value: 0 },
+        uIridescence: { value: avatar.iridescence },
+      },
+    });
+    const ribbonR = new THREE.ShaderMaterial({
+      vertexShader: HAGOROMO_VERTEX,
+      fragmentShader: HAGOROMO_FRAGMENT,
+      side: THREE.DoubleSide,
+      transparent: true,
+      depthWrite: false,
+      uniforms: {
+        uPrimary: { value: new THREE.Color(avatar.garmentPrimary) },
+        uSecondary: { value: new THREE.Color(avatar.garmentSecondary) },
+        uTime: { value: 0 },
+        uIridescence: { value: avatar.iridescence },
+      },
+    });
+    return { ribbonL, ribbonR };
+  }, []);
+
+  const ribbons = useMemo(() => [createHagoromoRibbonSim(), createHagoromoRibbonSim()], []);
+
+  useEffect(() => {
+    (ribbonMats.ribbonL.uniforms.uPrimary.value as THREE.Color).set(avatar.garmentSecondary);
+    (ribbonMats.ribbonL.uniforms.uSecondary.value as THREE.Color).set(extHex);
+    ribbonMats.ribbonL.uniforms.uIridescence.value = avatar.iridescence;
+    (ribbonMats.ribbonR.uniforms.uPrimary.value as THREE.Color).set(avatar.garmentPrimary);
+    (ribbonMats.ribbonR.uniforms.uSecondary.value as THREE.Color).set(avatar.garmentSecondary);
+    ribbonMats.ribbonR.uniforms.uIridescence.value = avatar.iridescence;
+  }, [avatar.garmentPrimary, avatar.garmentSecondary, avatar.iridescence, extHex, ribbonMats]);
+
+  useEffect(() => {
+    return () => {
+      ribbonMats.ribbonL.dispose();
+      ribbonMats.ribbonR.dispose();
+      ribbons.forEach((r) => r.geo.dispose());
+    };
+  }, [ribbonMats, ribbons]);
+
+  const showRibbons = enableRibbons && Boolean(avatar.showRibbons);
+  const showOrbitMoons = Boolean(avatar.showOrbitMoons);
+  const inSpace = activeRealm.kind === 'space';
+
+  useFrame((state, rawDelta) => {
+    if (!visible) return;
+    const dt = Math.min(rawDelta, 0.05);
+    const motion = reducedMotion ? 0.35 : 1.0;
+    const t = state.clock.elapsedTime * motion + phaseOffset;
+    const pose = samplePose(t, dt);
+    const s = pose.scale ?? scale;
+    const inAtelier = Boolean(pose.inAtelier);
+    const grounded = Boolean(pose.grounded) && !inAtelier;
+    const emote = inAtelier ? 'none' : (pose.emote ?? 'none');
+    const et = pose.emoteTime ?? 0;
+
+    // -----------------------------------------------------------------------
+    // 1. Choose optimal Mixamo mocap clip & smooth crossfade
+    // -----------------------------------------------------------------------
+    const mixer = mixerRef.current;
+    const actions = actionsRef.current;
+
+    if (grounded && !lastGroundedRef.current) {
+      jumpAirTimerRef.current = 0;
+    } else if (!grounded && lastGroundedRef.current && activeRealm.kind === 'planet' && !planetFlightMode) {
+      jumpAirTimerRef.current = 0.001;
+    } else if (!grounded && jumpAirTimerRef.current > 0) {
+      jumpAirTimerRef.current += dt;
+    }
+    lastGroundedRef.current = grounded;
+
+    let desiredClip = 'Idle';
+    let targetTimeScale = 1.0;
+    let fadeDuration = 0.28;
+
+    if (inAtelier) {
+      idleTimerRef.current += dt;
+      if (idleTimerRef.current > 10.5) {
+        idleTimerRef.current = 0;
+        idleVariantRef.current = idleVariantRef.current === 'Idle' ? 'WeightShift' : 'Idle';
+      }
+      desiredClip = idleVariantRef.current;
+      targetTimeScale = 0.9;
+      fadeDuration = 0.55;
+    } else if (emote === 'wave') {
+      desiredClip = 'Wave';
+      targetTimeScale = 0.95;
+      fadeDuration = 0.22;
+    } else if (grounded) {
+      const horizSpeed = pose.speed;
+      if (horizSpeed > 4.6) {
+        desiredClip = 'Run';
+        targetTimeScale = THREE.MathUtils.clamp(horizSpeed / 6.0, 0.85, 1.55);
+        fadeDuration = 0.20;
+      } else if (horizSpeed > 0.32) {
+        desiredClip = 'Walk';
+        targetTimeScale = THREE.MathUtils.clamp(horizSpeed / 2.25, 0.72, 1.85);
+        fadeDuration = 0.22;
+      } else {
+        idleTimerRef.current += dt;
+        if (idleTimerRef.current > 10.5) {
+          idleTimerRef.current = 0;
+          idleVariantRef.current = idleVariantRef.current === 'Idle' ? 'WeightShift' : 'Idle';
+        }
+        desiredClip = idleVariantRef.current;
+        targetTimeScale = 0.95;
+        fadeDuration = 0.45;
+      }
+    } else {
+      // Airborne: planetary jump vs calm Hover vs fast horizontal Fly!
+      const isPlanetaryHop = activeRealm.kind === 'planet' && !planetFlightMode;
+      if (isPlanetaryHop && jumpAirTimerRef.current < 1.35) {
+        desiredClip = 'Jump';
+        targetTimeScale = 1.05;
+        fadeDuration = 0.14;
+      } else if (
+        emote !== 'meditate' &&
+        emote !== 'wonder' &&
+        emote !== 'inspect' &&
+        (pose.glide > 0.36 || pose.speed > 6.2)
+      ) {
+        desiredClip = 'Fly';
+        targetTimeScale = 0.88 + pose.boost * 0.45;
+        fadeDuration = 0.42;
+      } else {
+        desiredClip = 'Hover';
+        targetTimeScale = emote === 'meditate' ? 0.55 : 0.88;
+        fadeDuration = 0.40;
+      }
+    }
+
+    if (mixer && desiredClip && actions[desiredClip]) {
+      const prevName = activeClipRef.current;
+      if (desiredClip !== prevName) {
+        const nextAct = actions[desiredClip];
+        const prevAct = prevName ? actions[prevName] : undefined;
+        nextAct.reset().setEffectiveWeight(1).setEffectiveTimeScale(targetTimeScale);
+        if (desiredClip === 'Jump') {
+          // Skip standing crouch anticipation so planetary Space-key jump lifts off instantaneously!
+          nextAct.time = 0.62;
+        }
+        nextAct.play();
+        if (prevAct && prevAct !== nextAct) {
+          prevAct.crossFadeTo(nextAct, fadeDuration, false);
+        }
+        activeClipRef.current = desiredClip;
+      } else {
+        actions[desiredClip].setEffectiveTimeScale(
+          reducedMotion ? targetTimeScale * 0.25 : targetTimeScale,
+        );
+      }
+
+      mixer.update(reducedMotion ? dt * 0.25 : dt);
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. Aerodynamic Root Orientation (Synced to Hover vs Baked-Horizontal Fly!)
+    // -----------------------------------------------------------------------
+    const strafeNorm = THREE.MathUtils.clamp((pose.strafeSpeed ?? 0) / 14, -1, 1);
+    const isFlyClip = activeClipRef.current === 'Fly';
+    let targetRootX = 0;
+    let targetRootZ = 0;
+    let extraSpinY = 0;
+
+    if (inAtelier) {
+      targetRootX = 0;
+      targetRootZ = 0;
+    } else if (grounded) {
+      const runLean = THREE.MathUtils.clamp((pose.speed - 4.2) / 6.0, 0, 1);
+      targetRootX = -runLean * 0.05;
+      targetRootZ = THREE.MathUtils.clamp(-pose.yawVel * 0.035 - strafeNorm * 0.04, -0.10, 0.10);
+    } else if (isFlyClip) {
+      // Flying.fbx already pitches horizontally forward (~89 deg) — apply climb/dive pitch & crisp turn banking only!
+      const climbPitch = THREE.MathUtils.clamp(pose.pitch * 0.55 + pose.vertVel * 0.016, -0.48, 0.48);
+      targetRootX = climbPitch;
+      targetRootZ =
+        THREE.MathUtils.clamp(pose.roll * 1.15 - pose.yawVel * 0.24 - strafeNorm * 0.30, -0.68, 0.68) +
+        (pose.barrelRoll ?? 0);
+    } else {
+      // Calm Hover / Jump: buoyant slight forward lean into movement + smooth turn bank
+      const hoverLean = -pose.glide * 0.22 + THREE.MathUtils.clamp(pose.vertVel * 0.016, -0.18, 0.22);
+      targetRootX = emote === 'meditate' ? 0 : hoverLean;
+      targetRootZ =
+        (emote === 'meditate'
+          ? 0
+          : THREE.MathUtils.clamp(pose.roll * 0.7 - pose.yawVel * 0.16 - strafeNorm * 0.22, -0.42, 0.42)) +
+        (pose.barrelRoll ?? 0);
+      if (emote === 'soar') {
+        const env = Math.min(1, et / 0.35);
+        extraSpinY = et * 1.45 * env;
+      }
+    }
+
+    rootRotRef.current.x = damp(rootRotRef.current.x, targetRootX, 7.5, dt);
+    rootRotRef.current.z = damp(rootRotRef.current.z, targetRootZ, 7.5, dt);
+
+    if (rootRef.current) {
+      rootRef.current.position.copy(pose.position);
+      rootRef.current.scale.setScalar(s);
+      rootRef.current.rotation.order = 'YXZ';
+      rootRef.current.rotation.y = pose.yaw + extraSpinY;
+      rootRef.current.rotation.x = rootRotRef.current.x;
+      rootRef.current.rotation.z = rootRotRef.current.z;
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. Layered Post-Mixer Eye-Contact Gaze & Expressive Emote Overlays
+    // -----------------------------------------------------------------------
+    const wantEmote = emote !== 'none' && emote !== 'wave' ? 1 : 0;
+    emoteBlendRef.current = damp(emoteBlendRef.current, wantEmote, 5.5, dt);
+
+    let targetGazeYaw = (pose.gazeYaw ?? 0) + THREE.MathUtils.clamp(-pose.yawVel * 0.12, -0.22, 0.22);
+    let targetGazePitch = pose.gazePitch ?? 0;
+
+    if (emote === 'wonder') {
+      targetGazeYaw = Math.sin(t * 0.7) * 0.24;
+      targetGazePitch = -0.26; // Look up in awe toward rings & sky
+    } else if (emote === 'meditate') {
+      targetGazeYaw = 0;
+      targetGazePitch = 0.14; // Serene downward calm
+    } else if (emote === 'inspect') {
+      targetGazeYaw = Math.sin(t * 1.1) * 0.18;
+      targetGazePitch = 0.10;
+    } else if (isFlyClip) {
+      // Lift chin naturally during horizontal flight so eyes look forward along flight path!
+      targetGazePitch = THREE.MathUtils.clamp(targetGazePitch - 0.14, -0.35, 0.22);
+    }
+
+    gazeRef.current.yaw = damp(gazeRef.current.yaw, THREE.MathUtils.clamp(targetGazeYaw, -0.52, 0.52), 6.5, dt);
+    gazeRef.current.pitch = damp(gazeRef.current.pitch, THREE.MathUtils.clamp(targetGazePitch, -0.35, 0.30), 6.5, dt);
+
+    const neckBone = rig.bones.mixamorigNeck;
+    const headBone = rig.bones.mixamorigHead;
+    // Note: Mixamo character faces +Z in local bone space (rotated PI by parent), so positive pitch tilts chin down
+    if (neckBone && (Math.abs(gazeRef.current.yaw) > 0.002 || Math.abs(gazeRef.current.pitch) > 0.002)) {
+      _addEuler.set(gazeRef.current.pitch * 0.38, -gazeRef.current.yaw * 0.38, 0, 'YXZ');
+      _addQuat.setFromEuler(_addEuler);
+      neckBone.quaternion.multiply(_addQuat);
+    }
+    if (headBone && (Math.abs(gazeRef.current.yaw) > 0.002 || Math.abs(gazeRef.current.pitch) > 0.002)) {
+      _addEuler.set(gazeRef.current.pitch * 0.62, -gazeRef.current.yaw * 0.62, 0, 'YXZ');
+      _addQuat.setFromEuler(_addEuler);
+      headBone.quaternion.multiply(_addQuat);
+    }
+
+    // Subtle deep-space rim light tinted by nearest planet (keeps Leonard & Kate richly sculpted in space!)
+    if (inSpace && rimLightRef.current) {
+      const nearIdx =
+        useUniverseStore.getState().nearbyPlanetIndex ?? useUniverseStore.getState().journeyStationIndex;
+      const nearSign = ZODIAC_SIGNS[nearIdx];
+      _tmpRimColor.set(nearSign.visual.rimColor).lerp(new THREE.Color('#DCEBFF'), 0.35);
+      rimLightRef.current.color.lerp(_tmpRimColor, 1 - Math.exp(-dt * 4));
+    }
+    if (inSpace && keyLightRef.current) {
+      keyLightRef.current.intensity = inAtelier ? 2.4 : 1.75;
+    }
+
+    // Optional celestial ornament animations
+    if (haloOuterRef.current) haloOuterRef.current.rotation.z = t * 0.22;
+    if (haloInnerRef.current) haloInnerRef.current.rotation.set(Math.sin(t * 0.5) * 0.35, 0.42, -t * 0.4);
+    if (moonRingRef.current) moonRingRef.current.rotation.y = t * 0.72;
+
+    if (showRibbons) {
+      ribbonMats.ribbonL.uniforms.uTime.value = t;
+      ribbonMats.ribbonR.uniforms.uTime.value = t + 1.2;
+      _backDir.set(Math.sin(pose.yaw), 0.14 * (1 - pose.glide), Math.cos(pose.yaw)).normalize();
+      _rightDir.set(Math.cos(pose.yaw), 0, -Math.sin(pose.yaw));
+      const yOff = (inAtelier ? 0.44 : 0.40 * (1 - pose.glide * 0.42)) * s;
+      const sideOff = (inAtelier ? 0.24 : 0.21) * s;
+      const backOff = (inAtelier ? 0.16 : 0.12) * s;
+      _anchorL.copy(pose.position).addScaledVector(_rightDir, -sideOff).addScaledVector(_backDir, backOff);
+      _anchorL.y += yOff;
+      _anchorR.copy(pose.position).addScaledVector(_rightDir, sideOff).addScaledVector(_backDir, backOff);
+      _anchorR.y += yOff;
+      const ribSpd = inAtelier ? 4.8 : pose.speed;
+      stepHagoromoRibbon(ribbons[0], _anchorL, _backDir, _rightDir, _upDir, -1, t, dt, ribSpd, s);
+      stepHagoromoRibbon(ribbons[1], _anchorR, _backDir, _rightDir, _upDir, 1, t + 1.2, dt, ribSpd, s);
+    }
+  });
+
+  const headBone = rig.bones.mixamorigHead;
+  const chestBone = rig.bones.mixamorigSpine2;
+
+  return (
+    <>
+      {showRibbons && visible && (
+        <>
+          <mesh geometry={ribbons[0].geo} material={ribbonMats.ribbonL} frustumCulled={false} />
+          <mesh geometry={ribbons[1].geo} material={ribbonMats.ribbonR} frustumCulled={false} />
+        </>
+      )}
+
+      <group ref={rootRef} visible={visible}>
+        <primitive object={rig.cloned} />
+
+        {/* Subtle space portrait key & planet-tinted rim so the Traveler stays sculpted against deep space */}
+        {inSpace && (
+          <>
+            <pointLight ref={keyLightRef} position={[1.4, 1.35, -2.1]} intensity={1.85} distance={7.5} decay={1.6} color="#FFF4E4" />
+            <pointLight ref={rimLightRef} position={[-1.1, 1.15, 2.2]} intensity={2.15} distance={7.0} decay={1.5} color="#B8D4FA" />
+          </>
+        )}
+
+        {/* Optional Twin ±90° Orbiting Moons (mounted in Mixamo cm bone space -> scale 100!) */}
+        {chestBone &&
+          showOrbitMoons &&
+          createPortal(
+            <group scale={100} position={[0, 12, 0]} rotation={[0.34, Math.PI, -0.22]}>
+              <group ref={moonRingRef}>
+                <mesh rotation={[Math.PI * 0.5, 0, 0]}>
+                  <torusGeometry args={[0.64, 0.0032, 8, 64]} />
+                  <meshBasicMaterial
+                    color="#F0FFF9"
+                    transparent
+                    opacity={0.22}
+                    blending={THREE.AdditiveBlending}
+                    depthWrite={false}
+                  />
+                </mesh>
+                <mesh position={[0.64, 0, 0]}>
+                  <sphereGeometry args={[0.032, 16, 16]} />
+                  <meshBasicMaterial color={archetype.internals[0].visual.secondaryColor} toneMapped={false} />
+                </mesh>
+                <mesh position={[-0.64, 0, 0]}>
+                  <sphereGeometry args={[0.032, 16, 16]} />
+                  <meshBasicMaterial color={archetype.internals[1].visual.secondaryColor} toneMapped={false} />
+                </mesh>
+              </group>
+            </group>,
+            chestBone,
+          )}
+
+        {/* Optional Astrolabe Halo / Crescent / Prism (OFF by default when crownStyle === 'none') */}
+        {headBone &&
+          avatar.crownStyle !== 'none' &&
+          createPortal(
+            <group scale={100} position={[0, 22.5, 1.5]} rotation={[0, Math.PI, 0]}>
+              {avatar.crownStyle === 'halo' && (
+                <group ref={haloOuterRef} position={[0, 0.07, 0.04]} rotation={[Math.PI * 0.44, 0, 0]}>
+                  <mesh>
+                    <torusGeometry args={[0.245, 0.0036, 8, 72]} />
+                    <meshStandardMaterial color={trimHex} metalness={0.92} roughness={0.18} />
+                  </mesh>
+                  <mesh ref={haloInnerRef} position={[0, 0, 0.012]}>
+                    <torusGeometry args={[0.194, 0.0022, 8, 64]} />
+                    <meshStandardMaterial color={trimHex} metalness={0.92} roughness={0.2} />
+                  </mesh>
+                  {HALO_SHARD_ANGLES.map((a, k) => {
+                    const sz = k % 2 === 0 ? 0.014 : 0.009;
+                    return (
+                      <mesh
+                        key={k}
+                        position={[Math.cos(a) * 0.245, Math.sin(a) * 0.245, 0]}
+                        rotation={[0, 0, a]}
+                        scale={[sz * 0.6, sz, sz * 0.6]}
+                      >
+                        <octahedronGeometry args={[1, 0]} />
+                        <meshBasicMaterial color={irisHex} toneMapped={false} />
+                      </mesh>
+                    );
+                  })}
+                </group>
+              )}
+              {avatar.crownStyle === 'crescent' && (
+                <group>
+                  <mesh position={[0, 0.055, -0.02]} rotation={[0.2, 0, Math.PI * 0.18]}>
+                    <torusGeometry args={[0.132, 0.0055, 8, 36, Math.PI * 1.28]} />
+                    <meshStandardMaterial color={trimHex} metalness={0.92} roughness={0.18} />
+                  </mesh>
+                  <mesh position={[0, 0.12, -0.02]}>
+                    <octahedronGeometry args={[0.012, 0]} />
+                    <meshBasicMaterial color={irisHex} toneMapped={false} />
+                  </mesh>
+                </group>
+              )}
+              {avatar.crownStyle === 'prism' && (
+                <group position={[0, 0.11, 0]}>
+                  <mesh scale={[0.028, 0.052, 0.028]}>
+                    <octahedronGeometry args={[1, 0]} />
+                    <meshBasicMaterial color={extHex} toneMapped={false} />
+                  </mesh>
+                  <mesh rotation={[Math.PI * 0.5, 0, 0]} scale={0.32}>
+                    <torusGeometry args={[0.194, 0.0026, 8, 48]} />
+                    <meshStandardMaterial color={trimHex} metalness={0.92} roughness={0.18} />
+                  </mesh>
+                </group>
+              )}
+            </group>,
+            headBone,
+          )}
+      </group>
+    </>
+  );
+}

@@ -16,6 +16,11 @@ dist-ssr
 .dev.vars.*
 /docs/PRE_PUSH_CHANGE_SUMMARY.md
 
+# Local Mixamo source assets & compiled cache (never committed to public GitHub)
+/local-assets/
+/.cache/
+/public/models/astral_mixamo_*.glb
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

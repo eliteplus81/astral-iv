@@ -1,11 +1,14 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { AvatarErrorBoundary } from '../../avatar/AvatarErrorBoundary';
 import {
   flightRigState,
   SculptedEtherealFigure,
   type FluidPoseInput,
 } from '../../avatar/EtherealAvatar';
+import { isMixamoRuntimeAvailable } from '../../avatar/mixamoManifest';
+import { MixamoTravelerFigure } from '../../avatar/MixamoAvatar';
 import {
   analyzeDualConstellation,
   encodeShareToken,
@@ -51,64 +54,93 @@ function SummonedEtherealFigure({
     [],
   );
 
-  return (
+  const sampleCompanionPose = useMemo(
+    () => (t: number, dt: number) => {
+      if (followFlightWingman) {
+        const fx = -Math.sin(flightRigState.yaw);
+        const fz = -Math.cos(flightRigState.yaw);
+        const rx = Math.cos(flightRigState.yaw);
+        const rz = -Math.sin(flightRigState.yaw);
+        desiredRef.current.set(
+          flightRigState.position.x + fx * 1.45 + rx * 2.15,
+          flightRigState.position.y + (flightRigState.grounded ? 0 : 0.22 + Math.sin(t * 1.8 + member.coreIndex) * 0.14),
+          flightRigState.position.z + fz * 1.45 + rz * 2.15,
+        );
+        posRef.current.lerp(desiredRef.current, 1 - Math.exp(-dt * 4.8));
+        poseBuf.position.copy(posRef.current);
+        poseBuf.yaw = flightRigState.yaw + (flightRigState.grounded ? -0.18 : 0.24);
+        poseBuf.pitch = flightRigState.pitch * 0.34;
+        poseBuf.roll = flightRigState.bankRoll * 0.72;
+        poseBuf.speed = flightRigState.speed;
+        poseBuf.forwardSpeed = flightRigState.forwardSpeed;
+        poseBuf.strafeSpeed = flightRigState.strafeSpeed;
+        poseBuf.glide = flightRigState.glideBlend;
+        poseBuf.boost = flightRigState.boostAmount * 0.85;
+        poseBuf.yawVel = flightRigState.yawVel * 0.65;
+        poseBuf.vertVel = flightRigState.vertVel * 0.65;
+        poseBuf.swimPhase = flightRigState.swimPhase + 1.2;
+        poseBuf.walkPhase = flightRigState.walkPhase + 1.4;
+        poseBuf.grounded = flightRigState.grounded;
+        poseBuf.emote = flightRigState.emote;
+        poseBuf.emoteTime = Math.max(0, flightRigState.emoteTime - 0.18);
+        poseBuf.gazeYaw = -0.25;
+        poseBuf.gazePitch = flightRigState.gazePitch * 0.7;
+        poseBuf.scale = scale;
+      } else {
+        poseBuf.position.set(
+          position[0],
+          position[1] + Math.sin(t * 1.7 + member.coreIndex) * 0.35,
+          position[2],
+        );
+        poseBuf.yaw = Math.atan2(position[0], position[2]);
+        poseBuf.pitch = 0;
+        poseBuf.roll = 0;
+        poseBuf.speed = 3.8;
+        poseBuf.glide = 0.08;
+        poseBuf.boost = 0;
+        poseBuf.yawVel = 0;
+        poseBuf.vertVel = 0;
+        poseBuf.swimPhase = t * 1.5;
+        poseBuf.scale = scale;
+      }
+      return poseBuf;
+    },
+    [followFlightWingman, member.coreIndex, poseBuf, position, scale],
+  );
+
+  const useMixamo = member.avatar.avatarStyle === 'mixamo' && isMixamoRuntimeAvailable();
+  const phaseOffset = 1.4 + member.coreIndex * 0.7;
+  const fallbackFigure = (
     <SculptedEtherealFigure
-      avatar={member.avatar}
+      avatar={member.avatar.avatarStyle === 'mixamo' ? { ...member.avatar, avatarStyle: 'realist' } : member.avatar}
       archetype={arch}
       scale={scale}
       enableRibbons={followFlightWingman}
-      phaseOffset={1.4 + member.coreIndex * 0.7}
-      samplePose={(t, dt) => {
-        if (followFlightWingman) {
-          const fx = -Math.sin(flightRigState.yaw);
-          const fz = -Math.cos(flightRigState.yaw);
-          const rx = Math.cos(flightRigState.yaw);
-          const rz = -Math.sin(flightRigState.yaw);
-          desiredRef.current.set(
-            flightRigState.position.x + fx * 1.45 + rx * 2.15,
-            flightRigState.position.y + (flightRigState.grounded ? 0 : 0.22 + Math.sin(t * 1.8 + member.coreIndex) * 0.14),
-            flightRigState.position.z + fz * 1.45 + rz * 2.15,
-          );
-          posRef.current.lerp(desiredRef.current, 1 - Math.exp(-dt * 4.8));
-          poseBuf.position.copy(posRef.current);
-          poseBuf.yaw = flightRigState.yaw + (flightRigState.grounded ? -0.18 : 0.24);
-          poseBuf.pitch = flightRigState.pitch * 0.34;
-          poseBuf.roll = flightRigState.bankRoll * 0.72;
-          poseBuf.speed = flightRigState.speed;
-          poseBuf.forwardSpeed = flightRigState.forwardSpeed;
-          poseBuf.strafeSpeed = flightRigState.strafeSpeed;
-          poseBuf.glide = flightRigState.glideBlend;
-          poseBuf.boost = flightRigState.boostAmount * 0.85;
-          poseBuf.yawVel = flightRigState.yawVel * 0.65;
-          poseBuf.vertVel = flightRigState.vertVel * 0.65;
-          poseBuf.swimPhase = flightRigState.swimPhase + 1.2;
-          poseBuf.walkPhase = flightRigState.walkPhase + 1.4;
-          poseBuf.grounded = flightRigState.grounded;
-          poseBuf.emote = flightRigState.emote;
-          poseBuf.emoteTime = Math.max(0, flightRigState.emoteTime - 0.18);
-          poseBuf.gazeYaw = -0.25;
-          poseBuf.gazePitch = flightRigState.gazePitch * 0.7;
-          poseBuf.scale = scale;
-        } else {
-          poseBuf.position.set(
-            position[0],
-            position[1] + Math.sin(t * 1.7 + member.coreIndex) * 0.35,
-            position[2],
-          );
-          poseBuf.yaw = Math.atan2(position[0], position[2]);
-          poseBuf.pitch = 0;
-          poseBuf.roll = 0;
-          poseBuf.speed = 3.8;
-          poseBuf.glide = 0.08;
-          poseBuf.boost = 0;
-          poseBuf.yawVel = 0;
-          poseBuf.vertVel = 0;
-          poseBuf.swimPhase = t * 1.5;
-          poseBuf.scale = scale;
-        }
-        return poseBuf;
-      }}
+      phaseOffset={phaseOffset}
+      samplePose={sampleCompanionPose}
     />
+  );
+
+  return (
+    <Suspense fallback={null}>
+      {useMixamo ? (
+        <AvatarErrorBoundary
+          key={`${member.id}:${member.avatar.avatarStyle}:${member.avatar.bodyForm}`}
+          fallback={fallbackFigure}
+        >
+          <MixamoTravelerFigure
+            avatar={member.avatar}
+            archetype={arch}
+            scale={scale}
+            enableRibbons={followFlightWingman}
+            phaseOffset={phaseOffset}
+            samplePose={sampleCompanionPose}
+          />
+        </AvatarErrorBoundary>
+      ) : (
+        fallbackFigure
+      )}
+    </Suspense>
   );
 }
 

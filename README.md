@@ -48,7 +48,7 @@ Movement follows the camera on keyboard and touch. On foot, forward follows the 
 
 ## Deploy
 
-Run `npm ci`, `npm test`, `npm run lint`, and `npm run build` from the project root. The build stages the hosted experience, local models, and the single-file guided-reading edition at `/offline/astral_iv_offline.html`. Store the source and lockfile in Git. Deploy the generated `dist/` directory.
+Run `npm ci`, `npm test`, `npm run lint`, and `npm run build` from the project root. The build stages the hosted experience, CC0 local models, optional compiled runtime motion-capture character packs (when `local-assets/mixamo/` is present locally; omitted cleanly in public Git clones so raw third-party assets are never committed or served standalone), and the single-file guided-reading edition at `/offline/astral_iv_offline.html`. Store the source and lockfile in Git. Deploy the generated `dist/` directory.
 
 - **Cloudflare Pages.** For the existing Direct Upload project, publish the generated folder using the command below. For a new Git-integrated project, set the build command to `npm run build` and the output directory to `dist`. [Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/)
 - **Cloudflare Workers.** Use the same build command and deploy with the static-assets config. Replace the Worker name in `wrangler.worker.jsonc` if you pick a different name in Cloudflare. [Workers static assets](https://developers.cloudflare.com/workers/static-assets/)

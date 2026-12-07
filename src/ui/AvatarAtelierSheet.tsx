@@ -1,9 +1,9 @@
 import { X } from 'lucide-react';
 import {
-  AVATAR_STYLE_OPTIONS,
   BODY_FORM_OPTIONS,
   EYE_TONE_OPTIONS,
   GARMENT_PALETTES,
+  getAvailableAvatarStyleOptions,
   HAIR_PRESETS,
   HERITAGE_OPTIONS,
   HERITAGE_PRESET_DEFAULTS,
@@ -12,6 +12,7 @@ import {
   type GarmentStyleId,
   type HairStyleId,
 } from '../avatar/avatarConfig';
+import { isMixamoRuntimeAvailable } from '../avatar/mixamoManifest';
 import { useUniverseStore } from '../store/useUniverseStore';
 import { useModalFocus } from './useModalFocus';
 
@@ -50,6 +51,9 @@ export function AvatarAtelierSheet() {
   const sheetRef = useModalFocus<HTMLElement>(atelierOpen, closeAtelier, '#btn-avatar-studio');
 
   if (!atelierOpen) return null;
+
+  const styleOptions = getAvailableAvatarStyleOptions();
+  const isCinemaMocap = avatar.avatarStyle === 'mixamo' && isMixamoRuntimeAvailable();
 
   return (
     <aside
@@ -92,7 +96,7 @@ export function AvatarAtelierSheet() {
                   {opt.label}
                 </button>
               ))}
-              {AVATAR_STYLE_OPTIONS.map((opt) => (
+              {styleOptions.map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
@@ -105,9 +109,28 @@ export function AvatarAtelierSheet() {
             </div>
           </section>
 
-          {/* Facial Anthropometry / Heritage Morphs */}
-          <section className="manual-block">
-            <div className="block-label">Appearance presets</div>
+          {/* Facial Anthropometry / Heritage Morphs (Custom Realist & Stylized) */}
+          {isCinemaMocap ? (
+            <section className="manual-block">
+              <div className="block-label">Cinema Mocap Traveler</div>
+              <p className="drawer-subline" style={{ margin: '0 0 10px' }}>
+                Sculpted motion-captured PBR Traveler ({avatar.bodyForm === 'masculine' ? 'Leonard' : 'Kate'}) with 8
+                baked animations for idle, walk, run, jump, hover, flight, and waving.
+              </p>
+              <div className="atelier-pill-row">
+                <button
+                  type="button"
+                  className="atelier-chip"
+                  onClick={() => updateAvatar({ avatarStyle: 'realist' })}
+                >
+                  Customize skin, hair &amp; wardrobe →
+                </button>
+              </div>
+            </section>
+          ) : (
+            <>
+              <section className="manual-block">
+                <div className="block-label">Appearance presets</div>
             <div className="atelier-pill-row">
               {HERITAGE_OPTIONS.map((h) => (
                 <button
@@ -230,6 +253,8 @@ export function AvatarAtelierSheet() {
               ))}
             </div>
           </section>
+            </>
+          )}
 
           {/* Accessories */}
           <section className="manual-block">

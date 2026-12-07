@@ -1,4 +1,6 @@
-export type AvatarStyleId = 'realist' | 'anime';
+import { isMixamoRuntimeAvailable } from './mixamoManifest';
+
+export type AvatarStyleId = 'mixamo' | 'realist' | 'anime';
 export type BodyFormId = 'masculine' | 'feminine';
 export type HeritageId = 'global' | 'african' | 'east_asian' | 'south_asian' | 'latine' | 'european';
 export type EyeToneId = 'deep_brown' | 'amber' | 'emerald' | 'sapphire' | 'aura';
@@ -28,9 +30,16 @@ export interface AvatarProfile {
 }
 
 export const AVATAR_STYLE_OPTIONS: readonly { id: AvatarStyleId; label: string }[] = [
+  { id: 'mixamo', label: '✦ Cinema Mocap' },
   { id: 'realist', label: '◇ Custom Realist' },
   { id: 'anime', label: '✧ Stylized' },
 ];
+
+export function getAvailableAvatarStyleOptions(): readonly { id: AvatarStyleId; label: string }[] {
+  return isMixamoRuntimeAvailable()
+    ? AVATAR_STYLE_OPTIONS
+    : AVATAR_STYLE_OPTIONS.filter((opt) => opt.id !== 'mixamo');
+}
 
 export const BODY_FORM_OPTIONS: readonly { id: BodyFormId; label: string }[] = [
   { id: 'masculine', label: '✦ Masculine' },
@@ -124,7 +133,7 @@ export const ELEMENT_GARMENT_PALETTE: Record<
 };
 
 export const DEFAULT_AVATAR: AvatarProfile = {
-  avatarStyle: 'realist',
+  avatarStyle: isMixamoRuntimeAvailable() ? 'mixamo' : 'realist',
   bodyForm: 'masculine',
   heritage: 'global',
   eyeTone: 'deep_brown',
@@ -150,7 +159,11 @@ export function loadSavedAvatar(): AvatarProfile | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<AvatarProfile> | null;
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
-    return { ...DEFAULT_AVATAR, ...parsed };
+    const merged: AvatarProfile = { ...DEFAULT_AVATAR, ...parsed };
+    if (merged.avatarStyle === 'mixamo' && !isMixamoRuntimeAvailable()) {
+      return { ...merged, avatarStyle: 'realist' };
+    }
+    return merged;
   } catch {
     return null;
   }

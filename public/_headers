@@ -4,3 +4,8 @@
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+/runtime/*
+  X-Robots-Tag: noindex, nofollow
+  Content-Disposition: inline
+  Cache-Control: private, max-age=31536000, immutable
