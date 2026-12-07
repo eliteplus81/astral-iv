@@ -166,8 +166,10 @@ await test('Astral IV reading regression checks', async (suite) => {
     assert.equal(current().planetFlightMode, false);
     assert.equal(current().autopilotDestination, null);
     current().setManualFlight(true);
+    current().setHudHidden(true);
     current().exitPlanetToOrbit();
     assert.equal(current().manualFlight, false);
+    assert.equal(current().hudHidden, false);
     assert.deepEqual(current().autopilotDestination, { kind: 'planet', index: 9 });
     current().setManualFlight(true);
     current().setStoryStep(2);

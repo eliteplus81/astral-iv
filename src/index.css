@@ -2544,12 +2544,6 @@ button:focus-visible {
   }
 }
 
-@media (max-height: 460px) and (max-width: 950px) {
-  .hud-layer .story-card.is-text-open {
-    max-height: min(72dvh, calc(100dvh - 66px));
-  }
-}
-
 @media (max-width: 360px) {
   .utility-cluster .settings-chip {
     min-width: 36px;
@@ -3399,6 +3393,12 @@ button:focus-visible {
 
   .story-reading-sheet:not(.atelier-sheet) {
     bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-height: 460px) and (max-width: 950px) {
+  .hud-layer .story-card.is-text-open {
+    max-height: min(72dvh, calc(100dvh - 66px));
   }
 }
 

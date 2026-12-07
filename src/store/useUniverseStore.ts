@@ -627,6 +627,7 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
         journeyStationIndex: exitIdx,
         nearbyPlanetIndex: exitIdx,
         autopilotDestination: { kind: 'planet', index: exitIdx },
+        hudHidden: st.hudHidden && !st.manualFlight,
         ...guidedTravel,
       });
       return;
@@ -636,6 +637,7 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
     set({
       realmTransition: transition,
       ...guidedTravel,
+      hudHidden: st.hudHidden && !st.manualFlight,
       atelierOpen: false,
     });
 
