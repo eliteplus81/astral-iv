@@ -42,7 +42,7 @@ export function CosmicHud({
           )}
         </div>
       )}
-      <StoryHud onOpenSettings={onOpenSettings} />
+      <StoryHud onOpenSettings={onOpenSettings} readingMode={readingMode} />
       {arrivalOpen && <ArrivalPortal onOpenSettings={onOpenSettings} />}
     </>
   );

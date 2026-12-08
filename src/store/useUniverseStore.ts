@@ -22,6 +22,16 @@ import {
   resolveBirthDateToCore,
 } from '../framework/zodiac';
 import { etherealAudio } from '../audio/etherealAudio';
+import {
+  getAudioCaptionForState,
+  INITIAL_OPEN_CHORD_STATE,
+  type Chapter2ProbeId,
+  type Chapter4CallId,
+  type ChordPartnerId,
+  type HeavierWeightId,
+  type MidnightVoteId,
+  type OpenChordState,
+} from '../framework/openChordStory';
 import { decodeSavedProfile, type ReadingChapter, type SavedProfile } from './readingProfile';
 
 export type CameraViewMode = 'flight' | 'atelier' | 'overview' | 'planet' | 'nexus';
@@ -128,6 +138,7 @@ interface UniverseState {
 
   /** Single continuous 5-chapter guided story spine (0 = Welcome) */
   storyStep: StoryStep;
+  openChord: OpenChordState;
   compareOpen: boolean;
   comparePerson: ComparePerson | null;
 
@@ -189,6 +200,13 @@ interface UniverseState {
   setStoryStep: (step: StoryStep, remember?: boolean) => void;
   nextStoryStep: () => void;
   prevStoryStep: () => void;
+  chooseFirstCall: (partner: ChordPartnerId) => void;
+  chooseChapter2Probe: (probe: Chapter2ProbeId) => void;
+  inspectChordEvidence: (kind: 'ledger' | 'sketch') => void;
+  chooseHeavierWeight: (weight: HeavierWeightId) => void;
+  chooseChapter4Call: (call: Chapter4CallId) => void;
+  castMidnightVote: (vote: MidnightVoteId) => void;
+  resetOpenChord: () => void;
   openArrival: () => void;
   closeArrival: () => void;
 
@@ -247,6 +265,7 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
   birthDay: initialProfile?.day ?? SAMPLE_BIRTH_DATE.day,
 
   storyStep: initialChapter,
+  openChord: { ...INITIAL_OPEN_CHORD_STATE },
   compareOpen: false,
   comparePerson: null,
 
@@ -322,6 +341,7 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
       compareOpen: false,
       circleOpen: false,
       storyStep: 1,
+      openChord: { ...INITIAL_OPEN_CHORD_STATE },
       ignitionStage: 1,
       showFourSignGeometry: true,
       cameraMode: 'flight',
@@ -354,6 +374,7 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
       compareOpen: false,
       circleOpen: false,
       storyStep: 1,
+      openChord: { ...INITIAL_OPEN_CHORD_STATE },
       ignitionStage: 1,
       showFourSignGeometry: true,
       cameraMode: 'flight',
@@ -416,6 +437,69 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
     if (cur > 1) {
       get().setStoryStep((cur - 1) as StoryStep);
     }
+  },
+
+  chooseFirstCall: (partner) => {
+    etherealAudio.playChordState('fractured');
+    set((state) => ({
+      openChord: {
+        ...state.openChord,
+        firstCall: partner,
+        audioCaption: getAudioCaptionForState('fractured'),
+      },
+    }));
+  },
+
+  chooseChapter2Probe: (probe) =>
+    set((state) => ({
+      openChord: {
+        ...state.openChord,
+        chapter2Probe: probe,
+      },
+    })),
+
+  inspectChordEvidence: (kind) =>
+    set((state) => ({
+      openChord: {
+        ...state.openChord,
+        inspectedLedger: kind === 'ledger' ? true : state.openChord.inspectedLedger,
+        inspectedSketch: kind === 'sketch' ? true : state.openChord.inspectedSketch,
+      },
+    })),
+
+  chooseHeavierWeight: (weight) =>
+    set((state) => ({
+      openChord: {
+        ...state.openChord,
+        heavierWeight: weight,
+      },
+    })),
+
+  chooseChapter4Call: (call) =>
+    set((state) => ({
+      openChord: {
+        ...state.openChord,
+        chapter4Call: call,
+      },
+    })),
+
+  castMidnightVote: (vote) => {
+    const currentVote = get().openChord.midnightVote;
+    if (currentVote !== null) return;
+    etherealAudio.playChordState(vote);
+    set((state) => ({
+      openChord: {
+        ...state.openChord,
+        midnightVote: vote,
+        audioCaption: getAudioCaptionForState(vote),
+      },
+    }));
+  },
+
+  resetOpenChord: () => {
+    const arch = getArchetypeByExterior(get().activeExteriorIndex);
+    etherealAudio.setElement(arch.exterior.element);
+    set({ openChord: { ...INITIAL_OPEN_CHORD_STATE } });
   },
 
   openArrival: () => {
@@ -685,6 +769,9 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
     set((state) => {
       const next = !state.audioEnabled;
       etherealAudio.setEnabled(next);
+      if (next && state.openChord.midnightVote) {
+        etherealAudio.playChordState(state.openChord.midnightVote);
+      }
       return { audioEnabled: next };
     }),
 

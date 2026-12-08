@@ -4723,3 +4723,590 @@ button:focus-visible {
     color: var(--ink-paper);
   }
 }
+
+/* ============================================================
+   THE OPEN CHORD — PRESTIGE EDITORIAL DRAMA, SVG & MIDNIGHT RECORD
+   ============================================================ */
+@media (min-width: 769px) and (min-height: 541px) {
+  .hud-layer .story-card {
+    width: min(442px, calc(100vw - 56px));
+    max-height: calc(100dvh - 154px);
+  }
+
+  .hud-layer.is-reading-mode .story-card {
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(600px, calc(100vw - 48px));
+  }
+
+  .hud-layer.is-reading-mode .story-reading-sheet.practice-sheet {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(780px, calc(100vw - 48px));
+  }
+
+  .story-card .chapter-text {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-inline-end: 4px;
+  }
+}
+
+@media (max-width: 768px), (max-height: 540px) and (max-width: 950px) {
+  .hud-layer.is-reading-mode .story-card {
+    max-height: calc(100dvh - 82px);
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(680px, calc(100vw - 24px));
+  }
+
+  .hud-layer.is-reading-mode .story-card .chapter-text {
+    display: grid;
+    gap: 9px;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-inline-end: 4px;
+  }
+
+  .hud-layer.is-reading-mode .story-card .mobile-reading-head button {
+    display: none;
+  }
+
+  .story-card .chord-voice-header span:first-child {
+    display: none;
+  }
+}
+
+.chord-voice-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--glass-border);
+  font-family: var(--font-instrument);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-paper);
+}
+
+.chord-voice-header span:last-child {
+  color: var(--ink-muted);
+}
+
+.story-card .chord-dialogue {
+  padding-inline-start: 11px;
+  border-inline-start: 2px solid rgba(241, 221, 194, 0.34);
+  font-size: 1.03rem;
+  line-height: 1.44;
+}
+
+.story-card .chord-dialogue strong {
+  font-family: var(--font-instrument);
+  font-size: 0.94rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-paper);
+  margin-inline-end: 4px;
+}
+
+.story-card .chord-offer-tag {
+  font-size: 0.98rem;
+  color: var(--ink-paper);
+}
+
+.story-card .chord-mirror-line {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(241, 221, 194, 0.08);
+  border: 1px solid rgba(241, 221, 194, 0.28);
+  color: var(--ink-paper);
+  font-style: italic;
+  font-size: 0.98rem;
+  line-height: 1.42;
+}
+
+.story-card .chord-context-note,
+.story-card .chord-lens-note {
+  font-size: 0.96rem;
+  color: var(--ink-secondary);
+}
+
+.chord-choice-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.chord-choice-row.is-stacked {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.chord-choice-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: left;
+  gap: 2px;
+  min-height: 44px;
+  padding: 9px 11px;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  line-height: 1.3;
+  white-space: normal;
+  background: rgba(242, 251, 249, 0.06);
+  border: 1px solid rgba(214, 228, 255, 0.22);
+  color: var(--ink-primary);
+}
+
+.chord-choice-btn span {
+  font-family: var(--font-instrument);
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.chord-choice-btn[aria-pressed='true'] {
+  background: rgba(241, 221, 194, 0.14);
+  border-color: var(--ink-paper);
+  color: var(--ink-primary);
+}
+
+.chord-choice-btn[aria-pressed='true'] span {
+  color: var(--ink-paper);
+}
+
+.chord-outcome-block {
+  display: grid;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(16, 23, 42, 0.86);
+  border: 1px solid rgba(241, 221, 194, 0.26);
+}
+
+.chord-secondary-ping {
+  color: var(--ink-paper) !important;
+  font-style: italic;
+}
+
+.chord-evidence-stack {
+  display: grid;
+  gap: 8px;
+}
+
+.chord-evidence-card {
+  border-radius: 12px;
+  background: rgba(242, 251, 249, 0.045);
+  border: 1px solid rgba(214, 228, 255, 0.18);
+  padding: 9px 11px;
+}
+
+.chord-evidence-card[open] {
+  background: rgba(15, 22, 41, 0.86);
+  border-color: rgba(241, 221, 194, 0.36);
+}
+
+.chord-evidence-card summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  min-height: 36px;
+  font-family: var(--font-instrument);
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-primary);
+}
+
+.chord-evidence-card summary small {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-paper);
+  white-space: nowrap;
+}
+
+.chord-evidence-eyebrow {
+  margin-top: 7px;
+  font-family: var(--font-instrument);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-paper);
+}
+
+.chord-evidence-card .story-copy {
+  margin-top: 5px;
+  font-size: 0.98rem;
+}
+
+.chord-evidence-foot {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--glass-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+/* Semantic SVG Constellation Geometry (Reading Mode + Midnight Record) */
+.chord-geometry-figure {
+  margin: 2px 0;
+  padding: 10px 10px 8px;
+  border-radius: 12px;
+  background: rgba(5, 9, 20, 0.92);
+  border: 1px solid var(--glass-border-strong);
+  display: grid;
+  gap: 6px;
+}
+
+.chord-geometry-figure.is-compact {
+  margin: 0;
+  padding: 4px;
+  background: rgba(5, 9, 20, 0.72);
+  border-color: rgba(241, 221, 194, 0.24);
+}
+
+.chord-geometry-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.chord-svg-labels text {
+  font-family: var(--font-instrument);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+}
+
+.chord-geometry-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-family: var(--font-instrument);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+}
+
+.chord-geometry-legend strong {
+  color: var(--ink-paper);
+}
+
+/* Chapter 5 Climax: Midnight Vote & Editorial Midnight Record Card */
+.open-chord-climax {
+  display: grid;
+  gap: 11px;
+  padding: 16px;
+  border-radius: 16px;
+  background: linear-gradient(165deg, rgba(14, 19, 36, 0.96), rgba(7, 10, 22, 0.98));
+  border: 1px solid rgba(241, 221, 194, 0.32);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+}
+
+.open-chord-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(241, 221, 194, 0.2);
+  font-family: var(--font-instrument);
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ink-paper);
+}
+
+.open-chord-vote-box,
+.open-chord-resolution,
+.open-chord-execution {
+  display: grid;
+  gap: 9px;
+}
+
+.open-chord-vote-title {
+  font-family: var(--font-identity);
+  font-size: clamp(1.22rem, 2.8vw, 1.48rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--ink-primary);
+}
+
+.open-chord-vote-lead,
+.execution-speech,
+.execution-reply,
+.execution-solene {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1.42;
+  color: #e4e8f2;
+  max-width: 66ch;
+}
+
+.execution-speech {
+  padding-inline-start: 14px;
+  border-inline-start: 2px solid var(--ink-paper);
+  color: var(--ink-primary);
+}
+
+.execution-reply strong,
+.execution-solene strong {
+  font-family: var(--font-instrument);
+  font-size: 0.96rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-paper);
+  margin-inline-end: 4px;
+}
+
+.open-chord-vote-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 10px;
+}
+
+.vote-choice-card {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  text-align: left;
+  min-height: 44px;
+  padding: 14px 15px;
+  border-radius: 12px;
+  background: rgba(242, 251, 249, 0.06);
+  border: 1px solid rgba(241, 221, 194, 0.28);
+  color: var(--ink-primary);
+  transition: background-color 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth), transform 0.2s var(--ease-smooth);
+}
+
+.vote-choice-card:hover {
+  background: rgba(241, 221, 194, 0.14);
+  border-color: var(--ink-paper);
+  transform: translateY(-1px);
+}
+
+.vote-choice-card strong {
+  font-family: var(--font-identity);
+  font-size: 0.96rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink-paper);
+}
+
+.vote-choice-card span {
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  line-height: 1.42;
+  color: var(--ink-secondary);
+}
+
+.chord-audio-caption {
+  font-family: var(--font-instrument);
+  font-size: 0.88rem;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+/* Screenshot-worthy Editorial Ending Card ("THE MIDNIGHT RECORD") */
+.midnight-record-card {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 92% 8%, rgba(241, 221, 194, 0.11) 0%, transparent 56%),
+    #080c1a;
+  border: 1px solid rgba(241, 221, 194, 0.52);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 16px 36px rgba(0, 0, 0, 0.5);
+}
+
+.midnight-record-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(241, 221, 194, 0.25);
+}
+
+.midnight-record-eyebrow {
+  display: block;
+  font-family: var(--font-instrument);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-paper);
+}
+
+.midnight-record-title {
+  margin-top: 4px;
+  font-family: var(--font-identity);
+  font-size: clamp(1.45rem, 3.6vw, 1.95rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  color: var(--ink-primary);
+}
+
+.midnight-record-glyph {
+  width: 112px;
+  flex-shrink: 0;
+}
+
+.midnight-record-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px 18px;
+}
+
+.midnight-record-grid > div {
+  padding-top: 8px;
+  border-top: 1px solid rgba(214, 228, 255, 0.14);
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+
+.midnight-record-grid dt {
+  font-family: var(--font-instrument);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-paper);
+}
+
+.midnight-record-grid dd {
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  line-height: 1.4;
+  color: var(--ink-primary);
+}
+
+.midnight-record-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.midnight-record-actions .lens-btn {
+  min-height: 44px;
+  text-decoration: none;
+  white-space: normal;
+}
+
+.midnight-essay-link {
+  border-color: rgba(241, 221, 194, 0.44);
+  color: var(--ink-paper);
+}
+
+.midnight-essay-note {
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.midnight-essay-note strong {
+  color: var(--ink-paper);
+  font-weight: 600;
+}
+
+.chord-reflection-list {
+  display: grid;
+  gap: 9px;
+  padding-inline-start: 1.25em;
+  font-family: var(--font-display);
+  font-size: 1.03rem;
+  line-height: 1.48;
+  color: #e1e5ee;
+}
+
+.chord-reflection-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding-top: 4px;
+}
+
+.chord-reflection-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--ink-paper);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.open-chord-footer-row {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.open-chord-footer-row .welcome-sample-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+}
+
+@media (max-width: 480px) {
+  .chord-choice-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .midnight-record-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .midnight-record-glyph {
+    width: 100%;
+    max-width: 170px;
+  }
+
+  .open-chord-climax {
+    padding: 14px;
+  }
+
+  .midnight-record-card {
+    padding: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vote-choice-card {
+    transition: none;
+  }
+
+  .vote-choice-card:hover {
+    transform: none;
+  }
+}

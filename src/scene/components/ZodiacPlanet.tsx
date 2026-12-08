@@ -436,9 +436,10 @@ interface ZodiacPlanetProps {
   sign: ZodiacSignDefinition;
   role: ArchetypeRole;
   detailedGraphics: boolean;
+  chordState?: 'default' | 'four_lit' | 'four_dim' | 'twelve_lit' | 'outer_gap';
 }
 
-export function ZodiacPlanet({ sign, role, detailedGraphics }: ZodiacPlanetProps) {
+export function ZodiacPlanet({ sign, role, detailedGraphics, chordState = 'default' }: ZodiacPlanetProps) {
   const planetMeshRef = useRef<THREE.Mesh>(null);
   const cloudMeshRef = useRef<THREE.Mesh>(null);
   const scaleGroupRef = useRef<THREE.Group>(null);
@@ -607,7 +608,24 @@ export function ZodiacPlanet({ sign, role, detailedGraphics }: ZodiacPlanetProps
     const dt = Math.min(delta, 0.05);
     const motionFactor = reducedMotion ? 0.2 : 1.0;
 
-    const targetBoost = isFocused || isHovered || isNearby ? 1.15 : role !== null ? 0.92 : 0.28;
+    const chordTarget =
+      chordState === 'four_lit'
+        ? 1.18
+        : chordState === 'four_dim'
+          ? 0.14
+          : chordState === 'outer_gap'
+            ? 0.14
+            : chordState === 'twelve_lit'
+              ? 1.02
+              : null;
+    const targetBoost =
+      isFocused || isHovered || isNearby
+        ? 1.18
+        : chordTarget !== null
+          ? chordTarget
+          : role !== null
+            ? 0.92
+            : 0.28;
     focusBoostRef.current = THREE.MathUtils.lerp(focusBoostRef.current, targetBoost, dt * 3.5);
     scaleMultRef.current = THREE.MathUtils.lerp(scaleMultRef.current, targetScaleMult, dt * 4.5);
 

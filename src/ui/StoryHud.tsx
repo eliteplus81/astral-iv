@@ -28,12 +28,20 @@ import type { AvatarEmoteId } from '../avatar/humanKinematics';
 import { BIRTH_MONTHS, COMPARE_NAME_MAX_LENGTH } from '../framework/birthDate';
 import { MODALITY_PLAIN } from '../framework/cosmosConfig';
 import { getOperatingManualByExterior } from '../framework/operatingManual';
+import {
+  getCastMirrorLines,
+  getExteriorStoryBeat,
+  OPEN_CHORD_CHAPTER_1,
+  OPEN_CHORD_CHAPTER_3,
+  OPEN_CHORD_CHAPTER_4_SHARED,
+} from '../framework/openChordStory';
 import { readPracticeArea, SIGN_LENSES } from '../framework/practiceAreas';
 import { SIGN_EXERCISES } from '../framework/signExercises';
 import { ZODIAC_SIGNS } from '../framework/zodiac';
 import { PLANETARY_REALMS } from '../scene/planetary/planetaryTerrain';
 import { useUniverseStore, type CameraPresetId, type StoryStep } from '../store/useUniverseStore';
 import { AvatarAtelierSheet } from './AvatarAtelierSheet';
+import { ConstellationGeometrySvg } from './ConstellationGeometrySvg';
 import { SignExercise } from './SignExercise';
 import { PracticeWorkspace } from './PracticeWorkspace';
 import { RelayReply } from './RelayReply';
@@ -65,8 +73,9 @@ const CAMERA_PRESETS: readonly { id: CameraPresetId; label: string }[] = [
 /**
  * Unified Reading, Free-Flight, Human Expression & 12-Consensus-Planet Exploration HUD
  */
-export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
+export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettings: () => void; readingMode?: boolean }) {
   const storyStep = useUniverseStore((s) => s.storyStep);
+  const openChord = useUniverseStore((s) => s.openChord);
   const arrivalOpen = useUniverseStore((s) => s.arrivalOpen);
   const atelierOpen = useUniverseStore((s) => s.atelierOpen);
   const compareOpen = useUniverseStore((s) => s.compareOpen);
@@ -94,6 +103,12 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
   const setStoryStep = useUniverseStore((s) => s.setStoryStep);
   const nextStoryStep = useUniverseStore((s) => s.nextStoryStep);
   const prevStoryStep = useUniverseStore((s) => s.prevStoryStep);
+  const chooseFirstCall = useUniverseStore((s) => s.chooseFirstCall);
+  const chooseChapter2Probe = useUniverseStore((s) => s.chooseChapter2Probe);
+  const inspectChordEvidence = useUniverseStore((s) => s.inspectChordEvidence);
+  const chooseHeavierWeight = useUniverseStore((s) => s.chooseHeavierWeight);
+  const chooseChapter4Call = useUniverseStore((s) => s.chooseChapter4Call);
+  const resetOpenChord = useUniverseStore((s) => s.resetOpenChord);
   const openArrival = useUniverseStore((s) => s.openArrival);
   const openCompare = useUniverseStore((s) => s.openCompare);
   const closeCompare = useUniverseStore((s) => s.closeCompare);
@@ -139,6 +154,14 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
     [activeExteriorIndex],
   );
   const arch = manual.archetype;
+  const exteriorBeat = useMemo(
+    () => getExteriorStoryBeat(arch.exterior.index),
+    [arch.exterior.index],
+  );
+  const castMirror = useMemo(
+    () => getCastMirrorLines(arch.exterior.index),
+    [arch.exterior.index],
+  );
   const personalExercise = SIGN_EXERCISES[arch.exterior.index];
   const atlasExercise = atlasExerciseIndex === null ? null : SIGN_EXERCISES[atlasExerciseIndex];
   const selfCoreIndex = userCoreIndex ?? arch.core.index;
@@ -220,8 +243,24 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
     : storyStep === 3 ? 'Balance'
     : 'Your whole map';
 
+  const chapterClock =
+    storyStep === 1
+      ? '11:40 PM · 20 min to midnight'
+      : storyStep === 2
+        ? '11:45 PM · +120° signal shift'
+        : storyStep === 3
+          ? '11:49 PM · Two hidden records'
+          : openChord.chapter4Call === 'temptation'
+            ? '11:58 PM · Two minutes left'
+            : '11:54 PM · Six minutes left';
+
+  const replayOpenChord = useCallback(() => {
+    resetOpenChord();
+    setStoryStep(1);
+  }, [resetOpenChord, setStoryStep]);
+
   return (
-    <div className={`hud-layer ${canClearView ? 'has-view-toggle' : ''} ${hideHud ? 'is-clear-view' : ''}`}>
+    <div className={`hud-layer ${canClearView ? 'has-view-toggle' : ''} ${hideHud ? 'is-clear-view' : ''} ${readingMode ? 'is-reading-mode' : ''}`}>
       {canClearView && (
         <button
           ref={hudToggleRef}
@@ -456,8 +495,14 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
           <div className="mobile-reading-head">
             <div>
               <h2>{chapterName}</h2>
-              {storyStep === 3 ? <p>{arch.internals[0].name} &amp; {arch.internals[1].name}</p>
-                : activeChapterSign && <p>{activeChapterSign.name} · {activeChapterSign.rulingPlanet}</p>}
+              <p>
+                {chapterClock} ·{' '}
+                {storyStep === 3
+                  ? `${arch.internals[0].name} & ${arch.internals[1].name}`
+                  : activeChapterSign
+                    ? `${activeChapterSign.name} · ${activeChapterSign.rulingPlanet}`
+                    : `${arch.core.name} → ${arch.exterior.name}`}
+              </p>
             </div>
             <button type="button" className="lens-btn" aria-expanded={chapterExpanded} aria-controls="chapter-text"
               onClick={() => setExpandedChapter(chapterExpanded ? null : storyStep)}>
@@ -470,67 +515,260 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
           )}
           {storyStep === 1 && (
             <>
+              <div className="chord-voice-header">
+                <span>{OPEN_CHORD_CHAPTER_1.timestamp}</span>
+                <span>{OPEN_CHORD_CHAPTER_1.statusLine}</span>
+              </div>
               <h2 className="story-title">Inner drive</h2>
               <p className="story-signature">
                 <span aria-hidden="true">{arch.core.glyph}{'\uFE0E'}</span> {arch.core.name} · {arch.core.rulingPlanet}
               </p>
-              <p className="story-copy">A voice cuts through the static. “This is Iona. I can see the lights from here. None of them line up with my map.” You turn toward her signal.</p>
-              <p className="story-copy">Your Core represents what draws you in. <strong>{arch.core.name}</strong> offers a starting question: {SIGN_LENSES[arch.core.name][0]}</p>
+              <p className="story-copy chord-dialogue">
+                <strong>Idris:</strong> {OPEN_CHORD_CHAPTER_1.idrisLine}
+              </p>
+              <p className="story-copy chord-dialogue">
+                <strong>Mara:</strong> {OPEN_CHORD_CHAPTER_1.maraLine}
+              </p>
+              <div className="chord-choice-row" role="group" aria-label="Choose who you answer first">
+                <button
+                  type="button"
+                  id="btn-call-mara"
+                  className="lens-btn chord-choice-btn"
+                  aria-pressed={openChord.firstCall === 'mara'}
+                  onClick={() => chooseFirstCall('mara')}
+                >
+                  Answer Mara first <span>Crew &amp; clock</span>
+                </button>
+                <button
+                  type="button"
+                  id="btn-call-idris"
+                  className="lens-btn chord-choice-btn"
+                  aria-pressed={openChord.firstCall === 'idris'}
+                  onClick={() => chooseFirstCall('idris')}
+                >
+                  Answer Idris first <span>Page nine &amp; the lock</span>
+                </button>
+              </div>
+              {openChord.firstCall ? (
+                <div className="chord-outcome-block" aria-live="polite">
+                  <p className="story-copy">{OPEN_CHORD_CHAPTER_1.firstCallReplies[openChord.firstCall].immediate}</p>
+                  <p className="story-copy chord-secondary-ping">
+                    {OPEN_CHORD_CHAPTER_1.firstCallReplies[openChord.firstCall].secondary}
+                  </p>
+                  <p className="story-copy chord-lens-note">
+                    Only after you reached for a voice did your <strong>Core ({arch.core.name})</strong> show its pull:{' '}
+                    {SIGN_LENSES[arch.core.name][0]}
+                  </p>
+                </div>
+              ) : (
+                <p className="story-copy chord-context-note">{OPEN_CHORD_CHAPTER_1.contextLine}</p>
+              )}
             </>
           )}
 
           {storyStep === 2 && (
             <>
+              <div className="chord-voice-header">
+                <span>11:45 PM · +120° SIGNAL SHIFT</span>
+                <span>{arch.exterior.name.toUpperCase()} OFFER</span>
+              </div>
               <h2 className="story-title">Outward style</h2>
               <p className="story-signature">
                 <span aria-hidden="true">{arch.exterior.glyph}{'\uFE0E'}</span> {arch.exterior.name} · {arch.exterior.rulingPlanet}
               </p>
-              <p className="story-copy">You send the heading your map recommends. Iona tries it and turns back. “Keep talking,” she says. “Tell me what I should be able to see.”</p>
-              <p className="story-copy"><strong>What you bring.</strong> {arch.exterior.sells}.</p>
-              <p className="story-copy">Your Exterior is how you make your help usable to someone else. {SIGN_LENSES[arch.exterior.name][2]}</p>
+              <p className="story-copy chord-offer-tag">
+                <strong>Your move:</strong> {exteriorBeat.signatureOfferTitle}
+              </p>
+              <p className="story-copy">{exteriorBeat.signatureOfferScene}</p>
+              {castMirror && <p className="story-copy chord-mirror-line">{castMirror.chapter2}</p>}
+              <div className="chord-choice-row" role="group" aria-label="Respond to Mara and Idris">
+                <button
+                  type="button"
+                  id="btn-ch2-promise"
+                  className="lens-btn chord-choice-btn"
+                  aria-pressed={openChord.chapter2Probe === 'promise'}
+                  onClick={() => chooseChapter2Probe('promise')}
+                >
+                  Ask what they think you promised
+                </button>
+                <button
+                  type="button"
+                  id="btn-ch2-fact"
+                  className="lens-btn chord-choice-btn"
+                  aria-pressed={openChord.chapter2Probe === 'fact'}
+                  onClick={() => chooseChapter2Probe('fact')}
+                >
+                  Ask what specific fact locked their key
+                </button>
+              </div>
+              {openChord.chapter2Probe && (
+                <p className="story-copy chord-outcome-block" aria-live="polite">
+                  {openChord.chapter2Probe === 'promise' ? exteriorBeat.promiseReply : exteriorBeat.factReply}
+                </p>
+              )}
+              <p className="story-copy chord-lens-note">
+                <strong>What you bring:</strong> {arch.exterior.sells}. {SIGN_LENSES[arch.exterior.name][2]}
+              </p>
             </>
           )}
 
           {storyStep === 3 && (
             <>
+              <div className="chord-voice-header">
+                <span>{OPEN_CHORD_CHAPTER_3.timestamp}</span>
+                <span>±90° EVIDENCE</span>
+              </div>
               <h2 className="story-title">Balance</h2>
-              <p className="story-copy">The relay record says the east passage is clear. Iona says the light at its entrance blinks twice. Your map shows one pulse. Both reports are worth checking before you send her on.</p>
-              <p className="story-copy">Your Balance signs give you two ways to check. Give more weight to the one that answers what matters here.</p>
-              <div className="story-balance-pair">
+              <p className="story-copy">{OPEN_CHORD_CHAPTER_3.intro}</p>
+
+              <div className="chord-evidence-stack">
+                <details
+                  className="chord-evidence-card"
+                  open={openChord.inspectedLedger}
+                  onToggle={(e) => {
+                    if (e.currentTarget.open) inspectChordEvidence('ledger');
+                  }}
+                >
+                  <summary id="sum-mara-ledger">
+                    <span>{OPEN_CHORD_CHAPTER_3.maraLedger.title}</span>
+                    <small>{arch.internals[0].glyph}{'\uFE0E'} {arch.internals[0].name} check</small>
+                  </summary>
+                  <p className="chord-evidence-eyebrow">{OPEN_CHORD_CHAPTER_3.maraLedger.eyebrow}</p>
+                  <p className="story-copy">{OPEN_CHORD_CHAPTER_3.maraLedger.summary}</p>
+                  <div className="chord-evidence-foot">
+                    <span>{personalExercise.balanceFocus[0]}</span>
+                    {sceneReady && !webglContextLost && (
+                      <button
+                        type="button"
+                        className="dock-chip"
+                        onClick={() => enterPlanet(arch.internals[0].index)}
+                      >
+                        Land on {arch.internals[0].rulingPlanet}
+                      </button>
+                    )}
+                  </div>
+                </details>
+
+                <details
+                  className="chord-evidence-card"
+                  open={openChord.inspectedSketch}
+                  onToggle={(e) => {
+                    if (e.currentTarget.open) inspectChordEvidence('sketch');
+                  }}
+                >
+                  <summary id="sum-idris-sketch">
+                    <span>{OPEN_CHORD_CHAPTER_3.idrisSketch.title}</span>
+                    <small>{arch.internals[1].glyph}{'\uFE0E'} {arch.internals[1].name} check</small>
+                  </summary>
+                  <p className="chord-evidence-eyebrow">{OPEN_CHORD_CHAPTER_3.idrisSketch.eyebrow}</p>
+                  <p className="story-copy">{OPEN_CHORD_CHAPTER_3.idrisSketch.summary}</p>
+                  <div className="chord-evidence-foot">
+                    <span>{personalExercise.balanceFocus[1]}</span>
+                    {sceneReady && !webglContextLost && (
+                      <button
+                        type="button"
+                        className="dock-chip"
+                        onClick={() => enterPlanet(arch.internals[1].index)}
+                      >
+                        Land on {arch.internals[1].rulingPlanet}
+                      </button>
+                    )}
+                  </div>
+                </details>
+              </div>
+
+              <p className="story-copy chord-dialogue">
+                <strong>Solene:</strong> {OPEN_CHORD_CHAPTER_3.soleneConfirmation}
+              </p>
+
+              <div className="chord-choice-row" role="group" aria-label="Which weight feels heavier right now">
                 <button
                   type="button"
-                  className="story-balance-pill story-balance-btn"
-                  onClick={() => enterPlanet(arch.internals[0].index)}
-                  title={`Enter ${arch.internals[0].rulingPlanet}`}
+                  id="btn-weight-crew"
+                  className="lens-btn chord-choice-btn"
+                  aria-pressed={openChord.heavierWeight === 'crew'}
+                  onClick={() => chooseHeavierWeight('crew')}
                 >
-                  <strong>
-                    {arch.internals[0].glyph}{'\uFE0E'} {arch.internals[0].name} · {arch.internals[0].rulingPlanet}
-                  </strong>
-                  <span>{personalExercise.balanceFocus[0]}</span>
+                  14 crew &amp; 30-year bridge
                 </button>
                 <button
                   type="button"
-                  className="story-balance-pill story-balance-btn"
-                  onClick={() => enterPlanet(arch.internals[1].index)}
-                  title={`Enter ${arch.internals[1].rulingPlanet}`}
+                  id="btn-weight-commons"
+                  className="lens-btn chord-choice-btn"
+                  aria-pressed={openChord.heavierWeight === 'commons'}
+                  onClick={() => chooseHeavierWeight('commons')}
                 >
-                  <strong>
-                    {arch.internals[1].glyph}{'\uFE0E'} {arch.internals[1].name} · {arch.internals[1].rulingPlanet}
-                  </strong>
-                  <span>{personalExercise.balanceFocus[1]}</span>
+                  Ungated rim &amp; kept word
                 </button>
               </div>
+              {openChord.heavierWeight && (
+                <p className="story-copy chord-outcome-block" aria-live="polite">
+                  {OPEN_CHORD_CHAPTER_3.weightReplies[openChord.heavierWeight]}
+                </p>
+              )}
             </>
           )}
 
           {storyStep === 4 && (
             <>
+              <div className="chord-voice-header">
+                <span>
+                  {openChord.chapter4Call === 'temptation'
+                    ? '11:58 PM · TWO MINUTES LEFT'
+                    : OPEN_CHORD_CHAPTER_4_SHARED.timestamp}
+                </span>
+                <span>◆ MARA · ◎ IDRIS</span>
+              </div>
               <h2 className="story-title">Your whole map</h2>
-              <p className="story-copy">You line up both views. Iona is already on the far side of the ring. The route was sound from where you stood. From where she is, your heading sends her back the way she came.</p>
+
+              {(readingMode || !sceneReady || webglContextLost) && (
+                <ConstellationGeometrySvg archetype={arch} midnightVote={openChord.midnightVote} />
+              )}
+
+              <p className="story-copy chord-dialogue">
+                <strong>Solene:</strong> {OPEN_CHORD_CHAPTER_4_SHARED.solene}
+              </p>
+              <p className="story-copy chord-dialogue">
+                <strong>Idris:</strong> {OPEN_CHORD_CHAPTER_4_SHARED.idris}
+              </p>
+              <p className="story-copy chord-dialogue">
+                <strong>Mara:</strong> {OPEN_CHORD_CHAPTER_4_SHARED.mara}
+              </p>
+              {castMirror && <p className="story-copy chord-mirror-line">{castMirror.chapter4}</p>}
+
+              <div className="chord-choice-row is-stacked" role="group" aria-label="Your midnight move">
+                <button
+                  type="button"
+                  id="btn-ch4-temptation"
+                  className="lens-btn chord-choice-btn"
+                  aria-pressed={openChord.chapter4Call === 'temptation'}
+                  onClick={() => chooseChapter4Call('temptation')}
+                >
+                  {exteriorBeat.trapLabel}
+                </button>
+                <button
+                  type="button"
+                  id="btn-ch4-name-cost"
+                  className="lens-btn chord-choice-btn"
+                  aria-pressed={openChord.chapter4Call === 'name_cost'}
+                  onClick={() => chooseChapter4Call('name_cost')}
+                >
+                  {exteriorBeat.developedLabel}
+                </button>
+              </div>
+
+              {openChord.chapter4Call && (
+                <p className="story-copy chord-outcome-block" aria-live="polite">
+                  {openChord.chapter4Call === 'temptation'
+                    ? exteriorBeat.trapOutcome
+                    : exteriorBeat.developedOutcome}
+                </p>
+              )}
+
               <blockquote className="story-directive">“{manual.governingDirective}”</blockquote>
-              <p className="story-copy">
-                Your outward pace is <strong>{extMod.plainName}</strong>. Your private pace is{' '}
-                <strong>{coreMod.plainName}</strong>. Notice when you switch between them.
+              <p className="story-copy chord-lens-note">
+                Your outward pace is <strong>{extMod.plainName}</strong>; your private pace is{' '}
+                <strong>{coreMod.plainName}</strong>. Mara’s Starter front hides an Adapter’s 4 AM ledger; Idris’s Anchor stillness hides a Starter’s fallback plan.
               </p>
               <div className="story-blueprint-row">
                 <div>
@@ -569,7 +807,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
                 <span>Back</span>
               </button>
             )}
-            {activeChapterSign && (
+            {activeChapterSign && !readingMode && sceneReady && !webglContextLost && (
               <button
                 type="button"
                 id="btn-enter-chapter-planet"
@@ -818,7 +1056,11 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
 
           <div className="drawer-scroll">
             <div className="drawer-section-stack">
-              <RelayReply onPracticeChange={setPracticeArea} />
+              <RelayReply
+                onPracticeChange={setPracticeArea}
+                onOpenCompare={openCompare}
+                onReplayStory={replayOpenChord}
+              />
               <PracticeWorkspace manual={manual} exercise={personalExercise} areaId={practiceArea}
                 onAreaChange={setPracticeArea} isSample={isSampleReading} />
 
@@ -869,7 +1111,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
               </details>
 
 
-              <button type="button" className="lens-btn" onClick={() => setStoryStep(1)}>
+              <button type="button" className="lens-btn" onClick={replayOpenChord}>
                 <RotateCw size={14} aria-hidden="true" />
                 Replay reading
               </button>

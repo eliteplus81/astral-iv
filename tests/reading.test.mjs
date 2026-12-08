@@ -444,4 +444,102 @@ await test('Astral IV reading regression checks', async (suite) => {
       assert(dist > extA + extB, `Adjacent stations ${a.name} and ${b.name} overlap: dist=${dist}, need>${extA + extB}`);
     }
   });
+
+  await suite.test('The Open Chord covers all 12 bespoke Exteriors, cast geometry, irreversible vote, and route aliases', async () => {
+    const { existsSync, readFileSync } = await import('node:fs');
+    const {
+      OPEN_CHORD_CAST,
+      OPEN_CHORD_EXTERIOR_BEATS,
+      getCastMirrorLines,
+      getMatchedJournalEssay,
+      getReflectionPromptsForVote,
+      readStoryRoute,
+    } = await server.ssrLoadModule('/src/framework/openChordStory.ts');
+
+    // 1. Flagship route + silent backwards-compatible alias
+    assert.equal(readStoryRoute('?story=chord'), 'chord');
+    assert.equal(readStoryRoute('?story=relay'), 'chord');
+    assert.equal(readStoryRoute('?mode=reading&story=relay'), 'chord');
+    assert.equal(readStoryRoute('?practice=decisions'), null);
+
+    // 2. Cast Four-Sign math spans all 3 modalities strictly
+    const castModalities = new Set();
+    for (const member of Object.values(OPEN_CHORD_CAST)) {
+      const arch = getArchetypeByCore(member.coreIndex);
+      assert.equal(arch.exterior.index, member.exteriorIndex, `${member.name} exterior mismatch`);
+      assert.deepEqual(
+        [...arch.internals.map((s) => s.index)].sort((a, b) => a - b),
+        [...member.balanceIndices].sort((a, b) => a - b),
+        `${member.name} balance mismatch`,
+      );
+      castModalities.add(arch.exterior.modality);
+    }
+    assert.equal(castModalities.size, 3);
+
+    // 3. Mirror lines exist for Mara (Capricorn=9), Idris (Scorpio=7), Solene (Gemini=2)
+    assert.equal(getCastMirrorLines(9)?.castId, 'mara');
+    assert.equal(getCastMirrorLines(7)?.castId, 'idris');
+    assert.equal(getCastMirrorLines(2)?.castId, 'solene');
+    assert.equal(getCastMirrorLines(6), null);
+
+    // 4. All 12 Exteriors have distinct offers, traps, and both vote executions
+    assert.equal(OPEN_CHORD_EXTERIOR_BEATS.length, 12);
+    assert.equal(new Set(OPEN_CHORD_EXTERIOR_BEATS.map((b) => b.signatureOfferTitle)).size, 12);
+    assert.equal(new Set(OPEN_CHORD_EXTERIOR_BEATS.map((b) => b.trapLabel)).size, 12);
+    assert.equal(new Set(OPEN_CHORD_EXTERIOR_BEATS.map((b) => b.fourOpen.headline)).size, 12);
+    assert.equal(new Set(OPEN_CHORD_EXTERIOR_BEATS.map((b) => b.twelveFull.headline)).size, 12);
+
+    const validAreas = new Set(['decisions', 'relationships', 'teamwork', 'offers']);
+    for (const [idx, beat] of OPEN_CHORD_EXTERIOR_BEATS.entries()) {
+      assert.equal(beat.exteriorIndex, idx);
+      assert.equal(beat.exteriorName, ZODIAC_SIGNS[idx].name);
+      assert(validAreas.has(beat.fourOpen.matchedPractice));
+      assert(validAreas.has(beat.twelveFull.matchedPractice));
+      assert(beat.fourOpen.speech.length > 60 && beat.twelveFull.speech.length > 60);
+      assert.equal(getReflectionPromptsForVote('four_open', beat.exteriorName).length, 3);
+      assert.equal(getReflectionPromptsForVote('twelve_full', beat.exteriorName).length, 3);
+    }
+
+    // 5. Ephemeral store progression + irreversible vote until reset + zero localStorage leakage
+    current().beginStory(2, 6, 10); // Gemini Core -> Libra Exterior
+    const savedBefore = storage.get('astral_iv_profile_v1');
+    current().chooseFirstCall('mara');
+    current().chooseChapter2Probe('promise');
+    current().inspectChordEvidence('ledger');
+    current().inspectChordEvidence('sketch');
+    current().chooseHeavierWeight('commons');
+    current().chooseChapter4Call('temptation');
+    current().castMidnightVote('four_open');
+    assert.equal(current().openChord.midnightVote, 'four_open');
+    // Irreversible during active run
+    current().castMidnightVote('twelve_full');
+    assert.equal(current().openChord.midnightVote, 'four_open');
+    // Never persisted to localStorage
+    assert.equal(storage.get('astral_iv_profile_v1'), savedBefore);
+    assert(!String(storage.get('astral_iv_profile_v1')).includes('four_open'));
+
+    // Matched essay resolves to a real authored Journal page
+    const matched = getMatchedJournalEssay(6, current().openChord);
+    assert(existsSync(`public/field-notes/${matched.slug}/index.html`), `Missing Journal page ${matched.slug}`);
+
+    // Reset clears the session cleanly
+    current().resetOpenChord();
+    assert.equal(current().openChord.midnightVote, null);
+    assert.equal(current().openChord.firstCall, null);
+
+    // 6. Flagship replacement: the-last-relay page removed, redirects configured, all 6 Open Chord essays present
+    assert.equal(existsSync('public/field-notes/the-last-relay/index.html'), false);
+    for (const slug of [
+      'the-open-chord',
+      'the-120-degree-shift',
+      'the-quietest-person-already-decided',
+      'how-to-take-an-l-with-dignity',
+      'maras-ledger-and-idris-tape',
+      'turning-a-decision-into-a-chord',
+    ]) {
+      assert(existsSync(`public/field-notes/${slug}/index.html`), `Missing companion essay ${slug}`);
+    }
+    const appRedirects = readFileSync('public/_redirects', 'utf8');
+    assert(appRedirects.includes('/field-notes/the-last-relay/ https://astral-iv-journal.pages.dev/the-open-chord/ 301'));
+  });
 });

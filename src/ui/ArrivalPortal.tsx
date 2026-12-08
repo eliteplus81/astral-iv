@@ -67,7 +67,7 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
 
         <p className="arrival-lead">
           {userCoreIndex === null
-            ? 'A traveler has lost the route home. Follow their signal through your four-sign map, then use what you learn to understand yourself and the people around you.'
+            ? 'Twenty minutes before midnight, an orbital acoustic bridge linking twelve worlds fractures between two partners. Enter your birthday to step into the deciding vote through your four-sign map.'
             : 'Changing your date starts a new reading from Chapter 1.'}
         </p>
         </div>

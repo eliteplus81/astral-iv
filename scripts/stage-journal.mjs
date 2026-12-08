@@ -44,3 +44,11 @@ for (const name of [
 }
 await copyFile(join(publicDir, 'favicon.svg'), join(output, 'favicon.svg'));
 await copyFile(join(publicDir, '_headers'), join(output, '_headers'));
+await writeFile(
+  join(output, '_redirects'),
+  [
+    '/the-last-relay /the-open-chord/ 301',
+    '/the-last-relay/ /the-open-chord/ 301',
+    '',
+  ].join('\n'),
+);

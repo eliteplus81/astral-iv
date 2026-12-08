@@ -1,3 +1,4 @@
+import type { OpenChordAudioState } from '../framework/openChordStory';
 import type { ZodiacElement } from '../framework/zodiac';
 
 /**
@@ -15,6 +16,28 @@ const ELEMENT_CHORDS: Record<ZodiacElement, readonly number[]> = {
   Earth: [130.81, 196.0, 293.66, 329.63, 392.0], // C Sus2 emerald resonance
   Air: [164.81, 246.94, 329.63, 392.0, 493.88], // E Min9 crystalline clarity
   Water: [110.0, 164.81, 246.94, 277.18, 329.63], // A Maj9 floating shimmer
+};
+
+// Narrative harmonic states for The Open Chord (strictly gated on audioEnabled)
+const CHORD_STATE_VOICINGS: Record<OpenChordAudioState, { freqs: readonly number[]; filterHz: number; chime: readonly number[] }> = {
+  // Fractured lock: tense minor-second / tritone suspension before midnight
+  fractured: {
+    freqs: [138.59, 146.83, 207.65, 293.66, 311.13],
+    filterHz: 520,
+    chime: [311.13, 293.66],
+  },
+  // Four-world open chord: spare, luminous, ungated four-note open fifth / ninth
+  four_open: {
+    freqs: [146.83, 220.0, 329.63, 440.0, 440.0],
+    filterHz: 780,
+    chime: [293.66, 440.0, 659.25, 880.0],
+  },
+  // Twelve-world Meridian chord: sweeping full resonance with a wistful unresolved outer-rim seventh
+  twelve_full: {
+    freqs: [130.81, 196.0, 261.63, 329.63, 466.16],
+    filterHz: 940,
+    chime: [261.63, 329.63, 392.0, 466.16, 523.25],
+  },
 };
 
 class EtherealAudioEngine {
@@ -149,6 +172,40 @@ class EtherealAudioEngine {
     env.connect(this.masterGain);
     osc.start(now);
     osc.stop(now + 0.7);
+  }
+
+  /**
+   * Shifts the live harmonic pad and plays a gentle arpeggio reflecting The Open Chord state.
+   * Strictly gated on `this.enabled` and always paired with a polite live text caption in the HUD.
+   */
+  public playChordState(state: OpenChordAudioState) {
+    if (!this.ctx || !this.enabled || !this.masterGain) return;
+    const voicing = CHORD_STATE_VOICINGS[state];
+    const now = this.ctx.currentTime;
+
+    if (this.padFilter) {
+      this.padFilter.frequency.setTargetAtTime(voicing.filterHz, now, 0.75);
+    }
+
+    this.padOscs.forEach((osc, i) => {
+      osc.frequency.setTargetAtTime(voicing.freqs[i] ?? voicing.freqs[0], now, 0.85);
+    });
+
+    voicing.chime.forEach((freq, idx) => {
+      if (!this.ctx || !this.masterGain) return;
+      const startAt = now + idx * 0.14;
+      const osc = this.ctx.createOscillator();
+      const env = this.ctx.createGain();
+      osc.type = state === 'four_open' ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(freq, startAt);
+      env.gain.setValueAtTime(0.0001, startAt);
+      env.gain.linearRampToValueAtTime(state === 'fractured' ? 0.06 : 0.085, startAt + 0.06);
+      env.gain.exponentialRampToValueAtTime(0.0001, startAt + 1.35);
+      osc.connect(env);
+      env.connect(this.masterGain);
+      osc.start(startAt);
+      osc.stop(startAt + 1.45);
+    });
   }
 }
 
