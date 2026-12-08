@@ -26,18 +26,17 @@ import { APP_CONFIG } from '../config/app';
 import { analyzeDualConstellation } from '../circle/circleEngine';
 import type { AvatarEmoteId } from '../avatar/humanKinematics';
 import { BIRTH_MONTHS, COMPARE_NAME_MAX_LENGTH } from '../framework/birthDate';
-import { ELEMENT_PLAIN, MODALITY_PLAIN } from '../framework/cosmosConfig';
-import {
-  getOperatingManualByExterior,
-  SITUATIONS,
-  type SituationId,
-} from '../framework/operatingManual';
+import { MODALITY_PLAIN } from '../framework/cosmosConfig';
+import { getOperatingManualByExterior } from '../framework/operatingManual';
+import { readPracticeArea, SIGN_LENSES } from '../framework/practiceAreas';
 import { SIGN_EXERCISES } from '../framework/signExercises';
 import { ZODIAC_SIGNS } from '../framework/zodiac';
 import { PLANETARY_REALMS } from '../scene/planetary/planetaryTerrain';
 import { useUniverseStore, type CameraPresetId, type StoryStep } from '../store/useUniverseStore';
 import { AvatarAtelierSheet } from './AvatarAtelierSheet';
 import { SignExercise } from './SignExercise';
+import { PracticeWorkspace } from './PracticeWorkspace';
+import { RelayReply } from './RelayReply';
 import { TouchFlightControls } from './TouchFlightControls';
 import { useModalFocus } from './useModalFocus';
 
@@ -74,7 +73,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
   const comparePerson = useUniverseStore((s) => s.comparePerson);
   const activeExteriorIndex = useUniverseStore((s) => s.activeExteriorIndex);
   const userCoreIndex = useUniverseStore((s) => s.userCoreIndex);
-  const activeSituation = useUniverseStore((s) => s.activeSituation);
+  const isSampleReading = useUniverseStore((s) => s.isSampleReading);
   const audioEnabled = useUniverseStore((s) => s.audioEnabled);
   const cameraMode = useUniverseStore((s) => s.cameraMode);
   const destination = useUniverseStore((s) => s.autopilotDestination);
@@ -102,7 +101,6 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
   const closeAtelier = useUniverseStore((s) => s.closeAtelier);
   const setComparePerson = useUniverseStore((s) => s.setComparePerson);
   const clearComparePerson = useUniverseStore((s) => s.clearComparePerson);
-  const setActiveSituation = useUniverseStore((s) => s.setActiveSituation);
   const toggleAudio = useUniverseStore((s) => s.toggleAudio);
   const enterPlanet = useUniverseStore((s) => s.enterPlanet);
   const exitPlanetToOrbit = useUniverseStore((s) => s.exitPlanetToOrbit);
@@ -117,6 +115,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
   const [cmpDay, setCmpDay] = useState(5);
   const [expandedChapter, setExpandedChapter] = useState<StoryStep | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [practiceArea, setPracticeArea] = useState(() => readPracticeArea(window.location.search)?.id ?? 'decisions');
   const [atlasExerciseIndex, setAtlasExerciseIndex] = useState<number | null>(null);
   const hudToggleRef = useRef<HTMLButtonElement>(null);
   const atlasBackRef = useRef<HTMLButtonElement>(null);
@@ -143,10 +142,8 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
   const personalExercise = SIGN_EXERCISES[arch.exterior.index];
   const atlasExercise = atlasExerciseIndex === null ? null : SIGN_EXERCISES[atlasExerciseIndex];
   const selfCoreIndex = userCoreIndex ?? arch.core.index;
-  const element = ELEMENT_PLAIN[arch.core.element];
   const extMod = MODALITY_PLAIN[arch.exterior.modality];
   const coreMod = MODALITY_PLAIN[arch.core.modality];
-  const protocol = manual.situations[activeSituation];
 
   const dualAnalysis = useMemo(() => {
     if (!comparePerson) return null;
@@ -464,7 +461,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
             </div>
             <button type="button" className="lens-btn" aria-expanded={chapterExpanded} aria-controls="chapter-text"
               onClick={() => setExpandedChapter(chapterExpanded ? null : storyStep)}>
-              {chapterExpanded ? 'Less' : 'Read'}
+              {chapterExpanded ? 'Less' : 'Read scene'}
             </button>
           </div>
           <div id="chapter-text" className="chapter-text">
@@ -477,12 +474,8 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
               <p className="story-signature">
                 <span aria-hidden="true">{arch.core.glyph}{'\uFE0E'}</span> {arch.core.name} · {arch.core.rulingPlanet}
               </p>
-              <p className="story-copy">
-                Your birth sign represents what motivates you in private. Its element,{' '}
-                <strong>{arch.core.element}</strong>, points toward {element.shortTag.toLowerCase()}.
-              </p>
-              <p className="story-copy">{personalExercise.premise}</p>
-              <p className="story-copy">{personalExercise.goal}</p>
+              <p className="story-copy">A voice cuts through the static. “This is Iona. I can see the lights from here. None of them line up with my map.” You turn toward her signal.</p>
+              <p className="story-copy">Your Core represents what draws you in. <strong>{arch.core.name}</strong> offers a starting question: {SIGN_LENSES[arch.core.name][0]}</p>
             </>
           )}
 
@@ -492,17 +485,17 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
               <p className="story-signature">
                 <span aria-hidden="true">{arch.exterior.glyph}{'\uFE0E'}</span> {arch.exterior.name} · {arch.exterior.rulingPlanet}
               </p>
+              <p className="story-copy">You send the heading your map recommends. Iona tries it and turns back. “Keep talking,” she says. “Tell me what I should be able to see.”</p>
               <p className="story-copy"><strong>What you bring.</strong> {arch.exterior.sells}.</p>
-              <p className="story-copy">{personalExercise.action}</p>
+              <p className="story-copy">Your Exterior is how you make your help usable to someone else. {SIGN_LENSES[arch.exterior.name][2]}</p>
             </>
           )}
 
           {storyStep === 3 && (
             <>
               <h2 className="story-title">Balance</h2>
-              <p className="story-copy">
-                Three signs on either side of your birth sign form an opposite pair. Treat them as two equally useful ways to weigh a decision.
-              </p>
+              <p className="story-copy">The relay record says the east passage is clear. Iona says the light at its entrance blinks twice. Your map shows one pulse. Both reports are worth checking before you send her on.</p>
+              <p className="story-copy">Your Balance signs give you two ways to check. Give more weight to the one that answers what matters here.</p>
               <div className="story-balance-pair">
                 <button
                   type="button"
@@ -533,6 +526,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
           {storyStep === 4 && (
             <>
               <h2 className="story-title">Your whole map</h2>
+              <p className="story-copy">You line up both views. Iona is already on the far side of the ring. The route was sound from where you stood. From where she is, your heading sends her back the way she came.</p>
               <blockquote className="story-directive">“{manual.governingDirective}”</blockquote>
               <p className="story-copy">
                 Your outward pace is <strong>{extMod.plainName}</strong>. Your private pace is{' '}
@@ -801,7 +795,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
       {/* CHAPTER 5: Scrollable Personal Reading Sheet */}
       {showStoryChrome && !isInsidePlanet && !compareOpen && !atelierOpen && !worldsOpen && storyStep === 5 && (
         <aside
-          className="story-reading-sheet hud-interactive"
+          className="story-reading-sheet practice-sheet hud-interactive"
           hidden={hideHud}
           role="region"
           aria-labelledby="practice-title"
@@ -809,7 +803,7 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
           <div className="drawer-head">
             <div>
               <h2 className="drawer-title" id="practice-title">In practice</h2>
-              <p className="drawer-subline">Your {arch.exterior.name} outward style in everyday situations.</p>
+              <p className="drawer-subline">{isSampleReading ? 'Browse everyday uses with a sample reading.' : 'Work through a real situation using your four signs.'}</p>
             </div>
             <button
               type="button"
@@ -824,32 +818,9 @@ export function StoryHud({ onOpenSettings }: { onOpenSettings: () => void }) {
 
           <div className="drawer-scroll">
             <div className="drawer-section-stack">
-              <SignExercise exercise={personalExercise} />
-              <details className="manual-block reading-disclosure">
-                <summary>More practice situations</summary>
-                <label className="field-group">
-                  <span className="field-label">What are you working through?</span>
-                  <select
-                    id="select-situation"
-                    className="field-select"
-                    value={activeSituation}
-                    onChange={(event) => setActiveSituation(event.target.value as SituationId)}
-                  >
-                    {SITUATIONS.map((situation) => (
-                      <option key={situation.id} value={situation.id}>{situation.label}</option>
-                    ))}
-                  </select>
-                </label>
-                <div className="reading-practice" aria-live="polite">
-                  <h3 className="protocol-headline">{protocol.headline}</h3>
-                  <dl className="reading-steps">
-                    <div><dt>Start here</dt><dd>{protocol.leadWith}</dd></div>
-                    <div><dt>Check first</dt><dd>{protocol.internalCheck}</dd></div>
-                    <div><dt>Set a limit</dt><dd>{protocol.hardBoundary}</dd></div>
-                    <div><dt>Take the next step</dt><dd>{protocol.closingDirective}</dd></div>
-                  </dl>
-                </div>
-              </details>
+              <RelayReply onPracticeChange={setPracticeArea} />
+              <PracticeWorkspace manual={manual} exercise={personalExercise} areaId={practiceArea}
+                onAreaChange={setPracticeArea} isSample={isSampleReading} />
 
               <details className="reading-disclosure">
                 <summary>How your four signs work together</summary>

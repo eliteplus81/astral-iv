@@ -15,7 +15,6 @@ import {
 } from '../circle/circleEngine';
 import { loadSavedCosmos, persistCosmos, type CosmosSettings } from '../framework/cosmosConfig';
 import type { QualityTier } from '../config/app';
-import type { SituationId } from '../framework/operatingManual';
 import { COMPARE_NAME_MAX_LENGTH, SAMPLE_BIRTH_DATE, validateBirthDate } from '../framework/birthDate';
 import {
   getArchetypeByCore,
@@ -173,7 +172,6 @@ interface UniverseState {
 
   drawerOpen: boolean;
   drawerTab: DrawerTab;
-  activeSituation: SituationId;
 
   activeExteriorIndex: number;
   focusedPlanetIndex: number | null;
@@ -188,7 +186,7 @@ interface UniverseState {
 
   beginStory: (coreIndex: number, month: number, day: number) => void;
   previewSampleStory: () => void;
-  setStoryStep: (step: StoryStep) => void;
+  setStoryStep: (step: StoryStep, remember?: boolean) => void;
   nextStoryStep: () => void;
   prevStoryStep: () => void;
   openArrival: () => void;
@@ -216,7 +214,6 @@ interface UniverseState {
   flyToPlanet: (signIndex: number) => void;
   setNearbyPlanet: (index: number | null) => void;
 
-  setActiveSituation: (id: SituationId) => void;
   clearAutopilot: () => void;
   toggleAudio: () => void;
   focusPlanet: (index: number) => void;
@@ -288,7 +285,6 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
 
   drawerOpen: false,
   drawerTab: 'guide',
-  activeSituation: 'negotiation',
 
   activeExteriorIndex: initialExterior,
   focusedPlanetIndex: null,
@@ -366,7 +362,7 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
     }));
   },
 
-  setStoryStep: (step) => {
+  setStoryStep: (step, remember = true) => {
     cancelRealmTransition();
     const state = get();
     if (step === 0) {
@@ -387,7 +383,7 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
       return;
     }
 
-    const profile = state.isSampleReading ? null : loadSavedProfile();
+    const profile = remember && !state.isSampleReading ? loadSavedProfile() : null;
     if (profile && profile.coreIndex === state.userCoreIndex) persistProfile({ ...profile, chapter: step });
     const view = getChapterView(state.activeExteriorIndex, step);
     if (view.autopilotDestination) etherealAudio.playLockChime(view.autopilotDestination.index);
@@ -682,7 +678,6 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
   setNearbyPlanet: (index) =>
     set((state) => (state.nearbyPlanetIndex === index ? state : { nearbyPlanetIndex: index })),
 
-  setActiveSituation: (id) => set({ activeSituation: id }),
 
   clearAutopilot: () => set({ autopilotDestination: null }),
 

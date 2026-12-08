@@ -20,6 +20,8 @@ await test('Astral IV reading regression checks', async (suite) => {
   const { validateBirthDate } = await server.ssrLoadModule('/src/framework/birthDate.ts');
   const { getArchetypeByCore, getArchetypeByExterior, resolveBirthDateToCore, ZODIAC_SIGNS } = await server.ssrLoadModule('/src/framework/zodiac.ts');
   const { SIGN_EXERCISES } = await server.ssrLoadModule('/src/framework/signExercises.ts');
+  const { PRACTICE_AREAS, SIGN_LENSES } = await server.ssrLoadModule('/src/framework/practiceAreas.ts');
+  const { SITUATIONS } = await server.ssrLoadModule('/src/framework/operatingManual.ts');
   const { decodeSavedProfile } = await server.ssrLoadModule('/src/store/readingProfile.ts');
   const { useUniverseStore } = await server.ssrLoadModule('/src/store/useUniverseStore.ts');
   const {
@@ -45,6 +47,22 @@ await test('Astral IV reading regression checks', async (suite) => {
     sampleTerrainBaseHeight,
   } = await server.ssrLoadModule('/src/scene/planetary/planetaryTerrain.ts');
   const current = useUniverseStore.getState;
+
+  await suite.test('practical guides cover the seven uses and keep the twelve sign perspectives available', () => {
+    assert.equal(new Set(PRACTICE_AREAS.map(({ id }) => id)).size, 7);
+    assert.equal(new Set(PRACTICE_AREAS.map(({ source }) => source.url)).size, 7);
+    assert.equal(new Set(PRACTICE_AREAS.flatMap(({ reflection }) => reflection)).size, 14);
+    assert.equal(new Set(PRACTICE_AREAS.map(({ worked }) => worked.judgment)).size, 7);
+    assert.deepEqual(PRACTICE_AREAS.flatMap(({ protocol }) => protocol ?? []).sort(), SITUATIONS.map(({ id }) => id).sort());
+    assert.deepEqual(Object.keys(SIGN_LENSES), ZODIAC_SIGNS.map(({ name }) => name));
+    for (const area of PRACTICE_AREAS) {
+      assert.equal(area.checks.length, 2);
+      assert(area.action && area.review);
+      assert(area.reflection.every((prompt) => prompt.trim()));
+      assert(Object.values(area.worked).every((step) => step.trim()));
+      assert.equal(new URL(area.source.url).protocol, 'https:');
+    }
+  });
 
   await suite.test('each outward sign has a distinct exercise with correctly mapped perspectives', () => {
     assert.deepEqual(SIGN_EXERCISES.map((entry) => entry.sign), ZODIAC_SIGNS.map((sign) => sign.name));

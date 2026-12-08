@@ -62,9 +62,13 @@ The framework associates fixed exteriors with a particular form of business-mind
 
 ## Using a reading
 
-The five chapters introduce Inner drive, Outward style, Balance, Whole map, and In practice. The final chapter opens with a specific exercise for the outward sign. It uses the core to set the aim, the internal pair to check the decision from two directions, and the outward sign to make the result visible. Each exercise ends with a way to check what happened and names the source for its practical method. The World atlas opens all twelve guides without changing a saved reading.
+The five chapters introduce Inner drive, Outward style, Balance, Whole map, and In practice. The hosted app lets readers open the practical guides from the welcome screen using a sample reading or from the final chapter of their own reading. The guides cover decisions, relationships, collaboration, offers, learning, habits, and creative blocks. Each starts with a recognizable situation and gives the reader an action and a way to observe the result.
 
-The sign mapping comes from this framework. Research links support the methods used in the exercises. Further prompts cover negotiation, decisions, creative blocks, disagreements, and collaboration.
+The four perspectives use the core to set the aim, the internal pair to check from two directions, and the outward sign to make the result visible. Each guide includes a worked example that shows why one consideration carries more weight in that situation and how the judgment changes the next step. The final chapter also includes the dedicated outward-sign exercise. The World atlas opens all twelve individual guides while retaining the saved reading.
+
+Each guide helps readers notice their own motives, habits, and assumptions and understand another person through questions, what they say, and what they do. The sign mapping comes from this framework. Research links support the methods used in the exercises.
+
+The companion Astral IV Journal lives at `/field-notes/`. It includes the full story of The Last Relay, essays on using the framework, and an individual case alongside the reference for each exterior. Each practical guide links to a relevant article and to the matching exterior case. Article exercises return to the named guide using `/?mode=reading&practice=<id>`. People with a saved reading can use their signs there without changing their saved chapter. New readers see the sample.
 
 **Compare Someone** examines two archetypes' exterior value propositions, differences in tempo, and exact sign matches across roles. For example, an Aries core maps to a Leo exterior with Cancer and Capricorn internally. A second reading with a Cancer exterior shares a sign with one of that first archetype's internal perspectives, so the comparison can explore how the same sign is expressed in different roles.
 

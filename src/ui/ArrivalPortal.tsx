@@ -17,6 +17,7 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
 
   const beginStory = useUniverseStore((s) => s.beginStory);
   const previewSampleStory = useUniverseStore((s) => s.previewSampleStory);
+  const setStoryStep = useUniverseStore((s) => s.setStoryStep);
   const closeArrival = useUniverseStore((s) => s.closeArrival);
 
   const [birthMonth, setBirthMonth] = useState(committedMonth);
@@ -65,7 +66,7 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
 
         <p className="arrival-lead">
           {userCoreIndex === null
-            ? 'Explore what drives you, how you show up, and two perspectives that help you weigh a decision.'
+            ? 'A traveler has lost the route home. Follow their signal through your four-sign map, then use what you learn to understand yourself and the people around you.'
             : 'Changing your date starts a new reading from Chapter 1.'}
         </p>
         </div>
@@ -155,6 +156,7 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
           </button>
 
           {userCoreIndex === null && (
+            <div className="arrival-secondary-actions">
             <button
               id="btn-preview-sample"
               type="button"
@@ -163,8 +165,16 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
             >
               Try a sample
             </button>
+            <button type="button" className="welcome-sample-link" onClick={() => {
+              previewSampleStory();
+              setStoryStep(5);
+            }}>
+              Browse practical guides
+            </button>
+            </div>
           )}
         </div>
+        <a href="/field-notes/" className="welcome-sample-link">Read the Astral IV Journal</a>
         <p className="arrival-note">Your reading stays in this browser. It’s a symbolic guide for reflection.</p>
         </div>
       </div>
