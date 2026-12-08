@@ -38,6 +38,12 @@ const CHORD_STATE_VOICINGS: Record<OpenChordAudioState, { freqs: readonly number
     filterHz: 940,
     chime: [261.63, 329.63, 392.0, 466.16, 523.25],
   },
+  // Ending 5 — 12:01 AM Undecided Silence: lone cold unresolved wind drone
+  silence: {
+    freqs: [110.0, 110.4, 164.81, 165.1, 220.0],
+    filterHz: 310,
+    chime: [220.0],
+  },
 };
 
 class EtherealAudioEngine {

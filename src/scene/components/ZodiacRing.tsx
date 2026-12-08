@@ -56,6 +56,7 @@ export function ZodiacRing({ detailedGraphics }: { detailedGraphics: boolean }) 
   const cameraMode = useUniverseStore((s) => s.cameraMode);
   const storyStep = useUniverseStore((s) => s.storyStep);
   const midnightVote = useUniverseStore((s) => s.openChord.midnightVote);
+  const activeCinematic = useUniverseStore((s) => s.activeCinematic);
   const hudHidden = useUniverseStore((s) => s.hudHidden);
   const arrivalOpen = useUniverseStore((s) => s.arrivalOpen);
   const showFourSignGeometry = useUniverseStore((s) => !s.hudHidden && s.showFourSignGeometry);
@@ -275,6 +276,9 @@ export function ZodiacRing({ detailedGraphics }: { detailedGraphics: boolean }) 
   const idrisOverlapsPlayer = getRoleForIndex(idrisSign.index) !== null;
 
   const getChordStateForPlanet = (idx: number) => {
+    if (midnightVote === 'undecided_silence') {
+      return 'silence_dim' as const;
+    }
     if (midnightVote === 'four_open') {
       return getRoleForIndex(idx) !== null ? 'four_lit' as const : 'four_dim' as const;
     }
@@ -283,21 +287,27 @@ export function ZodiacRing({ detailedGraphics }: { detailedGraphics: boolean }) 
     }
     return 'default' as const;
   };
+  const isRingFracturing = activeCinematic?.id === 'ring_fracture';
+  const isSilenceEnding = midnightVote === 'undecided_silence';
 
   return (
     <group name="zodiac-ring-system">
-      {/* Hairline celestial zodiac ring horizon (dims in 4-world open ending, severed at Pluto in 12-world ending) */}
+      {/* Hairline celestial zodiac ring horizon (dims in 4-world open / silence endings, severed at Pluto in 12-world ending) */}
       {showOrbitGuides && (
         <mesh geometry={horizonRingGeometry}>
           <meshBasicMaterial
-            color="#E8C568"
+            color={isSilenceEnding ? '#7A89A8' : isRingFracturing ? '#FFAE5C' : '#E8C568'}
             transparent
             opacity={
-              midnightVote === 'four_open'
-                ? (isOverview ? 0.08 : 0.04)
-                : midnightVote === 'twelve_full'
-                  ? 0.07
-                  : (isOverview ? 0.34 : 0.11)
+              isSilenceEnding
+                ? 0.16
+                : midnightVote === 'four_open'
+                  ? (isOverview ? 0.08 : 0.04)
+                  : midnightVote === 'twelve_full'
+                    ? 0.07
+                    : isRingFracturing
+                      ? 0.72
+                      : (isOverview ? 0.34 : 0.11)
             }
             blending={THREE.AdditiveBlending}
             depthWrite={false}
@@ -342,18 +352,20 @@ export function ZodiacRing({ detailedGraphics }: { detailedGraphics: boolean }) 
             <>
               <mesh geometry={fourSignGeometry.coreToExtGeo}>
                 <meshBasicMaterial
-                  color={midnightVote === 'four_open' ? '#FFE182' : '#FFC538'}
+                  color={isSilenceEnding ? '#6F7E9B' : midnightVote === 'four_open' ? '#FFE182' : isRingFracturing ? '#FFB85C' : '#FFC538'}
                   transparent
-                  opacity={isOverview ? (midnightVote === 'four_open' ? 1.0 : 0.94) : 0.09}
+                  opacity={isSilenceEnding ? 0.22 : isOverview ? (midnightVote === 'four_open' ? 1.0 : 0.94) : 0.09}
                   toneMapped={false}
                   depthWrite={false}
                 />
               </mesh>
-              <mesh ref={pulseDotRef}>
-                <sphereGeometry args={[0.98 * SYSTEM_SCALE, 16, 16]} />
-                <meshBasicMaterial color="#FFF7D6" toneMapped={false} />
-              </mesh>
-              {ignitionStage !== 2 && (
+              {!isSilenceEnding && (
+                <mesh ref={pulseDotRef}>
+                  <sphereGeometry args={[0.98 * SYSTEM_SCALE, 16, 16]} />
+                  <meshBasicMaterial color="#FFF7D6" toneMapped={false} />
+                </mesh>
+              )}
+              {ignitionStage !== 2 && !isSilenceEnding && (
                 <mesh ref={pulseDot2Ref}>
                   <sphereGeometry args={[0.72 * SYSTEM_SCALE, 16, 16]} />
                   <meshBasicMaterial color="#FFC538" toneMapped={false} />
@@ -366,18 +378,18 @@ export function ZodiacRing({ detailedGraphics }: { detailedGraphics: boolean }) 
             <>
               <mesh geometry={fourSignGeometry.internalAGeo}>
                 <meshBasicMaterial
-                  color={midnightVote === 'four_open' ? '#E9D5FF' : '#A56EFF'}
+                  color={isSilenceEnding ? '#64728D' : midnightVote === 'four_open' ? '#E9D5FF' : '#A56EFF'}
                   transparent
-                  opacity={isOverview ? (midnightVote === 'four_open' ? 0.94 : 0.86) : 0.09}
+                  opacity={isSilenceEnding ? 0.18 : isOverview ? (midnightVote === 'four_open' ? 0.94 : 0.86) : 0.09}
                   toneMapped={false}
                   depthWrite={false}
                 />
               </mesh>
               <mesh geometry={fourSignGeometry.internalBGeo}>
                 <meshBasicMaterial
-                  color={midnightVote === 'four_open' ? '#E9D5FF' : '#A56EFF'}
+                  color={isSilenceEnding ? '#64728D' : midnightVote === 'four_open' ? '#E9D5FF' : '#A56EFF'}
                   transparent
-                  opacity={isOverview ? (midnightVote === 'four_open' ? 0.94 : 0.86) : 0.09}
+                  opacity={isSilenceEnding ? 0.18 : isOverview ? (midnightVote === 'four_open' ? 0.94 : 0.86) : 0.09}
                   toneMapped={false}
                   depthWrite={false}
                 />

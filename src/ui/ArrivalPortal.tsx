@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, Settings, X } from 'lucide-react';
 import { JOURNAL_URL } from '../config/app';
 import { BIRTH_MONTHS } from '../framework/birthDate';
+import { getOriginForElement } from '../framework/openChordStory';
 import { getArchetypeByCore, resolveBirthDateToCore, ZODIAC_SIGNS } from '../framework/zodiac';
 import { useUniverseStore } from '../store/useUniverseStore';
 
@@ -31,6 +32,7 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
   const selectedCoreIndex = cuspChoice !== null && cuspChoice === dateRes.cuspAlternateCoreIndex
     ? cuspChoice : dateRes.coreIndex;
   const previewArch = getArchetypeByCore(selectedCoreIndex);
+  const previewOrigin = getOriginForElement(previewArch.core.element);
   const maxDays = BIRTH_MONTHS[birthMonth - 1].days;
 
   return (
@@ -143,6 +145,12 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
         <dl className="welcome-reading-preview">
           <div><dt>Inner drive</dt><dd>{previewArch.core.name}</dd></div>
           <div><dt>Outward style</dt><dd>{previewArch.exterior.name}</dd></div>
+          <div className="welcome-origin-row">
+            <dt>Origin · {previewOrigin.startClock}</dt>
+            <dd>
+              {previewOrigin.title} <span className="welcome-origin-artifact">· {previewOrigin.artifactName}</span>
+            </dd>
+          </div>
         </dl>
 
         <div className="welcome-cta-stack">

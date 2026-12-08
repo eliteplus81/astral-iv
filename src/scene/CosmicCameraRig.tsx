@@ -22,6 +22,7 @@ export function CosmicCameraRig() {
   const arrivalOpen = useUniverseStore((s) => s.arrivalOpen);
   const compareOpen = useUniverseStore((s) => s.compareOpen);
   const reducedMotion = useUniverseStore((s) => s.reducedMotion);
+  const activeCinematic = useUniverseStore((s) => s.activeCinematic);
 
   const desiredPos = useRef(new THREE.Vector3(...UNIVERSE_SCALE.overviewCameraPos));
   const desiredTarget = useRef(new THREE.Vector3(...UNIVERSE_SCALE.overviewTarget));
@@ -50,7 +51,7 @@ export function CosmicCameraRig() {
     isTransitioning.current = true;
   }, [cameraMode, storyStep, arrivalOpen, compareOpen, isDesktop, mobileDistance]);
 
-  const isOrbitActive = cameraMode === 'overview';
+  const isOrbitActive = cameraMode === 'overview' && activeCinematic === null;
 
   useFrame((_, delta) => {
     if (!isOrbitActive) return;

@@ -68,15 +68,19 @@ export function ConstellationGeometrySvg({
   // Four-world open chord polygon connecting the player's 4 stations
   const openChordPolygon = `${corePt.x.toFixed(1)},${corePt.y.toFixed(1)} ${intAPt.x.toFixed(1)},${intAPt.y.toFixed(1)} ${extPt.x.toFixed(1)},${extPt.y.toFixed(1)} ${intBPt.x.toFixed(1)},${intBPt.y.toFixed(1)}`;
 
+  const isSilence = midnightVote === 'undecided_silence';
+
   const stateDescription =
     midnightVote === 'four_open'
       ? `Four-world Open Chord lit across ${archetype.core.name}, ${archetype.exterior.name}, ${archetype.internals[0].name}, and ${archetype.internals[1].name}; outer twelve-world ring dimmed.`
       : midnightVote === 'twelve_full'
         ? 'Twelve-world Meridian Chord lit across eleven stations with a severed outer-rim debt gap at Scorpio · Pluto.'
-        : `Twelve-world ring showing your Core (${archetype.core.name}), +120° Exterior (${archetype.exterior.name}), ±90° Balance (${archetype.internals[0].name} and ${archetype.internals[1].name}), Mara at Capricorn, and Idris at Scorpio.`;
+        : isSilence
+          ? '12:01 AM Undecided Silence: the midnight deadline passed unsigned and all twelve planetary anchors dimmed to cold silver starlight.'
+          : `Twelve-world ring showing your Core (${archetype.core.name}), +120° Exterior (${archetype.exterior.name}), ±90° Balance (${archetype.internals[0].name} and ${archetype.internals[1].name}), Mara at Capricorn, and Idris at Scorpio.`;
 
   return (
-    <figure className={`chord-geometry-figure ${compact ? 'is-compact' : ''}`}>
+    <figure className={`chord-geometry-figure ${compact ? 'is-compact' : ''} ${isSilence ? 'is-silence' : ''}`}>
       <svg
         viewBox="0 0 420 244"
         role="img"
@@ -88,13 +92,24 @@ export function ConstellationGeometrySvg({
             ? 'Four-World Open Chord geometry'
             : midnightVote === 'twelve_full'
               ? 'Twelve-World Meridian Chord with outer-rim gap'
-              : 'Twelve-world alignment map'}
+              : isSilence
+                ? '12:01 AM Undecided Silence — twelve anchors dimmed'
+                : 'Twelve-world alignment map'}
         </title>
         <desc id={descId}>{stateDescription}</desc>
 
         {/* Central solar core */}
-        <circle cx={CX} cy={CY} r={compact ? 9 : 11} fill="#F1DDC2" fillOpacity="0.22" stroke="#F1DDC2" strokeOpacity="0.55" strokeWidth="1" />
-        <circle cx={CX} cy={CY} r={compact ? 3.5 : 4.2} fill="#FFF4D6" />
+        <circle
+          cx={CX}
+          cy={CY}
+          r={compact ? 9 : 11}
+          fill={isSilence ? '#8E9BB6' : '#F1DDC2'}
+          fillOpacity={isSilence ? '0.1' : '0.22'}
+          stroke={isSilence ? '#8E9BB6' : '#F1DDC2'}
+          strokeOpacity={isSilence ? '0.28' : '0.55'}
+          strokeWidth="1"
+        />
+        <circle cx={CX} cy={CY} r={compact ? 3.5 : 4.2} fill={isSilence ? '#98A8C9' : '#FFF4D6'} fillOpacity={isSilence ? '0.55' : '1'} />
 
         {/* Base 12-planet orbital ring */}
         <ellipse
@@ -103,10 +118,10 @@ export function ConstellationGeometrySvg({
           rx={RX}
           ry={RY}
           fill="none"
-          stroke="#E8C568"
-          strokeWidth={midnightVote === 'four_open' ? '0.9' : '1.2'}
-          strokeDasharray={midnightVote === 'twelve_full' ? '3 5' : undefined}
-          strokeOpacity={midnightVote === 'four_open' ? '0.2' : midnightVote === 'twelve_full' ? '0.22' : '0.42'}
+          stroke={isSilence ? '#7A89A8' : '#E8C568'}
+          strokeWidth={isSilence || midnightVote === 'four_open' ? '0.9' : '1.2'}
+          strokeDasharray={isSilence ? '2 6' : midnightVote === 'twelve_full' ? '3 5' : undefined}
+          strokeOpacity={isSilence ? '0.28' : midnightVote === 'four_open' ? '0.2' : midnightVote === 'twelve_full' ? '0.22' : '0.42'}
         />
 
         {/* Twelve-world Meridian blazing arc with explicit Pluto gap */}
@@ -140,28 +155,30 @@ export function ConstellationGeometrySvg({
           y1={corePt.y}
           x2={intAPt.x}
           y2={intAPt.y}
-          stroke="#B794FF"
+          stroke={isSilence ? '#7A89A8' : '#B794FF'}
           strokeWidth="1.35"
           strokeDasharray="4 3"
-          strokeOpacity={midnightVote === 'four_open' ? '0.95' : '0.78'}
+          strokeOpacity={isSilence ? '0.25' : midnightVote === 'four_open' ? '0.95' : '0.78'}
         />
         <line
           x1={corePt.x}
           y1={corePt.y}
           x2={intBPt.x}
           y2={intBPt.y}
-          stroke="#B794FF"
+          stroke={isSilence ? '#7A89A8' : '#B794FF'}
           strokeWidth="1.35"
           strokeDasharray="4 3"
-          strokeOpacity={midnightVote === 'four_open' ? '0.95' : '0.78'}
+          strokeOpacity={isSilence ? '0.25' : midnightVote === 'four_open' ? '0.95' : '0.78'}
         />
 
         {/* +120° Core -> Exterior golden chord */}
         <path
           d={`M ${corePt.x.toFixed(1)} ${corePt.y.toFixed(1)} Q ${midCE.x.toFixed(1)} ${midCE.y.toFixed(1)} ${extPt.x.toFixed(1)} ${extPt.y.toFixed(1)}`}
           fill="none"
-          stroke="#FFC538"
-          strokeWidth="2.3"
+          stroke={isSilence ? '#7A89A8' : '#FFC538'}
+          strokeWidth={isSilence ? '1.3' : '2.3'}
+          strokeDasharray={isSilence ? '3 5' : undefined}
+          strokeOpacity={isSilence ? '0.38' : '1'}
           strokeLinecap="round"
         />
 
@@ -172,25 +189,27 @@ export function ConstellationGeometrySvg({
             sign.index === coreIdx || sign.index === extIdx || sign.index === intAIdx || sign.index === intBIdx;
           const isGap = midnightVote === 'twelve_full' && sign.index === idrisIdx;
           const rDot = Math.max(2.6, Math.min(6.4, 2.2 + Math.sqrt(sign.visual.radius) * 0.22));
-          const dimmed = midnightVote === 'four_open' && !isPlayerNode;
+          const dimmed = isSilence || (midnightVote === 'four_open' && !isPlayerNode);
           return (
-            <g key={sign.name} opacity={dimmed ? 0.3 : 1}>
+            <g key={sign.name} opacity={isSilence ? (isPlayerNode ? 0.55 : 0.28) : dimmed ? 0.3 : 1}>
               <circle
                 cx={pt.x}
                 cy={pt.y}
                 r={rDot}
                 fill={
-                  isGap
-                    ? '#090D1C'
-                    : sign.index === extIdx
-                      ? '#FFF4D2'
-                      : sign.index === coreIdx
-                        ? '#FFC538'
-                        : sign.index === intAIdx || sign.index === intBIdx
-                          ? '#C4B5FD'
-                          : '#98A8C9'
+                  isSilence
+                    ? '#7A89A8'
+                    : isGap
+                      ? '#090D1C'
+                      : sign.index === extIdx
+                        ? '#FFF4D2'
+                        : sign.index === coreIdx
+                          ? '#FFC538'
+                          : sign.index === intAIdx || sign.index === intBIdx
+                            ? '#C4B5FD'
+                            : '#98A8C9'
                 }
-                stroke={isGap ? '#FFAE8E' : isPlayerNode ? '#FFFFFF' : 'none'}
+                stroke={isGap ? '#FFAE8E' : isPlayerNode && !isSilence ? '#FFFFFF' : 'none'}
                 strokeWidth={isGap ? 1.6 : 1}
               />
             </g>
@@ -201,7 +220,8 @@ export function ConstellationGeometrySvg({
         <polygon
           points={`${maraPt.x},${maraPt.y - 10} ${maraPt.x + 10},${maraPt.y} ${maraPt.x},${maraPt.y + 10} ${maraPt.x - 10},${maraPt.y}`}
           fill="none"
-          stroke="#F1DDC2"
+          stroke={isSilence ? '#7A89A8' : '#F1DDC2'}
+          strokeOpacity={isSilence ? '0.5' : '1'}
           strokeWidth="1.5"
         />
 
@@ -215,10 +235,10 @@ export function ConstellationGeometrySvg({
             strokeDasharray="3 2"
           />
         ) : (
-          <>
-            <circle cx={idrisPt.x} cy={idrisPt.y} r="9.5" fill="none" stroke="#A8D8FF" strokeWidth="1.35" />
-            <circle cx={idrisPt.x} cy={idrisPt.y} r="13" fill="none" stroke="#A8D8FF" strokeWidth="0.9" strokeOpacity="0.65" />
-          </>
+          <g opacity={isSilence ? 0.45 : 1}>
+            <circle cx={idrisPt.x} cy={idrisPt.y} r="9.5" fill="none" stroke={isSilence ? '#7A89A8' : '#A8D8FF'} strokeWidth="1.35" />
+            <circle cx={idrisPt.x} cy={idrisPt.y} r="13" fill="none" stroke={isSilence ? '#7A89A8' : '#A8D8FF'} strokeWidth="0.9" strokeOpacity="0.65" />
+          </g>
         )}
 
         {/* Crisp callout labels for Core, Exterior, Mara, and Idris / Outer Gap */}
@@ -242,14 +262,24 @@ export function ConstellationGeometrySvg({
 
       {!compact && (
         <figcaption className="chord-geometry-legend">
-          <span><strong>—</strong> +120° Core→Exterior</span>
-          <span><strong>┄</strong> ±90° Balance</span>
-          <span><strong>◆</strong> Mara (Capricorn)</span>
-          <span>
-            {midnightVote === 'twelve_full'
-              ? <><strong>◇</strong> Outer-Rim Debt (Pluto)</>
-              : <><strong>◎</strong> Idris (Scorpio)</>}
-          </span>
+          {isSilence ? (
+            <>
+              <span><strong>12:01 AM</strong> Ring offline · unsigned</span>
+              <span><strong>◆</strong> Mara (safe mode)</span>
+              <span><strong>◎</strong> Idris (channel closed)</span>
+            </>
+          ) : (
+            <>
+              <span><strong>—</strong> +120° Core→Exterior</span>
+              <span><strong>┄</strong> ±90° Balance</span>
+              <span><strong>◆</strong> Mara (Capricorn)</span>
+              <span>
+                {midnightVote === 'twelve_full'
+                  ? <><strong>◇</strong> Outer-Rim Debt (Pluto)</>
+                  : <><strong>◎</strong> Idris (Scorpio)</>}
+              </span>
+            </>
+          )}
         </figcaption>
       )}
     </figure>

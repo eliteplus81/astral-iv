@@ -102,10 +102,15 @@ export function TpsFlightController() {
   const planetFlightMode = useUniverseStore((s) => s.planetFlightMode);
   const manualFlight = useUniverseStore((s) => s.manualFlight);
   const realmTransition = useUniverseStore((s) => s.realmTransition);
+  const activeCinematic = useUniverseStore((s) => s.activeCinematic);
+  const planetaryApproach = useUniverseStore((s) => s.planetaryApproach);
   const controlsPaused = useUniverseStore(
     (s) => s.arrivalOpen || s.compareOpen || s.atlasOpen,
   );
   const clearAutopilot = useUniverseStore((s) => s.clearAutopilot);
+  const clearPlanetaryApproach = useUniverseStore((s) => s.clearPlanetaryApproach);
+  const openNpcDialogue = useUniverseStore((s) => s.openNpcDialogue);
+  const recoverOriginArtifact = useUniverseStore((s) => s.recoverOriginArtifact);
 
   // Sync keyboard, pointer-drag 360° orbit, and scroll zoom
   useEffect(() => {
@@ -575,11 +580,49 @@ export function TpsFlightController() {
       } else {
         // Grounded bipedal walking / sprinting / jumping on planetary terrain!
         const walkMax = isBoost ? 11.8 : 6.4;
-        const targetVx = _moveDir.x * walkMax;
+        let targetVx = _moveDir.x * walkMax;
         if (guidedApproach.current && flightRigState.position.z <= 4.3) guidedApproach.current = false;
-        const targetVz = guidedApproach.current
+        let targetVz = guidedApproach.current
           ? -Math.min(2.6, Math.max(0.6, flightRigState.position.z - 4))
           : _moveDir.z * walkMax;
+
+        // Phase 1 One-Tap Guided Approach (`Go to Landmark` / `Approach Mara|Idris|Solene`)
+        if (planetaryApproach && !hasManualInput) {
+          guidedApproach.current = false;
+          const dx = planetaryApproach.x - flightRigState.position.x;
+          const dz = planetaryApproach.z - flightRigState.position.z;
+          const dist = Math.hypot(dx, dz);
+          const stopDist = planetaryApproach.kind === 'npc' ? 3.2 : 2.6;
+          if (dist <= stopDist || reducedMotion) {
+            if (reducedMotion && dist > stopDist) {
+              const stepRatio = (dist - stopDist) / Math.max(0.01, dist);
+              flightRigState.position.x += dx * stepRatio;
+              flightRigState.position.z += dz * stepRatio;
+            }
+            const faceYaw = Math.atan2(-dx, -dz);
+            flightRigState.yaw = faceYaw;
+            targetVx = 0;
+            targetVz = 0;
+            const target = planetaryApproach;
+            clearPlanetaryApproach();
+            if (target.kind === 'npc' && target.npcId) {
+              const ny = samplePlanetTerrainHeight(signIndex, target.x, target.z) + 0.92;
+              openNpcDialogue(target.npcId, [target.x, ny, target.z]);
+            } else if (target.kind === 'landmark') {
+              recoverOriginArtifact();
+            }
+          } else {
+            const spd = Math.min(5.2, Math.max(2.2, dist * 0.65));
+            targetVx = (dx / dist) * spd;
+            targetVz = (dz / dist) * spd;
+            const faceYaw = Math.atan2(-dx, -dz);
+            flightRigState.yaw = wrapAngle(
+              flightRigState.yaw + wrapAngle(faceYaw - flightRigState.yaw) * (1 - Math.exp(-dt * 9)),
+            );
+          }
+        } else if (planetaryApproach && hasManualInput) {
+          clearPlanetaryApproach();
+        }
 
         const walkBlend = 1 - Math.exp(-dt * 11);
         flightRigState.velocity.x = THREE.MathUtils.lerp(flightRigState.velocity.x, targetVx, walkBlend);
@@ -806,6 +849,11 @@ export function TpsFlightController() {
     } else {
       flightRigState.gazeYaw = THREE.MathUtils.lerp(flightRigState.gazeYaw, 0, 1 - Math.exp(-dt * 4.0));
       flightRigState.gazePitch = THREE.MathUtils.lerp(flightRigState.gazePitch, 0, 1 - Math.exp(-dt * 4.0));
+    }
+
+    // Yield camera cleanly while CinematicDirector owns the shot (zero camera fight!)
+    if (activeCinematic) {
+      return;
     }
 
     // =========================================================================

@@ -13,6 +13,8 @@ import {
 import { createTiledPbrMaps, type PbrSurfaceId } from './pbrTextures';
 import { PlanetarySkyCelestials } from './skyCelestials';
 import { PlanetaryRealmLandmark } from './realmLandmarks';
+import { PlanetaryCrowd } from './PlanetaryCrowd';
+import { PlanetaryNpcLayer } from './PlanetaryNpc';
 
 const SKY_DOME_VERTEX = /* glsl */ `
   varying vec3 vDir;
@@ -922,6 +924,10 @@ diffuseColor.rgb *= triAlbedo;`,
 
       {/* 4. Individually Crafted PBR Shadow-Casting Architectural & Geological World Environment */}
       <PlanetaryRealmLandmark signIndex={signIndex} reducedMotion={reducedMotion} />
+
+      {/* 4B. Phase 1 Living Planetary Civilization (2 InstancedMesh draw calls) & Grounded Hero Cast */}
+      <PlanetaryCrowd signIndex={signIndex} detailedGraphics={detailedGraphics} />
+      <PlanetaryNpcLayer signIndex={signIndex} detailedGraphics={detailedGraphics} />
 
       {/* 5. 350+ Instanced 3-Archetype Stratified Outcrops, Clustered Talus & Foreground Pebbles */}
       {rockAssets && rockAssets.slabMats.length > 0 && (

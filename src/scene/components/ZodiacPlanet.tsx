@@ -436,7 +436,7 @@ interface ZodiacPlanetProps {
   sign: ZodiacSignDefinition;
   role: ArchetypeRole;
   detailedGraphics: boolean;
-  chordState?: 'default' | 'four_lit' | 'four_dim' | 'twelve_lit' | 'outer_gap';
+  chordState?: 'default' | 'four_lit' | 'four_dim' | 'twelve_lit' | 'outer_gap' | 'silence_dim';
 }
 
 export function ZodiacPlanet({ sign, role, detailedGraphics, chordState = 'default' }: ZodiacPlanetProps) {
@@ -611,13 +611,11 @@ export function ZodiacPlanet({ sign, role, detailedGraphics, chordState = 'defau
     const chordTarget =
       chordState === 'four_lit'
         ? 1.18
-        : chordState === 'four_dim'
-          ? 0.14
-          : chordState === 'outer_gap'
-            ? 0.14
-            : chordState === 'twelve_lit'
-              ? 1.02
-              : null;
+        : chordState === 'four_dim' || chordState === 'outer_gap' || chordState === 'silence_dim'
+          ? 0.12
+          : chordState === 'twelve_lit'
+            ? 1.02
+            : null;
     const targetBoost =
       isFocused || isHovered || isNearby
         ? 1.18

@@ -7,6 +7,7 @@ import { UNIVERSE_SCALE } from '../config/app';
 import { ZODIAC_SIGNS } from '../framework/zodiac';
 import { useUniverseStore } from '../store/useUniverseStore';
 import { CosmicCameraRig } from './CosmicCameraRig';
+import { CinematicCameraDirector } from './CinematicDirector';
 import { TpsFlightController } from './TpsFlightController';
 import { EtherealAvatar } from '../avatar/EtherealAvatar';
 import { ConvergenceNexus } from './components/ConvergenceNexus';
@@ -41,6 +42,89 @@ function ToneMappingSync({ usePostProcessing }: { usePostProcessing: boolean }) 
     gl.toneMapping = usePostProcessing ? THREE.NoToneMapping : THREE.AgXToneMapping;
     gl.toneMappingExposure = 1.02;
   }, [gl, usePostProcessing]);
+  return null;
+}
+
+/** Exposes read-only WebGL renderer.info telemetry for automated Playwright budget & leak verification */
+function RendererTelemetryProbe() {
+  const { gl, scene } = useThree();
+  const frameCountRef = useRef(0);
+  const telemetryRef = useRef({
+    calls: 0,
+    triangles: 0,
+    geometries: 0,
+    textures: 0,
+    planetSignIndex: null as number | null,
+    qualityTier: 'balanced' as string,
+    crowdCalls: 0,
+    crowdTris: 0,
+    npcCalls: 0,
+    npcTris: 0,
+    phase1AddedCalls: 0,
+    phase1AddedTris: 0,
+  });
+
+  useEffect(() => {
+    const win = window as unknown as { __ASTRAL_TELEMETRY__?: typeof telemetryRef.current };
+    win.__ASTRAL_TELEMETRY__ = telemetryRef.current;
+    return () => {
+      delete win.__ASTRAL_TELEMETRY__;
+    };
+  }, []);
+
+  useFrame(() => {
+    const t = telemetryRef.current;
+    t.calls = gl.info.render.calls;
+    t.triangles = gl.info.render.triangles;
+    t.geometries = gl.info.memory.geometries;
+    t.textures = gl.info.memory.textures;
+    const st = useUniverseStore.getState();
+    t.planetSignIndex = st.activeRealm.kind === 'planet' ? st.activeRealm.signIndex : null;
+    t.qualityTier = st.qualityTier;
+
+    frameCountRef.current += 1;
+    if (frameCountRef.current % 10 === 1) {
+      let crowdCalls = 0;
+      let crowdTris = 0;
+      let npcCalls = 0;
+      let npcTris = 0;
+
+      const countSubtree = (root: THREE.Object3D | undefined, isCrowd: boolean) => {
+        if (!root) return;
+        root.traverseVisible((obj) => {
+          const mesh = obj as THREE.Mesh;
+          if (!mesh.isMesh || !mesh.geometry) return;
+          const idx = mesh.geometry.index;
+          const pos = mesh.geometry.attributes.position;
+          const baseTris = idx ? idx.count / 3 : pos ? pos.count / 3 : 0;
+          const instCount = (mesh as THREE.InstancedMesh).isInstancedMesh
+            ? (mesh as THREE.InstancedMesh).count
+            : 1;
+          const tris = Math.round(baseTris * instCount);
+          if (isCrowd) {
+            crowdCalls += 1;
+            crowdTris += tris;
+          } else {
+            npcCalls += 1;
+            npcTris += tris;
+          }
+        });
+      };
+
+      if (t.planetSignIndex !== null) {
+        countSubtree(scene.getObjectByName(`planetary-crowd-${t.planetSignIndex}`), true);
+        countSubtree(scene.getObjectByName(`planetary-npcs-${t.planetSignIndex}`), false);
+      }
+
+      t.crowdCalls = crowdCalls;
+      t.crowdTris = crowdTris;
+      t.npcCalls = npcCalls;
+      t.npcTris = npcTris;
+      t.phase1AddedCalls = crowdCalls + npcCalls;
+      t.phase1AddedTris = crowdTris + npcTris;
+    }
+  });
+
   return null;
 }
 
@@ -184,6 +268,7 @@ export function CosmicCanvas({ softwareRenderer, softwareAccepted, onDetectSoftw
         <ToneMappingSync usePostProcessing={usePostProcessing} />
         {softwareRenderer && renderScene && <RenderClock fps={24} />}
         {renderScene && <WarmupTracker />}
+        {renderScene && <RendererTelemetryProbe />}
         {sceneReady && !softwareRenderer && !webglContextLost && (
           <CosmicEnvironment resolution={detailedGraphics ? 256 : 128} />
         )}
@@ -215,6 +300,7 @@ export function CosmicCanvas({ softwareRenderer, softwareAccepted, onDetectSoftw
         )}
 
         {renderScene && <TpsFlightController />}
+        {renderScene && <CinematicCameraDirector />}
         {renderScene && !isInsidePlanet && <CosmicCameraRig />}
 
         {/* Cinema Post-Processing: Planetary Real-Time SSAO + 4x MSAA + Selective HDR Bloom + AgX Filmic Tone Mapping */}

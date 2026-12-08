@@ -1,8 +1,12 @@
-import { ArrowRight, RotateCw, Users } from 'lucide-react';
+import { ArrowRight, Compass, RotateCw, Users } from 'lucide-react';
 import { JOURNAL_URL } from '../config/app';
 import {
+  getCivilizationForPlanet,
+  getEpilogueTargetPlanet,
+  getExecutionForVote,
   getExteriorStoryBeat,
   getMatchedJournalEssay,
+  getOriginForElement,
   getReflectionPromptsForVote,
   type MidnightVoteId,
 } from '../framework/openChordStory';
@@ -14,9 +18,10 @@ interface RelayReplyProps {
   onPracticeChange: (area: string) => void;
   onOpenCompare: () => void;
   onReplayStory: () => void;
+  readingMode?: boolean;
 }
 
-const VOTE_OPTIONS: readonly {
+const BASE_VOTE_OPTIONS: readonly {
   id: MidnightVoteId;
   title: string;
   costNote: string;
@@ -33,22 +38,39 @@ const VOTE_OPTIONS: readonly {
   },
 ];
 
+const STALL_VOTE_OPTION: { id: MidnightVoteId; title: string; costNote: string } = {
+  id: 'undecided_silence',
+  title: 'Ask Solene for one more hour',
+  costNote: 'Refuse both locks past 11:59 PM hoping a painless third way opens. (Board clock closes unsigned at 12:00:00.)',
+};
+
 /**
- * Chapter 5 Climax: The Open Chord Irreversible Midnight Vote & Editorial "Midnight Record" Card.
- * Casting a vote transforms the live 3D ZodiacRing and etherealAudio harmonic state immediately
- * and surfaces the screenshot-worthy Midnight Record wired to Compare & the matching Journal essay.
+ * Chapter 5 Climax: The Open Chord Irreversible Midnight Vote, Playable Epilogue Walk,
+ * and Editorial "Midnight Record" Card (4 Origins · 3 Phase 1 Endings including Ending 5).
  */
-export function RelayReply({ onPracticeChange, onOpenCompare, onReplayStory }: RelayReplyProps) {
+export function RelayReply({ onPracticeChange, onOpenCompare, onReplayStory, readingMode = false }: RelayReplyProps) {
   const activeExteriorIndex = useUniverseStore((s) => s.activeExteriorIndex);
   const openChord = useUniverseStore((s) => s.openChord);
+  const sceneReady = useUniverseStore((s) => s.sceneReady);
+  const webglContextLost = useUniverseStore((s) => s.webglContextLost);
   const castMidnightVote = useUniverseStore((s) => s.castMidnightVote);
+  const launchEpilogueWalk = useUniverseStore((s) => s.launchEpilogueWalk);
 
   const arch = getArchetypeByExterior(activeExteriorIndex);
+  const origin = getOriginForElement(arch.core.element);
   const beat = getExteriorStoryBeat(activeExteriorIndex);
   const vote = openChord.midnightVote;
-  const execution = vote === 'four_open' ? beat.fourOpen : vote === 'twelve_full' ? beat.twelveFull : null;
+  const execution = vote ? getExecutionForVote(activeExteriorIndex, vote) : null;
   const essay = vote ? getMatchedJournalEssay(activeExteriorIndex, openChord) : null;
   const reflections = vote ? getReflectionPromptsForVote(vote, arch.exterior.name) : null;
+  const epilogueTarget = vote ? getEpilogueTargetPlanet(vote, activeExteriorIndex) : null;
+  const epilogueCiv = epilogueTarget ? getCivilizationForPlanet(epilogueTarget.signIndex) : null;
+  const canWalk3D = sceneReady && !webglContextLost && !readingMode;
+
+  const voteOptions =
+    openChord.chapter4Call === 'temptation'
+      ? [...BASE_VOTE_OPTIONS, STALL_VOTE_OPTION]
+      : BASE_VOTE_OPTIONS;
 
   const trapStatus =
     openChord.chapter4Call === 'temptation'
@@ -57,11 +79,28 @@ export function RelayReply({ onPracticeChange, onOpenCompare, onReplayStory }: R
         ? 'Named aloud and bypassed'
         : 'Midnight standoff';
 
+  const kickerRight = !vote
+    ? 'IRREVERSIBLE CALL'
+    : vote === 'four_open'
+      ? 'ENDING 1 · 4-WORLD OPEN CHORD'
+      : vote === 'twelve_full'
+        ? 'ENDING 2 · 12-WORLD MERIDIAN DEBT'
+        : 'ENDING 5 · 12:01 AM UNDECIDED SILENCE';
+
+  const epilogueReadingLine =
+    epilogueCiv && vote
+      ? vote === 'four_open'
+        ? epilogueCiv.murmurFourOpen
+        : vote === 'twelve_full'
+          ? epilogueCiv.murmurTwelveFull
+          : epilogueCiv.murmurSilence
+      : null;
+
   return (
     <section className="open-chord-climax" aria-labelledby="midnight-vote-heading">
       <div className="open-chord-kicker">
-        <span>{vote ? '00:00 · THE MIDNIGHT RECORD' : '11:59 PM · THE MIDNIGHT VOTE'}</span>
-        <span>{vote ? (vote === 'four_open' ? '4-WORLD OPEN CHORD' : '12-WORLD MERIDIAN · GAP LOGGED') : 'IRREVERSIBLE CALL'}</span>
+        <span>{vote === 'undecided_silence' ? '12:01 AM · THE MIDNIGHT RECORD' : vote ? '00:00 · THE MIDNIGHT RECORD' : '11:59 PM · THE MIDNIGHT VOTE'}</span>
+        <span>{kickerRight}</span>
       </div>
 
       {!vote ? (
@@ -78,15 +117,15 @@ export function RelayReply({ onPracticeChange, onOpenCompare, onReplayStory }: R
           </p>
 
           <div className="relay-options open-chord-vote-grid" role="group" aria-label="Choose your midnight vote">
-            {VOTE_OPTIONS.map((option) => (
+            {voteOptions.map((option) => (
               <button
                 key={option.id}
                 id={`btn-vote-${option.id}`}
                 type="button"
-                className="vote-choice-card"
+                className={`vote-choice-card ${option.id === 'undecided_silence' ? 'is-silence-option' : ''}`}
                 onClick={() => {
                   castMidnightVote(option.id);
-                  const nextExecution = option.id === 'four_open' ? beat.fourOpen : beat.twelveFull;
+                  const nextExecution = getExecutionForVote(activeExteriorIndex, option.id);
                   onPracticeChange(nextExecution.matchedPractice);
                 }}
               >
@@ -101,7 +140,7 @@ export function RelayReply({ onPracticeChange, onOpenCompare, onReplayStory }: R
           </p>
         </div>
       ) : (
-        execution && essay && reflections && (
+        execution && essay && reflections && epilogueTarget && (
           <div className="open-chord-resolution" aria-live="polite">
             {/* 1. Bespoke Exterior Midnight Execution & Partner Reply */}
             <div className="open-chord-execution">
@@ -118,11 +157,40 @@ export function RelayReply({ onPracticeChange, onOpenCompare, onReplayStory }: R
               <p className="chord-audio-caption">{openChord.audioCaption}</p>
             </div>
 
+            {/* 1b. Playable 3D Epilogue Walk (or Reading Mode society reaction) */}
+            <div className={`epilogue-cta-banner ${vote === 'undecided_silence' ? 'is-silence' : ''}`}>
+              <div className="epilogue-cta-copy">
+                <span className="epilogue-cta-eyebrow">
+                  {openChord.epilogueWalkDone ? 'EPILOGUE WALK COMPLETED' : 'PLAYABLE EPILOGUE WALK'}
+                </span>
+                <strong>{epilogueTarget.title}</strong>
+                <p>{epilogueTarget.description}</p>
+                {!canWalk3D && epilogueCiv && epilogueReadingLine && (
+                  <p className="epilogue-reading-murmur">
+                    <strong>{epilogueCiv.name}:</strong> {epilogueReadingLine}
+                  </p>
+                )}
+              </div>
+              {canWalk3D && (
+                <button
+                  type="button"
+                  id="btn-launch-epilogue"
+                  className="lens-btn is-primary"
+                  onClick={() => launchEpilogueWalk()}
+                >
+                  <Compass size={14} aria-hidden="true" />
+                  <span>{openChord.epilogueWalkDone ? 'Revisit Epilogue Walk' : 'Begin Epilogue Walk'}</span>
+                </button>
+              )}
+            </div>
+
             {/* 2. Screenshot-Worthy Editorial Ending Card: THE MIDNIGHT RECORD */}
             <article className="midnight-record-card" aria-labelledby="midnight-record-title">
               <header className="midnight-record-head">
                 <div>
-                  <span className="midnight-record-eyebrow">ASTRAL IV · THE OPEN CHORD · 00:00</span>
+                  <span className="midnight-record-eyebrow">
+                    ASTRAL IV · THE OPEN CHORD · {vote === 'undecided_silence' ? '12:01 AM' : '00:00'}
+                  </span>
                   <h4 id="midnight-record-title" className="midnight-record-title">
                     The Midnight Record
                   </h4>
@@ -134,6 +202,13 @@ export function RelayReply({ onPracticeChange, onOpenCompare, onReplayStory }: R
 
               <dl className="midnight-record-grid">
                 <div>
+                  <dt>Origin &amp; artifact</dt>
+                  <dd>
+                    {origin.title} ({origin.startClock}) · {origin.artifactName}
+                    {openChord.originArtifactRecovered ? ' (Recovered)' : ' (Unrecovered)'}
+                  </dd>
+                </div>
+                <div>
                   <dt>Your 4-sign geometry</dt>
                   <dd>
                     {arch.core.glyph}{'\uFE0E'} {arch.core.name} → +120° {arch.exterior.glyph}{'\uFE0E'} {arch.exterior.name} · ±90° {arch.internals[0].name} / {arch.internals[1].name}
@@ -143,8 +218,10 @@ export function RelayReply({ onPracticeChange, onOpenCompare, onReplayStory }: R
                   <dt>Your midnight call</dt>
                   <dd>
                     {vote === 'four_open'
-                      ? '4-World Open Chord · Ungated Commons'
-                      : '12-World Meridian Chord · Outer Debt Logged'}
+                      ? 'Ending 1 · 4-World Open Chord (Ungated Commons)'
+                      : vote === 'twelve_full'
+                        ? 'Ending 2 · 12-World Meridian Chord (Outer Debt Logged)'
+                        : 'Ending 5 · 12:01 AM Undecided Silence (Unsigned)'}
                   </dd>
                 </div>
                 <div>
@@ -157,12 +234,23 @@ export function RelayReply({ onPracticeChange, onOpenCompare, onReplayStory }: R
                 </div>
               </dl>
 
-              {/* High-velocity organic loops: Compare someone else + Matching Journal essay */}
+              {/* High-velocity organic loops: Rewind (for Ending 5), Compare someone else, Matching Journal essay */}
               <div className="midnight-record-actions">
+                {vote === 'undecided_silence' && (
+                  <button
+                    type="button"
+                    id="btn-rewind-1132"
+                    className="lens-btn is-primary"
+                    onClick={onReplayStory}
+                  >
+                    <RotateCw size={14} aria-hidden="true" />
+                    <span>Rewind to 11:32 PM</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   id="btn-record-compare"
-                  className="lens-btn is-primary"
+                  className={vote === 'undecided_silence' ? 'lens-btn' : 'lens-btn is-primary'}
                   onClick={onOpenCompare}
                 >
                   <Users size={14} aria-hidden="true" />

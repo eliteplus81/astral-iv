@@ -1,10 +1,19 @@
+import type { ZodiacElement } from './zodiac';
+
 export type ChordPartnerId = 'mara' | 'idris';
 export type Chapter2ProbeId = 'promise' | 'fact';
 export type HeavierWeightId = 'crew' | 'commons';
 export type Chapter4CallId = 'temptation' | 'name_cost';
-export type MidnightVoteId = 'four_open' | 'twelve_full';
-export type OpenChordAudioState = 'fractured' | 'four_open' | 'twelve_full';
+export type MidnightVoteId = 'four_open' | 'twelve_full' | 'undecided_silence';
+export type OpenChordAudioState = 'fractured' | 'four_open' | 'twelve_full' | 'silence';
 export type MatchedPracticeAreaId = 'decisions' | 'relationships' | 'teamwork' | 'offers';
+export type ElementalOriginId = 'ignition' | 'foundation' | 'signal' | 'deep';
+export type HeroNpcId = 'mara' | 'idris' | 'solene';
+
+export interface OverheardMurmur {
+  civilization: string;
+  line: string;
+}
 
 export interface OpenChordState {
   firstCall: ChordPartnerId | null;
@@ -15,6 +24,12 @@ export interface OpenChordState {
   chapter4Call: Chapter4CallId | null;
   midnightVote: MidnightVoteId | null;
   audioCaption: string | null;
+  /** Phase 1: Level 1 Origin Artifact recovery + Level 2 physical NPC encounter + Epilogue Walk */
+  originArtifactRecovered: boolean;
+  originLeveragePlayed: boolean;
+  spokeWithNpcIds: readonly HeroNpcId[];
+  epilogueWalkDone: boolean;
+  overheardMurmur: OverheardMurmur | null;
 }
 
 export const INITIAL_OPEN_CHORD_STATE: OpenChordState = {
@@ -26,6 +41,268 @@ export const INITIAL_OPEN_CHORD_STATE: OpenChordState = {
   chapter4Call: null,
   midnightVote: null,
   audioCaption: null,
+  originArtifactRecovered: false,
+  originLeveragePlayed: false,
+  spokeWithNpcIds: [],
+  epilogueWalkDone: false,
+  overheardMurmur: null,
+};
+
+export interface ElementalOriginSpec {
+  id: ElementalOriginId;
+  element: ZodiacElement;
+  title: string;
+  startClock: string;
+  artifactName: string;
+  artifactSummary: string;
+  openingBeat: string;
+  recoveryLine: string;
+  leverageLabel: string;
+  leverageResponse: string;
+}
+
+export const ELEMENTAL_ORIGINS: Readonly<Record<ZodiacElement, ElementalOriginSpec>> = {
+  Fire: {
+    id: 'ignition',
+    element: 'Fire',
+    title: 'The Ignition',
+    startClock: '11:32 PM',
+    artifactName: 'The Live Echo',
+    artifactSummary: 'Audio proof of direct outer-rim reception from Pluto before Idris slammed the lock shut.',
+    openingBeat: '11:32 PM on your Core ridge. You fired an unauthorized three-second test pulse across the ring—and an outer ice-station on Pluto answered back live before Idris threw the breaker.',
+    recoveryLine: 'Recovered The Live Echo: raw waveform telemetry proving a four-anchor open rig already reaches Pluto without Meridian relays.',
+    leverageLabel: 'Play The Live Echo telemetry',
+    leverageResponse: 'You broadcast the three-second Pluto return waveform across the channel. Solene goes still for a beat: “Your four-world floor actually carries that far. My board’s terms don’t move—but neither side can call Idris’s schematic a fantasy anymore.”',
+  },
+  Earth: {
+    id: 'foundation',
+    element: 'Earth',
+    title: 'The Foundation',
+    startClock: '11:34 PM',
+    artifactName: 'The Bond Fragment',
+    artifactSummary: 'Maintenance-log receipt proving Mara quietly liquidated her own survey bond to cover spring payroll.',
+    openingBeat: '11:34 PM on your Core deck. Fourteen amber crew beacons hum down the line as an unsent bond liquidation receipt slips out of Mara’s maintenance log before she pulls it offline.',
+    recoveryLine: 'Recovered The Bond Fragment: proof that Mara burned her own survey bond six months ago so you and Idris wouldn’t panic.',
+    leverageLabel: 'Show The Bond Fragment receipt',
+    leverageResponse: 'You put the spring bond receipt in front of Idris without accusation. Idris’s posture shifts—the anger drains out of his voice: “She carried two payroll cycles out of her own pocket. All right. She isn’t doing this for prestige. That still doesn’t erase page nine.”',
+  },
+  Air: {
+    id: 'signal',
+    element: 'Air',
+    title: 'The Signal',
+    startClock: '11:35 PM',
+    artifactName: 'The March Redline',
+    artifactSummary: 'Timestamped charter diff proving Appendix C entered three hours after sunset without partner sign-off.',
+    openingBeat: '11:35 PM along the bright/dark ridge. Two mismatched versions of Page 9 sit side by side on your console: the March charter you agreed to versus tonight’s Appendix C.',
+    recoveryLine: 'Recovered The March Redline: timestamped diff proving Appendix C was inserted after the outer-rim recordings were already archived.',
+    leverageLabel: 'Cite The March Redline diff',
+    leverageResponse: 'You lay the March charter beside tonight’s Page 9 timestamp. Solene nods once, cleanly: “Fair catch—my general counsel inserted Appendix C after the spring audit. I cannot strip it at 11:55, which is why I will honor any public sunset review threshold you attach tonight.”',
+  },
+  Water: {
+    id: 'deep',
+    element: 'Water',
+    title: 'The Deep',
+    startClock: '11:33 PM',
+    artifactName: 'The Outer Tape',
+    artifactSummary: 'Playable live voice recording of a mother’s crossing song captured on the Pluto terminator.',
+    openingBeat: '11:33 PM beneath the rising horizon. An unlisted outer-rim tape plays across your headset—a mother’s crossing song from Pluto—followed by Idris whispering: “If they lock her out, I burn the table.”',
+    recoveryLine: 'Recovered The Outer Tape: the unedited Pluto crossing song—a human voice no balance sheet can turn into calibration noise.',
+    leverageLabel: 'Cue The Outer Tape voice note',
+    leverageResponse: 'You let four quiet bars of the crossing song enter the room, then cut it cleanly yourself before it becomes manipulation. Mara lowers her eyes: “I hear her. And I still owe fourteen families a paycheck Monday. Don’t make me pretend either cost isn’t real.”',
+  },
+};
+
+export interface PlanetaryCivilizationSpec {
+  signIndex: number;
+  name: string;
+  garmentPrimary: string;
+  garmentSecondary: string;
+  lanternColor: string;
+  murmursDefault: readonly [string, string];
+  murmurFourOpen: string;
+  murmurTwelveFull: string;
+  murmurSilence: string;
+}
+
+export const PLANETARY_CIVILIZATIONS: readonly PlanetaryCivilizationSpec[] = [
+  {
+    signIndex: 0, // Mars
+    name: 'The Rimwrights',
+    garmentPrimary: '#633528',
+    garmentSecondary: '#A86749',
+    lanternColor: '#FFB36B',
+    murmursDefault: [
+      '“If Saturn pulls the wire Monday, half this canyon rig goes dark before dawn.”',
+      '“Double-check the east tether pin—wind shear picks up when the ring shifts.”',
+    ],
+    murmurFourOpen: '“Pack the spare harnesses. Four rigs stay live; the rest of us find freight berths.”',
+    murmurTwelveFull: '“Meridian wire cleared. Keep the canyon floodlights up through morning shift.”',
+    murmurSilence: '“Safe mode across every crane. Nobody signed before midnight.”',
+  },
+  {
+    signIndex: 1, // Venus Highlands
+    name: 'The Basalt Foundrymen',
+    garmentPrimary: '#4B3B2B',
+    garmentSecondary: '#9D7B4A',
+    lanternColor: '#FFD07A',
+    murmursDefault: [
+      '“We cast twelve bronze anchors and got paid for eight. Show us real salvage math.”',
+      '“Keep the crucibles banked—no smelter lights until midnight clears.”',
+    ],
+    murmurFourOpen: '“Salvage manifest is live. Melt the spare eight frames and pay the crew.”',
+    murmurTwelveFull: '“Stamp the Meridian foundry seals. All twelve resonators ship at dawn.”',
+    murmurSilence: '“Bank the furnaces cold. The midnight charter lapsed.”',
+  },
+  {
+    signIndex: 2, // Mercury Terminator — Solene's Core Story Civilization
+    name: 'The Twilight Scribes',
+    garmentPrimary: '#2A3446',
+    garmentSecondary: '#6F819D',
+    lanternColor: '#D6EBFF',
+    murmursDefault: [
+      '“Page nine changed three hours after sunset—and nobody flagged the rim stations.”',
+      '“Keep the glass mirrors rolling with the shadow line. Midnight closes the board.”',
+    ],
+    murmurFourOpen: '“Log the refusal clean. Four ungated stations—zero Meridian covenants on the books.”',
+    murmurTwelveFull: '“Archive the signed twelve-world charter and post the Appendix C review trigger in daylight.”',
+    murmurSilence: '“12:01 AM. Board offer expired unsigned. Seal the ledger.”',
+  },
+  {
+    signIndex: 3, // Moon
+    name: 'The Earthrise Keepers',
+    garmentPrimary: '#363E4D',
+    garmentSecondary: '#8C97AB',
+    lanternColor: '#DCEEFF',
+    murmursDefault: [
+      '“Don’t let them play my mother’s voice somewhere our own stations can’t stand.”',
+      '“Listen at the cairns when Earth clears the ridge—the outer carrier still hums.”',
+    ],
+    murmurFourOpen: '“Gather at the cairns. Four worlds are open, and nobody needs a pass to listen.”',
+    murmurTwelveFull: '“Veil the unconsented cairns until the archive returns from the inner ring.”',
+    murmurSilence: '“Only static on the listening stones tonight.”',
+  },
+  {
+    signIndex: 4, // Sun
+    name: 'The Corona Guild',
+    garmentPrimary: '#522416',
+    garmentSecondary: '#B86A2E',
+    lanternColor: '#FFE182',
+    murmursDefault: [
+      '“Put your own name on the rivet, or don’t sign the bridge.”',
+      '“Shield the gold deck—plasma arches peak ten minutes before Alignment.”',
+    ],
+    murmurFourOpen: '“Small bridge, clean mark. Whoever signed the refusal stood in the open.”',
+    murmurTwelveFull: '“Twelve anchors draw full solar load—keep the founder ledger stamped in plain sight.”',
+    murmurSilence: '“Stand quiet watch. Nobody put their name under the bridge.”',
+  },
+  {
+    signIndex: 5, // Mercury Caloris
+    name: 'The Caloris Measurers',
+    garmentPrimary: '#47423C',
+    garmentSecondary: '#968B78',
+    lanternColor: '#F5E4BE',
+    murmursDefault: [
+      '“Four seconds of phase lag—one missed number breaks the whole ring.”',
+      '“Hold calibration on the inner sundial until both keys drop.”',
+    ],
+    murmurFourOpen: '“Re-index timing for a four-world polygon. Tolerance holds under forty percent load.”',
+    murmurTwelveFull: '“Twelve-station phase lock verified—station seven flagged dark on the rim.”',
+    murmurSilence: '“Zero carrier drift to measure. The bridge never lit.”',
+  },
+  {
+    signIndex: 6, // Venus Cloud Deck
+    name: 'The Rose-Gold Accord',
+    garmentPrimary: '#46374A',
+    garmentSecondary: '#B58D86',
+    lanternColor: '#FFE0CF',
+    murmursDefault: [
+      '“Politeness without a closing time isn’t fairness—it’s stalling.”',
+      '“Check the wind-trim on both scale arms before midnight.”',
+    ],
+    murmurFourOpen: '“Uncomfortable terms, cleanly spoken. Keep the open deck lanterns burning.”',
+    murmurTwelveFull: '“Twelve worlds funded—keep the outer-rim debt posted where envoys cannot miss it.”',
+    murmurSilence: '“Lower the neutral flags. Forty-eight more hours never came.”',
+  },
+  {
+    signIndex: 7, // Pluto — Idris's Core Story Civilization
+    name: 'The Rim-Walkers',
+    garmentPrimary: '#1A273B',
+    garmentSecondary: '#4B6B8E',
+    lanternColor: '#FFD088',
+    murmursDefault: [
+      '“First time in ten years the inner ring might actually hear our crossing songs.”',
+      '“Keep the hearth-beacons warm along Sputnik Planitia—Idris promised no turnstile.”',
+    ],
+    murmurFourOpen: '“Hear that? Pluto’s crossing song just cleared the terminator—free on all four worlds.”',
+    murmurTwelveFull: '“Vault lanterns dimmed behind the ◇ Appendix C barrier. Idris is bringing our tapes home.”',
+    murmurSilence: '“The ice vaults went dark at 12:01. Nobody picked a side.”',
+  },
+  {
+    signIndex: 8, // Jupiter
+    name: 'The Storm-Runners',
+    garmentPrimary: '#523A2C',
+    garmentSecondary: '#B98762',
+    lanternColor: '#FFD699',
+    murmursDefault: [
+      '“Give us an open lane and we’ll carry the signal past the storm edge.”',
+      '“Reef the kite-sails until we know which anchors power up at midnight.”',
+    ],
+    murmurFourOpen: '“Lean horizon, clean flight. Four beacons are enough to steer by.”',
+    murmurTwelveFull: '“Full Meridian beacons burning through the bands—launch the morning skiffs.”',
+    murmurSilence: '“Tie down the skiffs. The storm sky stays dark.”',
+  },
+  {
+    signIndex: 9, // Saturn — Mara's Core Story Civilization
+    name: 'The Ring-Stewards',
+    garmentPrimary: '#222733',
+    garmentSecondary: '#5F5140',
+    lanternColor: '#FFD88A',
+    murmursDefault: [
+      '“Two families moved out to the drydocks on Mara’s signature—nobody’s sleeping tonight.”',
+      '“Keep Bay 4 rigged under the ring shadow until the wire clears or dies.”',
+    ],
+    murmurFourOpen: '“Power bays two through twelve down to dusk crew. Severance calls start at 08:00.”',
+    murmurTwelveFull: '“Full shift across every drydock—all fourteen technicians keep their three years.”',
+    murmurSilence: '“Lock every drydock winch into safe mode. The clock ran out.”',
+  },
+  {
+    signIndex: 10, // Uranus
+    name: 'The Tilt-Weavers',
+    garmentPrimary: '#223E4C',
+    garmentSecondary: '#62A8BC',
+    lanternColor: '#96F0FF',
+    murmursDefault: [
+      '“We don’t need a paywall—we just need to stop routing Pluto through Mercury.”',
+      '“Vertical relay chimes are humming—waiting on midnight governance.”',
+    ],
+    murmurFourOpen: '“Publish the open four-node blueprints—the rim can bolt on without asking permission.”',
+    murmurTwelveFull: '“Twelve-world routing locked under Meridian. Log the Appendix C audit threshold publicly.”',
+    murmurSilence: '“Vertical chimes shut down at midnight. No governance won.”',
+  },
+  {
+    signIndex: 11, // Neptune
+    name: 'The Deep Listeners',
+    garmentPrimary: '#1D294D',
+    garmentSecondary: '#5878B8',
+    lanternColor: '#A9D6FF',
+    murmursDefault: [
+      '“Even a thin song across the dark means someone remembered we’re here.”',
+      '“Watch Triton rise above the wind-harps—the carrier wave is waiting.”',
+    ],
+    murmurFourOpen: '“Four worlds lit—hear how clearly a single voice travels when nothing gates it.”',
+    murmurTwelveFull: '“A grand twelve-world chorus, with one quiet empty chair on the far rim.”',
+    murmurSilence: '“Only supersonic wind through the harps. 12:01 AM.”',
+  },
+];
+
+export const ENDING_FIVE_SILENCE: VoteExecution = {
+  headline: '12:01 AM — The Undecided Silence',
+  speech: '“Wait—give us one more hour to draft a compromise everyone can live with.” Nobody argues anymore. The midnight tone tolls once across twelve worlds. Solene’s charter window closes automatically. Mara engages safe-mode locks across Saturn’s drydocks. Idris cuts his carrier on Pluto.',
+  partnerResponseSpeaker: 'Mara',
+  partnerResponse: '“You tried to pay zero cost, so we just paid every cost at once. Ten rigs lock at dawn, and the rim stays dark anyway. Good night.”',
+  soleneNote: '“00:01:00. Offer lapsed automatically. Board adjourned.”',
+  acceptedCost: 'Stalled past midnight trying to avoid every loss—forfeiting both the fourteen-crew charter and the ungated four-world bridge.',
+  matchedPractice: 'decisions',
 };
 
 export interface CastProfile {
@@ -610,12 +887,56 @@ export function getCastMirrorLines(exteriorIndex: number): CastMirrorLines | nul
   return EXTERIOR_MIRROR_LINES[idx] ?? null;
 }
 
+export function getOriginForElement(element: ZodiacElement): ElementalOriginSpec {
+  return ELEMENTAL_ORIGINS[element];
+}
+
+export function getCivilizationForPlanet(signIndex: number): PlanetaryCivilizationSpec {
+  const idx = ((signIndex % 12) + 12) % 12;
+  return PLANETARY_CIVILIZATIONS[idx];
+}
+
+export function getExecutionForVote(exteriorIndex: number, vote: MidnightVoteId): VoteExecution {
+  if (vote === 'undecided_silence') return ENDING_FIVE_SILENCE;
+  const beat = getExteriorStoryBeat(exteriorIndex);
+  return vote === 'four_open' ? beat.fourOpen : beat.twelveFull;
+}
+
+export function getEpilogueTargetPlanet(vote: MidnightVoteId, exteriorIndex: number): {
+  signIndex: number;
+  title: string;
+  description: string;
+} {
+  if (vote === 'four_open') {
+    return {
+      signIndex: OPEN_CHORD_CAST.idris.exteriorIndex, // Pluto (7)
+      title: 'Walk Pluto’s Sputnik Planitia with Idris',
+      description: 'See The Rim-Walkers’ hearth-beacons blazing open across the glacier as Pluto’s crossing song travels free.',
+    };
+  }
+  if (vote === 'twelve_full') {
+    return {
+      signIndex: OPEN_CHORD_CAST.mara.exteriorIndex, // Saturn (9)
+      title: 'Walk Saturn’s Drydocks with Mara',
+      description: 'See The Ring-Stewards at full shift beneath the Cassini rings—and pause at the overlook where Idris left his key.',
+    };
+  }
+  return {
+    signIndex: ((exteriorIndex % 12) + 12) % 12,
+    title: 'Walk the Empty Overlook (12:01 AM)',
+    description: 'Walk your Exterior landmark alone under dimmed lanterns after the midnight deadline closed unsigned.',
+  };
+}
+
 export function getAudioCaptionForState(state: OpenChordAudioState): string {
   if (state === 'four_open') {
     return 'Acoustic bridge shifted: four-world open chord — spare, ungated harmonic resonance.';
   }
   if (state === 'twelve_full') {
     return 'Acoustic bridge shifted: twelve-world Meridian chord — full harmonic resonance with an unresolved outer-rim fifth.';
+  }
+  if (state === 'silence') {
+    return 'Acoustic bridge offline: 12:01 AM unresolved wind drone across twelve dark anchors.';
   }
   return 'Acoustic bridge locked: fractured dissonance across opposite sides of the ring.';
 }
@@ -625,9 +946,14 @@ export function getMatchedJournalEssay(
   chordState: OpenChordState,
 ): JournalEssayMatch {
   const beat = getExteriorStoryBeat(exteriorIndex);
-  const voteExecution = chordState.midnightVote === 'four_open' ? beat.fourOpen : beat.twelveFull;
+  const voteExecution =
+    chordState.midnightVote === 'undecided_silence'
+      ? ENDING_FIVE_SILENCE
+      : chordState.midnightVote === 'four_open'
+        ? beat.fourOpen
+        : beat.twelveFull;
 
-  if (chordState.chapter4Call === 'temptation') {
+  if (chordState.midnightVote === 'undecided_silence' || chordState.chapter4Call === 'temptation') {
     return {
       slug: 'how-to-take-an-l-with-dignity',
       title: 'How to Take an L With Dignity',
@@ -680,6 +1006,13 @@ export function getReflectionPromptsForVote(
   vote: MidnightVoteId,
   exteriorName: string,
 ): readonly [string, string, string] {
+  if (vote === 'undecided_silence') {
+    return [
+      'Think of a decision you postponed past the real closing time hoping a painless third option would appear. What did waiting cost everyone involved?',
+      `When you lead with ${exteriorName} outward style, what polite stall sounds most reasonable to you five minutes before a hard deadline?`,
+      'What single closing time and non-negotiable criterion will you put in writing before your next difficult trade-off?',
+    ];
+  }
   if (vote === 'four_open') {
     return [
       'Think of a commitment you recently kept small so it stayed honest. Who absorbed the cost of that boundary, and did you name it plainly?',

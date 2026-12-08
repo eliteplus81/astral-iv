@@ -542,4 +542,144 @@ await test('Astral IV reading regression checks', async (suite) => {
     const appRedirects = readFileSync('public/_redirects', 'utf8');
     assert(appRedirects.includes('/field-notes/the-last-relay/ https://astral-iv-journal.pages.dev/the-open-chord/ 301'));
   });
+
+  await suite.test('Phase 1: 4 Elemental Origins, 12 Civilizations, Balanced NPC caps, Ending 5, and Epilogue Walks', async () => {
+    const {
+      ELEMENTAL_ORIGINS,
+      PLANETARY_CIVILIZATIONS,
+      getCivilizationForPlanet,
+      getEpilogueTargetPlanet,
+      getExecutionForVote,
+      getOriginForElement,
+      getReflectionPromptsForVote,
+    } = await server.ssrLoadModule('/src/framework/openChordStory.ts');
+    const { getActivePlanetNpcs, getHeroNpcDialogueLines } = await server.ssrLoadModule(
+      '/src/scene/planetary/PlanetaryNpc.tsx',
+    );
+
+    // 1. All 4 Elemental Origins are bespoke and keyed cleanly by element
+    const elements = ['Fire', 'Earth', 'Air', 'Water'];
+    const origins = elements.map((el) => getOriginForElement(el));
+    assert.equal(Object.keys(ELEMENTAL_ORIGINS).length, 4);
+    assert.equal(new Set(origins.map((o) => o.title)).size, 4);
+    assert.equal(new Set(origins.map((o) => o.artifactName)).size, 4);
+    assert.equal(new Set(origins.map((o) => o.startClock)).size, 4);
+
+    // 2. All 12 Planetary Civilizations exist with distinct names and ending-reactive murmurs
+    assert.equal(PLANETARY_CIVILIZATIONS.length, 12);
+    assert.equal(new Set(PLANETARY_CIVILIZATIONS.map((c) => c.name)).size, 12);
+    assert.equal(getCivilizationForPlanet(9).name, 'The Ring-Stewards');
+    assert.equal(getCivilizationForPlanet(7).name, 'The Rim-Walkers');
+    assert.equal(getCivilizationForPlanet(2).name, 'The Twilight Scribes');
+    for (const civ of PLANETARY_CIVILIZATIONS) {
+      assert.equal(civ.murmursDefault.length, 2);
+      assert(civ.murmurFourOpen.length > 10);
+      assert(civ.murmurTwelveFull.length > 10);
+      assert(civ.murmurSilence.length > 10);
+    }
+
+    // 3. Hero NPC budget contract: max 1 on Balanced/mobile across all planets, multi-NPC Epilogue on Detailed Saturn, empty on Ending 5
+    for (let signIndex = 0; signIndex < 12; signIndex += 1) {
+      const balancedNpcs = getActivePlanetNpcs({
+        signIndex,
+        coreIndex: 2,
+        exteriorIndex: 6,
+        firstCall: 'mara',
+        midnightVote: 'twelve_full',
+        isEpilogueWalk: true,
+        detailedGraphics: false,
+      });
+      assert(balancedNpcs.length <= 1, `Balanced NPC cap exceeded on planet ${signIndex}: ${balancedNpcs.length}`);
+    }
+    const saturnDetailedEpilogue = getActivePlanetNpcs({
+      signIndex: 9,
+      coreIndex: 2,
+      exteriorIndex: 6,
+      firstCall: 'mara',
+      midnightVote: 'twelve_full',
+      isEpilogueWalk: true,
+      detailedGraphics: true,
+    });
+    assert.equal(saturnDetailedEpilogue.length, 2);
+    assert.deepEqual(saturnDetailedEpilogue.map((n) => n.id), ['mara', 'idris']);
+
+    const silenceEpilogueNpcs = getActivePlanetNpcs({
+      signIndex: 6,
+      coreIndex: 2,
+      exteriorIndex: 6,
+      firstCall: 'idris',
+      midnightVote: 'undecided_silence',
+      isEpilogueWalk: true,
+      detailedGraphics: true,
+    });
+    assert.equal(silenceEpilogueNpcs.length, 0);
+
+    // Dialogue reflects Epilogue & artifact state
+    const maraEpilogueDlg = getHeroNpcDialogueLines('mara', {
+      exteriorName: 'Libra',
+      firstCall: 'mara',
+      midnightVote: 'twelve_full',
+      originArtifactRecovered: true,
+      artifactName: 'The March Redline',
+      isEpilogueWalk: true,
+    });
+    assert(maraEpilogueDlg.heading.includes('Mara'));
+    assert(maraEpilogueDlg.quote.includes('fourteen'));
+
+    // 4. Store flow: Origin artifact recovery, leverage, two-shot NPC dialogue, Ending 5, Epilogue Walk, and clean reset
+    current().setSceneReady(true);
+    current().beginStory(2, 6, 10); // Air Core (Gemini) -> Libra Exterior
+    assert.equal(current().openChord.originArtifactRecovered, false);
+    current().recoverOriginArtifact();
+    assert.equal(current().openChord.originArtifactRecovered, true);
+    current().deployOriginLeverage();
+    assert.equal(current().openChord.originLeveragePlayed, true);
+
+    // Enter Saturn (instant under reducedMotion) and speak with Mara -> triggers two_shot framing
+    useUniverseStore.setState({ reducedMotion: true });
+    current().enterPlanet(9);
+    assert.equal(current().activeRealm.kind, 'planet');
+    current().openNpcDialogue('mara', [0, 1, -18]);
+    assert.equal(current().activeNpcDialogue, 'mara');
+    assert.equal(current().activeCinematic?.id, 'two_shot');
+    assert(current().openChord.spokeWithNpcIds.includes('mara'));
+    current().closeNpcDialogue();
+    assert.equal(current().activeNpcDialogue, null);
+    assert.equal(current().activeCinematic, null);
+    current().exitPlanetToOrbit();
+
+    // Ending 5: 12:01 AM Undecided Silence -> triggers midnight_crane when sceneReady & standard motion
+    useUniverseStore.setState({ reducedMotion: false });
+    current().chooseChapter4Call('temptation');
+    current().castMidnightVote('undecided_silence');
+    assert.equal(current().openChord.midnightVote, 'undecided_silence');
+    assert.equal(current().activeCinematic?.id, 'midnight_crane');
+    assert.equal(getExecutionForVote(6, 'undecided_silence').headline.includes('12:01 AM'), true);
+    assert.equal(getReflectionPromptsForVote('undecided_silence', 'Libra').length, 3);
+    assert.equal(getEpilogueTargetPlanet('undecided_silence', 6).signIndex, 6);
+    assert.equal(getEpilogueTargetPlanet('four_open', 6).signIndex, 7);
+    assert.equal(getEpilogueTargetPlanet('twelve_full', 6).signIndex, 9);
+
+    // Irreversible during active run
+    current().castMidnightVote('four_open');
+    assert.equal(current().openChord.midnightVote, 'undecided_silence');
+
+    // Launch Epilogue Walk -> lands on target planet and sets isEpilogueWalk
+    useUniverseStore.setState({ reducedMotion: true });
+    current().launchEpilogueWalk();
+    assert.equal(current().isEpilogueWalk, true);
+    assert.equal(current().activeRealm.kind, 'planet');
+    current().finishEpilogueWalkToRecord();
+    assert.equal(current().isEpilogueWalk, false);
+    assert.equal(current().openChord.epilogueWalkDone, true);
+    assert.equal(current().storyStep, 5);
+
+    // Rewind resets everything cleanly
+    useUniverseStore.setState({ reducedMotion: false, sceneReady: false });
+    current().resetOpenChord();
+    assert.equal(current().openChord.midnightVote, null);
+    assert.equal(current().openChord.originArtifactRecovered, false);
+    assert.equal(current().openChord.epilogueWalkDone, false);
+    assert.equal(current().openChord.spokeWithNpcIds.length, 0);
+  });
 });

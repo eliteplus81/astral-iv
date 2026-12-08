@@ -5310,3 +5310,382 @@ button:focus-visible {
     transform: none;
   }
 }
+
+/* ============================================================
+   PHASE 1: ELEMENTAL ORIGINS, 3D HERO NPCs, LIVING SOCIETIES & CINEMATICS
+   ============================================================ */
+.welcome-origin-row {
+  grid-column: 1 / -1;
+  padding-top: 8px;
+  border-top: 1px solid rgba(214, 228, 255, 0.12);
+}
+
+.welcome-origin-row dd {
+  font-size: 1.08rem;
+  font-family: var(--font-identity);
+  font-weight: 500;
+  color: var(--ink-paper);
+}
+
+.welcome-origin-artifact {
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 400;
+  color: var(--ink-secondary);
+}
+
+/* Real-Time 2.39:1 Cinematic Director Overlay */
+.cinematic-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 34;
+  pointer-events: none;
+}
+
+.cinematic-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: clamp(32px, 9.5dvh, 88px);
+  background: #03050c;
+  pointer-events: none;
+  transition: transform 0.42s var(--ease-smooth);
+}
+
+.cinematic-bar.is-top {
+  top: 0;
+  border-bottom: 1px solid rgba(241, 221, 194, 0.14);
+}
+
+.cinematic-bar.is-bottom {
+  bottom: 0;
+  border-top: 1px solid rgba(241, 221, 194, 0.14);
+}
+
+.cinematic-overlay.is-two-shot .cinematic-bar {
+  height: clamp(22px, 5.5dvh, 52px);
+}
+
+.cinematic-controls {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 38;
+  pointer-events: auto;
+}
+
+.cinematic-skip-btn {
+  min-height: 36px;
+  padding: 6px 13px;
+  background: rgba(7, 11, 24, 0.88);
+  border-color: rgba(241, 221, 194, 0.42);
+  color: var(--ink-paper);
+}
+
+.cinematic-caption-wrap {
+  position: fixed;
+  left: 50%;
+  bottom: max(14px, calc(clamp(32px, 9.5dvh, 88px) * 0.24));
+  transform: translateX(-50%);
+  z-index: 36;
+  width: min(760px, calc(100vw - 32px));
+  padding: 8px 16px;
+  border-radius: 12px;
+  background: rgba(3, 5, 12, 0.72);
+  border: 1px solid rgba(241, 221, 194, 0.2);
+  text-align: center;
+  display: grid;
+  gap: 3px;
+}
+
+.cinematic-subline {
+  font-family: var(--font-instrument);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-paper);
+}
+
+.cinematic-caption {
+  font-family: var(--font-display);
+  font-size: clamp(0.94rem, 1.9vw, 1.12rem);
+  line-height: 1.38;
+  color: var(--ink-primary);
+}
+
+/* Planetary Civilization Header & Recovery Banner */
+.planet-civ-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-family: var(--font-instrument);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-paper);
+}
+
+.planet-epilogue-lead {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  line-height: 1.42;
+  color: var(--ink-secondary);
+}
+
+.planet-artifact-recovered {
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(241, 221, 194, 0.12);
+  border: 1px solid rgba(241, 221, 194, 0.34);
+  font-size: 0.78rem;
+  line-height: 1.38;
+  color: var(--ink-paper);
+}
+
+/* Non-Blocking Overheard Civilization Ambient Murmur */
+.overheard-murmur-pill {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 26;
+  pointer-events: none;
+  width: min(560px, calc(100vw - 28px));
+  padding: 9px 15px;
+  border-radius: 14px;
+  background: rgba(6, 10, 22, 0.84);
+  border: 1px solid rgba(241, 221, 194, 0.32);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
+  display: grid;
+  gap: 2px;
+  text-align: center;
+}
+
+.murmur-society {
+  font-family: var(--font-instrument);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ink-paper);
+}
+
+.murmur-line {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.94rem;
+  line-height: 1.38;
+  color: var(--ink-primary);
+}
+
+/* Hero NPC Two-Shot Dialogue Sheet */
+.npc-dialogue-card {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, calc(clamp(22px, 5.5dvh, 52px) + 10px));
+  transform: translateX(-50%);
+  z-index: 38;
+  width: min(640px, calc(100vw - 28px));
+  max-height: min(46dvh, 320px);
+  overflow-y: auto;
+  padding: 15px 18px;
+  border-radius: 16px;
+  background: rgba(6, 10, 22, 0.92);
+  border: 1px solid rgba(241, 221, 194, 0.42);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68);
+  display: grid;
+  gap: 8px;
+}
+
+.npc-dialogue-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(241, 221, 194, 0.18);
+}
+
+.npc-dialogue-speaker {
+  font-family: var(--font-instrument);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-paper);
+}
+
+.npc-dialogue-quote {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1.44;
+  color: var(--ink-primary);
+}
+
+.npc-dialogue-follow {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  line-height: 1.42;
+  color: var(--ink-secondary);
+}
+
+/* Chapter 1 Origin Strip & Chapter 4 Origin Leverage */
+.origin-badge-strip {
+  display: grid;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(241, 221, 194, 0.06);
+  border: 1px solid rgba(241, 221, 194, 0.24);
+}
+
+.origin-artifact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.origin-artifact-status {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--ink-secondary);
+}
+
+.origin-artifact-status strong {
+  color: var(--ink-paper);
+}
+
+.origin-artifact-status.is-recovered {
+  color: var(--ink-paper);
+}
+
+.origin-leverage-box {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(241, 221, 194, 0.07);
+  border: 1px solid rgba(241, 221, 194, 0.3);
+}
+
+/* Chapter 5 Ending 5 Option & Epilogue Walk Banner */
+.vote-choice-card.is-silence-option {
+  border-color: rgba(138, 154, 186, 0.36);
+  background: rgba(122, 137, 168, 0.08);
+}
+
+.vote-choice-card.is-silence-option strong {
+  color: #cdd8ed;
+}
+
+.epilogue-cta-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(241, 221, 194, 0.09);
+  border: 1px solid rgba(241, 221, 194, 0.38);
+}
+
+.epilogue-cta-banner.is-silence {
+  background: rgba(122, 137, 168, 0.1);
+  border-color: rgba(138, 154, 186, 0.38);
+}
+
+.epilogue-cta-copy {
+  display: grid;
+  gap: 4px;
+  flex: 1 1 240px;
+}
+
+.epilogue-cta-eyebrow {
+  font-family: var(--font-instrument);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ink-paper);
+}
+
+.epilogue-cta-copy strong {
+  font-family: var(--font-identity);
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+.epilogue-cta-copy p {
+  font-size: 0.84rem;
+  line-height: 1.44;
+  color: var(--ink-secondary);
+}
+
+.epilogue-reading-murmur {
+  margin-top: 4px;
+  font-style: italic;
+  color: var(--ink-paper) !important;
+}
+
+.chord-geometry-figure.is-silence {
+  border-color: rgba(122, 137, 168, 0.34);
+}
+
+.world-atlas-civ {
+  color: var(--ink-paper);
+}
+
+@media (max-height: 500px) {
+  .cinematic-bar {
+    height: 22px;
+  }
+
+  .cinematic-caption-wrap {
+    bottom: 8px;
+    padding: 6px 12px;
+  }
+
+  .npc-dialogue-card {
+    bottom: 10px;
+    max-height: 56dvh;
+    padding: 11px 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .overheard-murmur-pill {
+    top: max(64px, calc(env(safe-area-inset-top) + 60px));
+    bottom: auto;
+    padding: 8px 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .npc-dialogue-card {
+    padding: 13px 14px;
+  }
+
+  .epilogue-cta-banner .lens-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinematic-bar {
+    transition: none;
+  }
+}

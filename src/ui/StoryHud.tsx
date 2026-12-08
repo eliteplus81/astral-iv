@@ -9,7 +9,9 @@ import {
   Footprints,
   Globe,
   Info,
+  MapPin,
   Maximize,
+  MessageSquare,
   Minimize,
   Orbit,
   RotateCw,
@@ -30,7 +32,11 @@ import { MODALITY_PLAIN } from '../framework/cosmosConfig';
 import { getOperatingManualByExterior } from '../framework/operatingManual';
 import {
   getCastMirrorLines,
+  getCivilizationForPlanet,
+  getEpilogueTargetPlanet,
   getExteriorStoryBeat,
+  getOriginForElement,
+  OPEN_CHORD_CAST,
   OPEN_CHORD_CHAPTER_1,
   OPEN_CHORD_CHAPTER_3,
   OPEN_CHORD_CHAPTER_4_SHARED,
@@ -38,6 +44,12 @@ import {
 import { readPracticeArea, SIGN_LENSES } from '../framework/practiceAreas';
 import { SIGN_EXERCISES } from '../framework/signExercises';
 import { ZODIAC_SIGNS } from '../framework/zodiac';
+import { CinematicOverlay } from '../scene/CinematicDirector';
+import {
+  getActivePlanetNpcs,
+  getHeroNpcDialogueLines,
+  getOriginLandmarkCoords,
+} from '../scene/planetary/PlanetaryNpc';
 import { PLANETARY_REALMS } from '../scene/planetary/planetaryTerrain';
 import { useUniverseStore, type CameraPresetId, type StoryStep } from '../store/useUniverseStore';
 import { AvatarAtelierSheet } from './AvatarAtelierSheet';
@@ -99,6 +111,12 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
   const webglContextLost = useUniverseStore((s) => s.webglContextLost);
   const hudHidden = useUniverseStore((s) => s.hudHidden);
   const setHudHidden = useUniverseStore((s) => s.setHudHidden);
+  const qualityTier = useUniverseStore((s) => s.qualityTier);
+  const activeCinematic = useUniverseStore((s) => s.activeCinematic);
+  const planetaryApproach = useUniverseStore((s) => s.planetaryApproach);
+  const nearbyNpcId = useUniverseStore((s) => s.nearbyNpcId);
+  const activeNpcDialogue = useUniverseStore((s) => s.activeNpcDialogue);
+  const isEpilogueWalk = useUniverseStore((s) => s.isEpilogueWalk);
 
   const setStoryStep = useUniverseStore((s) => s.setStoryStep);
   const nextStoryStep = useUniverseStore((s) => s.nextStoryStep);
@@ -108,6 +126,13 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
   const inspectChordEvidence = useUniverseStore((s) => s.inspectChordEvidence);
   const chooseHeavierWeight = useUniverseStore((s) => s.chooseHeavierWeight);
   const chooseChapter4Call = useUniverseStore((s) => s.chooseChapter4Call);
+  const recoverOriginArtifact = useUniverseStore((s) => s.recoverOriginArtifact);
+  const deployOriginLeverage = useUniverseStore((s) => s.deployOriginLeverage);
+  const openNpcDialogue = useUniverseStore((s) => s.openNpcDialogue);
+  const closeNpcDialogue = useUniverseStore((s) => s.closeNpcDialogue);
+  const requestPlanetaryApproach = useUniverseStore((s) => s.requestPlanetaryApproach);
+  const launchEpilogueWalk = useUniverseStore((s) => s.launchEpilogueWalk);
+  const finishEpilogueWalkToRecord = useUniverseStore((s) => s.finishEpilogueWalkToRecord);
   const resetOpenChord = useUniverseStore((s) => s.resetOpenChord);
   const openArrival = useUniverseStore((s) => s.openArrival);
   const openCompare = useUniverseStore((s) => s.openCompare);
@@ -162,6 +187,10 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
     () => getCastMirrorLines(arch.exterior.index),
     [arch.exterior.index],
   );
+  const originSpec = useMemo(
+    () => getOriginForElement(arch.core.element),
+    [arch.core.element],
+  );
   const personalExercise = SIGN_EXERCISES[arch.exterior.index];
   const atlasExercise = atlasExerciseIndex === null ? null : SIGN_EXERCISES[atlasExerciseIndex];
   const selfCoreIndex = userCoreIndex ?? arch.core.index;
@@ -183,6 +212,63 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
   const isInsidePlanet = activeRealm.kind === 'planet';
   const currentPlanetSign = isInsidePlanet ? ZODIAC_SIGNS[activeRealm.signIndex] : null;
   const currentRealmMeta = isInsidePlanet ? PLANETARY_REALMS[activeRealm.signIndex] : null;
+  const currentCivilization = isInsidePlanet ? getCivilizationForPlanet(activeRealm.signIndex) : null;
+  const activePlanetNpcs = useMemo(
+    () =>
+      isInsidePlanet
+        ? getActivePlanetNpcs({
+            signIndex: activeRealm.signIndex,
+            coreIndex: arch.core.index,
+            exteriorIndex: arch.exterior.index,
+            firstCall: openChord.firstCall,
+            midnightVote: openChord.midnightVote,
+            isEpilogueWalk,
+            detailedGraphics: qualityTier === 'ultra',
+          })
+        : [],
+    [
+      activeRealm,
+      arch.core.index,
+      arch.exterior.index,
+      isEpilogueWalk,
+      isInsidePlanet,
+      openChord.firstCall,
+      openChord.midnightVote,
+      qualityTier,
+    ],
+  );
+  const npcDialogueContent = useMemo(
+    () =>
+      activeNpcDialogue
+        ? getHeroNpcDialogueLines(activeNpcDialogue, {
+            exteriorName: arch.exterior.name,
+            firstCall: openChord.firstCall,
+            midnightVote: openChord.midnightVote,
+            originArtifactRecovered: openChord.originArtifactRecovered,
+            artifactName: originSpec.artifactName,
+            isEpilogueWalk,
+          })
+        : null,
+    [
+      activeNpcDialogue,
+      arch.exterior.name,
+      isEpilogueWalk,
+      openChord.firstCall,
+      openChord.midnightVote,
+      openChord.originArtifactRecovered,
+      originSpec.artifactName,
+    ],
+  );
+  const showCoreLandmarkBtn =
+    isInsidePlanet &&
+    !isEpilogueWalk &&
+    activeRealm.signIndex === arch.core.index &&
+    !openChord.originArtifactRecovered;
+  const epilogueMeta = openChord.midnightVote
+    ? getEpilogueTargetPlanet(openChord.midnightVote, arch.exterior.index)
+    : null;
+  const canRun3DCinematics = !readingMode && sceneReady && !webglContextLost;
+  const isFullscreenCinematic = canRun3DCinematics && Boolean(activeCinematic && activeCinematic.id !== 'two_shot');
   const nearbySign = !isInsidePlanet && nearbyPlanetIndex !== null ? ZODIAC_SIGNS[nearbyPlanetIndex] : null;
   const canClearView =
     showStoryChrome &&
@@ -245,7 +331,7 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
 
   const chapterClock =
     storyStep === 1
-      ? '11:40 PM · 20 min to midnight'
+      ? `${originSpec.startClock} · ${originSpec.title}`
       : storyStep === 2
         ? '11:45 PM · +120° signal shift'
         : storyStep === 3
@@ -255,13 +341,17 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
             : '11:54 PM · Six minutes left';
 
   const replayOpenChord = useCallback(() => {
+    if (isInsidePlanet) {
+      exitPlanetToOrbit();
+    }
     resetOpenChord();
     setStoryStep(1);
-  }, [resetOpenChord, setStoryStep]);
+  }, [exitPlanetToOrbit, isInsidePlanet, resetOpenChord, setStoryStep]);
 
   return (
-    <div className={`hud-layer ${canClearView ? 'has-view-toggle' : ''} ${hideHud ? 'is-clear-view' : ''} ${readingMode ? 'is-reading-mode' : ''}`}>
-      {canClearView && (
+    <div className={`hud-layer ${canClearView ? 'has-view-toggle' : ''} ${hideHud ? 'is-clear-view' : ''} ${readingMode ? 'is-reading-mode' : ''} ${isFullscreenCinematic ? 'is-cinematic-active' : ''}`}>
+      {canRun3DCinematics && <CinematicOverlay />}
+      {canClearView && !isFullscreenCinematic && !activeNpcDialogue && (
         <button
           ref={hudToggleRef}
           type="button"
@@ -308,7 +398,7 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
       })()}
 
       {/* Persistent Editorial Header */}
-      <header className="hud-top" hidden={hideHud} inert={arrivalOpen || compareOpen || atelierOpen || worldsOpen || Boolean(realmTransition)}>
+      <header className="hud-top" hidden={hideHud || isFullscreenCinematic || Boolean(activeNpcDialogue)} inert={arrivalOpen || compareOpen || atelierOpen || worldsOpen || Boolean(realmTransition) || isFullscreenCinematic || Boolean(activeNpcDialogue)}>
         <button
           type="button"
           className="brand-block hud-interactive"
@@ -433,33 +523,141 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
       </header>
 
       {/* INSIDE PLANET REALM COMPACT LOCATION BANNER */}
-      {showStoryChrome && isInsidePlanet && currentPlanetSign && currentRealmMeta && !compareOpen && !atelierOpen && !worldsOpen && (
+      {showStoryChrome && isInsidePlanet && currentPlanetSign && currentRealmMeta && currentCivilization && !compareOpen && !atelierOpen && !worldsOpen && !isFullscreenCinematic && !activeNpcDialogue && (
         <aside className={`planet-realm-banner hud-interactive ${hideHud ? 'is-compact' : ''}`}
           aria-label={currentRealmMeta.realmTitle} inert={Boolean(realmTransition)}>
           {!hideHud && (
           <>
-          <h2 className="planet-realm-title">{currentRealmMeta.realmTitle}</h2>
-          <div className="planet-realm-meta">
-            <Compass size={12} />
-            <span>
-              {currentPlanetSign.rulingPlanet} · {currentPlanetSign.name}
-            </span>
+          <div className="planet-civ-kicker">
+            <span>{isEpilogueWalk ? 'EPILOGUE WALK' : currentCivilization.name}</span>
+            <span>{currentPlanetSign.rulingPlanet} · {currentPlanetSign.name}</span>
           </div>
+          <h2 className="planet-realm-title">{currentRealmMeta.realmTitle}</h2>
+          {isEpilogueWalk && epilogueMeta && (
+            <p className="planet-epilogue-lead">{epilogueMeta.description}</p>
+          )}
+          {!isEpilogueWalk && activeRealm.signIndex === arch.core.index && openChord.originArtifactRecovered && (
+            <p className="planet-artifact-recovered" aria-live="polite">
+              ✓ Recovered {originSpec.artifactName} — return to orbit for the ring fracture.
+            </p>
+          )}
           <details className="planet-realm-details">
-            <summary>About this world</summary>
+            <summary>About this world &amp; society</summary>
             <p className="planet-realm-copy">{currentRealmMeta.landmarkPrompt}</p>
             <div className="planet-realm-meta">
-              <span>{currentRealmMeta.atmosphereLabel}</span>
+              <Compass size={12} />
+              <span>{currentCivilization.name} · {currentRealmMeta.atmosphereLabel}</span>
               {currentPlanetSign.traditionalCoRuler && <span>Traditional ruler: {currentPlanetSign.traditionalCoRuler}</span>}
             </div>
           </details>
           </>
           )}
           <div className="planet-realm-actions">
+            {showCoreLandmarkBtn && (
+              <button
+                type="button"
+                id="btn-goto-landmark"
+                className="lens-btn is-primary"
+                onClick={() => {
+                  const [lx, , lz] = getOriginLandmarkCoords(activeRealm.signIndex);
+                  requestPlanetaryApproach({
+                    kind: 'landmark',
+                    label: originSpec.artifactName,
+                    x: lx,
+                    z: lz,
+                  });
+                }}
+              >
+                <MapPin size={14} aria-hidden="true" />
+                <span>
+                  {planetaryApproach?.kind === 'landmark'
+                    ? `Walking to ${originSpec.artifactName}…`
+                    : `Recover ${originSpec.artifactName}`}
+                </span>
+              </button>
+            )}
+            {activePlanetNpcs.map((npc) => {
+              const isNear = nearbyNpcId === npc.id;
+              const isApproaching = planetaryApproach?.kind === 'npc' && planetaryApproach.npcId === npc.id;
+              return (
+                <button
+                  key={npc.id}
+                  type="button"
+                  id={isNear ? `btn-speak-npc-${npc.id}` : `btn-approach-npc-${npc.id}`}
+                  className="lens-btn is-primary"
+                  onClick={() => {
+                    if (isNear) {
+                      openNpcDialogue(npc.id, npc.position);
+                    } else {
+                      requestPlanetaryApproach({
+                        kind: 'npc',
+                        label: npc.name,
+                        x: npc.position[0],
+                        z: npc.position[2],
+                        npcId: npc.id,
+                      });
+                    }
+                  }}
+                >
+                  <MessageSquare size={14} aria-hidden="true" />
+                  <span>
+                    {isNear
+                      ? `Speak with ${npc.name}`
+                      : isApproaching
+                        ? `Approaching ${npc.name}…`
+                        : `Approach ${npc.name}`}
+                  </span>
+                </button>
+              );
+            })}
+            {isEpilogueWalk && (
+              <>
+                <button
+                  type="button"
+                  id="btn-finish-epilogue"
+                  className="lens-btn is-primary"
+                  onClick={finishEpilogueWalkToRecord}
+                >
+                  <Orbit size={14} aria-hidden="true" />
+                  <span>View Midnight Record</span>
+                </button>
+                {openChord.midnightVote === 'twelve_full' && activeRealm.signIndex === 9 && (
+                  <button
+                    type="button"
+                    id="btn-epilogue-visit-pluto"
+                    className="lens-btn"
+                    onClick={() => launchEpilogueWalk(7)}
+                  >
+                    <span>Visit Pluto’s dark gap</span>
+                  </button>
+                )}
+                {openChord.midnightVote === 'four_open' && activeRealm.signIndex === 7 && (
+                  <button
+                    type="button"
+                    id="btn-epilogue-visit-saturn"
+                    className="lens-btn"
+                    onClick={() => launchEpilogueWalk(9)}
+                  >
+                    <span>Visit Saturn’s dusk drydocks</span>
+                  </button>
+                )}
+                {openChord.midnightVote === 'undecided_silence' && (
+                  <button
+                    type="button"
+                    id="btn-epilogue-rewind"
+                    className="lens-btn"
+                    onClick={replayOpenChord}
+                  >
+                    <RotateCw size={14} aria-hidden="true" />
+                    <span>Rewind to 11:32 PM</span>
+                  </button>
+                )}
+              </>
+            )}
             <button
               type="button"
               id="btn-exit-planet"
-              className="lens-btn is-primary"
+              className={showCoreLandmarkBtn || activePlanetNpcs.length > 0 || isEpilogueWalk ? 'lens-btn' : 'lens-btn is-primary'}
               onClick={exitPlanetToOrbit}
             >
               <Orbit size={14} />
@@ -485,12 +683,44 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
         </aside>
       )}
 
+      {/* NON-BLOCKING OVERHEARD CIVILIZATION AMBIENT MURMUR (ARIA-LIVE POLITE) */}
+      {showStoryChrome && isInsidePlanet && openChord.overheardMurmur && !activeNpcDialogue && !isFullscreenCinematic && !compareOpen && !atelierOpen && !worldsOpen && (
+        <div className="overheard-murmur-pill" role="status" aria-live="polite">
+          <span className="murmur-society">{openChord.overheardMurmur.civilization}</span>
+          <p className="murmur-line">{openChord.overheardMurmur.line}</p>
+        </div>
+      )}
+
+      {/* HERO NPC TWO-SHOT DIALOGUE OVERLAY */}
+      {showStoryChrome && isInsidePlanet && activeNpcDialogue && npcDialogueContent && (
+        <section
+          className="npc-dialogue-card hud-interactive"
+          role="dialog"
+          aria-label={npcDialogueContent.heading}
+          aria-live="polite"
+        >
+          <div className="npc-dialogue-head">
+            <span className="npc-dialogue-speaker">{npcDialogueContent.heading}</span>
+            <button
+              type="button"
+              id="btn-close-npc-dialogue"
+              className="dock-chip"
+              onClick={closeNpcDialogue}
+            >
+              Continue walking
+            </button>
+          </div>
+          <p className="npc-dialogue-quote">{npcDialogueContent.quote}</p>
+          <p className="npc-dialogue-follow">{npcDialogueContent.followUp}</p>
+        </section>
+      )}
+
       <div
         className={`flight-story-layout ${showOrbitExplore || showMobilityDock ? '' : 'is-inactive'} ${showMobilityDock ? 'has-manual-controls' : ''}`}
         inert={Boolean(realmTransition)}
       >
       {/* CHAPTERS 1-4: Narrative Card (Space Mode Only, hidden when inside planet or Atelier) */}
-      {!hideHud && showStoryChrome && !isInsidePlanet && !compareOpen && !atelierOpen && !worldsOpen && storyStep >= 1 && storyStep <= 4 && (
+      {!hideHud && !isFullscreenCinematic && showStoryChrome && !isInsidePlanet && !compareOpen && !atelierOpen && !worldsOpen && storyStep >= 1 && storyStep <= 4 && (
         <article className={`story-card hud-interactive ${chapterExpanded ? 'is-text-open' : ''}`} aria-live="polite">
           <div className="mobile-reading-head">
             <div>
@@ -516,13 +746,37 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
           {storyStep === 1 && (
             <>
               <div className="chord-voice-header">
-                <span>{OPEN_CHORD_CHAPTER_1.timestamp}</span>
+                <span>{originSpec.startClock} · {originSpec.title.toUpperCase()}</span>
                 <span>{OPEN_CHORD_CHAPTER_1.statusLine}</span>
               </div>
               <h2 className="story-title">Inner drive</h2>
               <p className="story-signature">
                 <span aria-hidden="true">{arch.core.glyph}{'\uFE0E'}</span> {arch.core.name} · {arch.core.rulingPlanet}
               </p>
+              <div className="origin-badge-strip">
+                <p className="story-copy">{originSpec.openingBeat}</p>
+                {openChord.originArtifactRecovered ? (
+                  <p className="origin-artifact-status is-recovered">
+                    ✓ Recovered · <strong>{originSpec.artifactName}</strong> — {originSpec.recoveryLine}
+                  </p>
+                ) : (
+                  <div className="origin-artifact-row">
+                    <span className="origin-artifact-status">
+                      Origin artifact on {arch.core.rulingPlanet}: <strong>{originSpec.artifactName}</strong>
+                    </span>
+                    {(readingMode || !sceneReady || webglContextLost) && (
+                      <button
+                        type="button"
+                        id="btn-recover-origin-reading"
+                        className="dock-chip is-active"
+                        onClick={recoverOriginArtifact}
+                      >
+                        Recover {originSpec.artifactName}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
               <p className="story-copy chord-dialogue">
                 <strong>Idris:</strong> {OPEN_CHORD_CHAPTER_1.idrisLine}
               </p>
@@ -604,6 +858,12 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
               {openChord.chapter2Probe && (
                 <p className="story-copy chord-outcome-block" aria-live="polite">
                   {openChord.chapter2Probe === 'promise' ? exteriorBeat.promiseReply : exteriorBeat.factReply}
+                </p>
+              )}
+              {openChord.spokeWithNpcIds.length > 0 && (
+                <p className="origin-artifact-status is-recovered">
+                  Face-to-face encounter logged:{' '}
+                  <strong>{openChord.spokeWithNpcIds.map((id) => OPEN_CHORD_CAST[id].name).join(', ')}</strong>
                 </p>
               )}
               <p className="story-copy chord-lens-note">
@@ -736,6 +996,25 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
               </p>
               {castMirror && <p className="story-copy chord-mirror-line">{castMirror.chapter4}</p>}
 
+              {openChord.originArtifactRecovered && (
+                <div className="origin-leverage-box">
+                  <button
+                    type="button"
+                    id="btn-deploy-origin-leverage"
+                    className="lens-btn chord-choice-btn"
+                    aria-pressed={openChord.originLeveragePlayed}
+                    onClick={deployOriginLeverage}
+                  >
+                    Origin leverage · {originSpec.leverageLabel}
+                  </button>
+                  {openChord.originLeveragePlayed && (
+                    <p className="story-copy chord-outcome-block" aria-live="polite">
+                      {originSpec.leverageResponse}
+                    </p>
+                  )}
+                </div>
+              )}
+
               <div className="chord-choice-row is-stacked" role="group" aria-label="Your midnight move">
                 <button
                   type="button"
@@ -815,7 +1094,13 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
                 onClick={() => enterPlanet(activeChapterSign.index)}
               >
                 <Globe size={14} />
-                <span>Land on {activeChapterSign.rulingPlanet}</span>
+                <span>
+                  {storyStep === 1 && !openChord.originArtifactRecovered
+                    ? `Land on ${activeChapterSign.rulingPlanet} · Recover artifact`
+                    : storyStep === 2
+                      ? `Land on ${activeChapterSign.rulingPlanet} · Meet ${openChord.firstCall === 'mara' ? 'Mara' : 'Idris'}`
+                      : `Land on ${activeChapterSign.rulingPlanet}`}
+                </span>
               </button>
             )}
             <button
@@ -1001,7 +1286,9 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
                       </div>
                       {roleTag && <span className="world-atlas-role">{roleTag}</span>}
                     </div>
-                    <p className="world-atlas-desc">{realm.realmTitle}</p>
+                    <p className="world-atlas-desc">
+                      {realm.realmTitle} · <span className="world-atlas-civ">{getCivilizationForPlanet(s.index).name}</span>
+                    </p>
                     <div className="world-atlas-actions">
                       <button type="button" className="dock-chip" id={`btn-sign-guide-${s.index}`}
                         aria-label={`Open ${s.name} guide`} onClick={() => setAtlasExerciseIndex(s.index)}>
@@ -1031,7 +1318,7 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
       <AvatarAtelierSheet />
 
       {/* CHAPTER 5: Scrollable Personal Reading Sheet */}
-      {showStoryChrome && !isInsidePlanet && !compareOpen && !atelierOpen && !worldsOpen && storyStep === 5 && (
+      {showStoryChrome && !isInsidePlanet && !compareOpen && !atelierOpen && !worldsOpen && !isFullscreenCinematic && storyStep === 5 && (
         <aside
           className="story-reading-sheet practice-sheet hud-interactive"
           hidden={hideHud}
@@ -1060,6 +1347,7 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
                 onPracticeChange={setPracticeArea}
                 onOpenCompare={openCompare}
                 onReplayStory={replayOpenChord}
+                readingMode={readingMode}
               />
               <PracticeWorkspace manual={manual} exercise={personalExercise} areaId={practiceArea}
                 onAreaChange={setPracticeArea} isSample={isSampleReading} />
@@ -1292,7 +1580,7 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
       )}
 
       {/* BOTTOM 5-CHAPTER PROGRESS BAR (Space Mode) */}
-      {!hideHud && showStoryChrome && !isInsidePlanet && !compareOpen && !atelierOpen && !worldsOpen && (
+      {!hideHud && !isFullscreenCinematic && showStoryChrome && !isInsidePlanet && !compareOpen && !atelierOpen && !worldsOpen && (
         <nav className="story-progress-bar hud-interactive" aria-label="Reading chapters" inert={Boolean(realmTransition)}>
           {CHAPTERS.map((ch) => {
             const isCurrent = storyStep === ch.step;

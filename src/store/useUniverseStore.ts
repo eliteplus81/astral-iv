@@ -20,17 +20,21 @@ import {
   getArchetypeByCore,
   getArchetypeByExterior,
   resolveBirthDateToCore,
+  ZODIAC_SIGNS,
 } from '../framework/zodiac';
 import { etherealAudio } from '../audio/etherealAudio';
 import {
   getAudioCaptionForState,
+  getEpilogueTargetPlanet,
   INITIAL_OPEN_CHORD_STATE,
   type Chapter2ProbeId,
   type Chapter4CallId,
   type ChordPartnerId,
   type HeavierWeightId,
+  type HeroNpcId,
   type MidnightVoteId,
   type OpenChordState,
+  type OverheardMurmur,
 } from '../framework/openChordStory';
 import { decodeSavedProfile, type ReadingChapter, type SavedProfile } from './readingProfile';
 
@@ -40,6 +44,25 @@ export type DrawerTab = 'guide' | 'manual' | 'situations' | 'learn';
 export type CircleTab = 'dual' | 'team' | 'share';
 export type IgnitionStage = 0 | 1 | 2 | 3;
 export type StoryStep = 0 | ReadingChapter;
+
+export type CinematicShotId = 'origin_push' | 'two_shot' | 'ring_fracture' | 'midnight_crane';
+
+export interface ActiveCinematic {
+  id: CinematicShotId;
+  caption: string;
+  subline?: string;
+  durationSec: number;
+  npcId?: HeroNpcId;
+  npcPosition?: readonly [number, number, number];
+}
+
+export interface PlanetaryApproachTarget {
+  kind: 'landmark' | 'npc';
+  label: string;
+  x: number;
+  z: number;
+  npcId?: HeroNpcId;
+}
 
 export type ActiveRealm =
   | { kind: 'space' }
@@ -157,6 +180,13 @@ interface UniverseState {
   manualFlight: boolean;
   cameraPreset: CameraPresetId;
 
+  /** Phase 1: Real-Time Cinematic Director, Physical 3D Hero NPCs & Guided Surface Approach */
+  activeCinematic: ActiveCinematic | null;
+  planetaryApproach: PlanetaryApproachTarget | null;
+  nearbyNpcId: HeroNpcId | null;
+  activeNpcDialogue: HeroNpcId | null;
+  isEpilogueWalk: boolean;
+
   /** Authorially curated photorealistic Milky Way Deep Field */
   cosmos: CosmosSettings;
   updateCosmos: (patch: Partial<CosmosSettings>) => void;
@@ -206,6 +236,19 @@ interface UniverseState {
   chooseHeavierWeight: (weight: HeavierWeightId) => void;
   chooseChapter4Call: (call: Chapter4CallId) => void;
   castMidnightVote: (vote: MidnightVoteId) => void;
+  recoverOriginArtifact: () => void;
+  deployOriginLeverage: () => void;
+  markSpokeWithNpc: (npcId: HeroNpcId) => void;
+  setOverheardMurmur: (murmur: OverheardMurmur | null) => void;
+  setNearbyNpc: (npcId: HeroNpcId | null) => void;
+  openNpcDialogue: (npcId: HeroNpcId, npcPosition?: readonly [number, number, number]) => void;
+  closeNpcDialogue: () => void;
+  requestPlanetaryApproach: (target: PlanetaryApproachTarget) => void;
+  clearPlanetaryApproach: () => void;
+  startCinematic: (cinematic: ActiveCinematic) => void;
+  skipCinematic: () => void;
+  launchEpilogueWalk: (overrideSignIndex?: number) => void;
+  finishEpilogueWalkToRecord: () => void;
   resetOpenChord: () => void;
   openArrival: () => void;
   closeArrival: () => void;
@@ -277,6 +320,11 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
   activeRealm: { kind: 'space' },
   realmTransition: null,
   nearbyPlanetIndex: null,
+  activeCinematic: null,
+  planetaryApproach: null,
+  nearbyNpcId: null,
+  activeNpcDialogue: null,
+  isEpilogueWalk: false,
   ...guidedTravel,
 
   cosmos: loadSavedCosmos(),
@@ -342,6 +390,11 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
       circleOpen: false,
       storyStep: 1,
       openChord: { ...INITIAL_OPEN_CHORD_STATE },
+      activeCinematic: null,
+      planetaryApproach: null,
+      nearbyNpcId: null,
+      activeNpcDialogue: null,
+      isEpilogueWalk: false,
       ignitionStage: 1,
       showFourSignGeometry: true,
       cameraMode: 'flight',
@@ -375,6 +428,11 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
       circleOpen: false,
       storyStep: 1,
       openChord: { ...INITIAL_OPEN_CHORD_STATE },
+      activeCinematic: null,
+      planetaryApproach: null,
+      nearbyNpcId: null,
+      activeNpcDialogue: null,
+      isEpilogueWalk: false,
       ignitionStage: 1,
       showFourSignGeometry: true,
       cameraMode: 'flight',
@@ -414,12 +472,17 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
       ...view,
       activeRealm: { kind: 'space' },
       realmTransition: null,
+      planetaryApproach: null,
+      nearbyNpcId: null,
+      activeNpcDialogue: null,
+      isEpilogueWalk: false,
       arrivalOpen: false,
       atelierOpen: false,
       atlasOpen: false,
       compareOpen: false,
       circleOpen: false,
       focusedPlanetIndex: null,
+      openChord: { ...state.openChord, overheardMurmur: null },
     });
   },
 
@@ -486,20 +549,165 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
   castMidnightVote: (vote) => {
     const currentVote = get().openChord.midnightVote;
     if (currentVote !== null) return;
-    etherealAudio.playChordState(vote);
-    set((state) => ({
+    const audioState = vote === 'undecided_silence' ? 'silence' : vote;
+    etherealAudio.playChordState(audioState);
+    const caption =
+      vote === 'four_open'
+        ? '00:00 — Four worlds ignite into an ungated open chord.'
+        : vote === 'twelve_full'
+          ? '00:00 — Eleven Meridian stations blaze while Pluto’s outer-rim debt stays dark.'
+          : '12:01 AM — The midnight charter lapses unsigned into cold starlight.';
+    const state = get();
+    set({
       openChord: {
         ...state.openChord,
         midnightVote: vote,
-        audioCaption: getAudioCaptionForState(vote),
+        audioCaption: getAudioCaptionForState(audioState),
+      },
+      activeCinematic: state.sceneReady && !state.reducedMotion
+        ? {
+            id: 'midnight_crane',
+            caption,
+            subline: vote === 'four_open' ? '4-World Open Chord' : vote === 'twelve_full' ? '12-World Meridian · Pluto Gap Logged' : 'Ending 5 · Undecided Silence',
+            durationSec: 4.8,
+          }
+        : null,
+    });
+  },
+
+  recoverOriginArtifact: () => {
+    etherealAudio.playLockChime(4);
+    set((state) => ({
+      planetaryApproach: null,
+      openChord: {
+        ...state.openChord,
+        originArtifactRecovered: true,
       },
     }));
+  },
+
+  deployOriginLeverage: () => {
+    etherealAudio.playLockChime(5);
+    set((state) => ({
+      openChord: {
+        ...state.openChord,
+        originLeveragePlayed: true,
+      },
+    }));
+  },
+
+  markSpokeWithNpc: (npcId) =>
+    set((state) => ({
+      openChord: {
+        ...state.openChord,
+        spokeWithNpcIds: state.openChord.spokeWithNpcIds.includes(npcId)
+          ? state.openChord.spokeWithNpcIds
+          : [...state.openChord.spokeWithNpcIds, npcId],
+      },
+    })),
+
+  setOverheardMurmur: (murmur) =>
+    set((state) => {
+      const prev = state.openChord.overheardMurmur;
+      if (prev?.line === murmur?.line && prev?.civilization === murmur?.civilization) return state;
+      return {
+        openChord: {
+          ...state.openChord,
+          overheardMurmur: murmur,
+        },
+      };
+    }),
+
+  setNearbyNpc: (npcId) =>
+    set((state) => (state.nearbyNpcId === npcId ? state : { nearbyNpcId: npcId })),
+
+  openNpcDialogue: (npcId, npcPosition) => {
+    etherealAudio.playLockChime(2);
+    const st = get();
+    const spoke = st.openChord.spokeWithNpcIds.includes(npcId)
+      ? st.openChord.spokeWithNpcIds
+      : [...st.openChord.spokeWithNpcIds, npcId];
+    const name = npcId === 'mara' ? 'Mara' : npcId === 'idris' ? 'Idris' : 'Solene';
+    set({
+      activeNpcDialogue: npcId,
+      planetaryApproach: null,
+      openChord: {
+        ...st.openChord,
+        spokeWithNpcIds: spoke,
+      },
+      activeCinematic:
+        st.activeRealm.kind === 'planet' && npcPosition
+          ? {
+              id: 'two_shot',
+              caption: `Speaking with ${name}`,
+              durationSec: 999,
+              npcId,
+              npcPosition,
+            }
+          : st.activeCinematic,
+    });
+  },
+
+  closeNpcDialogue: () =>
+    set((state) => ({
+      activeNpcDialogue: null,
+      activeCinematic: state.activeCinematic?.id === 'two_shot' ? null : state.activeCinematic,
+    })),
+
+  requestPlanetaryApproach: (target) =>
+    set({
+      planetaryApproach: target,
+      manualFlight: false,
+      planetFlightMode: false,
+    }),
+
+  clearPlanetaryApproach: () => set({ planetaryApproach: null }),
+
+  startCinematic: (cinematic) => set({ activeCinematic: cinematic }),
+
+  skipCinematic: () =>
+    set((state) => ({
+      activeCinematic: null,
+      activeNpcDialogue: state.activeCinematic?.id === 'two_shot' ? null : state.activeNpcDialogue,
+    })),
+
+  launchEpilogueWalk: (overrideSignIndex) => {
+    const st = get();
+    const vote = st.openChord.midnightVote;
+    if (!vote) return;
+    const ep = getEpilogueTargetPlanet(vote, st.activeExteriorIndex);
+    const targetSign = overrideSignIndex !== undefined ? overrideSignIndex : ep.signIndex;
+    set({
+      isEpilogueWalk: true,
+      activeCinematic: null,
+      activeNpcDialogue: null,
+      openChord: { ...st.openChord, overheardMurmur: null },
+    });
+    st.enterPlanet(targetSign);
+  },
+
+  finishEpilogueWalkToRecord: () => {
+    const st = get();
+    set((s) => ({
+      isEpilogueWalk: false,
+      activeNpcDialogue: null,
+      activeCinematic: null,
+      openChord: { ...s.openChord, epilogueWalkDone: true, overheardMurmur: null },
+    }));
+    st.setStoryStep(5);
   },
 
   resetOpenChord: () => {
     const arch = getArchetypeByExterior(get().activeExteriorIndex);
     etherealAudio.setElement(arch.exterior.element);
-    set({ openChord: { ...INITIAL_OPEN_CHORD_STATE } });
+    set({
+      openChord: { ...INITIAL_OPEN_CHORD_STATE },
+      activeCinematic: null,
+      planetaryApproach: null,
+      nearbyNpcId: null,
+      activeNpcDialogue: null,
+      isEpilogueWalk: false,
+    });
   },
 
   openArrival: () => {
@@ -660,6 +868,10 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
         autopilotDestination: null,
         journeyStationIndex: idx,
         nearbyPlanetIndex: idx,
+        planetaryApproach: null,
+        nearbyNpcId: null,
+        activeNpcDialogue: null,
+        openChord: { ...st.openChord, overheardMurmur: null },
         ...guidedTravel,
       });
       return;
@@ -675,20 +887,42 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
       compareOpen: false,
       circleOpen: false,
       autopilotDestination: null,
+      planetaryApproach: null,
+      nearbyNpcId: null,
+      activeNpcDialogue: null,
     });
 
     if (get().realmTransition !== transition) return;
     transitionTimer = setTimeout(() => {
       transitionTimer = setTimeout(() => {
         transitionTimer = null;
-        set({ realmTransition: null });
+        const cur = get();
+        const arch = getArchetypeByExterior(cur.activeExteriorIndex);
+        const triggerOriginPush =
+          !cur.reducedMotion &&
+          cur.storyStep === 1 &&
+          idx === arch.core.index &&
+          !cur.openChord.originArtifactRecovered &&
+          !cur.isEpilogueWalk;
+        set({
+          realmTransition: null,
+          activeCinematic: triggerOriginPush
+            ? {
+                id: 'origin_push',
+                caption: `${ZODIAC_SIGNS[idx].rulingPlanet} · ${ZODIAC_SIGNS[idx].name} — Walk the ridge to recover your Origin Artifact.`,
+                subline: 'Level 1 · The Fracture',
+                durationSec: 3.4,
+              }
+            : cur.activeCinematic,
+        });
       }, 420);
-      set({
+      set((s) => ({
         activeRealm: { kind: 'planet', signIndex: idx },
         cameraMode: 'flight',
         journeyStationIndex: idx,
         nearbyPlanetIndex: idx,
-      });
+        openChord: { ...s.openChord, overheardMurmur: null },
+      }));
     }, 520);
   },
 
@@ -708,6 +942,11 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
         nearbyPlanetIndex: exitIdx,
         autopilotDestination: { kind: 'planet', index: exitIdx },
         hudHidden: st.hudHidden && !st.manualFlight,
+        planetaryApproach: null,
+        nearbyNpcId: null,
+        activeNpcDialogue: null,
+        isEpilogueWalk: false,
+        openChord: { ...st.openChord, overheardMurmur: null },
         ...guidedTravel,
       });
       return;
@@ -719,21 +958,47 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
       ...guidedTravel,
       hudHidden: st.hudHidden && !st.manualFlight,
       atelierOpen: false,
+      planetaryApproach: null,
+      nearbyNpcId: null,
+      activeNpcDialogue: null,
     });
 
     if (get().realmTransition !== transition) return;
     transitionTimer = setTimeout(() => {
       transitionTimer = setTimeout(() => {
         transitionTimer = null;
-        set({ realmTransition: null });
+        const cur = get();
+        const arch = getArchetypeByExterior(cur.activeExteriorIndex);
+        const triggerRingFracture =
+          !cur.reducedMotion &&
+          cur.storyStep === 1 &&
+          exitIdx === arch.core.index &&
+          cur.openChord.originArtifactRecovered &&
+          !cur.openChord.midnightVote;
+        if (triggerRingFracture) {
+          etherealAudio.playChordState('fractured');
+        }
+        set({
+          realmTransition: null,
+          activeCinematic: triggerRingFracture
+            ? {
+                id: 'ring_fracture',
+                caption: 'The twelve-world Chord splits: warm amber on Mara’s inner hemisphere, cold violet across Idris’s outer rim.',
+                subline: 'Cinematic · The Ring Splits',
+                durationSec: 4.0,
+              }
+            : cur.activeCinematic,
+        });
       }, 420);
-      set({
+      set((s) => ({
         activeRealm: { kind: 'space' },
         cameraMode: 'flight',
         journeyStationIndex: exitIdx,
         nearbyPlanetIndex: exitIdx,
         autopilotDestination: { kind: 'planet', index: exitIdx },
-      });
+        isEpilogueWalk: false,
+        openChord: { ...s.openChord, overheardMurmur: null },
+      }));
     }, 460);
   },
 
@@ -770,7 +1035,8 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
       const next = !state.audioEnabled;
       etherealAudio.setEnabled(next);
       if (next && state.openChord.midnightVote) {
-        etherealAudio.playChordState(state.openChord.midnightVote);
+        const audioState = state.openChord.midnightVote === 'undecided_silence' ? 'silence' : state.openChord.midnightVote;
+        etherealAudio.playChordState(audioState);
       }
       return { audioEnabled: next };
     }),
