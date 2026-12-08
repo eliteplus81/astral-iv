@@ -19,6 +19,21 @@ import { ZodiacRing } from './components/ZodiacRing';
 import { PlanetaryRealm } from './planetary/PlanetaryRealm';
 import { SceneErrorBoundary } from './SceneErrorBoundary';
 
+/** Keeps camera near/far tight on planetary surfaces (crisp SSAO) and deep in orbital space */
+function CameraClipSync({ isInsidePlanet }: { isInsidePlanet: boolean }) {
+  const camera = useThree((state) => state.camera);
+  useEffect(() => {
+    const nextNear = isInsidePlanet ? 0.2 : 0.35;
+    const nextFar = isInsidePlanet ? 2600 : 48000;
+    if (camera.near !== nextNear || camera.far !== nextFar) {
+      camera.near = nextNear;
+      camera.far = nextFar;
+      camera.updateProjectionMatrix();
+    }
+  }, [camera, isInsidePlanet]);
+  return null;
+}
+
 /** Keeps WebGLRenderer toneMapping synced so AgX runs exactly once (never double-tonemapped!) */
 function ToneMappingSync({ usePostProcessing }: { usePostProcessing: boolean }) {
   const gl = useThree((state) => state.gl);
@@ -86,11 +101,11 @@ function DynamicCosmicLights() {
   return (
     <>
       <ambientLight intensity={0.20} color="#C8D6F0" />
-      <pointLight position={[0, 0, 0]} intensity={2.6} distance={280} decay={0.55} color="#FFF1D6" />
-      <directionalLight position={[120, 140, 110]} intensity={1.45} color="#FFF4E0" />
+      <pointLight position={[0, 0, 0]} intensity={2.4} distance={0} decay={0} color="#FFF1D6" />
+      <directionalLight position={[1800, 2100, 1650]} intensity={1.45} color="#FFF4E0" />
       <directionalLight
         ref={accentLightRef}
-        position={[-140, -60, -110]}
+        position={[-2100, -900, -1650]}
         intensity={0.35}
         color="#8AB4E8"
       />
@@ -130,8 +145,8 @@ export function CosmicCanvas({ softwareRenderer, softwareAccepted, onDetectSoftw
         camera={{
           position: UNIVERSE_SCALE.overviewCameraPos,
           fov: 43,
-          near: 0.25,
-          far: 2600,
+          near: 0.35,
+          far: 48000,
         }}
         gl={{
           antialias: !softwareRenderer,
@@ -165,6 +180,7 @@ export function CosmicCanvas({ softwareRenderer, softwareAccepted, onDetectSoftw
         }}
       >
         <color attach="background" args={['#010205']} />
+        <CameraClipSync isInsidePlanet={isInsidePlanet} />
         <ToneMappingSync usePostProcessing={usePostProcessing} />
         {softwareRenderer && renderScene && <RenderClock fps={24} />}
         {renderScene && <WarmupTracker />}

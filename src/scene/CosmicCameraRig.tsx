@@ -28,15 +28,15 @@ export function CosmicCameraRig() {
   const isTransitioning = useRef(false);
   const isDesktop = width >= 860;
   const aspect = width / Math.max(1, height);
-  const mobileDistance = Math.max(340, 230 / Math.max(0.3, aspect));
+  const mobileDistance = Math.max(12400, 8400 / Math.max(0.3, aspect));
 
   useEffect(() => {
     if (cameraMode !== 'overview') return;
     const hasRightSheet = isDesktop && (storyStep === 5 || compareOpen);
 
     if (arrivalOpen && isDesktop) {
-      desiredTarget.current.set(0, -4, 0);
-      desiredPos.current.set(0, 114, 270);
+      desiredTarget.current.set(0, -140, 0);
+      desiredPos.current.set(0, 4100, 10200);
     } else if (hasRightSheet) {
       desiredTarget.current.set(...UNIVERSE_SCALE.panelOverviewTarget);
       desiredPos.current.set(...UNIVERSE_SCALE.panelOverviewCameraPos);
@@ -64,8 +64,8 @@ export function CosmicCameraRig() {
       controls.target.lerp(desiredTarget.current, lerpFactor);
 
       if (
-        camera.position.distanceTo(desiredPos.current) < 0.4 &&
-        controls.target.distanceTo(desiredTarget.current) < 0.25
+        camera.position.distanceTo(desiredPos.current) < 14 &&
+        controls.target.distanceTo(desiredTarget.current) < 8
       ) {
         isTransitioning.current = false;
       }
@@ -85,8 +85,8 @@ export function CosmicCameraRig() {
       dampingFactor={0.06}
       rotateSpeed={0.5}
       zoomSpeed={0.7}
-      minDistance={110}
-      maxDistance={isDesktop ? 380 : mobileDistance * 1.18}
+      minDistance={2600}
+      maxDistance={isDesktop ? 15000 : mobileDistance * 1.18}
       autoRotate={!reducedMotion}
       autoRotateSpeed={0.18}
       onStart={() => {

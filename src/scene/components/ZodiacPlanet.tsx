@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { SYSTEM_SCALE } from '../../config/app';
 import { ELEMENT_PLAIN } from '../../framework/cosmosConfig';
 import type { ZodiacSignDefinition } from '../../framework/zodiac';
 import { useUniverseStore } from '../../store/useUniverseStore';
@@ -9,12 +10,12 @@ import { RING_FRAGMENT, RING_VERTEX } from '../shaders/ringShader';
 
 export type ArchetypeRole = 'exterior' | 'core' | 'internal' | null;
 
-// Shared unit geometries across all 12 worlds (GPU VRAM hygiene)
-const SHARED_SPHERE_GEO = new THREE.SphereGeometry(1, 64, 64);
-const SHARED_CLOUD_GEO = new THREE.SphereGeometry(1.015, 48, 48);
-const SHARED_ATMO_GEO = new THREE.SphereGeometry(1.068, 40, 40);
-const SHARED_MOON_GEO = new THREE.SphereGeometry(1, 24, 24);
-const SHARED_MOON_ATMO_GEO = new THREE.SphereGeometry(1.09, 20, 20);
+// Shared unit geometries across all 12 worlds (high-segment spheres for smooth close-up planetary limbs)
+const SHARED_SPHERE_GEO = new THREE.SphereGeometry(1, 96, 96);
+const SHARED_CLOUD_GEO = new THREE.SphereGeometry(1.012, 64, 64);
+const SHARED_ATMO_GEO = new THREE.SphereGeometry(1.055, 56, 56);
+const SHARED_MOON_GEO = new THREE.SphereGeometry(1, 28, 28);
+const SHARED_MOON_ATMO_GEO = new THREE.SphereGeometry(1.08, 24, 24);
 
 const ATMO_VERTEX = /* glsl */ `
   varying vec3 vNormalWorld;
@@ -400,8 +401,8 @@ function OrbitingMoons({
   const phaseA = (seed * 1.37) % (Math.PI * 2);
   const phaseB = (seed * 2.41 + 1.9) % (Math.PI * 2);
   // Pluto's Charon orbits closer & larger; Saturn's Titan orbits beyond its rings
-  const distA = seed === 8 ? planetRadius * 2.1 : seed === 10 ? planetRadius * 3.15 : planetRadius * 2.35;
-  const distB = seed === 10 ? planetRadius * 2.68 : planetRadius * 2.95;
+  const distA = seed === 8 ? planetRadius * 2.0 : seed === 10 ? planetRadius * 2.72 : planetRadius * 2.05;
+  const distB = seed === 10 ? planetRadius * 2.48 : planetRadius * 2.28;
   const radA = Math.max(0.30, planetRadius * scaleA);
   const radB = Math.max(0.22, planetRadius * scaleB);
 
@@ -424,7 +425,7 @@ function OrbitingMoons({
       </group>
       {count >= 2 && (
         <group ref={groupB} rotation={[-0.24, phaseB, -0.15]}>
-          <mesh geometry={SHARED_MOON_GEO} material={matB} position={[distB, 0.35, 0]} scale={radB} />
+          <mesh geometry={SHARED_MOON_GEO} material={matB} position={[distB, planetRadius * 0.05, 0]} scale={radB} />
         </group>
       )}
     </>
@@ -461,7 +462,7 @@ export function ZodiacPlanet({ sign, role, detailedGraphics }: ZodiacPlanetProps
   const isHovered = hoveredPlanetIndex === sign.index;
   const isNearby = nearbyPlanetIndex === sign.index;
   const isHighlighted = role !== null || isFocused || isHovered || isNearby;
-  const targetScaleMult = cosmos.planetScale === 'grand' ? 1.24 : 1.0;
+  const targetScaleMult = cosmos.planetScale === 'grand' ? 1.18 : 1.0;
 
   const v = sign.visual;
   const r = v.radius;
@@ -471,7 +472,7 @@ export function ZodiacPlanet({ sign, role, detailedGraphics }: ZodiacPlanetProps
     const e = new THREE.Euler(v.axialTilt, 0, v.axialRoll ?? v.axialTilt * 0.35);
     const ringNormal = new THREE.Vector3(0, 1, 0).applyEuler(e).normalize();
     if (v.ringStyle === 'saturnCassini') {
-      return { normal: ringNormal, inner: r * 1.26, outer: r * 2.48 };
+      return { normal: ringNormal, inner: r * 1.26, outer: r * 2.38 };
     }
     if (v.ringStyle === 'uranusVertical') {
       return { normal: ringNormal, inner: r * 1.46, outer: r * 1.94 };
@@ -692,7 +693,7 @@ export function ZodiacPlanet({ sign, role, detailedGraphics }: ZodiacPlanetProps
           {v.ringStyle === 'saturnCassini' && (
             <ShaderRing
               innerRadius={r * 1.26}
-              outerRadius={r * 2.48}
+              outerRadius={r * 2.38}
               primaryColor={v.ringPrimary}
               secondaryColor={v.ringSecondary}
               iridescence={0.04}
@@ -726,7 +727,7 @@ export function ZodiacPlanet({ sign, role, detailedGraphics }: ZodiacPlanetProps
           {v.ringStyle === 'jupiterGossamer' && (
             <ShaderRing
               innerRadius={r * 1.32}
-              outerRadius={r * 1.72}
+              outerRadius={r * 1.65}
               primaryColor={v.ringPrimary}
               secondaryColor={v.ringSecondary}
               iridescence={0.02}
@@ -774,8 +775,12 @@ export function ZodiacPlanet({ sign, role, detailedGraphics }: ZodiacPlanetProps
       {/* Clean astronomical callout pill (shown in Whole Map overview & distant planets, hidden up close in flight/atelier!) */}
       {badgeTexture?.texture && !hudHidden && !isFocused && !arrivalOpen && cameraMode === 'overview' && (
         <sprite
-          position={[0, r * targetScaleMult + (badgeTexture.isRole ? 4.4 : 3.6), 0]}
-          scale={badgeTexture.isRole ? [12.4, 3.1, 1] : [10.0, 2.5, 1]}
+          position={[0, r * targetScaleMult + (badgeTexture.isRole ? 5.6 : 4.6) * SYSTEM_SCALE, 0]}
+          scale={
+            badgeTexture.isRole
+              ? [17.6 * SYSTEM_SCALE, 4.4 * SYSTEM_SCALE, 1]
+              : [14.0 * SYSTEM_SCALE, 3.5 * SYSTEM_SCALE, 1]
+          }
         >
           <spriteMaterial
             map={badgeTexture.texture}

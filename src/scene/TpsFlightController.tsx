@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { UNIVERSE_SCALE } from '../config/app';
 import { ZODIAC_SIGNS } from '../framework/zodiac';
 import { flightRigState } from '../avatar/EtherealAvatar';
 import type { AvatarEmoteId } from '../avatar/humanKinematics';
@@ -28,14 +29,23 @@ function wrapAngle(a: number): number {
 
 function computeSunlitVantage(planetIndex: number, outDest: THREE.Vector3, outPlanet: THREE.Vector3) {
   const s = ZODIAC_SIGNS[planetIndex];
+  const scaleMult = useUniverseStore.getState().cosmos.planetScale === 'grand' ? 1.18 : 1.0;
+  const r = s.visual.radius * scaleMult;
   outPlanet.set(...s.position);
   const radOut = outPlanet.clone().setY(0).normalize();
   const tang = new THREE.Vector3(-radOut.z, 0, radOut.x);
-  // Inward-tangential 44° sunlit gibbous vantage: frames the planet against open deep space
-  // with crisp crescent terminator and ring shadow, well clear of adjacent zodiac neighbors.
+  // Inward-tangential 44° sunlit gibbous vantage at true orbital altitude:
+  // frames the colossal curved planet & crisp crescent terminator towering over the 1.75 m Traveler,
+  // clearing planetary rings (Saturn Cassini / Uranus vertical) and solar corona cleanly.
   const vDir = radOut.multiplyScalar(-0.72).addScaledVector(tang, 0.69).normalize();
-  const standOff = s.visual.radius * 2.55 + 6.0;
-  outDest.copy(outPlanet).addScaledVector(vDir, standOff).add(new THREE.Vector3(0, 2.2, 0));
+  const standOffMult =
+    s.visual.ringStyle === 'saturnCassini'
+      ? 3.35
+      : s.visual.ringStyle === 'uranusVertical' || s.visual.isStar
+        ? 2.85
+        : 2.52;
+  const standOff = r * standOffMult;
+  outDest.copy(outPlanet).addScaledVector(vDir, standOff).add(new THREE.Vector3(0, r * 0.14, 0));
 }
 
 const EMOTE_HOTKEYS: Record<string, AvatarEmoteId> = {
@@ -281,10 +291,12 @@ export function TpsFlightController() {
           const targetSign = ZODIAC_SIGNS[realmTransition.signIndex];
           _planetPos.set(...targetSign.position);
           _travelPos.copy(_planetPos).sub(flightRigState.position);
-          if (_travelPos.lengthSq() > 4) {
-            _travelPos.normalize();
-            flightRigState.position.addScaledVector(_travelPos, dt * 16.0);
-            camera.position.addScaledVector(_travelPos, dt * 18.0);
+          const distToCenter = _travelPos.length();
+          if (distToCenter > targetSign.visual.radius * 0.5) {
+            const diveSpeed = Math.max(22, (distToCenter - targetSign.visual.radius) * 1.6);
+            _travelPos.divideScalar(distToCenter);
+            flightRigState.position.addScaledVector(_travelPos, dt * diveSpeed);
+            camera.position.addScaledVector(_travelPos, dt * (diveSpeed * 1.04));
           }
           camera.lookAt(_planetPos);
         } else if (realmTransition.phase === 'exiting' && inPlanet) {
@@ -624,17 +636,18 @@ export function TpsFlightController() {
 
       if (switchedTarget) {
         dragRef.current.userDragged = false;
+        const targetRadius = ZODIAC_SIGNS[targetIdx].visual.radius;
         if (enteredFlight && !switchedRealm && !reducedMotion) {
           _travelPos.copy(_destPos).sub(_planetPos).normalize();
-          flightRigState.position.copy(_destPos).addScaledVector(_travelPos, 16);
+          flightRigState.position.copy(_destPos).addScaledVector(_travelPos, Math.max(24, targetRadius * 0.35));
         }
         const travel = orbitTravel.current;
         travel.start.copy(flightRigState.position);
         const distance = travel.start.distanceTo(_destPos);
         travel.control.copy(travel.start).lerp(_destPos, 0.5);
-        travel.control.y += Math.min(28, distance * 0.22);
+        travel.control.y += Math.min(820, distance * 0.16);
         travel.elapsed = 0;
-        travel.duration = THREE.MathUtils.clamp(distance / 45, 1.05, 3.2);
+        travel.duration = THREE.MathUtils.clamp(distance / 1400, 1.15, 3.0);
         flightRigState.velocity.set(0, 0, 0);
         if (reducedMotion) {
           flightRigState.position.copy(_destPos);
@@ -643,6 +656,21 @@ export function TpsFlightController() {
       }
 
       flightRigState.grounded = false;
+
+      // Measure altitude to nearest world so free flight feels nimble near a planet's atmosphere
+      // and scales smoothly up to interplanetary cruise speed across the 3,400 m solar ring.
+      const planetScaleMult = useUniverseStore.getState().cosmos.planetScale === 'grand' ? 1.18 : 1.0;
+      let nearestSurfAlt = Math.max(0, flightRigState.position.length() - UNIVERSE_SCALE.centralStarRadius);
+      for (let i = 0; i < ZODIAC_SIGNS.length; i++) {
+        const s = ZODIAC_SIGNS[i];
+        const d = Math.hypot(
+          flightRigState.position.x - s.position[0],
+          flightRigState.position.y - s.position[1],
+          flightRigState.position.z - s.position[2],
+        );
+        const alt = Math.max(0, d - s.visual.radius * planetScaleMult);
+        if (alt < nearestSurfAlt) nearestSurfAlt = alt;
+      }
 
       if (autopilotDestination) {
         const travel = orbitTravel.current;
@@ -663,17 +691,19 @@ export function TpsFlightController() {
         flightRigState.pitch += (facePitch - flightRigState.pitch) * facingBlend;
         if (progress === 1) clearAutopilot();
       } else {
-        // Free flight retains some glide, with faster steering than coasting.
-        const maxSpd = isBoost ? 38 : 19;
+        // Free flight retains gentle glide with altitude-aware orbital & interplanetary cruise speed.
+        const baseSpd = THREE.MathUtils.clamp(24 + nearestSurfAlt * 0.45, 24, 520);
+        const maxSpd = isBoost ? Math.min(1150, baseSpd * 2.35) : baseSpd;
         _travelPos.copy(_moveDir).multiplyScalar(maxSpd);
         flightRigState.velocity.lerp(_travelPos, 1 - Math.exp(-dt * (hasManualInput ? 8.5 : 4.8)));
       }
 
       flightRigState.position.addScaledVector(flightRigState.velocity, dt);
 
-      // Keep traveler inside the solar system bounds (r <= 240)
-      if (flightRigState.position.length() > 240) {
-        flightRigState.position.setLength(240);
+      // Keep traveler inside the solar system bounds
+      const maxSolarRadius = UNIVERSE_SCALE.ringRadius * 2.2;
+      if (flightRigState.position.length() > maxSolarRadius) {
+        flightRigState.position.setLength(maxSolarRadius);
       }
 
       // Continuous Proximity Detection for ALL 12 Consensus Planets + Automatic Atmospheric Entry!
@@ -682,13 +712,14 @@ export function TpsFlightController() {
       let autoEnterIdx: number | null = null;
       for (let i = 0; i < ZODIAC_SIGNS.length; i++) {
         const s = ZODIAC_SIGNS[i];
+        const rWorld = s.visual.radius * planetScaleMult;
         const dx = flightRigState.position.x - s.position[0];
         const dy = flightRigState.position.y - s.position[1];
         const dz = flightRigState.position.z - s.position[2];
         const d = Math.hypot(dx, dy, dz);
-        const surfDist = d - s.visual.radius;
-        const promptSurfRadius = s.visual.radius * 3.4 + 14;
-        const entryRadius = s.visual.radius * 1.48;
+        const surfDist = d - rWorld;
+        const promptSurfRadius = rWorld * 3.0 + 40;
+        const entryRadius = rWorld * 1.18;
         if (surfDist < promptSurfRadius && surfDist < closestSurfDist) {
           closestSurfDist = surfDist;
           closestIdx = i;
@@ -808,22 +839,27 @@ export function TpsFlightController() {
     _right.set(Math.cos(orbitWorldYaw), 0, -Math.sin(orbitWorldYaw));
     const showChapterShift = !inPlanet && !manualFlight && !isFrontPortrait && !isPortraitScreen;
     if (showChapterShift) {
-      _desiredCam.addScaledVector(_right, -1.25);
+      _desiredCam.addScaledVector(_right, -0.82);
     }
 
-    if (orbit || reducedMotion || switchedRealm || camera.position.distanceTo(_desiredCam) > 28) {
+    const snapThreshold = Math.max(28, flightRigState.speed * dt * 4.5);
+    if (orbit || reducedMotion || switchedRealm || camera.position.distanceTo(_desiredCam) > snapThreshold) {
       camera.position.copy(_desiredCam);
     } else {
       camera.position.lerp(_desiredCam, 1 - Math.exp(-dt * 9.5));
     }
 
     if (showChapterShift && !dragRef.current.userDragged) {
-      // Hero framing during scripted chapters: show Traveler + sunlit planet clearly beside the left reading card
+      // Hero framing during scripted chapters: keep the human-scale Traveler cleanly framed
+      // at ~72% from left while the colossal sunlit planet fills the open right half clear of the left card.
       const targetIdx =
         autopilotDestination?.kind === 'planet' ? autopilotDestination.index : journeyStationIndex;
       _planetPos.set(...ZODIAC_SIGNS[targetIdx].position);
-      _lookAtPt.copy(_planetPos).addScaledVector(_right, -5.0).addScaledVector(_up, 0.35);
-      _lookAtPt.lerp(flightRigState.position.clone().add(new THREE.Vector3(0, 0.35, 0)).addScaledVector(_right, -1.15), 0.38);
+      const distToPlanet = Math.max(12, flightRigState.position.distanceTo(_planetPos));
+      _lookAtPt
+        .copy(_planetPos)
+        .addScaledVector(_right, -(0.82 + distToPlanet * 0.055))
+        .addScaledVector(_up, 0.35);
     } else {
       _lookAtPt.copy(flightRigState.position).add(new THREE.Vector3(0, focusY, 0));
       if (!orbit && !isPortraitScreen && !isFrontPortrait && !inPlanet) {

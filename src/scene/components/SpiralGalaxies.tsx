@@ -119,7 +119,7 @@ const CLUSTER_STAR_VERTEX = /* glsl */ `
     vColor = aColor;
     vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
     float dist = max(1.0, -mvPos.z);
-    gl_PointSize = clamp((aScale * uPixelRatio * 155.0) / dist, 1.0, 3.6);
+    gl_PointSize = clamp((aScale * uPixelRatio * 3400.0) / dist, 1.0, 3.6);
     gl_Position = projectionMatrix * mvPos;
   }
 `;
@@ -184,16 +184,16 @@ function ElementalSpiralGalaxy({ element, seed, starCount }: SingleGalaxyProps) 
     const cCore = new THREE.Color('#FFF4DC');
     const tmp = new THREE.Color();
 
-    const radius = 98;
+    const radius = 2150;
     for (let i = 0; i < starCount; i++) {
       const rNorm = Math.pow(rand(), 1.65);
       const r = rNorm * radius;
       const arm = (i % 2) * Math.PI;
       const twist = Math.log(Math.max(0.05, rNorm)) * 3.8;
-      const jitter = (rand() - 0.5) * (0.24 + rNorm * 0.85) * 16;
+      const jitter = (rand() - 0.5) * (0.24 + rNorm * 0.85) * 350;
       const ang = arm + twist;
       positions[i * 3] = Math.cos(ang) * r + jitter;
-      positions[i * 3 + 1] = (rand() - 0.5) * (1.0 - rNorm * 0.6) * 5.0;
+      positions[i * 3 + 1] = (rand() - 0.5) * (1.0 - rNorm * 0.6) * 110;
       positions[i * 3 + 2] = Math.sin(ang) * r + jitter;
 
       tmp.copy(cCore).lerp(cArm, Math.min(1, rNorm * 1.4));
@@ -241,9 +241,9 @@ function ElementalSpiralGalaxy({ element, seed, starCount }: SingleGalaxyProps) 
   });
 
   const deepPos: [number, number, number] = [
-    palette.galaxyPosition[0] * 2.65,
-    palette.galaxyPosition[1] * 2.4 + 40,
-    palette.galaxyPosition[2] * 2.65,
+    palette.galaxyPosition[0] * 56,
+    palette.galaxyPosition[1] * 45 + 1400,
+    palette.galaxyPosition[2] * 56,
   ];
 
   return (
@@ -255,7 +255,7 @@ function ElementalSpiralGalaxy({ element, seed, starCount }: SingleGalaxyProps) 
     >
       {/* Distant deep-field Hubble spiral galaxy disk (subtle scale in deep background) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} material={diskMat}>
-        <planeGeometry args={[175, 175, 1, 1]} />
+        <planeGeometry args={[3850, 3850, 1, 1]} />
       </mesh>
       {/* Ultra-fine pinprick foreground resolved cluster stars */}
       <points geometry={starGeo} material={starMat} />

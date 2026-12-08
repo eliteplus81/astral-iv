@@ -189,13 +189,13 @@ export function ConvergenceNexus() {
   const compassGeometries = useMemo(() => {
     const spokePositions: number[] = [];
 
-    const innerR = 16.5;
+    const innerR = UNIVERSE_SCALE.centralStarRadius * 2.0;
     const outerR = UNIVERSE_SCALE.ringRadius * 0.96;
 
     ZODIAC_SIGNS.forEach((s) => {
       const dir = new THREE.Vector3(s.position[0], 0, s.position[2]).normalize();
-      spokePositions.push(dir.x * innerR, -1.6, dir.z * innerR);
-      spokePositions.push(dir.x * outerR, -1.6, dir.z * outerR);
+      spokePositions.push(dir.x * innerR, -60, dir.z * innerR);
+      spokePositions.push(dir.x * outerR, -60, dir.z * outerR);
     });
 
     const spokeGeo = new THREE.BufferGeometry();
@@ -252,14 +252,14 @@ export function ConvergenceNexus() {
         document.body.style.cursor = 'default';
       }}
     >
-      {/* Photorealistic Blazing Central Main-Sequence Star */}
+      {/* Photorealistic Blazing Central Main-Sequence Star (true colossal solar center) */}
       <mesh ref={starMeshRef} material={starMat}>
-        <sphereGeometry args={[4.4, 40, 40]} />
+        <sphereGeometry args={[UNIVERSE_SCALE.centralStarRadius, 64, 64]} />
       </mesh>
 
       {/* Smooth multi-exponential Mie solar corona & subtle anamorphic cinema lens flare */}
       {flareTex && (
-        <sprite scale={[38, 38, 1]}>
+        <sprite scale={[UNIVERSE_SCALE.centralStarRadius * 5.0, UNIVERSE_SCALE.centralStarRadius * 5.0, 1]}>
           <spriteMaterial
             map={flareTex}
             transparent
@@ -272,20 +272,20 @@ export function ConvergenceNexus() {
 
       {/* Ultra-fine observatory brushed-brass armillary gimbal rings */}
       <mesh ref={innerRingRef} material={ringMatSilver} rotation={[Math.PI / 3, 0.4, 0]}>
-        <torusGeometry args={[7.4, 0.042, 10, 96]} />
+        <torusGeometry args={[570, 2.2, 12, 112]} />
       </mesh>
       <mesh ref={midRingRef} material={ringMatBrass} rotation={[Math.PI / 2.2, -0.35, 0.4]}>
-        <torusGeometry args={[10.4, 0.058, 10, 112]} />
+        <torusGeometry args={[710, 3.0, 12, 128]} />
       </mesh>
       <mesh ref={outerRingRef} material={ringMatSilver} rotation={[0.32, 0.8, Math.PI / 5]}>
-        <torusGeometry args={[13.6, 0.038, 10, 128]} />
+        <torusGeometry args={[860, 2.0, 12, 144]} />
       </mesh>
 
       {/* Whisper-clean Astronomical Ecliptic Reference Rings (eliminating rainbow laser web clutter) */}
       {showOrbitGuides && (
         <group name="ecliptic-compass-disk">
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.65, 0]}>
-            <ringGeometry args={[26.0, 26.12, 96]} />
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -60, 0]}>
+            <ringGeometry args={[1450, 1456, 128]} />
             <meshBasicMaterial
               color="#D4B876"
               transparent
@@ -295,8 +295,8 @@ export function ConvergenceNexus() {
               depthWrite={false}
             />
           </mesh>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.65, 0]}>
-            <ringGeometry args={[56.0, 56.10, 128]} />
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -60, 0]}>
+            <ringGeometry args={[2450, 2456, 144]} />
             <meshBasicMaterial
               color="#B8C8DC"
               transparent

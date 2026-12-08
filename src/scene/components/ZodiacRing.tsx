@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { SYSTEM_SCALE } from '../../config/app';
 import { getArchetypeByExterior, ZODIAC_SIGNS } from '../../framework/zodiac';
 import { useUniverseStore } from '../../store/useUniverseStore';
 import { ZodiacPlanet, type ArchetypeRole } from './ZodiacPlanet';
@@ -45,7 +46,7 @@ export function ZodiacRing({ detailedGraphics }: { detailedGraphics: boolean }) 
   const horizonRingGeometry = useMemo(() => {
     const pts = ZODIAC_SIGNS.map((s) => new THREE.Vector3(...s.position));
     const curve = new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.5);
-    return new THREE.TubeGeometry(curve, 180, 0.075, 8, true);
+    return new THREE.TubeGeometry(curve, 180, 0.042 * SYSTEM_SCALE, 8, true);
   }, []);
 
   // Active Four-Sign Geometry curves (+120° Core -> Exterior arc, ±90° Internal beams)
@@ -57,22 +58,22 @@ export function ZodiacRing({ detailedGraphics }: { detailedGraphics: boolean }) 
 
     const midCoreExt = corePos.clone().add(extPos).multiplyScalar(0.5);
     midCoreExt.multiplyScalar(0.76);
-    midCoreExt.y += 15.0;
+    midCoreExt.y += 15.0 * SYSTEM_SCALE;
     const coreToExtCurve = new THREE.QuadraticBezierCurve3(corePos, midCoreExt, extPos);
-    const coreToExtGeo = new THREE.TubeGeometry(coreToExtCurve, 72, 0.21, 10, false);
+    const coreToExtGeo = new THREE.TubeGeometry(coreToExtCurve, 72, 0.21 * SYSTEM_SCALE, 10, false);
 
     const midA = corePos.clone().lerp(intAPos, 0.5);
-    midA.y -= 5.0;
+    midA.y -= 5.0 * SYSTEM_SCALE;
     const internalACurve = new THREE.QuadraticBezierCurve3(corePos, midA, intAPos);
-    const internalAGeo = new THREE.TubeGeometry(internalACurve, 48, 0.14, 8, false);
+    const internalAGeo = new THREE.TubeGeometry(internalACurve, 48, 0.14 * SYSTEM_SCALE, 8, false);
 
     const midB = corePos.clone().lerp(intBPos, 0.5);
-    midB.y -= 5.0;
+    midB.y -= 5.0 * SYSTEM_SCALE;
     const internalBCurve = new THREE.QuadraticBezierCurve3(corePos, midB, intBPos);
-    const internalBGeo = new THREE.TubeGeometry(internalBCurve, 48, 0.14, 8, false);
+    const internalBGeo = new THREE.TubeGeometry(internalBCurve, 48, 0.14 * SYSTEM_SCALE, 8, false);
 
     const oppositionCurve = new THREE.LineCurve3(intAPos, intBPos);
-    const oppositionGeo = new THREE.TubeGeometry(oppositionCurve, 24, 0.065, 6, false);
+    const oppositionGeo = new THREE.TubeGeometry(oppositionCurve, 24, 0.065 * SYSTEM_SCALE, 6, false);
 
     return {
       coreToExtCurve,
@@ -168,7 +169,8 @@ export function ZodiacRing({ detailedGraphics }: { detailedGraphics: boolean }) 
       ? ZODIAC_SIGNS[focusedPlanetIndex]
       : null;
 
-  const scaleMult = planetScale === 'grand' ? 1.24 : 1.0;
+  const scaleMult = planetScale === 'grand' ? 1.18 : 1.0;
+  const isOverview = cameraMode === 'overview';
 
   return (
     <group name="zodiac-ring-system">
@@ -178,7 +180,7 @@ export function ZodiacRing({ detailedGraphics }: { detailedGraphics: boolean }) 
           <meshBasicMaterial
             color="#E8C568"
             transparent
-            opacity={0.30}
+            opacity={isOverview ? 0.34 : 0.11}
             blending={THREE.AdditiveBlending}
             depthWrite={false}
           />
@@ -194,18 +196,18 @@ export function ZodiacRing({ detailedGraphics }: { detailedGraphics: boolean }) 
                 <meshBasicMaterial
                   color="#FFC538"
                   transparent
-                  opacity={0.94}
+                  opacity={isOverview ? 0.94 : 0.09}
                   toneMapped={false}
                   depthWrite={false}
                 />
               </mesh>
               <mesh ref={pulseDotRef}>
-                <sphereGeometry args={[0.98, 16, 16]} />
+                <sphereGeometry args={[0.98 * SYSTEM_SCALE, 16, 16]} />
                 <meshBasicMaterial color="#FFF7D6" toneMapped={false} />
               </mesh>
               {ignitionStage !== 2 && (
                 <mesh ref={pulseDot2Ref}>
-                  <sphereGeometry args={[0.72, 16, 16]} />
+                  <sphereGeometry args={[0.72 * SYSTEM_SCALE, 16, 16]} />
                   <meshBasicMaterial color="#FFC538" toneMapped={false} />
                 </mesh>
               )}
@@ -218,7 +220,7 @@ export function ZodiacRing({ detailedGraphics }: { detailedGraphics: boolean }) 
                 <meshBasicMaterial
                   color="#A56EFF"
                   transparent
-                  opacity={0.86}
+                  opacity={isOverview ? 0.86 : 0.09}
                   toneMapped={false}
                   depthWrite={false}
                 />
@@ -227,7 +229,7 @@ export function ZodiacRing({ detailedGraphics }: { detailedGraphics: boolean }) 
                 <meshBasicMaterial
                   color="#A56EFF"
                   transparent
-                  opacity={0.86}
+                  opacity={isOverview ? 0.86 : 0.09}
                   toneMapped={false}
                   depthWrite={false}
                 />
@@ -236,7 +238,7 @@ export function ZodiacRing({ detailedGraphics }: { detailedGraphics: boolean }) 
                 <meshBasicMaterial
                   color="#8B5CF6"
                   transparent
-                  opacity={0.34}
+                  opacity={isOverview ? 0.34 : 0.06}
                   blending={THREE.AdditiveBlending}
                   depthWrite={false}
                 />
@@ -265,7 +267,7 @@ export function ZodiacRing({ detailedGraphics }: { detailedGraphics: boolean }) 
                 key={i}
                 position={[
                   Math.cos(node.angle) * orbitR,
-                  Math.sin(i * 1.6) * 2.0,
+                  Math.sin(i * 1.6) * focusedSign.visual.radius * 0.28,
                   Math.sin(node.angle) * orbitR,
                 ]}
                 onClick={(e) => {
@@ -280,7 +282,7 @@ export function ZodiacRing({ detailedGraphics }: { detailedGraphics: boolean }) 
                 }}
               >
                 <mesh>
-                  <sphereGeometry args={[0.30, 16, 16]} />
+                  <sphereGeometry args={[focusedSign.visual.radius * 0.045, 16, 16]} />
                   <meshStandardMaterial
                     color="#D8DEE8"
                     emissive={node.color}
@@ -290,7 +292,7 @@ export function ZodiacRing({ detailedGraphics }: { detailedGraphics: boolean }) 
                   />
                 </mesh>
                 <mesh rotation={[Math.PI * 0.38, i * 0.7, 0]}>
-                  <torusGeometry args={[0.56, 0.032, 8, 28]} />
+                  <torusGeometry args={[focusedSign.visual.radius * 0.085, focusedSign.visual.radius * 0.005, 8, 28]} />
                   <meshStandardMaterial
                     color={node.color}
                     emissive={node.color}

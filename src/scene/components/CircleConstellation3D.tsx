@@ -14,6 +14,7 @@ import {
   encodeShareToken,
   type CircleMember,
 } from '../../circle/circleEngine';
+import { SYSTEM_SCALE } from '../../config/app';
 import { renderConstellationCardDataUrl } from '../../export/snapshotCard';
 import { getArchetypeByCore } from '../../framework/zodiac';
 import { useUniverseStore } from '../../store/useUniverseStore';
@@ -216,11 +217,17 @@ export function CircleConstellation3D() {
           .clone()
           .add(c)
           .multiplyScalar(0.45)
-          .add(new THREE.Vector3(0, 14 + idx * 5, 0));
+          .add(new THREE.Vector3(0, (14 + idx * 5) * SYSTEM_SCALE, 0));
         const curve = new THREE.QuadraticBezierCurve3(a, mid, c);
         return {
           key: `${b.kind}_${idx}_${b.fromSign.index}_${b.toSign.index}`,
-          geo: new THREE.TubeGeometry(curve, 52, b.kind === 'exterior_pair' ? 0.34 : 0.22, 8, false),
+          geo: new THREE.TubeGeometry(
+            curve,
+            52,
+            (b.kind === 'exterior_pair' ? 0.34 : 0.22) * SYSTEM_SCALE,
+            8,
+            false,
+          ),
           color: b.color,
           opacity: b.kind === 'exterior_pair' ? 0.86 : 0.72,
         };
@@ -285,7 +292,7 @@ export function CircleConstellation3D() {
             <group key={member.id}>
               {/* Luminous vertical capability halo around covered Exterior planet */}
               <mesh position={[p[0], p[1], p[2]]} rotation={[Math.PI * 0.5, 0, 0]}>
-                <torusGeometry args={[arch.exterior.visual.radius * 2.15, 0.16, 10, 56]} />
+                <torusGeometry args={[arch.exterior.visual.radius * 2.15, 0.16 * SYSTEM_SCALE, 10, 56]} />
                 <meshBasicMaterial
                   color={arch.exterior.visual.secondaryColor}
                   transparent

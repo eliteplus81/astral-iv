@@ -395,4 +395,53 @@ await test('Astral IV reading regression checks', async (suite) => {
     assert.equal(appRes.headers.get('Content-Type'), 'application/octet-stream');
     assert.equal(appRes.headers.get('X-Robots-Tag'), 'noindex, nofollow');
   });
+
+  await suite.test('planets preserve real astronomical size order, dwarf the avatar, and clear neighbors', async () => {
+    const { UNIVERSE_SCALE } = await server.ssrLoadModule('/src/config/app.ts');
+    const bySign = Object.fromEntries(ZODIAC_SIGNS.map((s) => [s.name, s]));
+    const avatarHeight = 1.75;
+
+    // Every celestial body diameter must be dramatically larger than the 1.75m Traveler
+    for (const sign of ZODIAC_SIGNS) {
+      assert(
+        sign.visual.radius * 2 >= avatarHeight * 40,
+        `${sign.name} (${sign.rulingPlanet}) is too small relative to avatar: R=${sign.visual.radius}`,
+      );
+    }
+
+    // Strict NASA equatorial size order: Pluto < Moon < Mercury < Mars < Venus < Neptune < Uranus < Saturn < Jupiter < Sun
+    const ordered = [
+      bySign.Scorpio.visual.radius,     // Pluto
+      bySign.Cancer.visual.radius,      // Moon
+      bySign.Gemini.visual.radius,      // Mercury
+      bySign.Aries.visual.radius,       // Mars
+      bySign.Taurus.visual.radius,      // Venus
+      bySign.Pisces.visual.radius,      // Neptune
+      bySign.Aquarius.visual.radius,    // Uranus
+      bySign.Capricorn.visual.radius,   // Saturn
+      bySign.Sagittarius.visual.radius, // Jupiter
+      bySign.Leo.visual.radius,         // Sun (ring station)
+      UNIVERSE_SCALE.centralStarRadius, // Central Sun
+    ];
+    for (let i = 1; i < ordered.length; i += 1) {
+      assert(ordered[i] > ordered[i - 1], `Astronomical order broken at step ${i}: ${ordered[i - 1]} -> ${ordered[i]}`);
+    }
+    assert.equal(bySign.Gemini.visual.radius, bySign.Virgo.visual.radius);
+    assert.equal(bySign.Taurus.visual.radius, bySign.Libra.visual.radius);
+
+    // Adjacent stations on the zodiac ring never overlap even at grand (1.18x) planet scale + Cassini rings
+    const grand = 1.18;
+    for (let i = 0; i < ZODIAC_SIGNS.length; i += 1) {
+      const a = ZODIAC_SIGNS[i];
+      const b = ZODIAC_SIGNS[(i + 1) % ZODIAC_SIGNS.length];
+      const dist = Math.hypot(
+        a.position[0] - b.position[0],
+        a.position[1] - b.position[1],
+        a.position[2] - b.position[2],
+      );
+      const extA = a.visual.radius * grand * (a.visual.ringStyle === 'saturnCassini' ? 2.38 : a.visual.ringStyle === 'uranusVertical' ? 1.94 : 1.35);
+      const extB = b.visual.radius * grand * (b.visual.ringStyle === 'saturnCassini' ? 2.38 : b.visual.ringStyle === 'uranusVertical' ? 1.94 : 1.35);
+      assert(dist > extA + extB, `Adjacent stations ${a.name} and ${b.name} overlap: dist=${dist}, need>${extA + extB}`);
+    }
+  });
 });

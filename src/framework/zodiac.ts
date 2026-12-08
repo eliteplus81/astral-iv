@@ -169,7 +169,7 @@ export const ZODIAC_SIGNS: readonly ZodiacSignDefinition[] = [
     worldSignature: 'Iron-oxide ochre deserts, dark basaltic Syrtis Major shields, Valles Marineris chasm, polar CO₂ ice caps, dusty butterscotch limb haze & twin moons Phobos and Deimos',
     position: computePlanetPosition(0),
     visual: {
-      radius: 6.7,
+      radius: 70.0, // NASA Mars equatorial radius: 3,390 km (1.20 * sqrt(km))
       biomeId: 0, // Mars
       patternMode: 1,
       subMode: 0,
@@ -193,8 +193,8 @@ export const ZODIAC_SIGNS: readonly ZodiacSignDefinition[] = [
       moonCount: 2, // Phobos & Deimos
       moonColorA: '#8B796E',
       moonColorB: '#74665E',
-      moonScaleA: 0.075,
-      moonScaleB: 0.052,
+      moonScaleA: 0.045,
+      moonScaleB: 0.032,
     },
   },
   {
@@ -213,7 +213,7 @@ export const ZODIAC_SIGNS: readonly ZodiacSignDefinition[] = [
     worldSignature: 'Venusian golden-amber super-rotating cloud veil parting over Aphrodite Terra basalt highlands, radiant amber twilight scattering & volcanic mineral sheen',
     position: computePlanetPosition(1),
     visual: {
-      radius: 7.5,
+      radius: 93.4, // NASA Venus equatorial radius: 6,052 km
       biomeId: 1, // Venus (Taurus — dense golden-amber surface & volcanic veil)
       patternMode: 4,
       subMode: 0,
@@ -255,7 +255,7 @@ export const ZODIAC_SIGNS: readonly ZodiacSignDefinition[] = [
     worldSignature: 'MESSENGER-grade heavily cratered silver-slate silicate crust, dazzling bright Kuiper ejecta ray systems & stark sunlit/night terminator relief',
     position: computePlanetPosition(2),
     visual: {
-      radius: 6.1,
+      radius: 59.3, // NASA Mercury equatorial radius: 2,440 km
       biomeId: 2, // Mercury (Gemini — sunlit ray craters & swift silver terminator)
       patternMode: 2,
       subMode: 0,
@@ -294,7 +294,7 @@ export const ZODIAC_SIGNS: readonly ZodiacSignDefinition[] = [
     worldSignature: 'Photorealistic LRO lunar regolith with dark volcanic basalt Maria seas, luminous silver-ivory anorthosite highlands & bright Tycho impact rays',
     position: computePlanetPosition(3),
     visual: {
-      radius: 6.5,
+      radius: 50.0, // NASA Moon equatorial radius: 1,737 km
       biomeId: 3, // The Moon (Luna)
       patternMode: 0,
       subMode: 1,
@@ -333,7 +333,7 @@ export const ZODIAC_SIGNS: readonly ZodiacSignDefinition[] = [
     worldSignature: 'NASA SDO G-type blazing solar photosphere with convective plasma granulation, magnetic sunspot groups, Eddington limb darkening & arching coronal prominences',
     position: computePlanetPosition(4),
     visual: {
-      radius: 9.0,
+      radius: 410.0, // NASA Sun (696,340 km — largest body on the ring, clearing adjacent stations)
       biomeId: 4, // The Sun (Sol)
       patternMode: 5,
       subMode: 0,
@@ -373,7 +373,7 @@ export const ZODIAC_SIGNS: readonly ZodiacSignDefinition[] = [
     worldSignature: 'Warm iron-silicate Mercury hemisphere sculpted by the vast ringed Caloris Basin, terraced impact scarps & permanently shadowed polar water-ice craters',
     position: computePlanetPosition(5),
     visual: {
-      radius: 6.2,
+      radius: 59.3, // NASA Mercury equatorial radius: 2,440 km
       biomeId: 5, // Mercury (Virgo — warm mineral Caloris Basin & precision scarps)
       patternMode: 1,
       subMode: 1,
@@ -412,7 +412,7 @@ export const ZODIAC_SIGNS: readonly ZodiacSignDefinition[] = [
     worldSignature: 'Akatsuki-grade silky champagne-ivory & pale rose-pearl Venusian Y-chevron sulfuric cloud decks glowing with serene golden-hour atmospheric scattering',
     position: computePlanetPosition(6),
     visual: {
-      radius: 7.5,
+      radius: 93.4, // NASA Venus equatorial radius: 6,052 km
       biomeId: 6, // Venus (Libra — luminous Akatsuki upper pearl-gold cloud deck)
       patternMode: 3,
       subMode: 0,
@@ -455,7 +455,7 @@ export const ZODIAC_SIGNS: readonly ZodiacSignDefinition[] = [
     worldSignature: 'New Horizons nitrogen-ice heart of Sputnik Planitia, dark crimson-umber Cthulhu Macula tholin mountains, wispy blue methane haze & oversized binary moon Charon',
     position: computePlanetPosition(7),
     visual: {
-      radius: 6.0,
+      radius: 41.4, // NASA Pluto equatorial radius: 1,188 km
       biomeId: 7, // Pluto
       patternMode: 5,
       subMode: 1,
@@ -476,7 +476,7 @@ export const ZODIAC_SIGNS: readonly ZodiacSignDefinition[] = [
       moonCount: 1, // Oversized binary companion Charon
       moonColorA: '#9D9691',
       moonColorB: '#736D69',
-      moonScaleA: 0.28, // Charon is half Pluto's diameter!
+      moonScaleA: 0.42, // Charon is half Pluto's diameter!
     },
   },
   {
@@ -495,7 +495,7 @@ export const ZODIAC_SIGNS: readonly ZodiacSignDefinition[] = [
     worldSignature: 'Juno-grade colossal ochre, sienna & cream ammonia cloud bands, turbulent Kelvin-Helmholtz festoons, Great Red Spot anticyclone, faint gossamer ring & Galilean moons Io and Europa',
     position: computePlanetPosition(8),
     visual: {
-      radius: 9.2,
+      radius: 317.3, // NASA Jupiter equatorial radius: 69,911 km
       biomeId: 8, // Jupiter
       patternMode: 0,
       subMode: 0,
@@ -539,7 +539,7 @@ export const ZODIAC_SIGNS: readonly ZodiacSignDefinition[] = [
     worldSignature: 'Cassini-grade pale butterscotch & champagne banded gas giant, North Polar Hexagon, colossal crystalline Cassini-Encke ring system casting razor shadows & hazy golden moon Titan',
     position: computePlanetPosition(9),
     visual: {
-      radius: 8.6,
+      radius: 289.6, // NASA Saturn equatorial radius: 58,232 km
       biomeId: 9, // Saturn!
       patternMode: 4,
       subMode: 1,
@@ -585,7 +585,7 @@ export const ZODIAC_SIGNS: readonly ZodiacSignDefinition[] = [
     worldSignature: 'Voyager/JWST serene cyan-aquamarine methane ice giant rotating on its 98° sideways axis with delicate vertical gossamer epsilon rings & frosted polar hood',
     position: computePlanetPosition(10),
     visual: {
-      radius: 7.7,
+      radius: 191.1, // NASA Uranus equatorial radius: 25,362 km
       biomeId: 10, // Uranus!
       patternMode: 5,
       subMode: 2,
@@ -631,7 +631,7 @@ export const ZODIAC_SIGNS: readonly ZodiacSignDefinition[] = [
     worldSignature: 'Voyager-grade deep royal-cobalt methane atmosphere streaked with supersonic bright white cirrus clouds, Great Dark Spot vortex, faint Adams ring arcs & icy retrograde moon Triton',
     position: computePlanetPosition(11),
     visual: {
-      radius: 7.6,
+      radius: 188.3, // NASA Neptune equatorial radius: 24,622 km
       biomeId: 11, // Neptune!
       patternMode: 3,
       subMode: 1,

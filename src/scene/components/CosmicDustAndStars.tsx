@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { SYSTEM_SCALE } from '../../config/app';
 import { ELEMENT_PALETTES, ZODIAC_SIGNS, type ZodiacElement } from '../../framework/zodiac';
 import { useUniverseStore } from '../../store/useUniverseStore';
 
@@ -15,13 +16,14 @@ const STARFIELD_VERTEX = /* glsl */ `
 
   uniform float uTime;
   uniform float uPixelRatio;
+  uniform float uDistScale;
 
   void main() {
     vColor = aColor;
     vTwinkle = 0.86 + 0.14 * sin(uTime * 1.4 + aPhase);
     vBright = smoothstep(2.0, 3.6, aSize);
     vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = clamp((aSize * uPixelRatio * 185.0) / max(1.0, -mvPos.z), 1.0, 6.2);
+    gl_PointSize = clamp((aSize * uPixelRatio * 185.0 * uDistScale) / max(1.0, -mvPos.z), 1.0, 6.2);
     gl_Position = projectionMatrix * mvPos;
   }
 `;
@@ -142,7 +144,7 @@ export function CosmicDustAndStars() {
     const dir = new THREE.Vector3();
 
     for (let i = 0; i < starCount; i++) {
-      const r = 240 + Math.pow(rand(), 0.72) * 820;
+      const r = 8500 + Math.pow(rand(), 0.72) * 14000;
       const inMilkyWay = rand() < 0.44;
 
       if (inMilkyWay) {
@@ -192,6 +194,7 @@ export function CosmicDustAndStars() {
       uniforms: {
         uTime: { value: 0 },
         uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 1.5) },
+        uDistScale: { value: 24.0 },
       },
     });
 
@@ -271,7 +274,7 @@ export function CosmicDustAndStars() {
       for (let i = 0; i < perElement; i++) {
         const u = rand();
         const pt = curve.getPoint(u);
-        const scatter = 4.2 + rand() * 13.5;
+        const scatter = (4.2 + rand() * 13.5) * SYSTEM_SCALE;
         positions[write * 3] = pt.x + (rand() - 0.5) * scatter;
         positions[write * 3 + 1] = pt.y + (rand() - 0.5) * scatter * 0.65;
         positions[write * 3 + 2] = pt.z + (rand() - 0.5) * scatter;
@@ -301,6 +304,7 @@ export function CosmicDustAndStars() {
       uniforms: {
         uTime: { value: 0 },
         uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 1.5) },
+        uDistScale: { value: 14.0 },
       },
     });
 
