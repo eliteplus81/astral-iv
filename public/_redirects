@@ -1,0 +1,3 @@
+/field-notes https://astral-iv-journal.pages.dev/ 301
+/field-notes/ https://astral-iv-journal.pages.dev/ 301
+/field-notes/* https://astral-iv-journal.pages.dev/:splat 301

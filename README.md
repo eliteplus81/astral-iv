@@ -59,6 +59,12 @@ npm exec --yes --package=wrangler@4.169.0 -- wrangler deploy --config wrangler.w
 npm exec --yes --package=wrangler@4.169.0 -- wrangler deploy --config wrangler.worker.jsonc
 ```
 
+The [Astral IV Journal](https://astral-iv-journal.pages.dev/) is a separate Pages project. Its articles are authored under `public/field-notes/`. Run `npm run build:journal` and publish `dist-journal/` independently.
+
+```sh
+npm exec --yes --package=wrangler@4.169.0 -- wrangler pages deploy dist-journal --project-name astral-iv-journal --branch main
+```
+
 The reading runs in the browser, with the birthday stored on the device. Planetary surface exploration, flight, Avatar Studio, and the twelve sign guides in the World atlas are part of the hosted experience. The built standalone edition includes the guided reading, its sign exercises, comparison, and embedded fonts in a single file. It requires WebGL. Both editions use self-hosted or embedded Fahkwang, Radley, and Barlow Condensed.
 
 ## Project Structure

@@ -1,3 +1,4 @@
+import { JOURNAL_URL } from '../config/app';
 import { PRACTICE_AREAS, SIGN_LENSES } from '../framework/practiceAreas';
 import type { ArchetypeOperatingManual } from '../framework/operatingManual';
 import type { SignExercise as Exercise } from '../framework/signExercises';
@@ -99,8 +100,8 @@ export function PracticeWorkspace({ manual, exercise, areaId, onAreaChange, isSa
 
         <section className="practice-further-reading" aria-labelledby="practice-further-title">
           <h4 id="practice-further-title">From the Astral IV Journal</h4>
-          <a href={`/field-notes/${area.article.slug}/`}>{area.article.title} <span aria-hidden="true">↗</span></a>
-          <a href={`/field-notes/${exterior.name.toLowerCase()}-exterior/`}>
+          <a href={`${JOURNAL_URL}/${area.article.slug}/`}>{area.article.title} <span aria-hidden="true">↗</span></a>
+          <a href={`${JOURNAL_URL}/${exterior.name.toLowerCase()}-exterior/`}>
             Work through a {exterior.name} Exterior case <span aria-hidden="true">↗</span>
           </a>
         </section>

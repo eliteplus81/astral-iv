@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
+dist-journal
 dist-ssr
 *.local
 .wrangler/

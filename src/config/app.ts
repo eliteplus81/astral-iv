@@ -1,5 +1,7 @@
 export type QualityTier = 'ultra' | 'balanced';
 
+export const JOURNAL_URL = 'https://astral-iv-journal.pages.dev';
+
 export const APP_CONFIG = {
   name: 'ASTRAL IV',
   wordmark: ['ASTRAL', 'IV'],

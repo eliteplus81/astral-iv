@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, Settings, X } from 'lucide-react';
+import { JOURNAL_URL } from '../config/app';
 import { BIRTH_MONTHS } from '../framework/birthDate';
 import { getArchetypeByCore, resolveBirthDateToCore, ZODIAC_SIGNS } from '../framework/zodiac';
 import { useUniverseStore } from '../store/useUniverseStore';
@@ -174,7 +175,7 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
             </div>
           )}
         </div>
-        <a href="/field-notes/" className="welcome-sample-link">Read the Astral IV Journal</a>
+        <a href={JOURNAL_URL} className="welcome-sample-link">Read the Astral IV Journal</a>
         <p className="arrival-note">Your reading stays in this browser. It’s a symbolic guide for reflection.</p>
         </div>
       </div>

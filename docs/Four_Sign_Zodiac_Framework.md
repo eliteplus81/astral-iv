@@ -68,7 +68,7 @@ The four perspectives use the core to set the aim, the internal pair to check fr
 
 Each guide helps readers notice their own motives, habits, and assumptions and understand another person through questions, what they say, and what they do. The sign mapping comes from this framework. Research links support the methods used in the exercises.
 
-The companion Astral IV Journal lives at `/field-notes/`. It includes the full story of The Last Relay, essays on using the framework, and an individual case alongside the reference for each exterior. Each practical guide links to a relevant article and to the matching exterior case. Article exercises return to the named guide using `/?mode=reading&practice=<id>`. People with a saved reading can use their signs there without changing their saved chapter. New readers see the sample.
+The [Astral IV Journal](https://astral-iv-journal.pages.dev/) is a separate site with the full story of The Last Relay, essays on using the framework, and an individual case alongside the reference for each exterior. Each practical guide links to a relevant article and to the matching exterior case. Article exercises return to the game at the named guide using `/?mode=reading&practice=<id>`. People with a saved reading can use their signs there without changing their saved chapter. New readers see the sample.
 
 **Compare Someone** examines two archetypes' exterior value propositions, differences in tempo, and exact sign matches across roles. For example, an Aries core maps to a Leo exterior with Cancer and Capricorn internally. A second reading with a Cancer exterior shares a sign with one of that first archetype's internal perspectives, so the comparison can explore how the same sign is expressed in different roles.
 

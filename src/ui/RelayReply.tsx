@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { JOURNAL_URL } from '../config/app';
 
 const REPLIES = [
   {
@@ -37,7 +38,7 @@ export function RelayReply({ onPracticeChange }: { onPracticeChange: (area: stri
           </>
         )}
       </div>
-      <a href="/field-notes/the-last-relay/">Read the whole story in the journal</a>
+      <a href={`${JOURNAL_URL}/the-last-relay/`}>Read the whole story in the journal</a>
     </details>
   );
 }
