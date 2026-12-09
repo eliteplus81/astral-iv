@@ -14,1304 +14,1290 @@ import {
   buildStayCablesGeo,
   buildUndersideTrussGeo,
   buildWalkwayGeo,
-  createCrystalClusterGeo,
   createFracturedBasaltColumnGeo,
   createJaggedCragGeo,
   useRealmPbrMaterials,
 } from './landmarkPrimitives';
+import {
+  BuoyantAerostatEnvelope,
+  CryoTankCluster,
+  IndustrialGantryTower,
+  PressureDomeHabitat,
+  PressurizedHabitatBuilding,
+  SolarTrackingArray,
+  ThermalRadiatorBank,
+} from './urbanArchitectureKit';
 
 interface LandmarkProps {
   reducedMotion: boolean;
 }
 
 /* ============================================================================
-   0 · ARIES · MARS — Valles Marineris Cantilevered Steel & Masonry Overlook
+   0 · ARIES · MARS — Valles Marineris Sintered-Regolith Rim Colony
+   Real science: 0.38g, 6 mbar CO2, ionizing radiation -> 3D-printed sintered
+   regolith pressure domes, Sabatier CH4/LOX cryo tanks, dust-weathered solar
+   wings, and a low cantilevered canyon observation deck (NO temple gate!).
    ============================================================================ */
 function MarsCanyonLandmark({ reducedMotion }: LandmarkProps) {
-  const ringRef = useRef<THREE.Mesh>(null);
-  useFrame((_, delta) => {
-    if (ringRef.current) {
-      ringRef.current.rotation.z += Math.min(delta, 0.05) * (reducedMotion ? 0.04 : 0.14);
+  const dishRef = useRef<THREE.Group>(null);
+  useFrame((state) => {
+    if (dishRef.current && !reducedMotion) {
+      dishRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.22) * 0.35;
     }
   });
 
   const mats = useRealmPbrMaterials(() => ({
-    deckStone: {
-      surface: 'carvedStone',
-      repeatX: 2.2,
+    regolithBrick: {
+      surface: 'sinteredRegolith',
+      repeatX: 3.0,
       repeatY: 2.2,
-      color: '#C27E5B',
-      roughness: 0.84,
-      metalness: 0.08,
-      normalScale: 1.15,
+      color: '#C07D5B',
+      roughness: 0.90,
+      metalness: 0.04,
+      normalScale: 1.35,
     },
-    overlookDeck: {
-      surface: 'carvedStone',
-      repeatX: 4.0,
-      repeatY: 4.0,
-      color: '#C27E5B',
-      roughness: 0.84,
-      metalness: 0.08,
-      normalScale: 1.15,
+    deckPlate: {
+      surface: 'aerospaceHull',
+      repeatX: 2.4,
+      repeatY: 2.4,
+      color: '#A98A7A',
+      roughness: 0.68,
+      metalness: 0.34,
+      normalScale: 1.1,
     },
-    inlaySteel: {
-      surface: 'weatheredIron',
-      repeatX: 1.4,
-      repeatY: 9.5,
-      color: '#7E5A4C',
-      roughness: 0.56,
-      metalness: 0.54,
-      normalScale: 1.05,
-    },
-    iron: {
+    steel: {
       surface: 'weatheredIron',
       repeatX: 2.0,
       repeatY: 2.0,
-      color: '#9A6048',
-      roughness: 0.66,
-      metalness: 0.62,
-      normalScale: 1.3,
-      envMapIntensity: 1.25,
+      color: '#5C4A42',
+      roughness: 0.62,
+      metalness: 0.66,
+      normalScale: 1.2,
     },
-    bronze: {
+    hullWhite: {
+      surface: 'aerospaceHull',
+      repeatX: 2.0,
+      repeatY: 1.5,
+      color: '#DDD3C8',
+      roughness: 0.44,
+      metalness: 0.24,
+      normalScale: 1.0,
+    },
+    solar: {
+      surface: 'solarCellArray',
+      repeatX: 1.5,
+      repeatY: 1.0,
+      color: '#C2B4AA',
+      roughness: 0.26,
+      metalness: 0.52,
+      normalScale: 0.9,
+      envMapIntensity: 1.4,
+    },
+    windows: {
+      surface: 'litHabitatWindows',
+      repeatX: 2.0,
+      repeatY: 1.0,
+      color: '#FFF0D6',
+      emissive: '#FFAE5C',
+      emissiveIntensity: 1.05,
+      roughness: 0.16,
+      metalness: 0.22,
+    },
+    accent: {
       surface: 'agedBronze',
-      repeatX: 2.0,
-      repeatY: 2.0,
-      color: '#E6BD78',
-      roughness: 0.34,
-      metalness: 0.84,
-      normalScale: 0.95,
-      envMapIntensity: 1.35,
+      repeatX: 1.5,
+      repeatY: 1.5,
+      color: '#DF9B62',
+      roughness: 0.40,
+      metalness: 0.72,
     },
     glass: {
       surface: 'frostedGlass',
       repeatX: 2.0,
       repeatY: 1.0,
-      color: '#F2C098',
+      color: '#F2C6A2',
       roughness: 0.22,
       metalness: 0.12,
-      normalScale: 0.65,
       transparent: true,
-      opacity: 0.34,
+      opacity: 0.32,
       side: THREE.DoubleSide,
-      envMapIntensity: 1.4,
     },
   }));
 
   const geos = useMemo(() => {
     const getY = () => 0.22;
     const deck = buildWalkwayGeo(4.4, -22.0, 2.9, 18, () => 0, getY, 0.72, 2.8);
-    // Gentle threshold ramp bridging Mars rim terrain (z = 5.6, y = 0) smoothly up to bridge top (z = 4.4, y = 0.22)
     const entryRamp = buildWalkwayGeo(5.6, 4.35, 2.9, 4, () => 0, (z) => ((5.6 - z) / 1.25) * 0.22, 0.42, 2.6);
     const truss = buildUndersideTrussGeo(3.8, -19.2, 2.32, 1.35, 11, () => 0, getY, 0.095);
-    const railL = buildEdgeRailGeo(4.0, -17.4, -2.72, 0.84, 14, () => 0, getY, 0.065);
-    const railR = buildEdgeRailGeo(4.0, -17.4, 2.72, 0.84, 14, () => 0, getY, 0.065);
+    const railL = buildEdgeRailGeo(4.0, -17.4, -2.72, 0.84, 14, () => 0, getY, 0.055);
+    const railR = buildEdgeRailGeo(4.0, -17.4, 2.72, 0.84, 14, () => 0, getY, 0.055);
     const glassL = buildGlassBarrierGeo(3.9, -17.5, -2.72, 0.16, 0.78, 12, () => 0, getY);
     const glassR = buildGlassBarrierGeo(3.9, -17.5, 2.72, 0.16, 0.78, 12, () => 0, getY);
-    // Heavy diagonal cantilever steel tie-backs anchored cleanly into the south cliff wall
     const tiePairs: [THREE.Vector3, THREE.Vector3][] = [
       [new THREE.Vector3(-2.3, -1.2, -5.0), new THREE.Vector3(-2.5, -7.2, 2.2)],
       [new THREE.Vector3(2.3, -1.2, -5.0), new THREE.Vector3(2.5, -7.2, 2.2)],
       [new THREE.Vector3(-2.3, -1.4, -12.0), new THREE.Vector3(-2.5, -9.2, -1.5)],
       [new THREE.Vector3(2.3, -1.4, -12.0), new THREE.Vector3(2.5, -9.2, -1.5)],
-      [new THREE.Vector3(-2.3, -1.2, -5.0), new THREE.Vector3(2.3, -5.2, 0.2)],
-      [new THREE.Vector3(2.3, -1.2, -5.0), new THREE.Vector3(-2.3, -5.2, 0.2)],
     ];
     const tieStruts = buildStayCablesGeo(tiePairs, 0.20);
     return { deck, entryRamp, truss, railL, railR, glassL, glassR, tieStruts };
   }, []);
 
-  useEffect(() => {
-    return () => {
-      Object.values(geos).forEach((g) => g.dispose());
-    };
-  }, [geos]);
+  useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
 
   const bridgeY = 0.22;
 
   return (
     <group name="landmark-mars-canyon">
-      {/* Beveled sandstone & steel cantilevered bridge deck + smooth threshold ramp */}
-      <mesh geometry={geos.deck} material={mats.deckStone} castShadow receiveShadow />
-      <mesh geometry={geos.entryRamp} material={mats.deckStone} castShadow receiveShadow />
-      <mesh position={[0, bridgeY + 0.015, -8.8]} material={mats.inlaySteel} receiveShadow>
-        <boxGeometry args={[2.05, 0.03, 25.8]} />
+      {/* Grounded South-Rim Urban Colony Foundation: Sintered Regolith Domes, Modular Crew Habs, Sabatier Farm & Solar Wings */}
+      <mesh position={[0, -0.18, 10.5]} material={mats.regolithBrick} receiveShadow>
+        <cylinderGeometry args={[8.5, 9.6, 0.42, 16]} />
       </mesh>
-      {/* Structural underside Warren steel girder truss & cliff tie-backs */}
-      <mesh geometry={geos.truss} material={mats.iron} castShadow receiveShadow />
-      <mesh geometry={geos.tieStruts} material={mats.iron} castShadow />
+      <PressureDomeHabitat
+        position={[-12.2, sampleTerrainBaseHeight(0, -12.2, 8.5), 8.5]}
+        rotationY={0.78}
+        radius={4.8}
+        domeMat={mats.regolithBrick}
+        ribMat={mats.steel}
+        windowMat={mats.windows}
+        accentMat={mats.accent}
+      />
+      <PressurizedHabitatBuilding
+        position={[11.4, sampleTerrainBaseHeight(0, 11.4, 9.2), 9.2]}
+        rotationY={-0.65}
+        width={6.2}
+        height={4.4}
+        depth={4.6}
+        hullMat={mats.hullWhite}
+        frameMat={mats.steel}
+        windowMat={mats.windows}
+        accentMat={mats.accent}
+      />
+      <PressurizedHabitatBuilding
+        position={[-10.5, sampleTerrainBaseHeight(0, -10.5, -0.8), -0.8]}
+        rotationY={1.15}
+        width={5.0}
+        height={3.6}
+        depth={3.8}
+        stories={1}
+        hullMat={mats.regolithBrick}
+        frameMat={mats.steel}
+        windowMat={mats.windows}
+        accentMat={mats.accent}
+      />
+      <CryoTankCluster
+        position={[10.8, sampleTerrainBaseHeight(0, 10.8, 0.2), 0.2]}
+        rotationY={-0.42}
+        tankMat={mats.hullWhite}
+        frameMat={mats.steel}
+        accentMat={mats.accent}
+      />
+      <SolarTrackingArray
+        position={[-16.5, sampleTerrainBaseHeight(0, -16.5, 16.5), 16.5]}
+        rotationY={0.55}
+        panelMat={mats.solar}
+        frameMat={mats.steel}
+      />
+      <SolarTrackingArray
+        position={[16.2, sampleTerrainBaseHeight(0, 16.2, 15.8), 15.8]}
+        rotationY={-0.48}
+        panelMat={mats.solar}
+        frameMat={mats.steel}
+      />
+      <IndustrialGantryTower
+        position={[6.8, sampleTerrainBaseHeight(0, 6.8, 3.2), 3.2]}
+        rotationY={Math.PI * 0.85}
+        height={8.8}
+        boomLength={5.8}
+        steelMat={mats.steel}
+        accentMat={mats.accent}
+        lightMat={mats.windows}
+      />
 
-      {/* Handrails + etched glass canyon windbreaks */}
-      <mesh geometry={geos.railL} material={mats.bronze} castShadow />
-      <mesh geometry={geos.railR} material={mats.bronze} castShadow />
+      {/* Cantilevered Steel-and-Composite Valles Marineris Observation Promenade (Unobstructed Horizon!) */}
+      <mesh geometry={geos.deck} material={mats.deckPlate} castShadow receiveShadow />
+      <mesh geometry={geos.entryRamp} material={mats.deckPlate} castShadow receiveShadow />
+      <mesh geometry={geos.truss} material={mats.steel} castShadow receiveShadow />
+      <mesh geometry={geos.tieStruts} material={mats.steel} castShadow />
+      <mesh geometry={geos.railL} material={mats.accent} castShadow />
+      <mesh geometry={geos.railR} material={mats.accent} castShadow />
       <mesh geometry={geos.glassL} material={mats.glass} />
       <mesh geometry={geos.glassR} material={mats.glass} />
 
-      {/* Twin sleek angled aerospace-sandstone canyon survey beacons framing Valles Marineris without blocking the vista */}
-      {[-4.35, 4.35].map((px, i) => (
-        <group key={i} position={[px, 0, 2.4]} rotation={[0, px < 0 ? 0.18 : -0.18, 0]}>
-          <mesh position={[0, 0.34, 0]} material={mats.iron} castShadow receiveShadow>
-            <cylinderGeometry args={[0.72, 0.94, 0.68, 8]} />
-          </mesh>
-          <mesh position={[0, 1.55, 0]} material={mats.deckStone} castShadow receiveShadow>
-            <cylinderGeometry args={[0.42, 0.62, 1.85, 8]} />
-          </mesh>
-          <mesh position={[px < 0 ? -0.45 : 0.45, 1.15, 0]} rotation={[0, 0, px < 0 ? -0.26 : 0.26]} material={mats.iron} castShadow>
-            <boxGeometry args={[0.14, 1.95, 0.36]} />
-          </mesh>
-          <mesh position={[0, 2.55, 0]} material={mats.bronze} castShadow receiveShadow>
-            <cylinderGeometry args={[0.52, 0.46, 0.20, 8]} />
-          </mesh>
-          <mesh position={[0, 2.78, 0]}>
-            <cylinderGeometry args={[0.20, 0.20, 0.22, 8]} />
-            <meshStandardMaterial color="#FFD098" emissive="#FF863E" emissiveIntensity={1.35} roughness={0.2} />
-          </mesh>
-          <mesh position={[0, 2.94, 0]} material={mats.bronze} castShadow>
-            <cylinderGeometry args={[0.32, 0.38, 0.10, 8]} />
-          </mesh>
-        </group>
-      ))}
-
-      {/* Hooded industrial survey bollards anchoring bridge rails cleanly (ZERO cartoon lollipops) */}
       {[4.0, -3.0, -10.2, -17.4].map((pz) =>
         [-2.72, 2.72].map((px) => (
           <ArchitecturalBollard
             key={`${px}_${pz}`}
             position={[px, bridgeY, pz]}
-            bodyMat={mats.iron}
-            trimMat={mats.bronze}
+            bodyMat={mats.steel}
+            trimMat={mats.accent}
             glowColor="#FFD8A6"
             emissiveColor="#FF883C"
-            height={1.06}
+            height={1.0}
           />
         )),
       )}
 
-      {/* Circular Horizon Compass Overlook Deck at (0, 0.22, -22) */}
+      {/* Cantilevered Canyon Survey Telemetry Deck at (0, 0.22, -22) */}
       <group position={[0, bridgeY, -22]}>
-        <mesh position={[0, -0.42, 0]} material={mats.overlookDeck} castShadow receiveShadow>
-          <cylinderGeometry args={[5.35, 4.75, 0.84, 36]} />
+        <mesh position={[0, -0.42, 0]} material={mats.deckPlate} castShadow receiveShadow>
+          <cylinderGeometry args={[5.35, 4.75, 0.84, 24]} />
         </mesh>
-        <mesh position={[0, 0.025, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.bronze} receiveShadow>
-          <ringGeometry args={[3.95, 4.38, 48]} />
+        <mesh position={[0, 0.02, 0]} rotation={[Math.PI / 2, 0, 0]} material={mats.steel} castShadow>
+          <torusGeometry args={[5.34, 0.12, 10, 40]} />
         </mesh>
-        <mesh position={[0, 0.02, 0]} rotation={[Math.PI / 2, 0, 0]} material={mats.iron} castShadow>
-          <torusGeometry args={[5.34, 0.12, 10, 48]} />
-        </mesh>
-        <EngineeredDeckKeel radius={4.7} depth={3.8} hullMat={mats.iron} trimMat={mats.bronze} sides={24} />
-
-        {/* Heavy twin canted steel-and-masonry canyon horizon portal frames */}
-        {[-4.25, 4.25].map((ax, i) => (
-          <group key={i} position={[ax, 0, -1.6]} rotation={[0, 0, ax < 0 ? -0.13 : 0.13]}>
-            <mesh position={[0, 0.6, 0]} material={mats.iron} castShadow receiveShadow>
-              <boxGeometry args={[1.45, 1.2, 1.65]} />
-            </mesh>
-            <mesh position={[0, 4.4, 0]} material={mats.deckStone} castShadow receiveShadow>
-              <boxGeometry args={[0.92, 7.6, 1.15]} />
-            </mesh>
-            <mesh position={[ax < 0 ? -0.52 : 0.52, 4.4, 0]} material={mats.iron} castShadow>
-              <boxGeometry args={[0.22, 7.8, 0.72]} />
-            </mesh>
-            <mesh position={[0, 8.35, 0]} material={mats.bronze} castShadow>
-              <boxGeometry args={[1.25, 0.34, 1.45]} />
-            </mesh>
-          </group>
-        ))}
-
-        {/* Precision calibrated brass Valles Marineris azimuth compass sight-ring */}
-        <mesh ref={ringRef} position={[0, 5.4, -2.0]} rotation={[0.16, 0, 0]} material={mats.bronze} castShadow>
-          <torusGeometry args={[3.8, 0.16, 14, 64]} />
-        </mesh>
-        <mesh position={[0, 5.4, -2.0]} rotation={[0.16, 0, 0]} material={mats.iron} castShadow>
-          <torusGeometry args={[3.42, 0.06, 10, 48]} />
-        </mesh>
-        <pointLight position={[0, 4.5, -1.2]} color="#FFB87C" intensity={18} distance={38} decay={2} />
+        <EngineeredDeckKeel radius={4.7} depth={3.8} hullMat={mats.steel} trimMat={mats.accent} sides={18} />
+        {/* Low-profile atmospheric lidar & canyon telemetry console on right rim edge */}
+        <group position={[3.8, 0, -2.1]} ref={dishRef}>
+          <mesh position={[0, 1.35, 0]} material={mats.steel} castShadow>
+            <cylinderGeometry args={[0.14, 0.22, 2.7, 10]} />
+          </mesh>
+          <mesh position={[0, 2.75, 0.3]} rotation={[0.68, 0, 0]} material={mats.hullWhite} castShadow>
+            <cylinderGeometry args={[1.05, 0.24, 0.28, 16]} />
+          </mesh>
+        </group>
+        <pointLight position={[0, 3.6, -1.2]} color="#FFB87C" intensity={14} distance={34} decay={2} />
       </group>
     </group>
   );
 }
 
 /* ============================================================================
-   1 · TAURUS · VENUS — Fractured Columnar Basalt Causeway & Aphrodite Arch
+   1 · TAURUS · VENUS HIGHLANDS — Aphrodite 92-Bar Pressure-Foundry Bastion
+   Real science: 92 atm pressure, 465 °C supercritical CO2, columnar basalt ->
+   heavy sloped titanium pressure bunkers, heat-pipe radiator banks, basalt
+   foundry crucibles, and armored observation terrace (NO temple arch!).
    ============================================================================ */
 function TaurusVenusLandmark() {
   const mats = useRealmPbrMaterials(() => ({
     basaltDark: {
       surface: 'venusBasalt',
-      repeatX: 1.4,
+      repeatX: 1.5,
       repeatY: 1.8,
-      color: '#B89B76',
-      roughness: 0.86,
+      color: '#8D7254',
+      roughness: 0.88,
       metalness: 0.12,
       normalScale: 1.55,
     },
-    basaltLight: {
-      surface: 'carvedStone',
+    armorTitanium: {
+      surface: 'aerospaceHull',
+      repeatX: 2.2,
+      repeatY: 2.0,
+      color: '#8E806C',
+      roughness: 0.48,
+      metalness: 0.68,
+      normalScale: 1.15,
+    },
+    darkSteel: {
+      surface: 'weatheredIron',
       repeatX: 2.0,
-      repeatY: 1.6,
-      color: '#B68F5E',
-      roughness: 0.80,
-      metalness: 0.10,
-      normalScale: 1.35,
+      repeatY: 2.0,
+      color: '#463C32',
+      roughness: 0.56,
+      metalness: 0.72,
+      normalScale: 1.3,
     },
     bronze: {
       surface: 'agedBronze',
       repeatX: 2.0,
       repeatY: 2.0,
-      color: '#EBC06E',
-      roughness: 0.32,
-      metalness: 0.86,
-      normalScale: 1.0,
+      color: '#E5B869',
+      roughness: 0.34,
+      metalness: 0.84,
       envMapIntensity: 1.35,
     },
-    sulfurPool: {
-      surface: 'venusBasalt',
-      repeatX: 3.0,
-      repeatY: 3.0,
-      color: '#F2AE44',
-      emissive: '#D8781C',
-      emissiveIntensity: 0.52,
-      roughness: 0.18,
-      metalness: 0.32,
-      normalScale: 0.45,
+    windows: {
+      surface: 'litHabitatWindows',
+      repeatX: 2.0,
+      repeatY: 1.0,
+      color: '#FFECC2',
+      emissive: '#FF9E3A',
+      emissiveIntensity: 1.15,
+      roughness: 0.16,
+      metalness: 0.25,
+    },
+    radiatorGlow: {
+      surface: 'weatheredIron',
+      repeatX: 2.0,
+      repeatY: 2.0,
+      color: '#F09840',
+      emissive: '#D85E18',
+      emissiveIntensity: 0.78,
+      roughness: 0.42,
+      metalness: 0.62,
     },
   }));
 
-  // Three varied Giant's Causeway fractured hexagonal basalt column archetypes
-  const colGeos = useMemo(() => {
-    return [
+  const colGeos = useMemo(
+    () => [
       createFracturedBasaltColumnGeo(1.1, 1.0, 1.0),
       createFracturedBasaltColumnGeo(3.4, 1.0, 1.0),
-      createFracturedBasaltColumnGeo(6.7, 1.0, 1.0),
-    ];
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      colGeos.forEach((g) => g.dispose());
-    };
-  }, [colGeos]);
+    ],
+    [],
+  );
+  useEffect(() => () => colGeos.forEach((g) => g.dispose()), [colGeos]);
 
   const hexColumns = useMemo(() => {
-    const cols: { x: number; z: number; h: number; r: number; variant: number; rotY: number }[] = [];
+    const cols: { x: number; z: number; h: number; r: number; v: number; rotY: number }[] = [];
     const pairs: [number, number, number][] = [
-      [-6.8, 7, 2.4], [6.8, 7, 2.7],
-      [-7.4, 2, 3.4], [7.4, 2, 3.1],
-      [-6.6, -3, 4.1], [6.6, -3, 4.4],
-      [-7.8, -9, 5.1], [7.8, -9, 4.8],
-      [-8.6, -15, 5.9], [8.6, -15, 5.5],
-      [-10.4, -21, 6.8], [10.4, -21, 7.1],
-      [-9.2, -26, 7.5], [9.2, -26, 7.2],
+      [-15.5, 4, 3.8], [15.5, 4, 3.5],
+      [-16.2, -9, 5.2], [16.2, -9, 4.9],
+      [-13.5, -24, 6.6], [13.5, -24, 6.8],
     ];
-    let idx = 0;
-    for (const [x, z, h] of pairs) {
-      cols.push({ x, z, h, r: 1.08, variant: idx++ % 3, rotY: idx * 0.52 });
-      cols.push({ x: x + (x < 0 ? -1.45 : 1.45), z: z - 0.88, h: h * 1.28, r: 1.22, variant: idx++ % 3, rotY: idx * 0.88 });
-      cols.push({ x: x + (x < 0 ? -0.58 : 0.58), z: z + 1.12, h: h * 0.72, r: 0.94, variant: idx++ % 3, rotY: idx * 1.12 });
-    }
-    // Rocky fractured rim clusters hugging both flanking geothermal mineral pools
-    for (const poolX of [-14.5, 14.5]) {
-      for (let k = 0; k < 10; k++) {
-        const ang = (k / 10) * Math.PI * 2 + (poolX < 0 ? 0.2 : 0.7);
-        const rx = poolX + Math.cos(ang) * 5.2;
-        const rz = -7 + Math.sin(ang) * 5.2;
-        cols.push({ x: rx, z: rz, h: 1.1 + (k % 3) * 0.55, r: 0.95 + (k % 2) * 0.25, variant: k % 3, rotY: ang });
-      }
-    }
+    pairs.forEach(([x, z, h], idx) => {
+      cols.push({ x, z, h, r: 1.25, v: idx % 2, rotY: idx * 0.7 });
+      cols.push({ x: x + (x < 0 ? -1.8 : 1.8), z: z - 1.1, h: h * 1.25, r: 1.35, v: (idx + 1) % 2, rotY: idx * 1.2 });
+    });
     return cols;
-  }, []);
-
-  const steps = useMemo(() => {
-    const arr: { z: number; y: number }[] = [];
-    for (let i = 0; i < 10; i++) {
-      const z = 2.5 - i * 1.9;
-      arr.push({ z, y: sampleTerrainBaseHeight(1, 0, z) });
-    }
-    return arr;
   }, []);
 
   return (
     <group name="landmark-taurus-venus">
-      {/* Stepped carved volcanic-stone flagstones ascending along the causeway */}
-      {steps.map((st, idx) => (
-        <group key={idx} position={[0, st.y - 0.08, st.z]}>
-          <mesh material={mats.basaltLight} castShadow receiveShadow>
-            <boxGeometry args={[7.2, 0.28, 1.72]} />
-          </mesh>
-          <mesh position={[0, 0.145, 0.78]} material={mats.bronze} receiveShadow>
-            <boxGeometry args={[6.9, 0.04, 0.10]} />
-          </mesh>
-        </group>
-      ))}
-
-      {/* Giant's Causeway fractured hexagonal basalt columns */}
-      {hexColumns.map((c, idx) => {
-        const gy = sampleTerrainBaseHeight(1, c.x, c.z);
+      {/* Grounded armored foundry causeway paving plates along ascending route */}
+      {[8, 2, -4, -10, -16].map((z) => {
+        const y = sampleTerrainBaseHeight(1, 0, z);
         return (
-          <mesh
-            key={idx}
-            geometry={colGeos[c.variant]}
-            material={mats.basaltDark}
-            position={[c.x, gy + c.h * 0.36, c.z]}
-            rotation={[0, c.rotY, 0]}
-            scale={[c.r, c.h, c.r]}
-            castShadow
-            receiveShadow
-          />
-        );
-      })}
-
-      {/* Flanking geothermal glowing amber mineral caldera pools with rocky ledges */}
-      {[-14.5, 14.5].map((px, i) => (
-        <mesh key={i} position={[px, -0.78, -7]} rotation={[-Math.PI / 2, 0, 0]} material={mats.sulfurPool} receiveShadow>
-          <circleGeometry args={[5.35, 32]} />
-        </mesh>
-      ))}
-
-      {/* Sculpted basalt & bronze volcanic braziers flanking the ascent */}
-      {[1.5, -5.5, -12.5].map((bz) =>
-        [-4.45, 4.45].map((bx) => {
-          const by = sampleTerrainBaseHeight(1, bx, bz);
-          return (
-            <ArchitecturalBollard
-              key={`${bx}_${bz}`}
-              position={[bx, by, bz]}
-              bodyMat={mats.basaltDark}
-              trimMat={mats.bronze}
-              glowColor="#FFE4A6"
-              emissiveColor="#FF962E"
-              height={1.48}
-            />
-          );
-        }),
-      )}
-
-      {/* Monumental Carved Basalt Triumphal Sanctuary Arch & Courtyard at (0, 2.2, -21) */}
-      <group position={[0, 2.2, -21]}>
-        <mesh position={[0, -0.16, 0]} material={mats.basaltLight} castShadow receiveShadow>
-          <cylinderGeometry args={[8.4, 9.2, 0.48, 6]} />
-        </mesh>
-        <mesh position={[0, 0.09, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.bronze} receiveShadow>
-          <ringGeometry args={[6.0, 6.55, 6]} />
-        </mesh>
-
-        {/* Twin monumental stepped hexagonal piers with fluted bronze collars */}
-        {[-4.65, 4.65].map((px, i) => (
-          <group key={i} position={[px, 0, -2.5]}>
-            <mesh position={[0, 0.65, 0]} material={mats.basaltDark} castShadow receiveShadow>
-              <cylinderGeometry args={[1.95, 2.15, 1.3, 6]} />
+          <group key={z} position={[0, y, z]}>
+            <mesh position={[0, -0.06, 0]} material={mats.darkSteel} receiveShadow>
+              <boxGeometry args={[6.4, 0.24, 5.4]} />
             </mesh>
-            <mesh position={[0, 4.8, 0]} material={mats.basaltLight} castShadow receiveShadow>
-              <cylinderGeometry args={[1.28, 1.62, 7.8, 6]} />
-            </mesh>
-            <mesh position={[0, 4.5, 0]} material={mats.bronze} castShadow>
-              <cylinderGeometry args={[1.54, 1.54, 0.28, 6]} />
-            </mesh>
-            <mesh position={[0, 8.85, 0]} material={mats.bronze} castShadow receiveShadow>
-              <cylinderGeometry args={[1.78, 1.38, 0.68, 6]} />
-            </mesh>
-          </group>
-        ))}
-
-        {/* Coffered carved basalt entablature lintel + gilded open Venusian astrolabe crest */}
-        <mesh position={[0, 9.55, -2.5]} material={mats.basaltLight} castShadow receiveShadow>
-          <boxGeometry args={[12.6, 1.18, 2.25]} />
-        </mesh>
-        <mesh position={[0, 10.22, -2.5]} material={mats.bronze} castShadow>
-          <boxGeometry args={[13.2, 0.24, 2.55]} />
-        </mesh>
-        <mesh position={[0, 11.45, -2.5]} material={mats.bronze} castShadow>
-          <torusGeometry args={[1.65, 0.16, 12, 48]} />
-        </mesh>
-        <mesh position={[0, 11.45, -2.5]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[1.15, 1.15, 0.14, 32]} />
-          <meshStandardMaterial
-            color="#F5CC7A"
-            emissive="#D99230"
-            emissiveIntensity={0.42}
-            roughness={0.26}
-            metalness={0.86}
-          />
-        </mesh>
-        <pointLight position={[0, 6.5, -1.5]} color="#FFD48A" intensity={22} distance={42} decay={2} />
-      </group>
-    </group>
-  );
-}
-
-/* ============================================================================
-   2 · GEMINI · MERCURY — Aerospace Solar-Mirror Heliostats & Monolith Aperture
-   ============================================================================ */
-function GeminiMercuryLandmark({ reducedMotion }: LandmarkProps) {
-  const coreRef = useRef<THREE.Group>(null);
-  useFrame((state) => {
-    if (coreRef.current) {
-      const t = state.clock.elapsedTime * (reducedMotion ? 0.2 : 1.0);
-      coreRef.current.rotation.y = t * 0.42;
-      coreRef.current.position.y = 6.2 + Math.sin(t * 1.4) * 0.22;
-    }
-  });
-
-  const mats = useRealmPbrMaterials(() => ({
-    titanium: {
-      surface: 'brushedMetal',
-      repeatX: 2.0,
-      repeatY: 3.0,
-      color: '#D2DCE8',
-      roughness: 0.30,
-      metalness: 0.86,
-      normalScale: 1.05,
-      envMapIntensity: 1.45,
-    },
-    darkFrame: {
-      surface: 'weatheredIron',
-      repeatX: 2.0,
-      repeatY: 2.0,
-      color: '#6E7886',
-      roughness: 0.56,
-      metalness: 0.68,
-      normalScale: 1.2,
-    },
-    foilMirror: {
-      surface: 'brushedMetal',
-      repeatX: 2.0,
-      repeatY: 3.0,
-      color: '#F7E3B5',
-      roughness: 0.12,
-      metalness: 0.94,
-      normalScale: 0.45,
-      envMapIntensity: 1.75,
-    },
-    padStone: {
-      surface: 'carvedStone',
-      repeatX: 3.0,
-      repeatY: 3.0,
-      color: '#88909E',
-      roughness: 0.78,
-      metalness: 0.18,
-      normalScale: 1.3,
-    },
-  }));
-
-  const endX = getRouteCenterX(2, -24);
-  const endY = sampleTerrainBaseHeight(2, endX, -24);
-  const heliostats = useMemo(() => {
-    const list: { x: number; y: number; z: number; side: number }[] = [];
-    for (let z = 7; z >= -19; z -= 5.2) {
-      const cx = getRouteCenterX(2, z);
-      for (const side of [-1, 1]) {
-        const px = cx + side * 3.85;
-        list.push({ x: px, y: sampleTerrainBaseHeight(2, px, z), z, side });
-      }
-    }
-    return list;
-  }, []);
-
-  return (
-    <group name="landmark-gemini-mercury">
-      {/* Articulated aerospace solar-mirror heliostats flanking the curving terminator spine */}
-      {heliostats.map((h, idx) => (
-        <group key={idx} position={[h.x, h.y, h.z]} rotation={[0, h.side * 0.32, 0]}>
-          {/* Grounded tripod strut base & hydraulic collar */}
-          <mesh position={[0, 0.14, 0]} material={mats.darkFrame} castShadow receiveShadow>
-            <cylinderGeometry args={[0.32, 0.48, 0.30, 8]} />
-          </mesh>
-          {[0, 1, 2].map((leg) => {
-            const la = (leg * Math.PI * 2) / 3;
-            return (
-              <mesh
-                key={leg}
-                position={[Math.cos(la) * 0.36, 0.32, Math.sin(la) * 0.36]}
-                rotation={[Math.sin(la) * 0.45, 0, -Math.cos(la) * 0.45]}
-                material={mats.titanium}
-                castShadow
-              >
-                <cylinderGeometry args={[0.04, 0.055, 0.72, 6]} />
-              </mesh>
-            );
-          })}
-          {/* Telescoping mast + elevation gimbal yoke */}
-          <mesh position={[0, 0.96, 0]} material={mats.titanium} castShadow receiveShadow>
-            <cylinderGeometry args={[0.09, 0.12, 1.48, 10]} />
-          </mesh>
-          {/* Tilted reflective JWST-style segmented solar collector wing with titanium ribs */}
-          <group position={[0, 1.88, 0]} rotation={[0.24, 0, h.side * -0.22]}>
-            <mesh material={mats.darkFrame} castShadow receiveShadow>
-              <boxGeometry args={[0.18, 1.58, 1.04]} />
-            </mesh>
-            <mesh position={[h.side * -0.10, 0, 0]} material={mats.foilMirror} castShadow>
-              <boxGeometry args={[0.04, 1.42, 0.88]} />
-            </mesh>
-            {/* Crossed spacecraft mirror lattice ribs */}
-            <mesh position={[h.side * -0.125, 0, 0]} material={mats.titanium}>
-              <boxGeometry args={[0.03, 1.44, 0.04]} />
-            </mesh>
-            <mesh position={[h.side * -0.125, 0, 0]} material={mats.titanium}>
-              <boxGeometry args={[0.03, 0.04, 0.90]} />
-            </mesh>
-            <mesh position={[h.side * -0.13, 0.74, 0]}>
-              <boxGeometry args={[0.05, 0.07, 0.82]} />
-              <meshStandardMaterial color="#E6F4FF" emissive="#82C4F5" emissiveIntensity={1.1} roughness={0.2} />
-            </mesh>
-          </group>
-        </group>
-      ))}
-
-      {/* Twin Chamfered Aerospace Titanium Solar-Sail Monoliths framing Mercury's rising Sun */}
-      <group position={[endX, endY, -24]}>
-        <mesh position={[0, -0.12, 0]} material={mats.padStone} castShadow receiveShadow>
-          <cylinderGeometry args={[6.0, 6.8, 0.52, 8]} />
-        </mesh>
-        <mesh position={[0, 0.16, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.titanium} receiveShadow>
-          <ringGeometry args={[4.4, 4.82, 8]} />
-        </mesh>
-
-        {/* Left & right ribbed solar-sail monolith blades opening in a dramatic V-aperture */}
-        {[-1, 1].map((side) => (
-          <group key={side} position={[side * 3.35, 0, -1.2]} rotation={[0.05, side * -0.22, side * -0.17]}>
-            <mesh position={[0, 0.65, 0]} material={mats.darkFrame} castShadow receiveShadow>
-              <boxGeometry args={[1.75, 1.3, 2.55]} />
-            </mesh>
-            <mesh position={[0, 5.8, 0]} material={mats.titanium} castShadow receiveShadow>
-              <boxGeometry args={[1.18, 10.6, 2.15]} />
-            </mesh>
-            {/* Inner reflective golden-silver solar mirror face */}
-            <mesh position={[side * -0.62, 5.8, 0]} material={mats.foilMirror} castShadow>
-              <boxGeometry args={[0.10, 9.8, 1.72]} />
-            </mesh>
-            {/* Outer structural spine ribs */}
-            {[2.4, 5.4, 8.4].map((ry) => (
-              <mesh key={ry} position={[side * 0.62, ry, 0]} material={mats.darkFrame} castShadow>
-                <boxGeometry args={[0.24, 0.36, 2.25]} />
-              </mesh>
-            ))}
-          </group>
-        ))}
-
-        {/* Suspended gyroscopic light-collector prism core */}
-        <group ref={coreRef} position={[0, 6.2, -1.2]}>
-          <mesh material={mats.titanium} castShadow>
-            <torusGeometry args={[1.65, 0.08, 10, 48]} />
-          </mesh>
-          <mesh rotation={[Math.PI / 2, 0.4, 0]} material={mats.foilMirror}>
-            <torusGeometry args={[1.28, 0.06, 10, 40]} />
-          </mesh>
-          <mesh>
-            <octahedronGeometry args={[0.78, 0]} />
-            <meshStandardMaterial
-              color="#F2F8FF"
-              emissive="#98D2FF"
-              emissiveIntensity={1.15}
-              roughness={0.14}
-              metalness={0.62}
-            />
-          </mesh>
-        </group>
-        <pointLight position={[0, 6.2, -0.5]} color="#C8E4FF" intensity={20} distance={40} decay={2} />
-      </group>
-    </group>
-  );
-}
-
-/* ============================================================================
-   3 · CANCER · THE MOON — Crescent Lunar Stone Terrace & Earthrise Truss Arc
-   ============================================================================ */
-function CancerMoonLandmark() {
-  const mats = useRealmPbrMaterials(() => ({
-    sinteredStone: {
-      surface: 'carvedStone',
-      repeatX: 2.5,
-      repeatY: 2.5,
-      color: '#B6BECB',
-      roughness: 0.88,
-      metalness: 0.08,
-      normalScale: 1.4,
-    },
-    darkRegolithStone: {
-      surface: 'lunarRegolith',
-      repeatX: 2.0,
-      repeatY: 2.0,
-      color: '#8890A0',
-      roughness: 0.92,
-      metalness: 0.06,
-      normalScale: 1.45,
-    },
-    titanium: {
-      surface: 'brushedMetal',
-      repeatX: 2.0,
-      repeatY: 2.0,
-      color: '#DFE8F4',
-      roughness: 0.30,
-      metalness: 0.84,
-      normalScale: 0.95,
-      envMapIntensity: 1.35,
-    },
-    darkMetal: {
-      surface: 'weatheredIron',
-      repeatX: 1.8,
-      repeatY: 1.8,
-      color: '#6C788C',
-      roughness: 0.54,
-      metalness: 0.65,
-      normalScale: 1.15,
-    },
-  }));
-
-  const markers = useMemo(() => {
-    const list: { x: number; y: number; z: number }[] = [];
-    for (let z = 8.5; z >= -10.5; z -= 4.75) {
-      const cx = getRouteCenterX(3, z);
-      for (const side of [-1, 1]) {
-        const px = cx + side * 3.15;
-        list.push({ x: px, y: sampleTerrainBaseHeight(3, px, z), z });
-      }
-    }
-    return list;
-  }, []);
-
-  const benchAngles = useMemo(() => {
-    const arr: number[] = [];
-    for (let i = 0; i <= 9; i++) {
-      arr.push(Math.PI * 0.62 + (i / 9) * Math.PI * 0.72);
-    }
-    return arr;
-  }, []);
-
-  // Diagonal tension braces stabilizing the Lunar Earthrise Observatory Arc
-  const arcBracesGeo = useMemo(() => {
-    const pairs: [THREE.Vector3, THREE.Vector3][] = [
-      [new THREE.Vector3(-4.6, 5.2, 0), new THREE.Vector3(-6.2, 0.1, -1.6)],
-      [new THREE.Vector3(-4.6, 5.2, 0), new THREE.Vector3(-6.2, 0.1, 1.4)],
-      [new THREE.Vector3(4.6, 5.2, 0), new THREE.Vector3(6.2, 0.1, -1.6)],
-      [new THREE.Vector3(4.6, 5.2, 0), new THREE.Vector3(6.2, 0.1, 1.4)],
-    ];
-    return buildStayCablesGeo(pairs, 0.08);
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      arcBracesGeo.dispose();
-    };
-  }, [arcBracesGeo]);
-
-  return (
-    <group name="landmark-cancer-moon">
-      {/* Low Artemis/Apollo-inspired brushed-titanium lunar survey beacons */}
-      {markers.map((m, i) => (
-        <ArchitecturalBollard
-          key={i}
-          position={[m.x, m.y, m.z]}
-          bodyMat={mats.darkMetal}
-          trimMat={mats.titanium}
-          glowColor="#E8F4FF"
-          emissiveColor="#86BEFA"
-          height={0.92}
-        />
-      ))}
-
-      {/* Crescent Tidal Amphitheater Plaza at (0, 0, -19) */}
-      <group position={[0, 0, -19]}>
-        <mesh position={[0, -0.08, 0]} material={mats.sinteredStone} castShadow receiveShadow>
-          <cylinderGeometry args={[8.4, 9.2, 0.30, 48]} />
-        </mesh>
-        <mesh position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.titanium} receiveShadow>
-          <ringGeometry args={[6.4, 6.82, 48]} />
-        </mesh>
-
-        {/* Two stepped crescent sintered-stone amphitheater tiers wrapping left & back-left */}
-        {[0, 1].map((tier) => {
-          const rad = 8.4 + tier * 1.48;
-          const h = 0.68 + tier * 0.78;
-          return benchAngles.map((ang, k) => (
-            <group
-              key={`${tier}_${k}`}
-              position={[Math.cos(ang) * rad, 0, Math.sin(ang) * rad]}
-              rotation={[0, -ang, 0]}
-            >
-              <mesh position={[0, h * 0.5, 0]} material={tier === 0 ? mats.sinteredStone : mats.darkRegolithStone} castShadow receiveShadow>
-                <boxGeometry args={[1.25, h, 2.18]} />
-              </mesh>
-              <mesh position={[0, h + 0.05, 0]} material={mats.titanium} castShadow receiveShadow>
-                <boxGeometry args={[1.32, 0.08, 2.22]} />
-              </mesh>
-            </group>
-          ));
-        })}
-
-        {/* Structural Brushed-Titanium Lunar Earthrise Horizon Arc framing photorealistic Earthrise */}
-        <group position={[2.2, 0, -4.6]} rotation={[0, -0.34, 0]}>
-          {[-4.65, 4.65].map((px, i) => (
-            <group key={i} position={[px, 0, 0]} rotation={[0, 0, px < 0 ? -0.11 : 0.11]}>
-              <mesh position={[0, 0.42, 0]} material={mats.darkMetal} castShadow receiveShadow>
-                <cylinderGeometry args={[0.68, 0.85, 0.84, 8]} />
-              </mesh>
-              <mesh position={[0, 3.8, 0]} material={mats.titanium} castShadow receiveShadow>
-                <cylinderGeometry args={[0.28, 0.48, 6.8, 12]} />
-              </mesh>
-              {[1.8, 3.8, 5.8].map((ry) => (
-                <mesh key={ry} position={[0, ry, 0]} material={mats.darkMetal} castShadow>
-                  <cylinderGeometry args={[0.42, 0.42, 0.16, 12]} />
-                </mesh>
-              ))}
-            </group>
-          ))}
-          <mesh geometry={arcBracesGeo} material={mats.darkMetal} castShadow />
-          {/* Double concentric titanium vernier horizon arcs with radial calibration struts */}
-          <mesh position={[0, 6.2, 0]} rotation={[0.08, 0, 0]} material={mats.titanium} castShadow>
-            <torusGeometry args={[4.65, 0.17, 14, 64, Math.PI]} />
-          </mesh>
-          <mesh position={[0, 6.2, 0]} rotation={[0.08, 0, 0]}>
-            <torusGeometry args={[4.25, 0.06, 10, 56, Math.PI]} />
-            <meshStandardMaterial color="#E6F4FF" emissive="#82C2FA" emissiveIntensity={0.68} roughness={0.2} metalness={0.75} />
-          </mesh>
-          {[0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.85].map((a, si) => (
-            <mesh
-              key={si}
-              position={[Math.cos(a) * 4.45, 6.2 + Math.sin(a) * 4.45, Math.sin(a) * 0.35]}
-              rotation={[0.08, 0, a - Math.PI / 2]}
-              material={mats.darkMetal}
-              castShadow
-            >
-              <boxGeometry args={[0.06, 0.42, 0.08]} />
-            </mesh>
-          ))}
-          <pointLight position={[0, 4.2, 1.5]} color="#C2DFFF" intensity={18} distance={38} decay={2} />
-        </group>
-      </group>
-    </group>
-  );
-}
-
-/* ============================================================================
-   4 · LEO · THE SUN — Heat-Shielded Helios Coronal Bridge & Astrolabe Arch
-   ============================================================================ */
-function LeoSunLandmark({ reducedMotion }: LandmarkProps) {
-  const heartRef = useRef<THREE.Group>(null);
-  useFrame((state) => {
-    if (heartRef.current) {
-      const t = state.clock.elapsedTime * (reducedMotion ? 0.2 : 1.0);
-      heartRef.current.rotation.y = t * 0.48;
-      heartRef.current.rotation.x = Math.sin(t * 0.7) * 0.16;
-    }
-  });
-
-  const mats = useRealmPbrMaterials(() => ({
-    heatShield: {
-      surface: 'weatheredIron',
-      repeatX: 2.2,
-      repeatY: 2.2,
-      color: '#9C5C38',
-      roughness: 0.56,
-      metalness: 0.58,
-      normalScale: 1.35,
-      envMapIntensity: 1.3,
-    },
-    darkHull: {
-      surface: 'weatheredIron',
-      repeatX: 2.0,
-      repeatY: 2.0,
-      color: '#6C3A22',
-      roughness: 0.62,
-      metalness: 0.64,
-      normalScale: 1.25,
-    },
-    gold: {
-      surface: 'agedBronze',
-      repeatX: 2.0,
-      repeatY: 2.0,
-      color: '#F4CA74',
-      roughness: 0.26,
-      metalness: 0.88,
-      normalScale: 0.9,
-      envMapIntensity: 1.5,
-    },
-    amberGlass: {
-      surface: 'frostedGlass',
-      repeatX: 2.0,
-      repeatY: 1.0,
-      color: '#FFD48C',
-      roughness: 0.20,
-      metalness: 0.16,
-      normalScale: 0.6,
-      transparent: true,
-      opacity: 0.36,
-      side: THREE.DoubleSide,
-    },
-  }));
-
-  const geos = useMemo(() => {
-    const getY = (z: number) => sampleFloatingStructureHeight(4, 0, z) ?? 0;
-    const bridge = buildWalkwayGeo(5.0, -13.0, 2.75, 22, () => 0, getY, 0.68, 2.6);
-    const truss = buildUndersideTrussGeo(4.5, -12.5, 2.25, 1.35, 9, () => 0, getY, 0.095);
-    const railL = buildEdgeRailGeo(4.2, -12.6, -2.55, 0.78, 22, () => 0, getY, 0.075);
-    const railR = buildEdgeRailGeo(4.2, -12.6, 2.55, 0.78, 22, () => 0, getY, 0.075);
-    const glassL = buildGlassBarrierGeo(4.2, -12.6, -2.55, 0.16, 0.72, 18, () => 0, getY);
-    const glassR = buildGlassBarrierGeo(4.2, -12.6, 2.55, 0.16, 0.72, 18, () => 0, getY);
-    return { bridge, truss, railL, railR, glassL, glassR };
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      Object.values(geos).forEach((g) => g.dispose());
-    };
-  }, [geos]);
-
-  const sunRayAngles = [-0.96, -0.64, -0.32, 0, 0.32, 0.64, 0.96];
-
-  return (
-    <group name="landmark-leo-sun">
-      {/* Arrival Solar Terrace at (0, 0, 10) */}
-      <group position={[0, 0, 10]}>
-        <mesh position={[0, -0.44, 0]} material={mats.heatShield} castShadow receiveShadow>
-          <cylinderGeometry args={[6.3, 5.4, 0.88, 36]} />
-        </mesh>
-        <mesh position={[0, 0.03, 0]} rotation={[Math.PI / 2, 0, 0]} material={mats.gold} castShadow>
-          <torusGeometry args={[6.25, 0.14, 12, 48]} />
-        </mesh>
-        <EngineeredDeckKeel radius={5.4} depth={3.8} hullMat={mats.darkHull} trimMat={mats.gold} glowEmissive="#FF9E32" />
-      </group>
-
-      {/* Soaring Arched Heat-Shielded Solar Bridge + Underside Radiator Truss */}
-      <mesh geometry={geos.bridge} material={mats.heatShield} castShadow receiveShadow />
-      <mesh geometry={geos.truss} material={mats.darkHull} castShadow receiveShadow />
-      <mesh geometry={geos.railL} material={mats.gold} castShadow />
-      <mesh geometry={geos.railR} material={mats.gold} castShadow />
-      <mesh geometry={geos.glassL} material={mats.amberGlass} />
-      <mesh geometry={geos.glassR} material={mats.amberGlass} />
-
-      {/* Thermal radiator louvers & terminal stanchions along bridge */}
-      {[4.2, 1.2, -4.0, -9.2, -12.6].map((bz, idx) => {
-        const by = sampleFloatingStructureHeight(4, 0, bz) ?? 0;
-        const isEnd = idx === 0 || idx === 4;
-        return [-2.55, 2.55].map((bx) =>
-          isEnd ? (
-            <ArchitecturalBollard
-              key={`${bx}_${bz}`}
-              position={[bx, by, bz]}
-              bodyMat={mats.darkHull}
-              trimMat={mats.gold}
-              glowColor="#FFF0B8"
-              emissiveColor="#FF9E30"
-              height={1.04}
-            />
-          ) : (
-            <group key={`${bx}_${bz}`} position={[bx, by, bz]} rotation={[0, 0, bx < 0 ? 0.22 : -0.22]}>
-              <mesh position={[0, 1.05, 0]} material={mats.darkHull} castShadow receiveShadow>
-                <boxGeometry args={[0.22, 2.15, 0.56]} />
-              </mesh>
-              <mesh position={[bx < 0 ? 0.12 : -0.12, 1.15, 0]} material={mats.gold} castShadow>
-                <boxGeometry args={[0.08, 1.95, 0.28]} />
-              </mesh>
-            </group>
-          ),
-        );
-      })}
-
-      {/* Elevated Coronal Sanctuary Dais at (0, 1.4, -20) */}
-      <group position={[0, 1.4, -20]}>
-        <mesh position={[0, -0.48, 0]} material={mats.heatShield} castShadow receiveShadow>
-          <cylinderGeometry args={[8.3, 7.1, 0.96, 40]} />
-        </mesh>
-        <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.gold} receiveShadow>
-          <ringGeometry args={[5.8, 6.35, 48]} />
-        </mesh>
-        <EngineeredDeckKeel radius={7.0} depth={5.2} hullMat={mats.darkHull} trimMat={mats.gold} glowEmissive="#FF9E32" />
-
-        {/* Layered Sculpted Sunburst Astrolabe Arch */}
-        <group position={[0, 0, -3.2]}>
-          <mesh position={[0, 5.2, 0]} material={mats.gold} castShadow>
-            <torusGeometry args={[4.85, 0.26, 14, 64, Math.PI]} />
-          </mesh>
-          <mesh position={[0, 5.2, 0]} material={mats.darkHull} castShadow>
-            <torusGeometry args={[4.38, 0.12, 10, 56, Math.PI]} />
-          </mesh>
-          {[-4.85, 4.85].map((px, i) => (
-            <group key={i} position={[px, 0, 0]}>
-              <mesh position={[0, 0.55, 0]} material={mats.darkHull} castShadow receiveShadow>
-                <boxGeometry args={[1.45, 1.1, 1.65]} />
-              </mesh>
-              <mesh position={[0, 2.9, 0]} material={mats.heatShield} castShadow receiveShadow>
-                <boxGeometry args={[0.92, 4.6, 1.18]} />
-              </mesh>
-              <mesh position={[0, 5.25, 0]} material={mats.gold} castShadow>
-                <boxGeometry args={[1.25, 0.34, 1.42]} />
-              </mesh>
-            </group>
-          ))}
-          {/* Sleek beveled metallic sunburst crown fins */}
-          {sunRayAngles.map((ang, i) => {
-            const len = i === 3 ? 3.5 : 2.3 + (3 - Math.abs(i - 3)) * 0.34;
-            return (
-              <mesh
-                key={i}
-                position={[Math.sin(ang) * (5.25 + len * 0.44), 5.2 + Math.cos(ang) * (5.25 + len * 0.44), 0]}
-                rotation={[0, 0, -ang]}
-                material={mats.gold}
-                castShadow
-              >
-                <boxGeometry args={[0.26, len, 0.16]} />
-              </mesh>
-            );
-          })}
-          {/* Suspended multi-ring coronal heart */}
-          <group ref={heartRef} position={[0, 5.2, 0]}>
-            <mesh material={mats.gold}>
-              <torusGeometry args={[1.45, 0.08, 10, 44]} />
-            </mesh>
-            <mesh>
-              <octahedronGeometry args={[0.84, 0]} />
-              <meshStandardMaterial color="#FFF6D4" emissive="#FFB84A" emissiveIntensity={1.55} roughness={0.14} />
-            </mesh>
-          </group>
-          <pointLight position={[0, 5.2, 1.5]} color="#FFD27A" intensity={26} distance={48} decay={2} />
-        </group>
-      </group>
-    </group>
-  );
-}
-
-/* ============================================================================
-   5 · VIRGO · MERCURY — Caloris Basin Ashlar Meridian & Equatorial Armillary
-   ============================================================================ */
-function VirgoMercuryLandmark({ reducedMotion }: LandmarkProps) {
-  const outerRef = useRef<THREE.Mesh>(null);
-  const midRef = useRef<THREE.Mesh>(null);
-  const innerRef = useRef<THREE.Mesh>(null);
-
-  useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.05) * (reducedMotion ? 0.18 : 1.0);
-    if (outerRef.current) outerRef.current.rotation.y += dt * 0.22;
-    if (midRef.current) midRef.current.rotation.x += dt * 0.28;
-    if (innerRef.current) innerRef.current.rotation.z -= dt * 0.36;
-  });
-
-  const mats = useRealmPbrMaterials(() => ({
-    ashlar: {
-      surface: 'carvedStone',
-      repeatX: 2.5,
-      repeatY: 2.5,
-      color: '#BEB098',
-      roughness: 0.78,
-      metalness: 0.10,
-      normalScale: 1.35,
-    },
-    slate: {
-      surface: 'mercuryCrust',
-      repeatX: 2.4,
-      repeatY: 2.4,
-      color: '#9C907E',
-      roughness: 0.84,
-      metalness: 0.14,
-      normalScale: 1.4,
-    },
-    bronze: {
-      surface: 'agedBronze',
-      repeatX: 2.0,
-      repeatY: 2.0,
-      color: '#EBD094',
-      roughness: 0.28,
-      metalness: 0.88,
-      normalScale: 0.95,
-      envMapIntensity: 1.45,
-    },
-    polarIce: {
-      surface: 'plutoIce',
-      repeatX: 2.0,
-      repeatY: 2.0,
-      color: '#DCECF6',
-      roughness: 0.26,
-      metalness: 0.18,
-      normalScale: 1.0,
-    },
-  }));
-
-  return (
-    <group name="landmark-virgo-mercury">
-      {/* Precision carved stone meridian transit bars & bronze vernier stelae */}
-      {[8, 3, -2, -7, -12].map((mz) => {
-        const my = sampleTerrainBaseHeight(5, 0, mz);
-        return (
-          <group key={mz} position={[0, my, mz]}>
-            <mesh position={[0, 0.03, 0]} material={mats.ashlar} receiveShadow>
-              <boxGeometry args={[4.8, 0.09, 0.95]} />
-            </mesh>
-            <mesh position={[0, 0.08, 0]} material={mats.bronze} receiveShadow>
-              <boxGeometry args={[4.4, 0.04, 0.24]} />
-            </mesh>
-            {[-2.85, 2.85].map((mx) => (
+            {[-3.4, 3.4].map((bx) => (
               <ArchitecturalBollard
-                key={mx}
-                position={[mx, 0, 0]}
-                bodyMat={mats.ashlar}
+                key={bx}
+                position={[bx, 0, 0]}
+                bodyMat={mats.darkSteel}
                 trimMat={mats.bronze}
-                glowColor="#FFF2D6"
-                emissiveColor="#DDB874"
-                height={1.18}
+                glowColor="#FFE2A8"
+                emissiveColor="#E89030"
+                height={1.1}
               />
             ))}
           </group>
         );
       })}
 
-      {/* Glinting polar-shadowed frost ice pockets tucked into north-flank hollows */}
-      {[[-24, -14], [26, -18], [-19, -36]].map(([ix, iz], idx) => (
-        <mesh
-          key={idx}
-          position={[ix, sampleTerrainBaseHeight(5, ix, iz) + 0.18, iz]}
-          rotation={[-Math.PI / 2, 0, idx * 0.8]}
-          material={mats.polarIce}
-          receiveShadow
-        >
-          <circleGeometry args={[3.5, 24]} />
-        </mesh>
-      ))}
+      {/* 92-Bar Armored Pressure Bunkers, Foundry Domes & Heat-Pipe Radiator Banks flanking the promenade */}
+      <PressureDomeHabitat
+        position={[-10.8, sampleTerrainBaseHeight(1, -10.8, 6.2), 6.2]}
+        rotationY={0.82}
+        radius={4.6}
+        domeMat={mats.armorTitanium}
+        ribMat={mats.darkSteel}
+        windowMat={mats.windows}
+        accentMat={mats.bronze}
+      />
+      <PressurizedHabitatBuilding
+        position={[10.8, sampleTerrainBaseHeight(1, 10.8, 5.5), 5.5]}
+        rotationY={-0.78}
+        width={6.0}
+        height={4.6}
+        depth={4.8}
+        hullMat={mats.armorTitanium}
+        frameMat={mats.darkSteel}
+        windowMat={mats.windows}
+        accentMat={mats.bronze}
+      />
+      <ThermalRadiatorBank
+        position={[-9.5, sampleTerrainBaseHeight(1, -9.5, -5.5), -5.5]}
+        rotationY={0.32}
+        finMat={mats.darkSteel}
+        frameMat={mats.armorTitanium}
+        glowMat={mats.radiatorGlow}
+      />
+      <ThermalRadiatorBank
+        position={[9.5, sampleTerrainBaseHeight(1, 9.5, -5.5), -5.5]}
+        rotationY={-0.32}
+        finMat={mats.darkSteel}
+        frameMat={mats.armorTitanium}
+        glowMat={mats.radiatorGlow}
+      />
+      <PressurizedHabitatBuilding
+        position={[-10.2, sampleTerrainBaseHeight(1, -10.2, -16.5), -16.5]}
+        rotationY={0.52}
+        width={5.6}
+        height={4.8}
+        depth={4.4}
+        hullMat={mats.armorTitanium}
+        frameMat={mats.darkSteel}
+        windowMat={mats.windows}
+        accentMat={mats.bronze}
+      />
+      <IndustrialGantryTower
+        position={[9.6, sampleTerrainBaseHeight(1, 9.6, -16.8), -16.8]}
+        rotationY={-2.3}
+        height={10.2}
+        boomLength={6.4}
+        steelMat={mats.darkSteel}
+        accentMat={mats.bronze}
+        lightMat={mats.windows}
+      />
 
-      {/* Concentric Caloris Basin Observatory Plaza & Multi-Ring Equatorial Armillary at (0, 0.85, -21) */}
-      <group position={[0, 0.85, -21]}>
-        <mesh position={[0, -0.15, 0]} material={mats.slate} castShadow receiveShadow>
-          <cylinderGeometry args={[8.8, 9.6, 0.42, 48]} />
+      {/* Upper Highland Foundry Terrace at (0, 2.2, -21) */}
+      <group position={[0, 2.2, -21]}>
+        <mesh position={[0, -0.25, 0]} material={mats.darkSteel} castShadow receiveShadow>
+          <cylinderGeometry args={[8.4, 9.2, 0.62, 16]} />
         </mesh>
         <mesh position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.bronze} receiveShadow>
-          <ringGeometry args={[7.4, 7.88, 64]} />
+          <ringGeometry args={[6.4, 6.85, 32]} />
         </mesh>
-        <mesh position={[0, 0.09, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.bronze} receiveShadow>
-          <ringGeometry args={[4.4, 4.74, 64]} />
-        </mesh>
+        <PressureDomeHabitat
+          position={[0, 0.04, -7.8]}
+          rotationY={0}
+          radius={5.2}
+          domeMat={mats.armorTitanium}
+          ribMat={mats.darkSteel}
+          windowMat={mats.windows}
+          accentMat={mats.bronze}
+        />
+        <pointLight position={[0, 4.5, -1.5]} color="#FFD692" intensity={16} distance={38} decay={2} />
+      </group>
 
-        {/* Flanking curved low masonry transit quadrant walls */}
-        {[-1, 1].map((side) => (
-          <group key={side} position={[side * 7.6, 0.62, -1.6]} rotation={[0, side * -0.35, 0]}>
-            <mesh material={mats.ashlar} castShadow receiveShadow>
-              <boxGeometry args={[0.95, 1.25, 4.8]} />
-            </mesh>
-            <mesh position={[0, 0.68, 0]} material={mats.bronze} castShadow>
-              <boxGeometry args={[1.08, 0.12, 4.92]} />
-            </mesh>
+      {/* Natural fractured volcanic columnar basalt clusters in midground */}
+      {hexColumns.map((c, idx) => (
+        <mesh
+          key={idx}
+          geometry={colGeos[c.v]}
+          material={mats.basaltDark}
+          position={[c.x, sampleTerrainBaseHeight(1, c.x, c.z) - 0.5, c.z]}
+          rotation={[0, c.rotY, 0]}
+          scale={[c.r, c.h, c.r]}
+          castShadow
+          receiveShadow
+        />
+      ))}
+    </group>
+  );
+}
+
+/* ============================================================================
+   2 · GEMINI · MERCURY TERMINATOR — Mobile Shadow-Rail Concourse
+   Real science: +430 °C day / -180 °C night, airless 0.38g -> steel rail tracks
+   along the dusk line, rail-mounted mobile pressurized habitat carriages,
+   angled crinkled gold-Kapton thermal sunshield baffles, and optical heliographs!
+   ============================================================================ */
+function GeminiMercuryLandmark({ reducedMotion }: LandmarkProps) {
+  const trackerRef = useRef<THREE.Group>(null);
+  useFrame((state) => {
+    if (trackerRef.current && !reducedMotion) {
+      trackerRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.25) * 0.28;
+    }
+  });
+
+  const mats = useRealmPbrMaterials(() => ({
+    titanium: {
+      surface: 'aerospaceHull',
+      repeatX: 2.2,
+      repeatY: 2.2,
+      color: '#CFD8E4',
+      roughness: 0.34,
+      metalness: 0.78,
+      normalScale: 1.05,
+      envMapIntensity: 1.45,
+    },
+    darkSteel: {
+      surface: 'weatheredIron',
+      repeatX: 2.0,
+      repeatY: 2.0,
+      color: '#4F5764',
+      roughness: 0.54,
+      metalness: 0.72,
+      normalScale: 1.2,
+    },
+    kapton: {
+      surface: 'kaptonFoil',
+      repeatX: 2.2,
+      repeatY: 2.2,
+      color: '#F7D27A',
+      roughness: 0.22,
+      metalness: 0.92,
+      normalScale: 1.35,
+      envMapIntensity: 1.75,
+    },
+    solar: {
+      surface: 'solarCellArray',
+      repeatX: 1.6,
+      repeatY: 1.0,
+      color: '#9CB4D0',
+      roughness: 0.20,
+      metalness: 0.62,
+      envMapIntensity: 1.5,
+    },
+    windows: {
+      surface: 'litHabitatWindows',
+      repeatX: 2.0,
+      repeatY: 1.0,
+      color: '#E6F4FF',
+      emissive: '#8EC8FA',
+      emissiveIntensity: 1.05,
+      roughness: 0.14,
+      metalness: 0.22,
+    },
+    padStone: {
+      surface: 'sinteredRegolith',
+      repeatX: 3.0,
+      repeatY: 3.0,
+      color: '#7B8290',
+      roughness: 0.84,
+      metalness: 0.12,
+      normalScale: 1.3,
+    },
+  }));
+
+  const railGeo = useMemo(() => {
+    const getX = (z: number) => getRouteCenterX(2, z);
+    const getY = (z: number) => sampleTerrainBaseHeight(2, getX(z), z) + 0.08;
+    return {
+      left: buildEdgeRailGeo(12, -24, -2.55, 0.08, 22, getX, getY, 0.09),
+      right: buildEdgeRailGeo(12, -24, 2.55, 0.08, 22, getX, getY, 0.09),
+    };
+  }, []);
+  useEffect(() => () => {
+    railGeo.left.dispose();
+    railGeo.right.dispose();
+  }, [railGeo]);
+
+  const endX = getRouteCenterX(2, -24);
+  const endY = sampleTerrainBaseHeight(2, endX, -24);
+
+  return (
+    <group name="landmark-gemini-mercury">
+      {/* Heavy Twin Steel Terminator Transit Rails threading the ridge */}
+      <mesh geometry={railGeo.left} material={mats.darkSteel} castShadow receiveShadow />
+      <mesh geometry={railGeo.right} material={mats.darkSteel} castShadow receiveShadow />
+
+      {/* Mobile Rail-Mounted Habitat Carriages & Angled Gold-Kapton Sunshield Walls */}
+      {[-1.5, -12.5].map((z, idx) => {
+        const cx = getRouteCenterX(2, z);
+        const lx = cx - 7.8;
+        const rx = cx + 7.8;
+        const ly = sampleTerrainBaseHeight(2, lx, z);
+        const ry = sampleTerrainBaseHeight(2, rx, z);
+        return (
+          <group key={z}>
+            <PressurizedHabitatBuilding
+              position={[lx, ly, z]}
+              rotationY={1.38}
+              width={6.4}
+              height={3.6}
+              depth={3.8}
+              stories={1}
+              hullMat={mats.titanium}
+              frameMat={mats.darkSteel}
+              windowMat={mats.windows}
+              accentMat={mats.kapton}
+              hasComms={idx === 1}
+            />
+            {/* Sunside tilted crinkled gold-Kapton thermal baffle shielding the terminator tracks */}
+            <group position={[rx, ry, z]} rotation={[0, -0.32, 0.24]}>
+              <mesh position={[0, 3.2, 0]} material={mats.darkSteel} castShadow receiveShadow>
+                <boxGeometry args={[0.38, 6.4, 5.2]} />
+              </mesh>
+              <mesh position={[-0.22, 3.2, 0]} material={mats.kapton} castShadow>
+                <boxGeometry args={[0.08, 5.9, 4.7]} />
+              </mesh>
+            </group>
           </group>
-        ))}
+        );
+      })}
 
-        {/* Precision stepped gnomon pedestal & counter-rotating riveted bronze armillary */}
-        <group position={[0, 0, -1.8]}>
-          <mesh position={[0, 0.45, 0]} material={mats.slate} castShadow receiveShadow>
-            <cylinderGeometry args={[2.2, 2.55, 0.9, 12]} />
+      {/* Terminator Concourse Thermal Radiators & Solar Wings */}
+      <ThermalRadiatorBank
+        position={[getRouteCenterX(2, 6.5) - 6.8, sampleTerrainBaseHeight(2, getRouteCenterX(2, 6.5) - 6.8, 6.5), 6.5]}
+        rotationY={0.4}
+        finMat={mats.titanium}
+        frameMat={mats.darkSteel}
+      />
+      <SolarTrackingArray
+        position={[getRouteCenterX(2, 6.0) + 7.2, sampleTerrainBaseHeight(2, getRouteCenterX(2, 6.0) + 7.2, 6.0), 6.0]}
+        rotationY={-0.65}
+        panelMat={mats.solar}
+        frameMat={mats.darkSteel}
+      />
+
+      {/* Terminator Ridge Meridian Consortium Concourse & Optical Relay Hub at (endX, endY, -24) */}
+      <group position={[endX, endY, -24]}>
+        <mesh position={[0, -0.14, 0]} material={mats.padStone} castShadow receiveShadow>
+          <cylinderGeometry args={[7.4, 8.2, 0.52, 16]} />
+        </mesh>
+        <mesh position={[0, 0.14, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.kapton} receiveShadow>
+          <ringGeometry args={[5.8, 6.22, 32]} />
+        </mesh>
+        <PressurizedHabitatBuilding
+          position={[-6.8, 0, -4.6]}
+          rotationY={0.55}
+          width={5.6}
+          height={4.6}
+          depth={4.0}
+          hullMat={mats.titanium}
+          frameMat={mats.darkSteel}
+          windowMat={mats.windows}
+          accentMat={mats.kapton}
+        />
+        <group position={[6.2, 0, -4.4]} ref={trackerRef}>
+          <mesh position={[0, 0.45, 0]} material={mats.darkSteel} castShadow>
+            <cylinderGeometry args={[1.4, 1.8, 0.9, 10]} />
           </mesh>
-          <mesh position={[0, 1.55, 0]} material={mats.ashlar} castShadow receiveShadow>
-            <cylinderGeometry args={[1.38, 1.82, 1.55, 12]} />
+          <mesh position={[0, 3.2, 0]} material={mats.titanium} castShadow>
+            <cylinderGeometry args={[0.26, 0.42, 4.8, 12]} />
           </mesh>
-          <mesh position={[0, 2.38, 0]} material={mats.bronze} castShadow>
-            <cylinderGeometry args={[1.54, 1.48, 0.18, 12]} />
+          <mesh position={[0, 5.8, 0.45]} rotation={[0.55, 0, 0]} material={mats.kapton} castShadow>
+            <cylinderGeometry args={[2.1, 0.45, 0.42, 18]} />
           </mesh>
-          {/* Calibrated slanted meridian gnomon blade */}
-          <mesh position={[0, 4.0, -0.45]} rotation={[0.42, 0, 0]} material={mats.bronze} castShadow>
-            <boxGeometry args={[0.24, 6.2, 0.85]} />
-          </mesh>
-          <mesh ref={outerRef} position={[0, 5.6, 0]} rotation={[0.35, 0.2, 0]} material={mats.bronze} castShadow>
-            <torusGeometry args={[3.9, 0.15, 14, 64]} />
-          </mesh>
-          <mesh ref={midRef} position={[0, 5.6, 0]} rotation={[0.85, 0.5, 0.3]} material={mats.bronze} castShadow>
-            <torusGeometry args={[2.95, 0.11, 12, 56]} />
-          </mesh>
-          <mesh ref={innerRef} position={[0, 5.6, 0]} rotation={[-0.4, 0.8, 0.6]} material={mats.bronze}>
-            <torusGeometry args={[2.0, 0.08, 10, 48]} />
-          </mesh>
-          <mesh position={[0, 5.6, 0]}>
-            <sphereGeometry args={[0.42, 24, 24]} />
-            <meshStandardMaterial color="#FFF4DC" emissive="#E0C892" emissiveIntensity={1.05} roughness={0.18} />
-          </mesh>
-          <pointLight position={[0, 5.6, 1.2]} color="#FFE8C2" intensity={18} distance={38} decay={2} />
         </group>
+        <pointLight position={[0, 5.2, -1.0]} color="#DCEEFF" intensity={18} distance={38} decay={2} />
       </group>
     </group>
   );
 }
 
 /* ============================================================================
-   6 · LIBRA · VENUS — Veined Rose-Marble Promenade & Balanced Aerostat Wings
+   3 · CANCER · THE MOON — Mare Tranquillitatis Artemis Regolith Commons
+   Real science: 0.16g, airless silicate regolith, stark raking craters, Earthrise ->
+   sintered lunar-regolith landing pad & domes, Kapton-wrapped Artemis cylindrical
+   habitats, blast berms, solar arrays, and unobstructed Earthrise civic terrace!
+   ============================================================================ */
+function CancerMoonLandmark() {
+  const mats = useRealmPbrMaterials(() => ({
+    sinteredLunar: {
+      surface: 'sinteredRegolith',
+      repeatX: 3.2,
+      repeatY: 3.2,
+      color: '#9BA2AE',
+      roughness: 0.90,
+      metalness: 0.04,
+      normalScale: 1.35,
+    },
+    hullWhite: {
+      surface: 'aerospaceHull',
+      repeatX: 2.2,
+      repeatY: 1.8,
+      color: '#E6EAF0',
+      roughness: 0.40,
+      metalness: 0.24,
+      normalScale: 1.0,
+    },
+    steel: {
+      surface: 'weatheredIron',
+      repeatX: 2.0,
+      repeatY: 2.0,
+      color: '#505866',
+      roughness: 0.56,
+      metalness: 0.72,
+      normalScale: 1.15,
+    },
+    kaptonGold: {
+      surface: 'kaptonFoil',
+      repeatX: 2.4,
+      repeatY: 2.4,
+      color: '#F2C96C',
+      roughness: 0.24,
+      metalness: 0.92,
+      normalScale: 1.4,
+      envMapIntensity: 1.65,
+    },
+    solar: {
+      surface: 'solarCellArray',
+      repeatX: 1.5,
+      repeatY: 1.0,
+      color: '#A2BCD8',
+      roughness: 0.18,
+      metalness: 0.58,
+      envMapIntensity: 1.5,
+    },
+    windows: {
+      surface: 'litHabitatWindows',
+      repeatX: 2.0,
+      repeatY: 1.0,
+      color: '#FFF4DC',
+      emissive: '#FFCC7C',
+      emissiveIntensity: 1.1,
+      roughness: 0.16,
+      metalness: 0.2,
+    },
+  }));
+
+  return (
+    <group name="landmark-cancer-moon">
+      {/* Sintered Regolith Arrival Landing Pad & Blast-Deflector Curbing */}
+      <mesh position={[0, -0.14, 11.5]} material={mats.sinteredLunar} receiveShadow>
+        <cylinderGeometry args={[6.8, 7.6, 0.36, 16]} />
+      </mesh>
+      <mesh position={[0, 0.06, 11.5]} rotation={[-Math.PI / 2, 0, 0]} material={mats.kaptonGold}>
+        <ringGeometry args={[5.4, 5.75, 32]} />
+      </mesh>
+
+      {/* Artemis Lunar Regolith Domes & Kapton-Wrapped Pressurized Habitat Modules */}
+      <PressureDomeHabitat
+        position={[-11.2, sampleTerrainBaseHeight(3, -11.2, 4.5), 4.5]}
+        rotationY={0.95}
+        radius={4.8}
+        domeMat={mats.sinteredLunar}
+        ribMat={mats.steel}
+        windowMat={mats.windows}
+        accentMat={mats.kaptonGold}
+      />
+      <PressurizedHabitatBuilding
+        position={[10.4, sampleTerrainBaseHeight(3, 10.4, 3.2), 3.2]}
+        rotationY={-0.88}
+        width={6.0}
+        height={4.2}
+        depth={4.2}
+        hullMat={mats.hullWhite}
+        frameMat={mats.steel}
+        windowMat={mats.windows}
+        accentMat={mats.kaptonGold}
+      />
+      <PressurizedHabitatBuilding
+        position={[-10.6, sampleTerrainBaseHeight(3, -10.6, -9.8), -9.8]}
+        rotationY={1.12}
+        width={5.4}
+        height={3.8}
+        depth={4.0}
+        stories={1}
+        hullMat={mats.hullWhite}
+        frameMat={mats.steel}
+        windowMat={mats.windows}
+        accentMat={mats.kaptonGold}
+      />
+      <CryoTankCluster
+        position={[11.2, sampleTerrainBaseHeight(3, 11.2, -8.5), -8.5]}
+        rotationY={-0.55}
+        tankMat={mats.kaptonGold}
+        frameMat={mats.steel}
+        accentMat={mats.hullWhite}
+      />
+      <SolarTrackingArray
+        position={[-15.2, sampleTerrainBaseHeight(3, -15.2, 13.8), 13.8]}
+        rotationY={0.5}
+        panelMat={mats.solar}
+        frameMat={mats.steel}
+      />
+      <SolarTrackingArray
+        position={[15.0, sampleTerrainBaseHeight(3, 15.0, 13.0), 13.0]}
+        rotationY={-0.5}
+        panelMat={mats.solar}
+        frameMat={mats.steel}
+      />
+
+      {/* Quiet Guide Bollards curving toward the Earthrise Commons */}
+      {[5, -1, -7, -13].map((z) => {
+        const cx = getRouteCenterX(3, z);
+        return [-3.4, 3.4].map((side) => (
+          <ArchitecturalBollard
+            key={`${side}_${z}`}
+            position={[cx + side, sampleTerrainBaseHeight(3, cx + side, z), z]}
+            bodyMat={mats.steel}
+            trimMat={mats.kaptonGold}
+            glowColor="#E8F4FF"
+            emissiveColor="#82B6F0"
+            height={0.96}
+          />
+        ));
+      })}
+
+      {/* Open Low-Gravity Earthrise Civic Plaza at (0, 0, -19) — Zero obstructing pillars! */}
+      <group position={[0, 0, -19]}>
+        <mesh position={[0, -0.18, 0]} material={mats.sinteredLunar} castShadow receiveShadow>
+          <cylinderGeometry args={[8.8, 9.6, 0.44, 24]} />
+        </mesh>
+        <mesh position={[0, 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.kaptonGold} receiveShadow>
+          <ringGeometry args={[7.2, 7.55, 48]} />
+        </mesh>
+        {/* Flanking low-rise lunar listening domes preserving full Earthrise horizon */}
+        <PressureDomeHabitat
+          position={[-9.5, 0, -3.5]}
+          rotationY={0.62}
+          radius={3.8}
+          domeMat={mats.sinteredLunar}
+          ribMat={mats.steel}
+          windowMat={mats.windows}
+          accentMat={mats.kaptonGold}
+        />
+        <PressureDomeHabitat
+          position={[9.5, 0, -3.5]}
+          rotationY={-0.62}
+          radius={3.8}
+          domeMat={mats.sinteredLunar}
+          ribMat={mats.steel}
+          windowMat={mats.windows}
+          accentMat={mats.kaptonGold}
+        />
+        <pointLight position={[0, 4.2, -1.0]} color="#DCEEFF" intensity={15} distance={36} decay={2} />
+      </group>
+    </group>
+  );
+}
+
+/* ============================================================================
+   4 · LEO · THE SUN — Helios Corona Umbra Station
+   Real science: Inspired by NASA Parker Solar Probe — colossal hexagonal
+   carbon-carbon heat shield casting a cool protective umbra over terraced
+   gold-titanium engineering decks, magnetic flux coils & radiator arrays!
+   ============================================================================ */
+function LeoSunLandmark({ reducedMotion }: LandmarkProps) {
+  const coilRef = useRef<THREE.Group>(null);
+  useFrame((_, delta) => {
+    if (coilRef.current && !reducedMotion) {
+      coilRef.current.rotation.y += Math.min(delta, 0.05) * 0.25;
+    }
+  });
+
+  const mats = useRealmPbrMaterials(() => ({
+    carbonShield: {
+      surface: 'carbonHeatShield',
+      repeatX: 4.0,
+      repeatY: 4.0,
+      color: '#464A54',
+      roughness: 0.46,
+      metalness: 0.42,
+      normalScale: 1.4,
+    },
+    titanium: {
+      surface: 'aerospaceHull',
+      repeatX: 2.5,
+      repeatY: 2.5,
+      color: '#D4C29E',
+      roughness: 0.36,
+      metalness: 0.72,
+      normalScale: 1.1,
+    },
+    goldFoil: {
+      surface: 'kaptonFoil',
+      repeatX: 2.5,
+      repeatY: 2.5,
+      color: '#FFCE68',
+      roughness: 0.20,
+      metalness: 0.94,
+      normalScale: 1.35,
+      envMapIntensity: 1.8,
+    },
+    darkSteel: {
+      surface: 'weatheredIron',
+      repeatX: 2.0,
+      repeatY: 2.0,
+      color: '#483830',
+      roughness: 0.52,
+      metalness: 0.76,
+    },
+    windows: {
+      surface: 'litHabitatWindows',
+      repeatX: 2.0,
+      repeatY: 1.0,
+      color: '#FFF4D8',
+      emissive: '#FFBA4A',
+      emissiveIntensity: 1.25,
+      roughness: 0.14,
+      metalness: 0.2,
+    },
+  }));
+
+  const geos = useMemo(() => {
+    const getY = (z: number) => sampleFloatingStructureHeight(4, 0, z) ?? 0;
+    const deck = buildWalkwayGeo(5.0, -13.0, 2.75, 18, () => 0, getY, 0.72, 2.8);
+    const truss = buildUndersideTrussGeo(4.4, -12.4, 2.15, 1.35, 9, () => 0, getY, 0.10);
+    const railL = buildEdgeRailGeo(4.6, -12.4, -2.55, 0.85, 16, () => 0, getY, 0.06);
+    const railR = buildEdgeRailGeo(4.6, -12.4, 2.55, 0.85, 16, () => 0, getY, 0.06);
+    return { deck, truss, railL, railR };
+  }, []);
+  useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
+
+  return (
+    <group name="landmark-leo-sun">
+      {/* Arrival Telemetry Deck at (0, 0, 10) */}
+      <group position={[0, 0, 10]}>
+        <mesh position={[0, -0.46, 0]} material={mats.titanium} castShadow receiveShadow>
+          <cylinderGeometry args={[6.3, 5.5, 0.92, 6]} />
+        </mesh>
+        <EngineeredDeckKeel radius={5.4} depth={4.2} hullMat={mats.carbonShield} trimMat={mats.goldFoil} sides={6} />
+      </group>
+
+      {/* Thermal-Shielded Structural Concourse */}
+      <mesh geometry={geos.deck} material={mats.titanium} castShadow receiveShadow />
+      <mesh geometry={geos.truss} material={mats.darkSteel} castShadow />
+      <mesh geometry={geos.railL} material={mats.goldFoil} castShadow />
+      <mesh geometry={geos.railR} material={mats.goldFoil} castShadow />
+
+      {/* Parker-Inspired Overhead Hexagonal Carbon-Carbon Thermal Shield Canopy */}
+      <group position={[0, 12.6, -20]} rotation={[0.16, 0, 0]}>
+        <mesh material={mats.carbonShield} castShadow receiveShadow>
+          <cylinderGeometry args={[12.5, 13.4, 0.95, 6]} />
+        </mesh>
+        <mesh position={[0, -0.55, 0]} material={mats.goldFoil}>
+          <cylinderGeometry args={[11.6, 12.2, 0.24, 6]} />
+        </mesh>
+      </group>
+
+      {/* Elevated Corona Research Plaza at (0, 1.4, -20) */}
+      <group position={[0, 1.4, -20]}>
+        <mesh position={[0, -0.5, 0]} material={mats.titanium} castShadow receiveShadow>
+          <cylinderGeometry args={[8.3, 7.2, 1.0, 6]} />
+        </mesh>
+        <EngineeredDeckKeel radius={7.1} depth={5.6} hullMat={mats.carbonShield} trimMat={mats.goldFoil} sides={6} />
+
+        {/* Twin structural heat-shield support pylons & magnetic containment deck modules */}
+        {[-6.2, 6.2].map((sx) => (
+          <group key={sx} position={[sx, 0, -2.5]}>
+            <mesh position={[0, 5.4, 0]} material={mats.darkSteel} castShadow>
+              <cylinderGeometry args={[0.42, 0.65, 11.2, 8]} />
+            </mesh>
+            <ThermalRadiatorBank
+              position={[sx < 0 ? -1.4 : 1.4, 0, 2.2]}
+              rotationY={sx < 0 ? 0.5 : -0.5}
+              finMat={mats.carbonShield}
+              frameMat={mats.goldFoil}
+              glowMat={mats.windows}
+            />
+          </group>
+        ))}
+
+        {/* Shielded Solar-Corona Control Habitat Module */}
+        <PressurizedHabitatBuilding
+          position={[0, 0, -6.2]}
+          rotationY={0}
+          width={6.8}
+          height={4.0}
+          depth={3.8}
+          stories={1}
+          hullMat={mats.carbonShield}
+          frameMat={mats.darkSteel}
+          windowMat={mats.windows}
+          accentMat={mats.goldFoil}
+          hasComms={false}
+        />
+
+        {/* Rotating Magnetic-Flux Diagnostic Ring under the Carbon Canopy */}
+        <group ref={coilRef} position={[0, 6.2, -3.5]}>
+          <mesh rotation={[Math.PI / 2, 0, 0]} material={mats.goldFoil}>
+            <torusGeometry args={[3.4, 0.14, 10, 40]} />
+          </mesh>
+        </group>
+        <pointLight position={[0, 6.0, -1.5]} color="#FFD684" intensity={22} distance={42} decay={2} />
+      </group>
+    </group>
+  );
+}
+
+/* ============================================================================
+   5 · VIRGO · MERCURY CALORIS — Concentric Impact-Basin Observatory Town
+   Real science: Multi-ring Caloris impact basin, extreme thermal swing, vacuum ->
+   stepped concentric metrology terrace, modular labs, twin radio interferometers.
+   ============================================================================ */
+function VirgoMercuryLandmark({ reducedMotion }: LandmarkProps) {
+  const dishL = useRef<THREE.Group>(null);
+  const dishR = useRef<THREE.Group>(null);
+  useFrame((state) => {
+    if (reducedMotion) return;
+    const t = state.clock.elapsedTime;
+    if (dishL.current) dishL.current.rotation.y = Math.sin(t * 0.2) * 0.25;
+    if (dishR.current) dishR.current.rotation.y = -Math.sin(t * 0.2) * 0.25;
+  });
+
+  const mats = useRealmPbrMaterials(() => ({
+    sintered: {
+      surface: 'sinteredRegolith',
+      repeatX: 3.0,
+      repeatY: 3.0,
+      color: '#A59882',
+      roughness: 0.86,
+      metalness: 0.08,
+      normalScale: 1.3,
+    },
+    hull: {
+      surface: 'aerospaceHull',
+      repeatX: 2.2,
+      repeatY: 1.8,
+      color: '#D6CEBF',
+      roughness: 0.38,
+      metalness: 0.42,
+    },
+    steel: {
+      surface: 'weatheredIron',
+      repeatX: 2.0,
+      repeatY: 2.0,
+      color: '#5A5248',
+      roughness: 0.56,
+      metalness: 0.68,
+    },
+    kapton: {
+      surface: 'kaptonFoil',
+      repeatX: 2.0,
+      repeatY: 2.0,
+      color: '#ECC97A',
+      roughness: 0.24,
+      metalness: 0.9,
+      envMapIntensity: 1.6,
+    },
+    windows: {
+      surface: 'litHabitatWindows',
+      repeatX: 2.0,
+      repeatY: 1.0,
+      color: '#FFF4DA',
+      emissive: '#F2C068',
+      emissiveIntensity: 1.05,
+      roughness: 0.16,
+      metalness: 0.2,
+    },
+  }));
+
+  return (
+    <group name="landmark-virgo-mercury">
+      {/* Concentric Metrology Labs & Thermal Shielded Instrumentation along Caloris Floor */}
+      <PressurizedHabitatBuilding
+        position={[-10.4, sampleTerrainBaseHeight(5, -10.4, 4.0), 4.0]}
+        rotationY={0.95}
+        width={5.8}
+        height={4.2}
+        depth={4.0}
+        hullMat={mats.hull}
+        frameMat={mats.steel}
+        windowMat={mats.windows}
+        accentMat={mats.kapton}
+      />
+      <PressurizedHabitatBuilding
+        position={[10.4, sampleTerrainBaseHeight(5, 10.4, 4.0), 4.0]}
+        rotationY={-0.95}
+        width={5.8}
+        height={4.2}
+        depth={4.0}
+        hullMat={mats.hull}
+        frameMat={mats.steel}
+        windowMat={mats.windows}
+        accentMat={mats.kapton}
+      />
+      <ThermalRadiatorBank
+        position={[-9.2, sampleTerrainBaseHeight(5, -9.2, -7.2), -7.2]}
+        rotationY={0.45}
+        finMat={mats.hull}
+        frameMat={mats.steel}
+      />
+      <ThermalRadiatorBank
+        position={[9.2, sampleTerrainBaseHeight(5, 9.2, -7.2), -7.2]}
+        rotationY={-0.45}
+        finMat={mats.hull}
+        frameMat={mats.steel}
+      />
+
+      {/* Stepped Concentric Caloris Interferometry Terrace at (0, 0.85, -21) */}
+      <group position={[0, 0.85, -21]}>
+        <mesh position={[0, -0.22, 0]} material={mats.sintered} castShadow receiveShadow>
+          <cylinderGeometry args={[9.2, 10.2, 0.56, 24]} />
+        </mesh>
+        <mesh position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.kapton} receiveShadow>
+          <ringGeometry args={[7.4, 7.82, 48]} />
+        </mesh>
+        {/* Twin precision radio interferometry dishes flanking the open basin floor */}
+        {[-7.2, 7.2].map((dx, i) => (
+          <group key={dx} position={[dx, 0, -2.6]} ref={i === 0 ? dishL : dishR}>
+            <mesh position={[0, 0.65, 0]} material={mats.steel} castShadow>
+              <cylinderGeometry args={[1.35, 1.75, 1.3, 12]} />
+            </mesh>
+            <mesh position={[0, 3.0, 0]} material={mats.hull} castShadow>
+              <cylinderGeometry args={[0.32, 0.48, 3.8, 12]} />
+            </mesh>
+            <mesh position={[0, 5.1, 0.5]} rotation={[0.58, 0, 0]} material={mats.hull} castShadow>
+              <cylinderGeometry args={[2.55, 0.55, 0.52, 20]} />
+            </mesh>
+          </group>
+        ))}
+        <PressureDomeHabitat
+          position={[0, 0, -7.2]}
+          radius={4.2}
+          domeMat={mats.hull}
+          ribMat={mats.steel}
+          windowMat={mats.windows}
+          accentMat={mats.kapton}
+        />
+        <pointLight position={[0, 4.6, -1.0]} color="#FFE8C2" intensity={16} distance={36} decay={2} />
+      </group>
+    </group>
+  );
+}
+
+/* ============================================================================
+   6 · LIBRA · VENUS CLOUD DECK — 55 km NASA HAVOC Buoyant Aerostat City
+   Real science: At 55 km altitude, pressure is ~1 atm and temperature ~25-60 °C;
+   breathable N2/O2 is a lifting gas in CO2! Multi-tier buoyant civic decks,
+   glazed habitat galleries on twin mooring wings, and 4 giant tethered PTFE
+   dirigible envelopes overhead (NO rose-gold temple arches!).
    ============================================================================ */
 function LibraVenusLandmark() {
   const mats = useRealmPbrMaterials(() => ({
-    marble: {
-      surface: 'roseMarble',
-      repeatX: 2.2,
-      repeatY: 2.2,
-      color: '#F6E8E0',
-      roughness: 0.42,
-      metalness: 0.10,
-      normalScale: 0.9,
-      envMapIntensity: 1.25,
+    hullWhite: {
+      surface: 'aerospaceHull',
+      repeatX: 2.6,
+      repeatY: 2.6,
+      color: '#F2E7DF',
+      roughness: 0.34,
+      metalness: 0.22,
+      normalScale: 0.95,
     },
-    roseTrim: {
-      surface: 'roseMarble',
-      repeatX: 1.4,
-      repeatY: 6.0,
-      color: '#CCA29C',
+    ptfeEnvelope: {
+      surface: 'aerospaceHull',
+      repeatX: 3.0,
+      repeatY: 2.0,
+      color: '#F8ECE2',
       roughness: 0.48,
-      metalness: 0.14,
-      normalScale: 1.0,
+      metalness: 0.08,
+      normalScale: 0.6,
     },
     champagne: {
       surface: 'agedBronze',
       repeatX: 2.0,
       repeatY: 2.0,
-      color: '#F2D8A4',
-      roughness: 0.24,
-      metalness: 0.88,
-      normalScale: 0.8,
-      envMapIntensity: 1.45,
+      color: '#E5BC96',
+      roughness: 0.28,
+      metalness: 0.82,
+      envMapIntensity: 1.4,
     },
-    aerostatHull: {
-      surface: 'brushedMetal',
+    frameDark: {
+      surface: 'weatheredIron',
       repeatX: 2.0,
       repeatY: 2.0,
-      color: '#C4A6A0',
-      roughness: 0.44,
-      metalness: 0.62,
-      normalScale: 1.0,
+      color: '#6A5B5A',
+      roughness: 0.50,
+      metalness: 0.65,
+    },
+    windows: {
+      surface: 'litHabitatWindows',
+      repeatX: 2.2,
+      repeatY: 1.0,
+      color: '#FFF4E2',
+      emissive: '#FFC48A',
+      emissiveIntensity: 1.0,
+      roughness: 0.14,
+      metalness: 0.2,
     },
     glass: {
       surface: 'frostedGlass',
       repeatX: 2.0,
       repeatY: 1.0,
-      color: '#FCEAE2',
+      color: '#FBE6DA',
       roughness: 0.18,
-      metalness: 0.10,
-      normalScale: 0.5,
+      metalness: 0.1,
       transparent: true,
-      opacity: 0.32,
+      opacity: 0.34,
       side: THREE.DoubleSide,
-      envMapIntensity: 1.4,
     },
   }));
 
   const geos = useMemo(() => {
-    const promenade = buildWalkwayGeo(6.2, -24.0, 2.85, 16, () => 0, () => 0, 0.68, 2.8);
-    const truss = buildUndersideTrussGeo(5.0, -21.0, 2.25, 1.15, 10, () => 0, () => 0, 0.08);
-    const railL = buildEdgeRailGeo(5.2, -18.5, -2.68, 0.78, 12, () => 0, () => 0, 0.06);
-    const railR = buildEdgeRailGeo(5.2, -18.5, 2.68, 0.78, 12, () => 0, () => 0, 0.06);
-    const glassL = buildGlassBarrierGeo(5.2, -8.3, -2.68, 0.14, 0.72, 6, () => 0, () => 0);
-    const glassR = buildGlassBarrierGeo(5.2, -8.3, 2.68, 0.14, 0.72, 6, () => 0, () => 0);
-    const glassL2 = buildGlassBarrierGeo(-8.3, -18.5, -2.68, 0.14, 0.72, 6, () => 0, () => 0);
-    const glassR2 = buildGlassBarrierGeo(-8.3, -18.5, 2.68, 0.14, 0.72, 6, () => 0, () => 0);
-    return { promenade, truss, railL, railR, glassL, glassR, glassL2, glassR2 };
+    const getY = () => 0;
+    const deck = buildWalkwayGeo(6.2, -24.0, 2.85, 16, () => 0, getY, 0.72, 3.0);
+    const truss = buildUndersideTrussGeo(5.6, -22.5, 2.2, 1.25, 10, () => 0, getY, 0.09);
+    const railL = buildEdgeRailGeo(5.6, -21.0, -2.65, 0.85, 14, () => 0, getY, 0.055);
+    const railR = buildEdgeRailGeo(5.6, -21.0, 2.65, 0.85, 14, () => 0, getY, 0.055);
+    const glassL = buildGlassBarrierGeo(5.6, -21.0, -2.65, 0.15, 0.80, 12, () => 0, getY);
+    const glassR = buildGlassBarrierGeo(5.6, -21.0, 2.65, 0.15, 0.80, 12, () => 0, getY);
+    return { deck, truss, railL, railR, glassL, glassR };
   }, []);
-
-  useEffect(() => {
-    return () => {
-      Object.values(geos).forEach((g) => g.dispose());
-    };
-  }, [geos]);
+  useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
 
   return (
     <group name="landmark-libra-venus">
-      {/* Arrival Rose-Marble Balcony at (0, 0, 10.5) */}
+      {/* Arrival Aerostat Gondola Terrace at (0, 0, 10.5) */}
       <group position={[0, 0, 10.5]}>
-        <mesh position={[0, -0.36, 0]} material={mats.marble} castShadow receiveShadow>
-          <cylinderGeometry args={[5.7, 4.8, 0.72, 36]} />
+        <mesh position={[0, -0.44, 0]} material={mats.hullWhite} castShadow receiveShadow>
+          <cylinderGeometry args={[5.7, 5.1, 0.88, 24]} />
         </mesh>
-        <mesh position={[0, 0.02, 0]} rotation={[Math.PI / 2, 0, 0]} material={mats.champagne} castShadow>
-          <torusGeometry args={[5.68, 0.12, 12, 48]} />
-        </mesh>
-        <EngineeredDeckKeel radius={4.8} depth={3.2} hullMat={mats.aerostatHull} trimMat={mats.champagne} />
+        <EngineeredDeckKeel radius={5.0} depth={3.8} hullMat={mats.frameDark} trimMat={mats.champagne} sides={18} />
       </group>
 
-      {/* Central Veined Rose-Marble Promenade + Underside Aerostat Truss */}
-      <mesh geometry={geos.promenade} material={mats.marble} castShadow receiveShadow />
-      <mesh geometry={geos.truss} material={mats.aerostatHull} castShadow />
-      <mesh position={[0, 0.015, -8.9]} material={mats.roseTrim} receiveShadow>
-        <boxGeometry args={[1.42, 0.03, 29.6]} />
-      </mesh>
+      {/* Central Sunlit Buoyant Civic Promenade */}
+      <mesh geometry={geos.deck} material={mats.hullWhite} castShadow receiveShadow />
+      <mesh geometry={geos.truss} material={mats.frameDark} castShadow />
       <mesh geometry={geos.railL} material={mats.champagne} castShadow />
       <mesh geometry={geos.railR} material={mats.champagne} castShadow />
       <mesh geometry={geos.glassL} material={mats.glass} />
       <mesh geometry={geos.glassR} material={mats.glass} />
-      <mesh geometry={geos.glassL2} material={mats.glass} />
-      <mesh geometry={geos.glassR2} material={mats.glass} />
 
-      {/* Fluted champagne-brass colonnade arches with plinths & capitals */}
-      {[2.0, -14.0].map((az) => (
-        <group key={az} position={[0, 0, az]}>
-          {[-2.58, 2.58].map((ax) => (
-            <group key={ax} position={[ax, 0, 0]}>
-              <mesh position={[0, 0.32, 0]} material={mats.marble} castShadow receiveShadow>
-                <boxGeometry args={[0.58, 0.64, 0.58]} />
-              </mesh>
-              <mesh position={[0, 2.4, 0]} material={mats.champagne} castShadow receiveShadow>
-                <cylinderGeometry args={[0.15, 0.20, 3.9, 14]} />
-              </mesh>
-              <mesh position={[0, 4.35, 0]} material={mats.marble} castShadow>
-                <boxGeometry args={[0.48, 0.22, 0.48]} />
-              </mesh>
-            </group>
-          ))}
-          <mesh position={[0, 4.42, 0]} material={mats.champagne} castShadow>
-            <torusGeometry args={[2.58, 0.14, 12, 44, Math.PI]} />
+      {/* Twin Cantilevered Aerostat Mooring Wings at z = -6 (exact match to sampleFloatingStructureHeight) */}
+      <mesh position={[0, -0.36, -6]} material={mats.hullWhite} castShadow receiveShadow>
+        <boxGeometry args={[32.0, 0.72, 4.6]} />
+      </mesh>
+      {[-16, 16].map((wx) => (
+        <group key={wx} position={[wx, 0, -6]}>
+          <mesh position={[0, -0.42, 0]} material={mats.hullWhite} castShadow receiveShadow>
+            <cylinderGeometry args={[4.5, 4.0, 0.84, 20]} />
           </mesh>
+          <EngineeredDeckKeel radius={3.9} depth={3.4} hullMat={mats.frameDark} trimMat={mats.champagne} sides={14} />
+          <PressurizedHabitatBuilding
+            position={[wx < 0 ? -1.4 : 1.4, 0, -0.8]}
+            rotationY={wx < 0 ? Math.PI * 0.48 : -Math.PI * 0.48}
+            width={4.6}
+            height={4.4}
+            depth={3.6}
+            hullMat={mats.hullWhite}
+            frameMat={mats.frameDark}
+            windowMat={mats.windows}
+            accentMat={mats.champagne}
+          />
+          {/* Giant Tethered NASA HAVOC PTFE Dirigible Lifting Envelope directly overhead! */}
+          <BuoyantAerostatEnvelope
+            position={[0, 12.8, 0]}
+            rotationY={0}
+            length={18}
+            radius={4.3}
+            envelopeMat={mats.ptfeEnvelope}
+            frameMat={mats.champagne}
+            beaconMat={mats.windows}
+          />
         </group>
       ))}
 
-      {/* Twin Balanced Scale Cross-Arms at z = -6 reaching (-16, -6) & (+16, -6) */}
-      <mesh position={[0, -0.34, -6]} material={mats.marble} castShadow receiveShadow>
-        <boxGeometry args={[32.0, 0.68, 4.6]} />
-      </mesh>
-      <mesh position={[0, 0.015, -6]} material={mats.roseTrim} receiveShadow>
-        <boxGeometry args={[31.4, 0.03, 1.2]} />
-      </mesh>
-      {[-16, 16].map((sx, idx) => (
-        <group key={idx} position={[sx, 0, -6]}>
-          <mesh position={[0, -0.38, 0]} material={mats.marble} castShadow receiveShadow>
-            <cylinderGeometry args={[4.5, 3.8, 0.76, 36]} />
-          </mesh>
-          <mesh position={[0, 0.02, 0]} rotation={[Math.PI / 2, 0, 0]} material={mats.champagne} castShadow>
-            <torusGeometry args={[4.48, 0.12, 12, 44]} />
-          </mesh>
-          <EngineeredDeckKeel radius={3.8} depth={2.8} hullMat={mats.aerostatHull} trimMat={mats.champagne} />
-          {/* 4 Slender fluted champagne columns grounding the vaulted scale pavilion arches solidly to the deck */}
-          {[[-3.2, 0], [3.2, 0], [0, -3.2], [0, 3.2]].map(([cx, cz], ci) => (
-            <mesh key={ci} position={[cx, 1.3, cz]} material={mats.champagne} castShadow receiveShadow>
-              <cylinderGeometry args={[0.11, 0.14, 2.6, 12]} />
-            </mesh>
-          ))}
-          <mesh position={[0, 2.6, 0]} rotation={[0, Math.PI / 2, 0]} material={mats.champagne} castShadow>
-            <torusGeometry args={[3.2, 0.12, 12, 44, Math.PI]} />
-          </mesh>
-          <mesh position={[0, 2.6, 0]} material={mats.champagne} castShadow>
-            <torusGeometry args={[3.2, 0.10, 10, 44, Math.PI]} />
-          </mesh>
-          <mesh position={[0, 3.2, 0]}>
-            <octahedronGeometry args={[0.42, 0]} />
-            <meshStandardMaterial color="#FFF0E6" emissive="#F2B4BC" emissiveIntensity={0.95} roughness={0.18} />
-          </mesh>
-        </group>
-      ))}
-
-      {/* Horizon Belvedere Pavilion at (0, 0, -24) */}
+      {/* Far Civic Cloud-Deck Observatory Plaza at (0, 0, -24) + Twin Overhead Dirigibles */}
       <group position={[0, 0, -24]}>
-        <mesh position={[0, -0.42, 0]} material={mats.marble} castShadow receiveShadow>
-          <cylinderGeometry args={[6.5, 5.5, 0.84, 40]} />
+        <mesh position={[0, -0.46, 0]} material={mats.hullWhite} castShadow receiveShadow>
+          <cylinderGeometry args={[6.5, 5.8, 0.92, 24]} />
         </mesh>
-        <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.champagne} receiveShadow>
-          <ringGeometry args={[4.8, 5.28, 48]} />
-        </mesh>
-        <EngineeredDeckKeel radius={5.5} depth={3.8} hullMat={mats.aerostatHull} trimMat={mats.champagne} />
-        <mesh position={[0, 0.2, -1.6]} material={mats.champagne} castShadow>
-          <torusGeometry args={[5.4, 0.20, 14, 64, Math.PI]} />
-        </mesh>
-        <mesh position={[0, 0.2, -1.6]} rotation={[0, 0.45, 0]} material={mats.roseTrim} castShadow>
-          <torusGeometry args={[4.3, 0.13, 12, 56, Math.PI]} />
-        </mesh>
-        <mesh position={[0, 4.4, -1.6]}>
-          <sphereGeometry args={[0.48, 24, 24]} />
-          <meshStandardMaterial color="#FFF6F0" emissive="#F6C8C0" emissiveIntensity={1.0} roughness={0.16} />
-        </mesh>
-        <pointLight position={[0, 4.4, 0.6]} color="#FFE2D8" intensity={18} distance={42} decay={2} />
+        <EngineeredDeckKeel radius={5.7} depth={4.4} hullMat={mats.frameDark} trimMat={mats.champagne} sides={18} />
+        <PressureDomeHabitat
+          position={[-5.2, 0, -3.2]}
+          rotationY={0.5}
+          radius={3.2}
+          domeMat={mats.hullWhite}
+          ribMat={mats.frameDark}
+          windowMat={mats.windows}
+          accentMat={mats.champagne}
+        />
+        <PressureDomeHabitat
+          position={[5.2, 0, -3.2]}
+          rotationY={-0.5}
+          radius={3.2}
+          domeMat={mats.hullWhite}
+          ribMat={mats.frameDark}
+          windowMat={mats.windows}
+          accentMat={mats.champagne}
+        />
+        <BuoyantAerostatEnvelope
+          position={[-9.5, 14.5, -5.5]}
+          rotationY={0.18}
+          length={20}
+          radius={4.6}
+          envelopeMat={mats.ptfeEnvelope}
+          frameMat={mats.champagne}
+          beaconMat={mats.windows}
+        />
+        <BuoyantAerostatEnvelope
+          position={[9.5, 14.5, -5.5]}
+          rotationY={-0.18}
+          length={20}
+          radius={4.6}
+          envelopeMat={mats.ptfeEnvelope}
+          frameMat={mats.champagne}
+          beaconMat={mats.windows}
+        />
+        <pointLight position={[0, 4.8, -1.5]} color="#FFE8D6" intensity={16} distance={38} decay={2} />
       </group>
     </group>
   );
 }
 
 /* ============================================================================
-   7 · SCORPIO · PLUTO — Fractured Crimson Tholin Crags & Glacial Crystal Rift
-   (ZERO smooth party-hat cones — authentic stratified rock & faceted ice!)
+   7 · SCORPIO · PLUTO — Sputnik Planitia Cryo-Station & Thermal Stilt-Walk
+   Real science: 44 K (-229 °C), 0.06g, nitrogen-ice glacier plain ringed by
+   dark red-tholin water-ice mountains beneath Charon -> thermally insulated
+   composite stilt boardwalk, cryo-vault pressurized domes with warm amber
+   windows, cryo-storage spheres, and natural tholin crags (NO fantasy crystals!).
    ============================================================================ */
 function ScorpioPlutoLandmark() {
   const mats = useRealmPbrMaterials(() => ({
@@ -1319,405 +1305,357 @@ function ScorpioPlutoLandmark() {
       surface: 'tholinRock',
       repeatX: 1.0,
       repeatY: 1.0,
-      color: '#B87870',
-      roughness: 0.86,
-      metalness: 0.06,
+      color: '#AC6F68',
+      roughness: 0.88,
+      metalness: 0.05,
       normalScale: 1.75,
     },
     tholinDark: {
       surface: 'tholinRock',
       repeatX: 1.2,
       repeatY: 1.2,
-      color: '#88544E',
+      color: '#7C4B46',
       roughness: 0.90,
       metalness: 0.05,
       normalScale: 1.8,
     },
-    iceCrystal: {
-      surface: 'frostedGlass',
-      repeatX: 1.5,
+    cryoHull: {
+      surface: 'aerospaceHull',
+      repeatX: 2.2,
       repeatY: 2.0,
-      color: '#C4E8FF',
-      emissive: '#3C8AD4',
-      emissiveIntensity: 0.36,
-      roughness: 0.16,
-      metalness: 0.18,
-      normalScale: 0.9,
-      transparent: true,
-      opacity: 0.88,
-      envMapIntensity: 1.55,
-    },
-    riftGlow: {
-      surface: 'plutoIce',
-      repeatX: 3.0,
-      repeatY: 4.0,
-      color: '#88D4FF',
-      emissive: '#3A8CE0',
-      emissiveIntensity: 0.72,
-      roughness: 0.18,
-      metalness: 0.20,
+      color: '#BCCBDA',
+      roughness: 0.36,
+      metalness: 0.42,
       normalScale: 1.0,
+    },
+    darkTitanium: {
+      surface: 'weatheredIron',
+      repeatX: 2.0,
+      repeatY: 2.0,
+      color: '#344052',
+      roughness: 0.50,
+      metalness: 0.72,
+    },
+    amberHearth: {
+      surface: 'litHabitatWindows',
+      repeatX: 2.0,
+      repeatY: 1.0,
+      color: '#FFEBC4',
+      emissive: '#FFAE4E',
+      emissiveIntensity: 1.35,
+      roughness: 0.14,
+      metalness: 0.18,
+    },
+    accentCopper: {
+      surface: 'agedBronze',
+      repeatX: 1.8,
+      repeatY: 1.8,
+      color: '#C8A074',
+      roughness: 0.34,
+      metalness: 0.78,
     },
   }));
 
-  const geos = useMemo(() => {
-    return {
-      cragLeftMain: createJaggedCragGeo(1.7, 3.1, 11.4),
-      cragLeftShoulder: createJaggedCragGeo(4.3, 2.1, 6.8),
-      cragRightMain: createJaggedCragGeo(2.9, 3.4, 13.2),
-      cragRightShoulder: createJaggedCragGeo(6.1, 2.2, 7.8),
-      wayCrystalL: createCrystalClusterGeo(1.2, 0.34, 1.55),
-      wayCrystalR: createCrystalClusterGeo(4.8, 0.34, 1.48),
-      gateCrystalL: createCrystalClusterGeo(2.4, 0.92, 5.8),
-      gateCrystalR: createCrystalClusterGeo(5.7, 0.98, 6.4),
-      screeBase: createJaggedCragGeo(8.2, 0.75, 0.55),
-    };
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      Object.values(geos).forEach((g) => g.dispose());
-    };
-  }, [geos]);
+  const geos = useMemo(
+    () => ({
+      cragLeft: createJaggedCragGeo(1.7, 3.2, 11.2),
+      cragRight: createJaggedCragGeo(2.9, 3.5, 12.8),
+      cragShoulder: createJaggedCragGeo(5.1, 2.3, 7.2),
+    }),
+    [],
+  );
+  useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
 
   return (
     <group name="landmark-scorpio-pluto">
-      {/* Razor-faceted crystalline nitrogen-ice clusters emerging from dark tholin scree along the glacier path */}
-      {[8, 2, -4, -10, -16].map((gz, rowIdx) =>
-        [-3.45, 3.45].map((gx) => {
-          const gy = sampleTerrainBaseHeight(7, gx, gz);
-          return (
-            <group key={`${gx}_${gz}`} position={[gx, gy, gz]} rotation={[0, rowIdx * 1.1 + (gx < 0 ? 0.3 : -0.4), 0]}>
-              <mesh geometry={geos.screeBase} material={mats.tholinDark} castShadow receiveShadow />
-              <mesh
-                geometry={gx < 0 ? geos.wayCrystalL : geos.wayCrystalR}
-                material={mats.iceCrystal}
-                castShadow
-                receiveShadow
-              />
-            </group>
-          );
-        }),
-      )}
-
-      {/* Twin Jagged Stratified Cthulhu Tholin Cliff Crags & Faceted Glacier Buttresses framing Charon */}
-      <group position={[0, 0, -21.5]}>
-        {/* Left jagged fractured tholin cliff massif */}
-        <group position={[-6.7, 0, 0]}>
-          <mesh geometry={geos.cragLeftMain} material={mats.tholin} rotation={[0.04, 0.4, -0.09]} castShadow receiveShadow />
-          <mesh
-            geometry={geos.cragLeftShoulder}
-            material={mats.tholinDark}
-            position={[-2.4, 0, 1.3]}
-            rotation={[-0.06, 1.2, -0.16]}
-            castShadow
-            receiveShadow
-          />
-          <mesh
-            geometry={geos.gateCrystalL}
-            material={mats.iceCrystal}
-            position={[1.7, 0, -0.5]}
-            rotation={[0.06, -0.35, 0.14]}
-            castShadow
-            receiveShadow
-          />
-        </group>
-
-        {/* Right taller jagged fractured tholin cliff massif */}
-        <group position={[7.1, 0, -0.8]}>
-          <mesh geometry={geos.cragRightMain} material={mats.tholin} rotation={[-0.05, -0.5, 0.10]} castShadow receiveShadow />
-          <mesh
-            geometry={geos.cragRightShoulder}
-            material={mats.tholinDark}
-            position={[2.5, 0, 1.1]}
-            rotation={[0.07, 0.6, 0.18]}
-            castShadow
-            receiveShadow
-          />
-          <mesh
-            geometry={geos.gateCrystalR}
-            material={mats.iceCrystal}
-            position={[-1.8, 0, 0.4]}
-            rotation={[-0.05, 0.5, -0.14]}
-            castShadow
-            receiveShadow
-          />
-        </group>
-
-        {/* Luminous sunken glacial ice fissure glow beyond the twin crag portal */}
-        <mesh position={[0, -4.6, -12.5]} rotation={[-Math.PI / 2, 0, 0]} material={mats.riftGlow} receiveShadow>
-          <planeGeometry args={[16, 20]} />
-        </mesh>
-        <pointLight position={[0, 4.5, -2]} color="#90CCFF" intensity={22} distance={48} decay={2} />
-      </group>
-    </group>
-  );
-}
-
-/* ============================================================================
-   8 · SAGITTARIUS · JUPITER — Cable-Stayed Storm Sky Bridge & Radar Towers
-   ============================================================================ */
-function JupiterSkyBridgeLandmark({ reducedMotion }: LandmarkProps) {
-  const vaneRef = useRef<THREE.Group>(null);
-  useFrame((_, delta) => {
-    if (vaneRef.current) {
-      vaneRef.current.rotation.y += Math.min(delta, 0.05) * (reducedMotion ? 0.15 : 0.72);
-    }
-  });
-
-  const mats = useRealmPbrMaterials(() => ({
-    hullSteel: {
-      surface: 'weatheredIron',
-      repeatX: 2.2,
-      repeatY: 2.2,
-      color: '#966048',
-      roughness: 0.60,
-      metalness: 0.60,
-      normalScale: 1.35,
-      envMapIntensity: 1.3,
-    },
-    deckPlate: {
-      surface: 'weatheredIron',
-      repeatX: 2.4,
-      repeatY: 2.4,
-      color: '#BA7E5A',
-      roughness: 0.58,
-      metalness: 0.48,
-      normalScale: 1.3,
-    },
-    brass: {
-      surface: 'agedBronze',
-      repeatX: 2.0,
-      repeatY: 2.0,
-      color: '#EEC478',
-      roughness: 0.28,
-      metalness: 0.88,
-      normalScale: 0.95,
-      envMapIntensity: 1.45,
-    },
-    stormGlass: {
-      surface: 'frostedGlass',
-      repeatX: 2.0,
-      repeatY: 1.0,
-      color: '#F8D4AA',
-      roughness: 0.22,
-      metalness: 0.14,
-      normalScale: 0.6,
-      transparent: true,
-      opacity: 0.30,
-      side: THREE.DoubleSide,
-    },
-  }));
-
-  const geos = useMemo(() => {
-    const getY = (z: number) => sampleFloatingStructureHeight(8, 0, z) ?? 0;
-    const bridge = buildWalkwayGeo(5.8, -20.5, 2.9, 28, () => 0, getY, 0.74, 2.8);
-    const truss = buildUndersideTrussGeo(5.0, -19.8, 2.38, 1.55, 13, () => 0, getY, 0.10);
-    const railL = buildEdgeRailGeo(4.8, -19.8, -2.7, 0.92, 28, () => 0, getY, 0.08);
-    const railR = buildEdgeRailGeo(4.8, -19.8, 2.7, 0.92, 28, () => 0, getY, 0.08);
-    const glassL = buildGlassBarrierGeo(4.8, -19.8, -2.7, 0.16, 0.86, 22, () => 0, getY);
-    const glassR = buildGlassBarrierGeo(4.8, -19.8, 2.7, 0.16, 0.86, 22, () => 0, getY);
-
-    // Real diagonal steel suspension stay-cables radiating from the 4 parabolic arches down to bridge deck anchors!
-    const cablePairs: [THREE.Vector3, THREE.Vector3][] = [];
-    for (const az of [1.5, -4.5, -10.5, -16.5]) {
-      const ay = getY(az);
-      for (const side of [-1, 1]) {
-        const crownPt = new THREE.Vector3(side * 2.15, ay + 2.95, az);
-        const midPt = new THREE.Vector3(side * 2.78, ay + 2.05, az);
-        const zFwd = Math.max(-19.6, az - 2.8);
-        const zBack = Math.min(4.6, az + 2.8);
-        cablePairs.push([crownPt, new THREE.Vector3(side * 2.7, getY(zFwd) + 0.92, zFwd)]);
-        cablePairs.push([crownPt, new THREE.Vector3(side * 2.7, getY(zBack) + 0.92, zBack)]);
-        cablePairs.push([midPt, new THREE.Vector3(side * 2.7, getY(az) + 0.92, az)]);
-      }
-    }
-    // Cross-bracing on the twin north observatory towers
-    for (const px of [-4.8, 4.8]) {
-      cablePairs.push([new THREE.Vector3(px - 0.65, 1.2, -28.4), new THREE.Vector3(px + 0.65, 4.8, -28.4)]);
-      cablePairs.push([new THREE.Vector3(px + 0.65, 1.2, -28.4), new THREE.Vector3(px - 0.65, 4.8, -28.4)]);
-      cablePairs.push([new THREE.Vector3(px - 0.65, 4.8, -28.4), new THREE.Vector3(px + 0.65, 8.2, -28.4)]);
-      cablePairs.push([new THREE.Vector3(px + 0.65, 4.8, -28.4), new THREE.Vector3(px - 0.65, 8.2, -28.4)]);
-    }
-    const stayCables = buildStayCablesGeo(cablePairs, 0.044);
-
-    return { bridge, truss, railL, railR, glassL, glassR, stayCables };
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      Object.values(geos).forEach((g) => g.dispose());
-    };
-  }, [geos]);
-
-  return (
-    <group name="landmark-jupiter-skybridge">
-      {/* South Storm Launch Deck at (0, 0, 11) */}
-      <group position={[0, 0, 11]}>
-        <mesh position={[0, -0.46, 0]} material={mats.hullSteel} castShadow receiveShadow>
-          <cylinderGeometry args={[6.3, 5.4, 0.92, 36]} />
-        </mesh>
-        <mesh position={[0, 0.03, 0]} rotation={[Math.PI / 2, 0, 0]} material={mats.brass} castShadow>
-          <torusGeometry args={[6.26, 0.14, 12, 48]} />
-        </mesh>
-        <EngineeredDeckKeel radius={5.4} depth={4.2} hullMat={mats.hullSteel} trimMat={mats.brass} glowEmissive="#FF983A" />
-      </group>
-
-      {/* Sweeping Cable-Stayed Arched Storm Sky Bridge + Full 3D Underside Steel Girder Truss */}
-      <mesh geometry={geos.bridge} material={mats.deckPlate} castShadow receiveShadow />
-      <mesh geometry={geos.truss} material={mats.hullSteel} castShadow receiveShadow />
-      <mesh geometry={geos.railL} material={mats.brass} castShadow />
-      <mesh geometry={geos.railR} material={mats.brass} castShadow />
-      <mesh geometry={geos.glassL} material={mats.stormGlass} />
-      <mesh geometry={geos.glassR} material={mats.stormGlass} />
-      <mesh geometry={geos.stayCables} material={mats.brass} castShadow />
-
-      {/* Terminal anchor bollards */}
-      {[4.8, -19.8].map((tz) => {
-        const ty = sampleFloatingStructureHeight(8, 0, tz) ?? 0;
-        return [-2.7, 2.7].map((tx) => (
-          <ArchitecturalBollard
-            key={`${tx}_${tz}`}
-            position={[tx, ty, tz]}
-            bodyMat={mats.hullSteel}
-            trimMat={mats.brass}
-            glowColor="#FFE2A8"
-            emissiveColor="#FF9638"
-            height={1.14}
-          />
-        ));
-      })}
-
-      {/* Four Monumental Double-Ribbed Suspension Arches straddling the sky bridge */}
-      {[1.5, -4.5, -10.5, -16.5].map((az) => {
-        const ay = sampleFloatingStructureHeight(8, 0, az) ?? 0;
+      {/* Thermally Insulated Composite Stilt-Walk Planks keeping warm boots/pipes off frozen N2 ice */}
+      {[9, 3, -3, -9, -15].map((z) => {
+        const y = sampleTerrainBaseHeight(7, 0, z);
         return (
-          <group key={az} position={[0, ay, az]}>
-            <mesh position={[0, 0.55, 0]} material={mats.brass} castShadow>
-              <torusGeometry args={[3.12, 0.17, 12, 44, Math.PI]} />
+          <group key={z} position={[0, y, z]}>
+            <mesh position={[0, 0.03, 0]} material={mats.darkTitanium} receiveShadow>
+              <boxGeometry args={[4.6, 0.14, 5.4]} />
             </mesh>
-            <mesh position={[0, 0.55, 0]} material={mats.hullSteel} castShadow>
-              <torusGeometry args={[2.82, 0.08, 10, 40, Math.PI]} />
-            </mesh>
-            {[-2.82, 2.82].map((ax) => (
+            {[-2.45, 2.45].map((bx) => (
               <ArchitecturalBollard
-                key={ax}
-                position={[ax, 0, 0]}
-                bodyMat={mats.hullSteel}
-                trimMat={mats.brass}
-                glowColor="#FFE4AE"
-                emissiveColor="#FF9E42"
-                height={1.15}
+                key={bx}
+                position={[bx, 0, 0]}
+                bodyMat={mats.darkTitanium}
+                trimMat={mats.accentCopper}
+                glowColor="#FFE2B2"
+                emissiveColor="#FFA442"
+                height={1.0}
               />
             ))}
           </group>
         );
       })}
 
-      {/* North Great Red Spot Observatory Tower Deck at (0, 0, -26) */}
-      <group position={[0, 0, -26]}>
-        <mesh position={[0, -0.50, 0]} material={mats.hullSteel} castShadow receiveShadow>
-          <cylinderGeometry args={[7.9, 6.8, 1.0, 36]} />
-        </mesh>
-        <mesh position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.brass} receiveShadow>
-          <ringGeometry args={[5.8, 6.35, 48]} />
-        </mesh>
-        <EngineeredDeckKeel radius={6.8} depth={5.6} hullMat={mats.hullSteel} trimMat={mats.brass} glowEmissive="#FF983A" />
+      {/* Sputnik Planitia Cryo-Vault Pressurized Domes, Archivist Habitat & Cryo-Storage Spheres */}
+      <PressureDomeHabitat
+        position={[-10.4, sampleTerrainBaseHeight(7, -10.4, 3.5), 3.5]}
+        rotationY={0.85}
+        radius={4.5}
+        domeMat={mats.cryoHull}
+        ribMat={mats.darkTitanium}
+        windowMat={mats.amberHearth}
+        accentMat={mats.accentCopper}
+      />
+      <PressurizedHabitatBuilding
+        position={[10.8, sampleTerrainBaseHeight(7, 10.8, 2.8), 2.8]}
+        rotationY={-0.88}
+        width={6.0}
+        height={4.2}
+        depth={4.2}
+        hullMat={mats.cryoHull}
+        frameMat={mats.darkTitanium}
+        windowMat={mats.amberHearth}
+        accentMat={mats.accentCopper}
+      />
+      <PressurizedHabitatBuilding
+        position={[-9.8, sampleTerrainBaseHeight(7, -9.8, -10.5), -10.5]}
+        rotationY={1.08}
+        width={5.4}
+        height={3.6}
+        depth={3.8}
+        stories={1}
+        hullMat={mats.cryoHull}
+        frameMat={mats.darkTitanium}
+        windowMat={mats.amberHearth}
+        accentMat={mats.accentCopper}
+      />
+      <CryoTankCluster
+        position={[10.4, sampleTerrainBaseHeight(7, 10.4, -9.6), -9.6]}
+        rotationY={-0.5}
+        tankMat={mats.cryoHull}
+        frameMat={mats.darkTitanium}
+        accentMat={mats.accentCopper}
+      />
 
-        {/* Twin Armored Storm-Watcher Pylon Towers + Radar Gantry + Rotating Anemometer */}
-        {[-4.8, 4.8].map((px, i) => (
-          <group key={i} position={[px, 0, -2.4]}>
-            <mesh position={[0, 0.65, 0]} material={mats.hullSteel} castShadow receiveShadow>
-              <boxGeometry args={[1.85, 1.3, 2.15]} />
-            </mesh>
-            <mesh position={[0, 5.4, 0]} material={mats.deckPlate} castShadow receiveShadow>
-              <boxGeometry args={[1.28, 9.6, 1.55]} />
-            </mesh>
-            {/* Armored horizontal girder bands */}
-            {[2.8, 5.4, 8.0].map((gy) => (
-              <mesh key={gy} position={[0, gy, 0]} material={mats.brass} castShadow>
-                <boxGeometry args={[1.48, 0.24, 1.72]} />
-              </mesh>
-            ))}
-            {/* Stepped weather-radar finial */}
-            <mesh position={[0, 10.45, 0]} material={mats.brass} castShadow>
-              <cylinderGeometry args={[0.35, 0.85, 1.15, 8]} />
-            </mesh>
-            <mesh position={[0, 11.4, 0]} material={mats.hullSteel} castShadow>
-              <cylinderGeometry args={[0.06, 0.10, 1.2, 8]} />
-            </mesh>
-            <mesh position={[0, 8.6, 0.86]}>
-              <boxGeometry args={[0.62, 0.34, 0.16]} />
-              <meshStandardMaterial color="#FFF0C4" emissive="#FF9838" emissiveIntensity={1.35} roughness={0.18} />
-            </mesh>
-          </group>
-        ))}
-
-        {/* High ribbed truss cross-gantry bridging the storm pylons */}
-        <mesh position={[0, 8.2, -2.4]} material={mats.brass} castShadow receiveShadow>
-          <boxGeometry args={[11.2, 0.56, 1.15]} />
+      {/* Sputnik Planitia Acoustic Overlook Platform & Flanking Natural Cthulhu Tholin Water-Ice Peaks */}
+      <group position={[0, 0, -21.5]}>
+        <mesh position={[0, 0.02, 0]} material={mats.darkTitanium} receiveShadow>
+          <cylinderGeometry args={[6.8, 7.4, 0.24, 16]} />
         </mesh>
-        <mesh position={[0, 7.62, -2.4]} material={mats.hullSteel} castShadow>
-          <boxGeometry args={[9.4, 0.22, 0.72]} />
+        <mesh position={[0, 0.15, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.accentCopper}>
+          <ringGeometry args={[5.4, 5.75, 32]} />
         </mesh>
-        <group ref={vaneRef} position={[0, 9.7, -2.4]}>
-          <mesh material={mats.brass} castShadow>
-            <torusGeometry args={[1.9, 0.10, 12, 44]} />
-          </mesh>
-          <mesh rotation={[0, Math.PI / 2, 0]} material={mats.brass} castShadow>
-            <torusGeometry args={[1.9, 0.10, 12, 44]} />
-          </mesh>
-          <mesh material={mats.hullSteel}>
-            <sphereGeometry args={[0.36, 16, 16]} />
-          </mesh>
-        </group>
-        <pointLight position={[0, 7.2, -1.0]} color="#FFC886" intensity={24} distance={48} decay={2} />
+        {/* Natural red-tholin water-ice peaks framed far left & right (wide open window for Charon!) */}
+        <mesh geometry={geos.cragLeft} material={mats.tholin} position={[-11.8, 0, -1.5]} rotation={[0.04, 0.4, -0.07]} castShadow receiveShadow />
+        <mesh geometry={geos.cragShoulder} material={mats.tholinDark} position={[-14.6, 0, 1.2]} rotation={[-0.05, 1.1, -0.14]} castShadow receiveShadow />
+        <mesh geometry={geos.cragRight} material={mats.tholin} position={[12.2, 0, -2.0]} rotation={[-0.05, -0.5, 0.08]} castShadow receiveShadow />
+        <mesh geometry={geos.cragShoulder} material={mats.tholinDark} position={[15.0, 0, 0.8]} rotation={[0.06, 0.6, 0.14]} castShadow receiveShadow />
+        <pointLight position={[0, 4.2, -1.5]} color="#FFD6A0" intensity={16} distance={38} decay={2} />
       </group>
     </group>
   );
 }
 
 /* ============================================================================
-   9 · CAPRICORN · SATURN — Ashlar Masonry Ring-Watcher Citadel & Portal Arch
+   8 · SAGITTARIUS · JUPITER — Jovian Heated-Hydrogen Storm-Deck Aerostat Rig
+   Real science: 2.4g upper atmosphere, violent zonal ammonia shear -> heavy
+   armored steel-and-titanium rig suspended under twin giant aerostat envelopes,
+   curved wind-baffle bulkheads, pressurized control towers & probe gantries!
    ============================================================================ */
-function CapricornSaturnLandmark() {
+function JupiterSkyBridgeLandmark({ reducedMotion }: LandmarkProps) {
+  const beaconRef = useRef<THREE.Mesh>(null);
+  useFrame((state) => {
+    if (beaconRef.current && !reducedMotion) {
+      const mat = beaconRef.current.material as THREE.MeshStandardMaterial;
+      mat.emissiveIntensity = 0.85 + Math.sin(state.clock.elapsedTime * 3.0) * 0.45;
+    }
+  });
+
   const mats = useRealmPbrMaterials(() => ({
-    ashlar: {
-      surface: 'carvedStone',
-      repeatX: 2.2,
-      repeatY: 2.2,
-      color: '#C8B89C',
-      roughness: 0.72,
-      metalness: 0.12,
-      normalScale: 1.25,
-    },
-    plazaStone: {
-      surface: 'carvedStone',
-      repeatX: 4.5,
-      repeatY: 4.5,
-      color: '#C8B89C',
-      roughness: 0.68,
-      metalness: 0.12,
-      normalScale: 1.1,
-    },
-    darkSlate: {
-      surface: 'carvedStone',
+    armorSteel: {
+      surface: 'weatheredIron',
       repeatX: 2.4,
       repeatY: 2.4,
-      color: '#7A6E5C',
-      roughness: 0.78,
-      metalness: 0.22,
-      normalScale: 1.4,
+      color: '#6E5A4E',
+      roughness: 0.52,
+      metalness: 0.72,
+      normalScale: 1.25,
     },
-    gold: {
+    hullTan: {
+      surface: 'aerospaceHull',
+      repeatX: 2.4,
+      repeatY: 2.0,
+      color: '#D8BCA2',
+      roughness: 0.42,
+      metalness: 0.36,
+    },
+    aerostat: {
+      surface: 'aerospaceHull',
+      repeatX: 3.0,
+      repeatY: 2.0,
+      color: '#E8CFB4',
+      roughness: 0.50,
+      metalness: 0.12,
+    },
+    amberMetal: {
       surface: 'agedBronze',
       repeatX: 2.0,
       repeatY: 2.0,
-      color: '#F2D28E',
-      roughness: 0.26,
-      metalness: 0.88,
-      normalScale: 0.9,
+      color: '#E6A85C',
+      roughness: 0.32,
+      metalness: 0.82,
+    },
+    windows: {
+      surface: 'litHabitatWindows',
+      repeatX: 2.0,
+      repeatY: 1.0,
+      color: '#FFF0D2',
+      emissive: '#FFAA48',
+      emissiveIntensity: 1.15,
+      roughness: 0.14,
+      metalness: 0.2,
+    },
+  }));
+
+  const geos = useMemo(() => {
+    const getY = (z: number) => sampleFloatingStructureHeight(8, 0, z) ?? 0;
+    const deck = buildWalkwayGeo(5.8, -20.5, 2.9, 24, () => 0, getY, 0.84, 3.0);
+    const truss = buildUndersideTrussGeo(5.0, -19.8, 2.3, 1.55, 11, () => 0, getY, 0.12);
+    const railL = buildEdgeRailGeo(5.2, -19.8, -2.72, 0.90, 22, () => 0, getY, 0.07);
+    const railR = buildEdgeRailGeo(5.2, -19.8, 2.72, 0.90, 22, () => 0, getY, 0.07);
+    return { deck, truss, railL, railR };
+  }, []);
+  useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
+
+  return (
+    <group name="landmark-sagittarius-jupiter">
+      {/* Arrival Rig Deck at (0, 0, 11) */}
+      <group position={[0, 0, 11]}>
+        <mesh position={[0, -0.48, 0]} material={mats.hullTan} castShadow receiveShadow>
+          <cylinderGeometry args={[6.3, 5.5, 0.96, 16]} />
+        </mesh>
+        <EngineeredDeckKeel radius={5.4} depth={4.4} hullMat={mats.armorSteel} trimMat={mats.amberMetal} sides={12} />
+      </group>
+
+      {/* Reinforced Storm-Span Rig Deck */}
+      <mesh geometry={geos.deck} material={mats.hullTan} castShadow receiveShadow />
+      <mesh geometry={geos.truss} material={mats.armorSteel} castShadow />
+      <mesh geometry={geos.railL} material={mats.amberMetal} castShadow />
+      <mesh geometry={geos.railR} material={mats.amberMetal} castShadow />
+
+      {/* Twin Giant Heated-Hydrogen Lifting Aerostats Flanking the Storm-Deck */}
+      <BuoyantAerostatEnvelope
+        position={[-12.5, 14.5, -8.5]}
+        rotationY={0.12}
+        length={24}
+        radius={5.2}
+        envelopeMat={mats.aerostat}
+        frameMat={mats.armorSteel}
+        beaconMat={mats.windows}
+      />
+      <BuoyantAerostatEnvelope
+        position={[12.5, 14.5, -8.5]}
+        rotationY={-0.12}
+        length={24}
+        radius={5.2}
+        envelopeMat={mats.aerostat}
+        frameMat={mats.armorSteel}
+        beaconMat={mats.windows}
+      />
+
+      {/* Far Storm-Observatory & Probe-Launch Rig Plaza at (0, 0, -26) */}
+      <group position={[0, 0, -26]}>
+        <mesh position={[0, -0.52, 0]} material={mats.hullTan} castShadow receiveShadow>
+          <cylinderGeometry args={[7.9, 7.0, 1.04, 16]} />
+        </mesh>
+        <EngineeredDeckKeel radius={6.9} depth={5.6} hullMat={mats.armorSteel} trimMat={mats.amberMetal} sides={14} />
+
+        <PressurizedHabitatBuilding
+          position={[-5.2, 0, -3.5]}
+          rotationY={0.55}
+          width={5.4}
+          height={5.0}
+          depth={4.0}
+          hullMat={mats.hullTan}
+          frameMat={mats.armorSteel}
+          windowMat={mats.windows}
+          accentMat={mats.amberMetal}
+        />
+        <IndustrialGantryTower
+          position={[5.6, 0, -3.2]}
+          rotationY={-2.3}
+          height={11.0}
+          boomLength={7.0}
+          steelMat={mats.armorSteel}
+          accentMat={mats.amberMetal}
+          lightMat={mats.windows}
+        />
+        <mesh ref={beaconRef} position={[5.6, 12.2, -3.2]}>
+          <sphereGeometry args={[0.35, 12, 12]} />
+          <meshStandardMaterial color="#FFE0A0" emissive="#FF7E26" emissiveIntensity={1.2} />
+        </mesh>
+        <pointLight position={[0, 5.2, -1.5]} color="#FFD2A0" intensity={18} distance={42} decay={2} />
+      </group>
+    </group>
+  );
+}
+
+/* ============================================================================
+   9 · CAPRICORN · SATURN — Cassini Ring-Shadow Cryo-Drydock Citadel
+   COMPLETELY REPLACES the stone temple arch! Builds Mara's real aerospace
+   drydock district: brushed-titanium assembly decks, pressurized multi-story
+   crew quarters with glowing bay windows, cryo-tank farms, and twin steel
+   gantry crane towers framing Saturn's arching Cassini rings & golden Titan!
+   ============================================================================ */
+function CapricornSaturnLandmark() {
+  const mats = useRealmPbrMaterials(() => ({
+    deckTitanium: {
+      surface: 'aerospaceHull',
+      repeatX: 2.6,
+      repeatY: 2.6,
+      color: '#C8C0B2',
+      roughness: 0.44,
+      metalness: 0.46,
+      normalScale: 1.1,
+    },
+    darkSteel: {
+      surface: 'weatheredIron',
+      repeatX: 2.2,
+      repeatY: 2.2,
+      color: '#484E5A',
+      roughness: 0.52,
+      metalness: 0.74,
+      normalScale: 1.25,
+    },
+    hullSlate: {
+      surface: 'aerospaceHull',
+      repeatX: 2.2,
+      repeatY: 1.8,
+      color: '#B8B4AC',
+      roughness: 0.42,
+      metalness: 0.40,
+    },
+    champagne: {
+      surface: 'agedBronze',
+      repeatX: 2.0,
+      repeatY: 2.0,
+      color: '#E8C580',
+      roughness: 0.28,
+      metalness: 0.86,
       envMapIntensity: 1.45,
+    },
+    windows: {
+      surface: 'litHabitatWindows',
+      repeatX: 2.4,
+      repeatY: 1.0,
+      color: '#FFF4DA',
+      emissive: '#FFC268',
+      emissiveIntensity: 1.18,
+      roughness: 0.14,
+      metalness: 0.22,
+    },
+    aerostatGold: {
+      surface: 'aerospaceHull',
+      repeatX: 3.0,
+      repeatY: 2.0,
+      color: '#DFCFAF',
+      roughness: 0.48,
+      metalness: 0.14,
     },
     warmGlass: {
       surface: 'frostedGlass',
@@ -1726,7 +1664,6 @@ function CapricornSaturnLandmark() {
       color: '#FAE8C4',
       roughness: 0.20,
       metalness: 0.12,
-      normalScale: 0.55,
       transparent: true,
       opacity: 0.30,
       side: THREE.DoubleSide,
@@ -1737,433 +1674,449 @@ function CapricornSaturnLandmark() {
     const getY = (z: number) => sampleFloatingStructureHeight(9, 0, z) ?? 0;
     const ramp = buildWalkwayGeo(4.8, -13.5, 3.55, 24, () => 0, getY, 0.82, 2.8);
     const truss = buildUndersideTrussGeo(4.2, -12.8, 2.9, 1.45, 9, () => 0, getY, 0.11);
-    const railL = buildEdgeRailGeo(4.1, -13.0, -3.25, 0.76, 24, () => 0, getY, 0.09);
-    const railR = buildEdgeRailGeo(4.1, -13.0, 3.25, 0.76, 24, () => 0, getY, 0.09);
-    const glassL = buildGlassBarrierGeo(4.1, -13.0, -3.25, 0.18, 0.70, 18, () => 0, getY);
-    const glassR = buildGlassBarrierGeo(4.1, -13.0, 3.25, 0.18, 0.70, 18, () => 0, getY);
+    const railL = buildEdgeRailGeo(4.1, -13.0, -3.25, 0.78, 24, () => 0, getY, 0.075);
+    const railR = buildEdgeRailGeo(4.1, -13.0, 3.25, 0.78, 24, () => 0, getY, 0.075);
+    const glassL = buildGlassBarrierGeo(4.1, -13.0, -3.25, 0.18, 0.72, 18, () => 0, getY);
+    const glassR = buildGlassBarrierGeo(4.1, -13.0, 3.25, 0.18, 0.72, 18, () => 0, getY);
     return { ramp, truss, railL, railR, glassL, glassR };
   }, []);
-
-  useEffect(() => {
-    return () => {
-      Object.values(geos).forEach((g) => g.dispose());
-    };
-  }, [geos]);
+  useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
 
   return (
     <group name="landmark-capricorn-saturn">
-      {/* Lower Octagonal Arrival Citadel Terrace at (0, 0, 10.5) */}
+      {/* Lower Octagonal Drydock Arrival Landing Deck at (0, 0, 10.5) */}
       <group position={[0, 0, 10.5]}>
-        <mesh position={[0, -0.46, 0]} material={mats.plazaStone} castShadow receiveShadow>
+        <mesh position={[0, -0.46, 0]} material={mats.deckTitanium} castShadow receiveShadow>
           <cylinderGeometry args={[6.5, 5.7, 0.92, 8]} />
         </mesh>
-        <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.gold} receiveShadow>
-          <ringGeometry args={[5.5, 5.96, 8]} />
+        <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.champagne} receiveShadow>
+          <ringGeometry args={[5.5, 5.92, 8]} />
         </mesh>
-        <EngineeredDeckKeel radius={5.6} depth={4.2} hullMat={mats.darkSlate} trimMat={mats.gold} sides={8} />
+        <EngineeredDeckKeel radius={5.6} depth={4.2} hullMat={mats.darkSteel} trimMat={mats.champagne} sides={8} />
       </group>
 
-      {/* Grand Ascending Ashlar Citadel Stair-Ramp (y = 0 -> +2.8) + Underside Vault Truss */}
-      <mesh geometry={geos.ramp} material={mats.ashlar} castShadow receiveShadow />
-      <mesh geometry={geos.truss} material={mats.darkSlate} castShadow receiveShadow />
-      <mesh geometry={geos.railL} material={mats.gold} castShadow />
-      <mesh geometry={geos.railR} material={mats.gold} castShadow />
+      {/* Ascending Brushed-Titanium Industrial Drydock Ramp (y = 0 -> +2.8) */}
+      <mesh geometry={geos.ramp} material={mats.deckTitanium} castShadow receiveShadow />
+      <mesh geometry={geos.truss} material={mats.darkSteel} castShadow receiveShadow />
+      <mesh geometry={geos.railL} material={mats.champagne} castShadow />
+      <mesh geometry={geos.railR} material={mats.champagne} castShadow />
       <mesh geometry={geos.glassL} material={mats.warmGlass} />
       <mesh geometry={geos.glassR} material={mats.warmGlass} />
 
-      {/* Monumental hooded stone-and-gold ramp bollards anchoring both balustrades */}
-      {[4.1, 1.2, -4.5, -10.5, -13.0].map((rz) => {
+      {[4.1, -1.5, -7.5, -13.0].map((rz) => {
         const ry = sampleFloatingStructureHeight(9, 0, rz) ?? 0;
         return [-3.25, 3.25].map((rx) => (
           <ArchitecturalBollard
             key={`${rx}_${rz}`}
             position={[rx, ry, rz]}
-            bodyMat={mats.darkSlate}
-            trimMat={mats.gold}
+            bodyMat={mats.darkSteel}
+            trimMat={mats.champagne}
             glowColor="#FFF0C8"
             emissiveColor="#E6BA68"
-            height={1.26}
+            height={1.15}
           />
         ));
       })}
 
-      {/* Upper Ring-Watcher Citadel Plaza at (0, 2.8, -20.5) */}
+      {/* Flanking Outrigger Industrial Drydock Modules & Buoyant Lifting Hulls (Structurally Trussed to Main Ramp) */}
+      <group position={[-11.8, 1.4, -7.2]}>
+        <mesh position={[0, -0.45, 0]} material={mats.darkSteel} castShadow receiveShadow>
+          <boxGeometry args={[8.4, 0.9, 10.2]} />
+        </mesh>
+        <EngineeredDeckKeel radius={4.8} depth={4.6} hullMat={mats.darkSteel} trimMat={mats.champagne} sides={12} />
+        {/* Structural steel cross-truss bridge girder anchoring the outrigger deck directly to the main central concourse */}
+        <mesh position={[6.2, -0.55, 0]} material={mats.darkSteel} castShadow>
+          <boxGeometry args={[5.8, 0.56, 2.4]} />
+        </mesh>
+        <mesh position={[6.2, -1.65, 0]} rotation={[0, 0, 0.34]} material={mats.champagne} castShadow>
+          <boxGeometry args={[6.2, 0.24, 0.28]} />
+        </mesh>
+        <PressurizedHabitatBuilding
+          position={[0, 0, 0]}
+          rotationY={Math.PI * 0.45}
+          width={6.8}
+          height={5.2}
+          depth={4.6}
+          hullMat={mats.hullSlate}
+          frameMat={mats.darkSteel}
+          windowMat={mats.windows}
+          accentMat={mats.champagne}
+        />
+        <BuoyantAerostatEnvelope
+          position={[-2.4, 15.5, -2.5]}
+          rotationY={0.1}
+          length={20}
+          radius={4.6}
+          envelopeMat={mats.aerostatGold}
+          frameMat={mats.darkSteel}
+          beaconMat={mats.windows}
+        />
+      </group>
+      <group position={[11.8, 1.4, -7.2]}>
+        <mesh position={[0, -0.45, 0]} material={mats.darkSteel} castShadow receiveShadow>
+          <boxGeometry args={[8.4, 0.9, 10.2]} />
+        </mesh>
+        <EngineeredDeckKeel radius={4.8} depth={4.6} hullMat={mats.darkSteel} trimMat={mats.champagne} sides={12} />
+        <mesh position={[-6.2, -0.55, 0]} material={mats.darkSteel} castShadow>
+          <boxGeometry args={[5.8, 0.56, 2.4]} />
+        </mesh>
+        <mesh position={[-6.2, -1.65, 0]} rotation={[0, 0, -0.34]} material={mats.champagne} castShadow>
+          <boxGeometry args={[6.2, 0.24, 0.28]} />
+        </mesh>
+        <CryoTankCluster
+          position={[0, 0, 2.2]}
+          rotationY={-Math.PI * 0.45}
+          tankMat={mats.hullSlate}
+          frameMat={mats.darkSteel}
+          accentMat={mats.champagne}
+        />
+        <PressurizedHabitatBuilding
+          position={[0.5, 0, -2.4]}
+          rotationY={-Math.PI * 0.48}
+          width={5.6}
+          height={4.6}
+          depth={4.0}
+          hullMat={mats.hullSlate}
+          frameMat={mats.darkSteel}
+          windowMat={mats.windows}
+          accentMat={mats.champagne}
+        />
+        <BuoyantAerostatEnvelope
+          position={[2.4, 15.5, -2.5]}
+          rotationY={-0.1}
+          length={20}
+          radius={4.6}
+          envelopeMat={mats.aerostatGold}
+          frameMat={mats.darkSteel}
+          beaconMat={mats.windows}
+        />
+      </group>
+
+      {/* Upper Ring-Steward Drydock Assembly Plaza at (0, 2.8, -20.5) */}
       <group position={[0, 2.8, -20.5]}>
-        <mesh position={[0, -0.52, 0]} material={mats.plazaStone} castShadow receiveShadow>
+        <mesh position={[0, -0.52, 0]} material={mats.deckTitanium} castShadow receiveShadow>
           <cylinderGeometry args={[8.7, 7.6, 1.04, 16]} />
         </mesh>
-        <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.gold} receiveShadow>
-          <ringGeometry args={[6.8, 7.38, 48]} />
+        <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.champagne} receiveShadow>
+          <ringGeometry args={[6.8, 7.32, 48]} />
         </mesh>
-        <EngineeredDeckKeel radius={7.5} depth={6.2} hullMat={mats.darkSlate} trimMat={mats.gold} sides={16} />
+        <EngineeredDeckKeel radius={7.5} depth={6.2} hullMat={mats.darkSteel} trimMat={mats.champagne} sides={16} />
 
-        {/* Monumental Buttressed Ashlar Horizon Portal Arch framing Saturn's arching Cassini sky rings */}
-        <group position={[0, 0, -3.6]}>
-          {[-5.25, 5.25].map((px, i) => (
-            <group key={i} position={[px, 0, 0]}>
-              {/* Stepped foundation plinth */}
-              <mesh position={[0, 0.55, 0]} material={mats.darkSlate} castShadow receiveShadow>
-                <boxGeometry args={[2.25, 1.1, 2.45]} />
-              </mesh>
-              {/* Main running-bond ashlar masonry pier */}
-              <mesh position={[0, 4.15, 0]} material={mats.ashlar} castShadow receiveShadow>
-                <boxGeometry args={[1.65, 6.7, 1.85]} />
-              </mesh>
-              {/* Fluted vertical side pilasters & mid-level bronze frieze band */}
-              <mesh position={[px < 0 ? -0.88 : 0.88, 3.8, 0]} material={mats.darkSlate} castShadow>
-                <boxGeometry args={[0.28, 6.4, 1.25]} />
-              </mesh>
-              <mesh position={[0, 4.2, 0]} material={mats.gold} castShadow>
-                <boxGeometry args={[1.82, 0.22, 1.98]} />
-              </mesh>
-              {/* Tiered bronze architrave capital */}
-              <mesh position={[0, 7.75, 0]} material={mats.gold} castShadow receiveShadow>
-                <boxGeometry args={[2.12, 0.58, 2.25]} />
-              </mesh>
-            </group>
-          ))}
-          {/* Coffered monumental lintel & bronze upper cornice */}
-          <mesh position={[0, 8.48, 0]} material={mats.darkSlate} castShadow receiveShadow>
-            <boxGeometry args={[13.6, 0.92, 2.05]} />
-          </mesh>
-          <mesh position={[0, 9.04, 0]} material={mats.gold} castShadow>
-            <boxGeometry args={[14.2, 0.22, 2.35]} />
-          </mesh>
-          {/* Central gilded Saturnian ring-dial crest (keeps clean headroom on short landscape) */}
-          <mesh position={[0, 9.72, 0]} rotation={[0.45, 0, 0]} material={mats.gold} castShadow>
-            <torusGeometry args={[1.82, 0.14, 12, 48]} />
-          </mesh>
-          <mesh position={[0, 9.72, 0]} material={mats.ashlar}>
-            <sphereGeometry args={[0.62, 20, 20]} />
-          </mesh>
-          <pointLight position={[0, 6.4, 1.5]} color="#FFE8BA" intensity={22} distance={45} decay={2} />
-        </group>
+        {/* Twin Monumental Steel Drydock Gantry Crane Towers framing Saturn's Cassini Rings (NO Greek arch!) */}
+        <IndustrialGantryTower
+          position={[-7.0, 0, -4.4]}
+          rotationY={0.28}
+          height={10.8}
+          boomLength={7.2}
+          steelMat={mats.darkSteel}
+          accentMat={mats.champagne}
+          lightMat={mats.windows}
+        />
+        <IndustrialGantryTower
+          position={[7.0, 0, -4.4]}
+          rotationY={Math.PI - 0.28}
+          height={10.8}
+          boomLength={7.2}
+          steelMat={mats.darkSteel}
+          accentMat={mats.champagne}
+          lightMat={mats.windows}
+        />
+        <pointLight position={[0, 6.4, 1.0]} color="#FFE8BA" intensity={20} distance={46} decay={2} />
       </group>
     </group>
   );
 }
 
 /* ============================================================================
-   10 · AQUARIUS · URANUS — Brushed Titanium & Cyan-Glass 98°-Tilted Skyway
+   10 · AQUARIUS · URANUS — 98° Axial-Tilt Cryo-Methane Lattice Habitat
+   Real science: Ice giant tilted 97.8°, pale cyan methane-ice haze, vertical
+   epsilon rings -> cantilevered titanium & cyan-glazed cryo-research modules,
+   vertical-axis atmospheric scoops, and tethered cryo-aerostats!
    ============================================================================ */
 function AquariusUranusLandmark({ reducedMotion }: LandmarkProps) {
-  const ringRef = useRef<THREE.Group>(null);
+  const scoopRef = useRef<THREE.Group>(null);
   useFrame((_, delta) => {
-    if (ringRef.current) {
-      ringRef.current.rotation.z += Math.min(delta, 0.05) * (reducedMotion ? 0.08 : 0.26);
+    if (scoopRef.current && !reducedMotion) {
+      scoopRef.current.rotation.y += Math.min(delta, 0.05) * 0.65;
     }
   });
 
   const mats = useRealmPbrMaterials(() => ({
     titanium: {
-      surface: 'brushedMetal',
-      repeatX: 2.2,
-      repeatY: 2.2,
-      color: '#DCEAF2',
-      roughness: 0.28,
-      metalness: 0.86,
-      normalScale: 1.0,
-      envMapIntensity: 1.5,
+      surface: 'aerospaceHull',
+      repeatX: 2.4,
+      repeatY: 2.4,
+      color: '#C6E2EA',
+      roughness: 0.32,
+      metalness: 0.56,
     },
     darkAlloy: {
-      surface: 'brushedMetal',
+      surface: 'weatheredIron',
       repeatX: 2.0,
       repeatY: 2.0,
-      color: '#7292A4',
-      roughness: 0.42,
-      metalness: 0.78,
-      normalScale: 1.1,
+      color: '#344F5C',
+      roughness: 0.48,
+      metalness: 0.72,
     },
     cyanGlass: {
       surface: 'frostedGlass',
       repeatX: 2.0,
-      repeatY: 2.0,
-      color: '#88E2F2',
-      roughness: 0.20,
-      metalness: 0.28,
-      normalScale: 0.85,
-      envMapIntensity: 1.45,
-    },
-    railGlass: {
-      surface: 'frostedGlass',
-      repeatX: 2.0,
       repeatY: 1.0,
-      color: '#B4F4FF',
+      color: '#9AEAF8',
       roughness: 0.16,
       metalness: 0.12,
-      normalScale: 0.5,
       transparent: true,
       opacity: 0.36,
       side: THREE.DoubleSide,
+    },
+    windows: {
+      surface: 'litHabitatWindows',
+      repeatX: 2.0,
+      repeatY: 1.0,
+      color: '#E6FAFF',
+      emissive: '#6CE4FF',
+      emissiveIntensity: 1.12,
+      roughness: 0.14,
+      metalness: 0.2,
+    },
+    accentCyan: {
+      surface: 'brushedMetal',
+      repeatX: 2.0,
+      repeatY: 2.0,
+      color: '#88DCEB',
+      roughness: 0.26,
+      metalness: 0.84,
+      envMapIntensity: 1.5,
     },
   }));
 
   const geos = useMemo(() => {
     const getX = (z: number) => getRouteCenterX(10, z);
     const getY = (z: number) => sampleFloatingStructureHeight(10, getX(z), z) ?? 0;
-    const skyway = buildWalkwayGeo(5.4, -22.2, 2.95, 24, getX, getY, 0.58, 2.6);
-    const truss = buildUndersideTrussGeo(4.8, -21.2, 2.38, 1.25, 11, getX, getY, 0.085);
-    const railL = buildEdgeRailGeo(4.6, -21.2, -2.75, 0.68, 24, getX, getY, 0.068);
-    const railR = buildEdgeRailGeo(4.6, -21.2, 2.75, 0.68, 24, getX, getY, 0.068);
-    const glassL = buildGlassBarrierGeo(4.6, -21.2, -2.75, 0.14, 0.62, 20, getX, getY);
-    const glassR = buildGlassBarrierGeo(4.6, -21.2, 2.75, 0.14, 0.62, 20, getX, getY);
-    return { skyway, truss, railL, railR, glassL, glassR };
+    const deck = buildWalkwayGeo(5.4, -22.2, 2.95, 22, getX, getY, 0.76, 3.0);
+    const truss = buildUndersideTrussGeo(4.8, -21.4, 2.3, 1.35, 11, getX, getY, 0.10);
+    const railL = buildEdgeRailGeo(4.8, -21.4, -2.75, 0.84, 20, getX, getY, 0.06);
+    const railR = buildEdgeRailGeo(4.8, -21.4, 2.75, 0.84, 20, getX, getY, 0.06);
+    const glassL = buildGlassBarrierGeo(4.8, -21.4, -2.75, 0.16, 0.78, 16, getX, getY);
+    const glassR = buildGlassBarrierGeo(4.8, -21.4, 2.75, 0.16, 0.78, 16, getX, getY);
+    return { deck, truss, railL, railR, glassL, glassR };
   }, []);
-
-  useEffect(() => {
-    return () => {
-      Object.values(geos).forEach((g) => g.dispose());
-    };
-  }, [geos]);
+  useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
 
   return (
     <group name="landmark-aquarius-uranus">
-      {/* Arrival Aerospace Titanium Ring Deck at (0, 0, 10.5) */}
       <group position={[0, 0, 10.5]}>
-        <mesh position={[0, -0.34, 0]} material={mats.titanium} castShadow receiveShadow>
-          <cylinderGeometry args={[5.9, 5.1, 0.68, 36]} />
+        <mesh position={[0, -0.45, 0]} material={mats.titanium} castShadow receiveShadow>
+          <cylinderGeometry args={[5.9, 5.2, 0.9, 12]} />
         </mesh>
-        <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[4.4, 4.9, 48]} />
-          <meshStandardMaterial color="#B8F6FF" emissive="#56C8DC" emissiveIntensity={0.52} roughness={0.2} metalness={0.5} />
-        </mesh>
-        <EngineeredDeckKeel radius={5.1} depth={3.2} hullMat={mats.darkAlloy} trimMat={mats.titanium} glowEmissive="#64D8EC" />
+        <EngineeredDeckKeel radius={5.1} depth={4.0} hullMat={mats.darkAlloy} trimMat={mats.accentCyan} sides={12} />
       </group>
 
-      {/* Angled Cantilevered Etched Cyan-Glass Skyway + Underside Titanium Space-Frame Truss */}
-      <mesh geometry={geos.skyway} material={mats.cyanGlass} castShadow receiveShadow />
-      <mesh geometry={geos.truss} material={mats.darkAlloy} castShadow receiveShadow />
-      <mesh geometry={geos.railL} material={mats.titanium} castShadow />
-      <mesh geometry={geos.railR} material={mats.titanium} castShadow />
-      <mesh geometry={geos.glassL} material={mats.railGlass} />
-      <mesh geometry={geos.glassR} material={mats.railGlass} />
+      <mesh geometry={geos.deck} material={mats.titanium} castShadow receiveShadow />
+      <mesh geometry={geos.truss} material={mats.darkAlloy} castShadow />
+      <mesh geometry={geos.railL} material={mats.accentCyan} castShadow />
+      <mesh geometry={geos.railR} material={mats.accentCyan} castShadow />
+      <mesh geometry={geos.glassL} material={mats.cyanGlass} />
+      <mesh geometry={geos.glassR} material={mats.cyanGlass} />
 
-      {/* Hooded aerospace telemetry stanchions anchoring skyway ends & bays */}
-      {[4.6, -2.0, -9.0, -16.0, -21.2].map((pz) => {
-        const px = getRouteCenterX(10, pz);
-        const py = sampleFloatingStructureHeight(10, px, pz) ?? 0;
-        return [-2.75, 2.75].map((side) => (
-          <ArchitecturalBollard
-            key={`${side}_${pz}`}
-            position={[px + side, py, pz]}
-            bodyMat={mats.darkAlloy}
-            trimMat={mats.titanium}
-            glowColor="#D4FBFF"
-            emissiveColor="#62DCEB"
-            height={0.86}
-          />
-        ));
-      })}
-
-      {/* Aerodynamic cantilevered titanium arch ribs anchored solidly to both curbs of the skyway */}
-      {[0, -7.2, -14.4].map((az) => {
-        const ax = getRouteCenterX(10, az);
-        const ay = sampleFloatingStructureHeight(10, ax, az) ?? 0;
-        return (
-          <group key={az} position={[ax, ay + 0.55, az]} rotation={[0.16, -0.14, 0]}>
-            <mesh material={mats.titanium} castShadow>
-              <torusGeometry args={[2.95, 0.13, 12, 48, Math.PI]} />
-            </mesh>
-            <mesh material={mats.darkAlloy}>
-              <torusGeometry args={[2.68, 0.06, 8, 40, Math.PI]} />
-            </mesh>
-          </group>
-        );
-      })}
-
-      {/* Tilted Ring Observatory Node at (3.8, 1.2, -24) */}
+      {/* Cantilevered Cryo-Methane Observatory Terrace at (3.8, 1.2, -24) */}
       <group position={[3.8, 1.2, -24]}>
-        <mesh position={[0, -0.40, 0]} material={mats.titanium} castShadow receiveShadow>
-          <cylinderGeometry args={[6.7, 5.8, 0.80, 36]} />
+        <mesh position={[0, -0.48, 0]} material={mats.titanium} castShadow receiveShadow>
+          <cylinderGeometry args={[6.7, 5.9, 0.96, 16]} />
         </mesh>
-        <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[5.0, 5.5, 48]} />
-          <meshStandardMaterial color="#B8F6FF" emissive="#64D6EA" emissiveIntensity={0.58} roughness={0.18} />
-        </mesh>
-        <EngineeredDeckKeel radius={5.8} depth={4.2} hullMat={mats.darkAlloy} trimMat={mats.titanium} glowEmissive="#64D8EC" />
+        <EngineeredDeckKeel radius={5.8} depth={4.8} hullMat={mats.darkAlloy} trimMat={mats.accentCyan} sides={14} />
 
-        {/* Precision-machined 98°-Tilted Concentric Observatory Gyro-Rings with radial spokes */}
-        <group ref={ringRef} position={[0, 4.6, -1.2]} rotation={[0.15, 0.18, 1.44]}>
-          <mesh material={mats.titanium} castShadow>
-            <torusGeometry args={[6.2, 0.24, 14, 72]} />
+        <PressurizedHabitatBuilding
+          position={[-5.4, 0, -2.8]}
+          rotationY={0.62}
+          width={5.2}
+          height={4.4}
+          depth={3.8}
+          hullMat={mats.titanium}
+          frameMat={mats.darkAlloy}
+          windowMat={mats.windows}
+          accentMat={mats.accentCyan}
+        />
+        <PressureDomeHabitat
+          position={[5.2, 0, -2.8]}
+          rotationY={-0.62}
+          radius={3.4}
+          domeMat={mats.titanium}
+          ribMat={mats.darkAlloy}
+          windowMat={mats.windows}
+          accentMat={mats.accentCyan}
+        />
+        {/* Vertical-axis atmospheric methane wind-scoop turbine */}
+        <group position={[0, 0, -6.4]}>
+          <mesh position={[0, 4.2, 0]} material={mats.darkAlloy} castShadow>
+            <cylinderGeometry args={[0.24, 0.36, 8.4, 10]} />
           </mesh>
-          <mesh material={mats.darkAlloy} castShadow>
-            <torusGeometry args={[5.5, 0.09, 10, 64]} />
-          </mesh>
-          <mesh>
-            <torusGeometry args={[4.4, 0.14, 12, 64]} />
-            <meshStandardMaterial color="#B8F6FF" emissive="#68DCEB" emissiveIntensity={0.62} roughness={0.18} metalness={0.55} />
-          </mesh>
-          {[0, 1, 2, 3].map((k) => (
-            <mesh key={k} rotation={[0, 0, (k * Math.PI) / 4]} material={mats.titanium}>
-              <boxGeometry args={[0.12, 1.8, 0.12]} />
-            </mesh>
-          ))}
+          <group ref={scoopRef} position={[0, 6.2, 0]}>
+            {[0, (2 * Math.PI) / 3, (4 * Math.PI) / 3].map((a, idx) => (
+              <mesh key={idx} position={[Math.cos(a) * 1.65, 0, Math.sin(a) * 1.65]} rotation={[0, -a, 0]} material={mats.accentCyan}>
+                <boxGeometry args={[0.16, 3.8, 0.72]} />
+              </mesh>
+            ))}
+          </group>
         </group>
-        <mesh position={[0, 4.6, -1.2]}>
-          <octahedronGeometry args={[0.78, 0]} />
-          <meshStandardMaterial color="#E6FCFF" emissive="#7AE8FA" emissiveIntensity={1.15} roughness={0.14} />
-        </mesh>
-        <pointLight position={[0, 4.8, 1.2]} color="#A8F2FF" intensity={22} distance={46} decay={2} />
+        <BuoyantAerostatEnvelope
+          position={[-10.5, 13.5, -2.0]}
+          rotationY={0.22}
+          length={18}
+          radius={4.1}
+          envelopeMat={mats.titanium}
+          frameMat={mats.accentCyan}
+          beaconMat={mats.windows}
+        />
+        <pointLight position={[0, 5.0, -1.5]} color="#B6F4FF" intensity={16} distance={38} decay={2} />
       </group>
     </group>
   );
 }
 
 /* ============================================================================
-   11 · PISCES · NEPTUNE — Etched Cobalt-Glass S-Curve Skyway & Wave Pavilion
+   11 · PISCES · NEPTUNE — Supersonic Wind-Shielded Deep-Atmosphere Habitat
+   Real science: Fastest winds in the Solar System (2,100 km/h), cobalt-azure
+   methane storms, cratered Triton overhead -> curved aerodynamic titanium
+   wind-deflector cowls & vaulted diamond-glass storm canopies sheltering
+   streamlined pressurized habitat pods!
    ============================================================================ */
-function PiscesNeptuneLandmark({ reducedMotion }: LandmarkProps) {
-  const pearlRef = useRef<THREE.Group>(null);
-  useFrame((state) => {
-    if (pearlRef.current) {
-      const t = state.clock.elapsedTime * (reducedMotion ? 0.2 : 1.0);
-      pearlRef.current.position.y = 4.6 + Math.sin(t * 1.3) * 0.30;
-      pearlRef.current.rotation.y = t * 0.42;
-    }
-  });
-
+function PiscesNeptuneLandmark() {
   const mats = useRealmPbrMaterials(() => ({
-    sapphireDeck: {
-      surface: 'frostedGlass',
-      repeatX: 2.2,
-      repeatY: 2.2,
-      color: '#4882D6',
-      roughness: 0.26,
-      metalness: 0.32,
-      normalScale: 0.95,
-      envMapIntensity: 1.4,
+    hullCobalt: {
+      surface: 'aerospaceHull',
+      repeatX: 2.4,
+      repeatY: 2.4,
+      color: '#9CBCE2',
+      roughness: 0.34,
+      metalness: 0.52,
     },
-    hullAlloy: {
+    darkNavy: {
+      surface: 'weatheredIron',
+      repeatX: 2.0,
+      repeatY: 2.0,
+      color: '#263858',
+      roughness: 0.46,
+      metalness: 0.74,
+    },
+    silverTrim: {
       surface: 'brushedMetal',
       repeatX: 2.0,
       repeatY: 2.0,
-      color: '#46689E',
-      roughness: 0.42,
-      metalness: 0.76,
-      normalScale: 1.1,
-    },
-    pearlSilver: {
-      surface: 'brushedMetal',
-      repeatX: 2.0,
-      repeatY: 2.0,
-      color: '#DCEAF8',
+      color: '#C8DCFA',
       roughness: 0.24,
       metalness: 0.88,
-      normalScale: 0.85,
       envMapIntensity: 1.5,
     },
-    seaGlass: {
+    canopyGlass: {
       surface: 'frostedGlass',
+      repeatX: 3.0,
+      repeatY: 1.5,
+      color: '#8EC4FA',
+      roughness: 0.14,
+      metalness: 0.12,
+      transparent: true,
+      opacity: 0.30,
+      side: THREE.DoubleSide,
+    },
+    windows: {
+      surface: 'litHabitatWindows',
       repeatX: 2.0,
       repeatY: 1.0,
-      color: '#88C8FF',
-      roughness: 0.16,
-      metalness: 0.14,
-      normalScale: 0.55,
-      transparent: true,
-      opacity: 0.36,
-      side: THREE.DoubleSide,
+      color: '#E6F2FF',
+      emissive: '#74B8FF',
+      emissiveIntensity: 1.15,
+      roughness: 0.14,
+      metalness: 0.2,
     },
   }));
 
   const geos = useMemo(() => {
     const getX = (z: number) => getRouteCenterX(11, z);
     const getY = (z: number) => sampleFloatingStructureHeight(11, getX(z), z) ?? 0;
-    const bridge = buildWalkwayGeo(5.8, -20.8, 2.85, 30, getX, getY, 0.60, 2.6);
-    const truss = buildUndersideTrussGeo(5.0, -19.8, 2.32, 1.30, 12, getX, getY, 0.088);
-    const railL = buildEdgeRailGeo(4.8, -19.8, -2.65, 0.72, 30, getX, getY, 0.072);
-    const railR = buildEdgeRailGeo(4.8, -19.8, 2.65, 0.72, 30, getX, getY, 0.072);
-    const glassL = buildGlassBarrierGeo(4.8, -19.8, -2.65, 0.14, 0.66, 24, getX, getY);
-    const glassR = buildGlassBarrierGeo(4.8, -19.8, 2.65, 0.14, 0.66, 24, getX, getY);
-    return { bridge, truss, railL, railR, glassL, glassR };
+    const deck = buildWalkwayGeo(5.8, -20.8, 2.85, 24, getX, getY, 0.76, 3.0);
+    const truss = buildUndersideTrussGeo(5.2, -20.0, 2.25, 1.35, 11, getX, getY, 0.10);
+    const railL = buildEdgeRailGeo(5.2, -20.0, -2.65, 0.85, 22, getX, getY, 0.06);
+    const railR = buildEdgeRailGeo(5.2, -20.0, 2.65, 0.85, 22, getX, getY, 0.06);
+    const glassL = buildGlassBarrierGeo(5.2, -20.0, -2.65, 0.16, 0.82, 18, getX, getY);
+    const glassR = buildGlassBarrierGeo(5.2, -20.0, 2.65, 0.16, 0.82, 18, getX, getY);
+    return { deck, truss, railL, railR, glassL, glassR };
   }, []);
-
-  useEffect(() => {
-    return () => {
-      Object.values(geos).forEach((g) => g.dispose());
-    };
-  }, [geos]);
+  useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
 
   return (
     <group name="landmark-pisces-neptune">
-      {/* Arrival Marine-Observatory Wave Deck at (0, 0, 11) */}
       <group position={[0, 0, 11]}>
-        <mesh position={[0, -0.36, 0]} material={mats.sapphireDeck} castShadow receiveShadow>
-          <cylinderGeometry args={[5.9, 5.1, 0.72, 36]} />
+        <mesh position={[0, -0.45, 0]} material={mats.hullCobalt} castShadow receiveShadow>
+          <cylinderGeometry args={[5.9, 5.2, 0.9, 20]} />
         </mesh>
-        <mesh position={[0, 0.02, 0]} rotation={[Math.PI / 2, 0, 0]} material={mats.pearlSilver} castShadow>
-          <torusGeometry args={[5.88, 0.12, 12, 48]} />
-        </mesh>
-        <EngineeredDeckKeel radius={5.1} depth={3.4} hullMat={mats.hullAlloy} trimMat={mats.pearlSilver} glowEmissive="#58AEFF" />
+        <EngineeredDeckKeel radius={5.1} depth={4.2} hullMat={mats.darkNavy} trimMat={mats.silverTrim} sides={16} />
       </group>
 
-      {/* Graceful Curving S-Curve Etched Sapphire Boardwalk + Curved Space-Frame Truss */}
-      <mesh geometry={geos.bridge} material={mats.sapphireDeck} castShadow receiveShadow />
-      <mesh geometry={geos.truss} material={mats.hullAlloy} castShadow receiveShadow />
-      <mesh geometry={geos.railL} material={mats.pearlSilver} castShadow />
-      <mesh geometry={geos.railR} material={mats.pearlSilver} castShadow />
-      <mesh geometry={geos.glassL} material={mats.seaGlass} />
-      <mesh geometry={geos.glassR} material={mats.seaGlass} />
+      <mesh geometry={geos.deck} material={mats.hullCobalt} castShadow receiveShadow />
+      <mesh geometry={geos.truss} material={mats.darkNavy} castShadow />
+      <mesh geometry={geos.railL} material={mats.silverTrim} castShadow />
+      <mesh geometry={geos.railR} material={mats.silverTrim} castShadow />
+      <mesh geometry={geos.glassL} material={mats.canopyGlass} />
+      <mesh geometry={geos.glassR} material={mats.canopyGlass} />
 
-      {/* Hooded brushed-silver & sapphire-optic deck stanchions curving along the S-bridge */}
-      {[4.8, 1.2, -4.5, -10.5, -16.5, -19.8].map((bz) => {
-        const bx = getRouteCenterX(11, bz);
-        const by = sampleFloatingStructureHeight(11, bx, bz) ?? 0;
-        return [-2.65, 2.65].map((side) => (
-          <ArchitecturalBollard
-            key={`${side}_${bz}`}
-            position={[bx + side, by, bz]}
-            bodyMat={mats.hullAlloy}
-            trimMat={mats.pearlSilver}
-            glowColor="#DCF0FF"
-            emissiveColor="#62B4FF"
-            height={1.12}
-          />
-        ));
+      {/* Streamlined Aerodynamic Wind-Shield Baffle Ribs arching over the storm concourse */}
+      {[1.5, -5.5, -12.5].map((z) => {
+        const cx = getRouteCenterX(11, z);
+        const cy = sampleFloatingStructureHeight(11, cx, z) ?? 0;
+        return (
+          <group key={z} position={[cx, cy, z]}>
+            <mesh rotation={[0, 0, 0]} material={mats.silverTrim} castShadow>
+              <torusGeometry args={[3.15, 0.12, 8, 28, Math.PI]} />
+            </mesh>
+            <mesh position={[0, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.canopyGlass}>
+              <cylinderGeometry args={[3.1, 3.1, 3.6, 18, 1, true, -Math.PI / 2, Math.PI]} />
+            </mesh>
+          </group>
+        );
       })}
 
-      {/* Azure Dream-Beacon Wave-Rib Observatory Pavilion at (0, 0, -25.5) */}
+      {/* Sheltered Deep-Atmosphere Acoustic Habitat Plaza at (0, 0, -25.5) */}
       <group position={[0, 0, -25.5]}>
-        <mesh position={[0, -0.44, 0]} material={mats.sapphireDeck} castShadow receiveShadow>
-          <cylinderGeometry args={[7.5, 6.4, 0.88, 40]} />
+        <mesh position={[0, -0.5, 0]} material={mats.hullCobalt} castShadow receiveShadow>
+          <cylinderGeometry args={[7.5, 6.7, 1.0, 24]} />
         </mesh>
-        <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[5.5, 6.02, 48]} />
-          <meshStandardMaterial color="#88CEFF" emissive="#52A4F8" emissiveIntensity={0.56} roughness={0.18} />
-        </mesh>
-        <EngineeredDeckKeel radius={6.4} depth={4.4} hullMat={mats.hullAlloy} trimMat={mats.pearlSilver} glowEmissive="#58AEFF" />
+        <EngineeredDeckKeel radius={6.6} depth={5.4} hullMat={mats.darkNavy} trimMat={mats.silverTrim} sides={18} />
 
-        {/* Five sweeping brushed-titanium & sapphire wave-ribbed observatory arches */}
-        {[-0.68, -0.34, 0, 0.34, 0.68].map((ang, i) => (
-          <mesh
-            key={i}
-            position={[0, 0.2, -1.2]}
-            rotation={[0.16, ang, 0]}
-            material={i % 2 === 0 ? mats.pearlSilver : mats.hullAlloy}
-            castShadow
-          >
-            <torusGeometry args={[5.6 + (2 - Math.abs(i - 2)) * 0.45, 0.18, 12, 56, Math.PI]} />
-          </mesh>
-        ))}
-
-        {/* Floating multi-ringed luminous hydro-pearl beacon */}
-        <group ref={pearlRef} position={[0, 4.6, -1.2]}>
-          <mesh material={mats.pearlSilver}>
-            <torusGeometry args={[1.28, 0.06, 10, 44]} />
-          </mesh>
-          <mesh>
-            <sphereGeometry args={[0.72, 28, 28]} />
-            <meshStandardMaterial color="#EAF6FF" emissive="#76C2FF" emissiveIntensity={1.25} roughness={0.14} />
-          </mesh>
-        </group>
-        <pointLight position={[0, 5.0, 1.0]} color="#88CCFF" intensity={24} distance={48} decay={2} />
+        {/* Streamlined Pressurized Acoustic Domes sheltered behind curved wind cowls */}
+        <PressureDomeHabitat
+          position={[-5.2, 0, -2.8]}
+          rotationY={0.55}
+          radius={3.4}
+          domeMat={mats.hullCobalt}
+          ribMat={mats.darkNavy}
+          windowMat={mats.windows}
+          accentMat={mats.silverTrim}
+        />
+        <PressureDomeHabitat
+          position={[5.2, 0, -2.8]}
+          rotationY={-0.55}
+          radius={3.4}
+          domeMat={mats.hullCobalt}
+          ribMat={mats.darkNavy}
+          windowMat={mats.windows}
+          accentMat={mats.silverTrim}
+        />
+        <BuoyantAerostatEnvelope
+          position={[11.2, 13.8, -3.0]}
+          rotationY={-0.18}
+          length={19}
+          radius={4.2}
+          envelopeMat={mats.hullCobalt}
+          frameMat={mats.darkNavy}
+          beaconMat={mats.windows}
+        />
+        <pointLight position={[0, 5.0, -1.5]} color="#9AC8FF" intensity={18} distance={42} decay={2} />
       </group>
     </group>
   );
 }
 
-/** Dispatches the unique PBR architectural & geological environment for each of the 12 zodiac worlds */
 export function PlanetaryRealmLandmark({
   signIndex,
   reducedMotion,
@@ -2194,7 +2147,9 @@ export function PlanetaryRealmLandmark({
       return <CapricornSaturnLandmark />;
     case 10:
       return <AquariusUranusLandmark reducedMotion={reducedMotion} />;
+    case 11:
+      return <PiscesNeptuneLandmark />;
     default:
-      return <PiscesNeptuneLandmark reducedMotion={reducedMotion} />;
+      return <MarsCanyonLandmark reducedMotion={reducedMotion} />;
   }
 }

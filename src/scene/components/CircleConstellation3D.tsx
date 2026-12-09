@@ -109,7 +109,7 @@ function SummonedEtherealFigure({
     [followFlightWingman, member.coreIndex, poseBuf, position, scale],
   );
 
-  const useMixamo = member.avatar.avatarStyle === 'mixamo' && isMixamoRuntimeAvailable();
+  const useMixamo = isMixamoRuntimeAvailable();
   const phaseOffset = 1.4 + member.coreIndex * 0.7;
   const fallbackFigure = (
     <SculptedEtherealFigure

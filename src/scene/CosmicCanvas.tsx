@@ -40,7 +40,7 @@ function ToneMappingSync({ usePostProcessing }: { usePostProcessing: boolean }) 
   const gl = useThree((state) => state.gl);
   useEffect(() => {
     gl.toneMapping = usePostProcessing ? THREE.NoToneMapping : THREE.AgXToneMapping;
-    gl.toneMappingExposure = 1.02;
+    gl.toneMappingExposure = 1.06;
   }, [gl, usePostProcessing]);
   return null;
 }
@@ -184,13 +184,14 @@ function DynamicCosmicLights() {
 
   return (
     <>
-      <ambientLight intensity={0.20} color="#C8D6F0" />
-      <pointLight position={[0, 0, 0]} intensity={2.4} distance={0} decay={0} color="#FFF1D6" />
-      <directionalLight position={[1800, 2100, 1650]} intensity={1.45} color="#FFF4E0" />
+      <ambientLight intensity={0.24} color="#CEDBF2" />
+      <hemisphereLight args={['#B8D2F8', '#141B2D', 0.34]} />
+      <pointLight position={[0, 0, 0]} intensity={2.8} distance={0} decay={0} color="#FFF4DF" />
+      <directionalLight position={[1800, 2100, 1650]} intensity={1.75} color="#FFF6E6" />
       <directionalLight
         ref={accentLightRef}
-        position={[-2100, -900, -1650]}
-        intensity={0.35}
+        position={[-2100, -750, -1650]}
+        intensity={0.55}
         color="#8AB4E8"
       />
     </>
@@ -237,7 +238,7 @@ export function CosmicCanvas({ softwareRenderer, softwareAccepted, onDetectSoftw
           powerPreference: 'high-performance',
           // Avoid double tone-mapping when EffectComposer runs AgX!
           toneMapping: usePostProcessing ? THREE.NoToneMapping : THREE.AgXToneMapping,
-          toneMappingExposure: 1.02,
+          toneMappingExposure: 1.06,
         }}
         onPointerMissed={() => {
           const mode = useUniverseStore.getState().cameraMode;
@@ -310,23 +311,23 @@ export function CosmicCanvas({ softwareRenderer, softwareAccepted, onDetectSoftw
               blendFunction={BlendFunction.MULTIPLY}
               samples={16}
               rings={4}
-              luminanceInfluence={0.58}
-              radius={0.14}
-              bias={0.025}
-              intensity={1.45}
-              worldDistanceThreshold={32}
-              worldDistanceFalloff={10}
-              worldProximityThreshold={1.2}
-              worldProximityFalloff={0.5}
+              luminanceInfluence={0.54}
+              radius={0.18}
+              bias={0.024}
+              intensity={1.6}
+              worldDistanceThreshold={36}
+              worldDistanceFalloff={12}
+              worldProximityThreshold={1.35}
+              worldProximityFalloff={0.55}
               depthAwareUpsampling
             />
             <Bloom
               mipmapBlur
-              luminanceThreshold={1.14}
-              luminanceSmoothing={0.30}
-              intensity={reducedMotion ? 0.16 : detailedGraphics ? 0.32 : 0.24}
+              luminanceThreshold={1.08}
+              luminanceSmoothing={0.32}
+              intensity={reducedMotion ? 0.16 : detailedGraphics ? 0.34 : 0.26}
             />
-            <Vignette offset={0.36} darkness={0.28} />
+            <Vignette offset={0.38} darkness={0.26} />
             <ToneMapping mode={ToneMappingMode.AGX} />
           </EffectComposer>
         )}
@@ -334,11 +335,11 @@ export function CosmicCanvas({ softwareRenderer, softwareAccepted, onDetectSoftw
           <EffectComposer key="space-fx" multisampling={4}>
             <Bloom
               mipmapBlur
-              luminanceThreshold={1.12}
-              luminanceSmoothing={0.30}
-              intensity={reducedMotion ? 0.16 : detailedGraphics ? 0.34 : 0.26}
+              luminanceThreshold={1.08}
+              luminanceSmoothing={0.32}
+              intensity={reducedMotion ? 0.16 : detailedGraphics ? 0.36 : 0.28}
             />
-            <Vignette offset={0.36} darkness={0.28} />
+            <Vignette offset={0.38} darkness={0.26} />
             <ToneMapping mode={ToneMappingMode.AGX} />
           </EffectComposer>
         )}

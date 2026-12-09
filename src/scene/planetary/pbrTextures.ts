@@ -12,7 +12,13 @@ export type PbrSurfaceId =
   | 'weatheredIron'
   | 'agedBronze'
   | 'roseMarble'
-  | 'frostedGlass';
+  | 'frostedGlass'
+  | 'sinteredRegolith'
+  | 'aerospaceHull'
+  | 'carbonHeatShield'
+  | 'kaptonFoil'
+  | 'solarCellArray'
+  | 'litHabitatWindows';
 
 export interface PbrTextureSet {
   map: THREE.DataTexture;
@@ -325,6 +331,104 @@ function synthesizeSurface(id: PbrSurfaceId): PbrTextureSet {
         g = mix(0.85, 0.66, sharpVein * 0.55) * (0.85 + 0.15 * seam);
         b = mix(0.81, 0.64, sharpVein * 0.55) * (0.84 + 0.16 * seam);
         rg = mix(0.48, 0.20 + sharpVein * 0.18 + warp * 0.08, seam);
+      } else if (id === 'sinteredRegolith') {
+        // NASA laser-sintered interlocking regolith paving blocks & matte mineral aggregate (ZERO stripes!)
+        normalStrength = 2.4;
+        const macro = periodicFbm(u, v, 4, 4, 1301);
+        const micro = periodicFbm(u, v, 16, 3, 1303);
+        const grit = periodicNoise(u, v, 128, 1307);
+        const row = Math.floor(v * 6);
+        const shift = (row % 2) * 0.5;
+        const pu = (u * 3 + shift) % 1;
+        const pv = (v * 6) % 1;
+        const seamU = smoothstep(0.012, 0.036, Math.min(pu, 1 - pu));
+        const seamV = smoothstep(0.016, 0.044, Math.min(pv, 1 - pv));
+        const tileMask = seamU * seamV;
+        const blockTone = 0.94 + 0.12 * hash2i(Math.floor(u * 3 + shift), row, 8, 1319);
+        h = (0.50 + macro * 0.14 + micro * 0.10 + grit * 0.08) * (0.62 + 0.38 * tileMask);
+        const shade = (0.66 + (macro - 0.5) * 0.12 + (micro - 0.5) * 0.08) * blockTone * (0.82 + 0.18 * tileMask) * (0.94 + 0.12 * grit);
+        r = shade * 1.02;
+        g = shade * 0.99;
+        b = shade * 0.96;
+        rg = mix(0.96, 0.86 + 0.09 * grit, tileMask);
+      } else if (id === 'aerospaceHull') {
+        // Pressurized spacecraft/habitat architectural cladding: matte titanium-ceramic panels, precision chamfer seams & corner fastener dimples
+        normalStrength = 2.0;
+        const micro = periodicNoise(u, v, 96, 1409);
+        const macro = periodicFbm(u, v, 4, 3, 1423);
+        const pu = (u * 3) % 1;
+        const pv = (v * 2) % 1;
+        const su = Math.min(pu, 1 - pu);
+        const sv = Math.min(pv, 1 - pv);
+        const seam = smoothstep(0.008, 0.024, su) * smoothstep(0.008, 0.024, sv);
+        const rivetDist = Math.hypot(Math.min(Math.abs(pu - 0.06), Math.abs(pu - 0.94)), Math.min(Math.abs(pv - 0.08), Math.abs(pv - 0.92)));
+        const rivet = smoothstep(0.032, 0.014, rivetDist) * 0.16;
+        const panelVar = 0.96 + 0.08 * hash2i(Math.floor(u * 3), Math.floor(v * 2), 6, 1429);
+        h = (0.58 + macro * 0.06 + micro * 0.04 - rivet) * (0.45 + 0.55 * seam);
+        const lum = (0.82 + (macro - 0.5) * 0.08 - rivet * 0.55) * panelVar * (0.78 + 0.22 * seam);
+        r = lum * 0.98;
+        g = lum * 0.99;
+        b = lum * 1.01;
+        rg = mix(0.72, 0.34 + 0.10 * micro, seam);
+      } else if (id === 'carbonHeatShield') {
+        // Parker Solar Probe / Starship hexagonal carbon-carbon thermal protection tiles
+        normalStrength = 2.8;
+        const [, edge, cid] = periodicVoronoi(u, v, 8, 1511);
+        const tileMask = smoothstep(0.022, 0.065, edge);
+        const grain = periodicNoise(u, v, 128, 1523);
+        const sheen = 0.90 + 0.18 * cid;
+        h = (0.52 + grain * 0.08) * (0.35 + 0.65 * tileMask);
+        const lum = (0.20 + 0.06 * cid + (grain - 0.5) * 0.04) * sheen * (0.58 + 0.42 * tileMask);
+        r = lum * 1.02;
+        g = lum * 1.00;
+        b = lum * 1.04;
+        rg = mix(0.86, 0.36 + 0.16 * cid, tileMask);
+      } else if (id === 'kaptonFoil') {
+        // Multi-layer crinkled gold/silver Kapton MLI spacecraft thermal blanket
+        normalStrength = 4.4;
+        const [, edge1, cid1] = periodicVoronoi(u, v, 10, 1601);
+        const [, edge2] = periodicVoronoi(u + 0.37, v + 0.19, 20, 1607);
+        const crinkle = periodicFbm(u, v, 12, 4, 1613);
+        h = 0.42 + edge1 * 0.30 + edge2 * 0.16 + crinkle * 0.16;
+        const facet = 0.84 + 0.28 * cid1 + (crinkle - 0.5) * 0.16;
+        r = Math.min(1, 0.94 * facet);
+        g = Math.min(1, 0.74 * facet);
+        b = Math.min(1, 0.34 * facet);
+        rg = 0.16 + 0.18 * (1 - edge1);
+      } else if (id === 'solarCellArray') {
+        // Aerospace monocrystalline photovoltaic silicon array with crisp silver busbars
+        normalStrength = 1.6;
+        const cu = (u * 8) % 1;
+        const cv = (v * 16) % 1;
+        const frame = smoothstep(0.025, 0.06, Math.min(cu, 1 - cu)) * smoothstep(0.03, 0.08, Math.min(cv, 1 - cv));
+        const busbar = smoothstep(0.02, 0.006, Math.abs(cu - 0.5));
+        const glint = periodicNoise(u, v, 64, 1709);
+        h = 0.44 + frame * 0.22 + busbar * 0.08;
+        r = mix(0.68, 0.09 + 0.04 * glint, frame);
+        g = mix(0.72, 0.16 + 0.05 * glint, frame);
+        b = mix(0.78, 0.32 + 0.08 * glint, frame);
+        r = mix(r, 0.78, busbar * 0.7);
+        g = mix(g, 0.82, busbar * 0.7);
+        b = mix(b, 0.86, busbar * 0.7);
+        rg = mix(0.42, 0.14 + 0.06 * glint, frame);
+      } else if (id === 'litHabitatWindows') {
+        // Architectural multi-pane pressurized habitat window facade with dark structural mullions, interior depth & soft workstation silhouettes
+        normalStrength = 2.2;
+        const wu = (u * 4) % 1;
+        const wv = (v * 2) % 1;
+        const inGlass = smoothstep(0.08, 0.13, Math.min(wu, 1 - wu)) * smoothstep(0.14, 0.21, Math.min(wv, 1 - wv));
+        const subMullion = smoothstep(0.022, 0.045, Math.abs(wu - 0.5));
+        const glassOpen = inGlass * subMullion;
+        const roomSeed = hash2i(Math.floor(u * 4), Math.floor(v * 2), 8, 1801);
+        const isLitRoom = roomSeed > 0.22 ? 1.0 : 0.36;
+        const ceilingGlow = (0.62 + 0.48 * Math.pow(wv, 0.75)) * isLitRoom;
+        const deskSilhouette = wv < 0.34 ? 0.58 + 0.42 * smoothstep(0.18, 0.34, wv) : 1.0;
+        const interiorVar = (0.84 + 0.28 * roomSeed) * ceilingGlow * deskSilhouette;
+        h = mix(0.76, 0.24, glassOpen);
+        r = mix(0.12, 0.96 * interiorVar, glassOpen);
+        g = mix(0.14, 0.82 * interiorVar, glassOpen);
+        b = mix(0.18, 0.62 * interiorVar, glassOpen);
+        rg = mix(0.56, 0.10, glassOpen);
       } else {
         // frostedGlass: precision etched crystal architectural glass panels
         normalStrength = 1.8;

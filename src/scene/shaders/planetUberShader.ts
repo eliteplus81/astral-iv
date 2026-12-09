@@ -279,20 +279,25 @@ export const PLANET_UBER_FRAGMENT = /* glsl */ `
       atmoStr = 0.78;
       twilightTint = vec3(1.0, 0.68, 0.28);
     } else if (uBiomeId == 2) {
-      // Gemini · Mercury: silver-slate cratered crust + bright ejecta streaks
-      float crater = smoothstep(0.18, 0.68, abs(nB)) * (0.5 + 0.5 * nC);
-      float rays = smoothstep(0.45, 0.86, sin(atan(P.y, P.x) * 9.0 + nA * 4.0)) * smoothstep(0.55, 0.12, length(P - normalize(vec3(0.5, 0.2, 0.8))));
-      albedo = mix(vec3(0.24, 0.25, 0.28), vec3(0.52, 0.54, 0.57), smoothstep(-0.35, 0.40, nA));
-      albedo = mix(albedo, vec3(0.76, 0.78, 0.82), clamp(crater * 0.35 + rays * 0.55, 0.0, 1.0));
-      atmoStr = 0.08;
+      // Gemini · Mercury: razor-sharp MESSENGER silver-slate cratered crust + bright ejecta streaks
+      vec3 c1 = craterLayer(P, 4.4);
+      vec3 c2 = craterLayer(P + vec3(2.1), 11.2);
+      float micro = vnoise3(P * 38.0) * 0.5 + 0.5;
+      float rays = c1.z * 0.62 + smoothstep(0.55, 0.90, sin(atan(P.y, P.x) * 11.0 + nA * 4.0)) * smoothstep(0.50, 0.10, length(P - normalize(vec3(0.5, 0.2, 0.8)))) * 0.42;
+      albedo = mix(vec3(0.20, 0.21, 0.24), vec3(0.54, 0.56, 0.59), smoothstep(-0.32, 0.36, nA));
+      albedo *= (0.76 + 0.32 * micro + c1.x * 0.42 + c2.x * 0.24);
+      albedo = mix(albedo, vec3(0.80, 0.82, 0.86), clamp(c1.y * 0.58 + c2.y * 0.32 + rays * 0.52, 0.0, 1.0));
+      atmoStr = 0.06;
       twilightTint = vec3(0.72, 0.78, 0.88);
     } else if (uBiomeId == 3) {
-      // Cancer · The Moon: luminous silver-ivory highlands + dark volcanic Maria seas
-      float maria = smoothstep(0.04, 0.38, nA) * smoothstep(-0.55, 0.62, P.y + 0.18);
-      albedo = mix(vec3(0.64, 0.65, 0.67), vec3(0.22, 0.235, 0.26), maria * 0.82);
-      albedo *= (0.86 + 0.26 * (nC * 0.5 + 0.5));
-      albedo = mix(albedo, vec3(0.84, 0.86, 0.88), smoothstep(0.32, 0.78, nB) * 0.28);
-      atmoStr = 0.06;
+      // Cancer · The Moon: crisp LRO highlands + dark volcanic Maria seas + sharp multi-scale impact craters
+      vec3 c1 = craterLayer(P, 4.2);
+      vec3 c2 = craterLayer(P + vec3(3.4), 10.6);
+      float maria = smoothstep(0.02, 0.36, nA) * smoothstep(-0.55, 0.62, P.y + 0.18);
+      albedo = mix(vec3(0.66, 0.67, 0.69), vec3(0.20, 0.215, 0.24), maria * 0.84);
+      albedo *= (0.80 + 0.28 * (nC * 0.5 + 0.5) + c1.x * 0.36 + c2.x * 0.20);
+      albedo = mix(albedo, vec3(0.88, 0.90, 0.92), clamp(c1.y * 0.52 + c1.z * 0.55, 0.0, 1.0));
+      atmoStr = 0.05;
       twilightTint = vec3(0.75, 0.82, 0.92);
     } else if (uBiomeId == 5) {
       // Virgo · Mercury Caloris Basin: warm bronze-silicate crust + ringed Caloris Basin + polar ice glints

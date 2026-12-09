@@ -63,9 +63,9 @@ export function encodeShareToken(coreIndex: number, avatar: AvatarProfile): stri
   const gPalIdx = Math.max(0, GARMENT_PALETTES.findIndex((p) => p.primary.toLowerCase() === avatar.garmentPrimary.toLowerCase()));
   const trimIdx = Math.max(0, TRIM_LIST.indexOf(avatar.trimFinish));
   const crownIdx = Math.max(0, CROWN_STYLE_LIST.indexOf(avatar.crownStyle));
-  const herIdx = Math.max(0, HERITAGE_LIST.indexOf(avatar.heritage ?? 'global'));
+  const herIdx = Math.max(0, HERITAGE_LIST.indexOf(avatar.heritage === 'global' ? 'latine' : (avatar.heritage ?? 'latine')));
   const eyeIdx = Math.max(0, EYE_TONE_LIST.indexOf(avatar.eyeTone ?? 'deep_brown'));
-  const featPacked = herIdx * 5 + eyeIdx; // 0..29 (fits cleanly in 1 base-36 char!)
+  const featPacked = herIdx * 5 + eyeIdx; // 0..34 (fits cleanly in 1 base-36 char!)
 
   const digits = [c, skinIdx, hStyleIdx, hColIdx, gStylePacked, gPalIdx, trimIdx, crownIdx, featPacked];
   const checksum = digits.reduce((acc, v, i) => (acc + v * (i + 3)) % 36, 0);
@@ -151,23 +151,25 @@ export function buildAvatarForCore(
   const pal = GARMENT_PALETTES[palMap[el]];
   const heritage = HERITAGE_LIST[coreIndex % HERITAGE_LIST.length];
   const skinByHeritage: Record<HeritageId, number> = {
-    global: 4,
     african: 0,
-    east_asian: 5,
+    east_african: 1,
     south_asian: 3,
+    east_asian: 6,
     latine: 4,
-    european: 6,
+    mena: 5,
+    european: 8,
+    global: 4,
   };
-  const skin = SKIN_PRESETS[skinByHeritage[heritage]];
+  const skin = SKIN_PRESETS[skinByHeritage[heritage]] ?? SKIN_PRESETS[4];
   const hairStyle = HAIR_STYLE_LIST[coreIndex % HAIR_STYLE_LIST.length];
-  const hair = HAIR_PRESETS[coreIndex % 2]; // Natural Ink Jet & Warm Chestnut for global defaults
+  const hair = HAIR_PRESETS[coreIndex % 3]; // Natural dark/chestnut tones for global defaults
   const eyeTone = EYE_TONE_LIST[coreIndex % 2]; // Deep Brown & Amber Hazel
   const crown = CROWN_STYLE_LIST[coreIndex % 3];
   const trim = TRIM_LIST[coreIndex % TRIM_LIST.length];
   const garment = GARMENT_STYLE_LIST[coreIndex % GARMENT_STYLE_LIST.length];
   return {
     ...DEFAULT_AVATAR,
-    avatarStyle: forcedStyle ?? 'realist',
+    avatarStyle: forcedStyle ?? 'mixamo',
     bodyForm: forcedForm ?? (coreIndex % 2 === 0 ? 'feminine' : 'masculine'),
     heritage,
     eyeTone,
@@ -230,7 +232,7 @@ export const SAMPLE_CIRCLE_PRESETS: readonly {
         roleTag: 'Operations · Fixed Ext',
         coreIndex: 9,
         bodyForm: 'feminine',
-        avatarStyle: 'realist',
+        avatarStyle: 'mixamo',
         overrides: {
           heritage: 'african',
           skinTone: '#3E2318',
@@ -252,7 +254,7 @@ export const SAMPLE_CIRCLE_PRESETS: readonly {
         roleTag: 'Operations · Taurus Ext',
         coreIndex: 9,
         bodyForm: 'feminine',
-        avatarStyle: 'realist',
+        avatarStyle: 'mixamo',
         overrides: {
           heritage: 'african',
           skinTone: '#5C3422',
@@ -267,7 +269,7 @@ export const SAMPLE_CIRCLE_PRESETS: readonly {
         roleTag: 'Brand Lead · Leo Ext',
         coreIndex: 0,
         bodyForm: 'masculine',
-        avatarStyle: 'realist',
+        avatarStyle: 'mixamo',
         overrides: {
           heritage: 'south_asian',
           skinTone: '#A96E4B',
@@ -282,7 +284,7 @@ export const SAMPLE_CIRCLE_PRESETS: readonly {
         roleTag: 'Strategy · Scorpio Ext',
         coreIndex: 3,
         bodyForm: 'feminine',
-        avatarStyle: 'realist',
+        avatarStyle: 'mixamo',
         overrides: {
           heritage: 'east_asian',
           skinTone: '#DFB48E',

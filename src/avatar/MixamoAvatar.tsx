@@ -10,7 +10,7 @@ import {
   HAGOROMO_VERTEX,
   stepHagoromoRibbon,
 } from './sculptedAvatarGeometry';
-import type { FluidPoseInput } from './EtherealAvatar';
+import type { FluidPoseInput, NpcPerformanceOptions } from './EtherealAvatar';
 import { ZODIAC_SIGNS, type FourSignArchetype } from '../framework/zodiac';
 import { useUniverseStore } from '../store/useUniverseStore';
 
@@ -24,6 +24,214 @@ const _upDir = new THREE.Vector3(0, 1, 0);
 const _addQuat = new THREE.Quaternion();
 const _addEuler = new THREE.Euler(0, 0, 0, 'YXZ');
 const _tmpRimColor = new THREE.Color();
+const _npcFrustum = new THREE.Frustum();
+const _npcProjScreen = new THREE.Matrix4();
+const _npcSphere = new THREE.Sphere(new THREE.Vector3(), 1.45);
+
+type MixamoSlotKind = 'body' | 'hair' | 'top' | 'collar' | 'pants' | 'shoes' | 'eyelash';
+
+interface MixamoAppearanceUniforms {
+  uSkinColor: { value: THREE.Color };
+  uHairColor: { value: THREE.Color };
+  uTopColor: { value: THREE.Color };
+  uCollarColor: { value: THREE.Color };
+  uPantsColor: { value: THREE.Color };
+  uShoesColor: { value: THREE.Color };
+}
+
+function classifyMixamoMesh(meshName: string, matName: string): MixamoSlotKind {
+  const s = `${meshName} ${matName}`.toLowerCase();
+  if (s.includes('eyelash') || s.includes('eyelassh')) return 'eyelash';
+  if (s.includes('hair')) return 'hair';
+  if (s.includes('collar')) return 'collar';
+  if (s.includes('body')) return 'body';
+  if (s.includes('pants')) return 'pants';
+  if (s.includes('shoes')) return 'shoes';
+  return 'top';
+}
+
+/**
+ * Skin-preserving spatial-cluster index decimator for Balanced/mobile Mixamo Hero NPCs.
+ * Keeps all 65 Mixamo bones, skinIndex/skinWeight attributes, and UVs untouched while
+ * reducing NPC geometry ~70% to stay strictly within mobile WebGL triangle budgets.
+ */
+function buildBalancedMixamoNpcGeometry(
+  sourceGeo: THREE.BufferGeometry,
+  slot: MixamoSlotKind,
+): THREE.BufferGeometry {
+  const cloned = sourceGeo.clone();
+  const posAttr = cloned.attributes.position as THREE.BufferAttribute | undefined;
+  const idxAttr = cloned.index;
+  if (!posAttr || !idxAttr) return cloned;
+
+  const vertCount = posAttr.count;
+  const rep = new Int32Array(vertCount);
+  const cellMap = new Map<string, number>();
+
+  // Note: Mixamo SkinnedMesh positions are in centimeters (~0..175cm)!
+  const cellBase =
+    slot === 'body' ? 1.85 : slot === 'hair' ? 3.2 : slot === 'top' ? 2.6 : 2.9;
+
+  for (let i = 0; i < vertCount; i++) {
+    const x = posAttr.getX(i);
+    const y = posAttr.getY(i);
+    const z = posAttr.getZ(i);
+    // Keep face/head (y > 142cm) and forearms/wrists crisp for close-up two-shot conversations!
+    const cell =
+      slot === 'body' && y > 142
+        ? 1.05
+        : slot === 'body' && y > 75 && Math.abs(x) > 16
+          ? 1.5
+          : cellBase;
+    const key = `${Math.round(x / cell)},${Math.round(y / cell)},${Math.round(z / cell)}`;
+    let canonical = cellMap.get(key);
+    if (canonical === undefined) {
+      canonical = i;
+      cellMap.set(key, i);
+    }
+    rep[i] = canonical;
+  }
+
+  const srcArr = idxAttr.array;
+  const kept: number[] = [];
+  for (let t = 0; t < srcArr.length; t += 3) {
+    const a = rep[srcArr[t]];
+    const b = rep[srcArr[t + 1]];
+    const c = rep[srcArr[t + 2]];
+    if (a === b || b === c || a === c) continue;
+    kept.push(a, b, c);
+  }
+
+  const nextIndex = vertCount > 65535 ? new Uint32Array(kept) : new Uint16Array(kept);
+  cloned.setIndex(new THREE.BufferAttribute(nextIndex, 1));
+  return cloned;
+}
+
+/**
+ * Injects physically calibrated melanin dermal transfer (protecting eye sclera/teeth),
+ * natural hair strand recoloring, and luminance-preserving woven garment dyeing
+ * directly into Mixamo Leonard & Kate's MeshStandardMaterials.
+ */
+function applyMixamoAppearanceShader(
+  mat: THREE.MeshStandardMaterial,
+  slot: MixamoSlotKind,
+  uniforms: MixamoAppearanceUniforms,
+) {
+  if (slot === 'eyelash') return;
+
+  if (slot === 'body') {
+    mat.envMapIntensity = 0.56;
+    mat.customProgramCacheKey = () => 'astral-mixamo-dermal-v2';
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uSkinColor = uniforms.uSkinColor;
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+uniform vec3 uSkinColor;`,
+        )
+        .replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+{
+  // Protect neutral white sclera, teeth & dark irises while transferring melanin accurately onto skin pixels
+  float maxC = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
+  float warmth = diffuseColor.r - diffuseColor.b;
+  float isSclera = smoothstep(0.095, 0.032, warmth) * smoothstep(0.28, 0.58, maxC);
+  float isDarkFeature = 1.0 - smoothstep(0.02, 0.085, maxC);
+  float skinMask = smoothstep(0.015, 0.075, warmth) * (1.0 - isSclera) * (1.0 - isDarkFeature);
+
+  // Leonard & Kate linear skin reference tone (~sRGB #D8AE94 -> linear ~0.68, 0.42, 0.30)
+  vec3 refSkin = vec3(0.66, 0.42, 0.30);
+  float baseLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+  float refLuma = dot(refSkin, vec3(0.299, 0.587, 0.114));
+  float detailRatio = clamp(baseLuma / max(0.04, refLuma), 0.30, 1.44);
+
+  // Subtle lip/blush chromaticity preservation relative to base skin
+  vec3 chromaDelta = (diffuseColor.rgb / max(0.04, baseLuma)) - (refSkin / refLuma);
+  float targetLuma = dot(uSkinColor, vec3(0.299, 0.587, 0.114));
+  float melaninAmt = clamp(1.0 - targetLuma * 1.45, 0.0, 1.0);
+  float shadedDetail = pow(detailRatio, mix(0.95, 1.18, melaninAmt));
+
+  // Velvety subsurface melanin warmth (zero chalky washout & zero plastic gloss on deep ebony/espresso skin)
+  vec3 mappedSkin = uSkinColor * shadedDetail * (vec3(1.0) + chromaDelta * mix(0.60, 0.26, melaninAmt));
+  mappedSkin += vec3(0.026, 0.010, 0.004) * melaninAmt * (1.0 - smoothstep(0.22, 0.88, detailRatio));
+  diffuseColor.rgb = mix(diffuseColor.rgb, clamp(mappedSkin, 0.0, 1.2), skinMask);
+}`,
+        )
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `#include <roughnessmap_fragment>
+{
+  // Natural velvety dermal roughness across all skin tones (eliminates metallic/plastic arm glare)
+  roughnessFactor = clamp(roughnessFactor, 0.62, 0.90);
+}`,
+        );
+    };
+    return;
+  }
+
+  if (slot === 'hair') {
+    mat.roughness = 0.86;
+    mat.metalness = 0.0;
+    mat.envMapIntensity = 0.24;
+    mat.customProgramCacheKey = () => 'astral-mixamo-hair-v3';
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uHairColor = uniforms.uHairColor;
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+uniform vec3 uHairColor;`,
+        )
+        .replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+{
+  float hLum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+  float strand = clamp(pow(max(0.01, hLum / 0.26), 0.85), 0.25, 1.20);
+  diffuseColor.rgb = uHairColor * strand;
+}`,
+        )
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `#include <roughnessmap_fragment>
+roughnessFactor = max(roughnessFactor, 0.86);`,
+        );
+    };
+    return;
+  }
+
+  const uniformName =
+    slot === 'collar'
+      ? 'uCollarColor'
+      : slot === 'pants'
+        ? 'uPantsColor'
+        : slot === 'shoes'
+          ? 'uShoesColor'
+          : 'uTopColor';
+
+  mat.customProgramCacheKey = () => `astral-mixamo-cloth-${slot}-v1`;
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uClothColor = uniforms[uniformName];
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+uniform vec3 uClothColor;`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+{
+  float cLum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+  // Preserve fabric weave, knit shading, creases, and seams across dark and light garments
+  float fold = clamp(pow(max(0.01, cLum / 0.14), 0.62), 0.38, 1.52);
+  diffuseColor.rgb = uClothColor * fold;
+}`,
+      );
+  };
+}
 
 function damp(cur: number, target: number, lambda: number, dt: number): number {
   return cur + (target - cur) * (1 - Math.exp(-lambda * dt));
@@ -36,6 +244,7 @@ export interface MixamoTravelerFigureProps {
   scale?: number;
   enableRibbons?: boolean;
   phaseOffset?: number;
+  npcPerformance?: NpcPerformanceOptions;
   samplePose: (t: number, dt: number) => FluidPoseInput;
 }
 
@@ -57,9 +266,12 @@ export function MixamoTravelerFigure({
   scale = 1,
   enableRibbons = true,
   phaseOffset = 0,
+  npcPerformance,
   samplePose,
 }: MixamoTravelerFigureProps) {
   const gltf = useMixamoCharacter(avatar.bodyForm);
+  const isNpcBalanced = Boolean(npcPerformance?.balancedLod);
+  const npcThrottleDist = npcPerformance?.throttleBeyondDist ?? 0;
 
   const rootRef = useRef<THREE.Group>(null);
   const rimLightRef = useRef<THREE.PointLight>(null);
@@ -78,6 +290,7 @@ export function MixamoTravelerFigure({
   const emoteBlendRef = useRef(0);
   const lastGroundedRef = useRef(true);
   const jumpAirTimerRef = useRef(0);
+  const npcAccumDtRef = useRef(0);
 
   const reducedMotion = useUniverseStore((s) => s.reducedMotion);
   const activeRealm = useUniverseStore((s) => s.activeRealm);
@@ -93,11 +306,44 @@ export function MixamoTravelerFigure({
     return `#${c.getHexString()}`;
   }, [extHex]);
 
-  // Clone skeleton cleanly and calibrate PBR material response + shadows
+  // Shared live PBR appearance uniforms (melanin-calibrated skin, hair, and tailored wardrobe)
+  const appearanceUniforms = useMemo<MixamoAppearanceUniforms>(
+    () => ({
+      uSkinColor: { value: new THREE.Color(avatar.skinTone) },
+      uHairColor: { value: new THREE.Color(avatar.hairColor) },
+      uTopColor: { value: new THREE.Color(avatar.garmentPrimary) },
+      uCollarColor: { value: new THREE.Color(avatar.garmentSecondary) },
+      uPantsColor: { value: new THREE.Color(avatar.garmentPrimary).multiplyScalar(0.55) },
+      uShoesColor: { value: new THREE.Color('#202228') },
+    }),
+    [],
+  );
+
+  useEffect(() => {
+    appearanceUniforms.uSkinColor.value.set(avatar.skinTone);
+    appearanceUniforms.uHairColor.value.set(avatar.hairColor);
+    appearanceUniforms.uTopColor.value.set(avatar.garmentPrimary);
+    appearanceUniforms.uCollarColor.value.set(avatar.garmentSecondary);
+    appearanceUniforms.uPantsColor.value
+      .set(avatar.garmentPrimary)
+      .lerp(new THREE.Color('#181C24'), 0.58);
+    appearanceUniforms.uShoesColor.value
+      .set(avatar.garmentPrimary)
+      .lerp(new THREE.Color('#1A1A1E'), 0.72);
+  }, [
+    appearanceUniforms,
+    avatar.garmentPrimary,
+    avatar.garmentSecondary,
+    avatar.hairColor,
+    avatar.skinTone,
+  ]);
+
+  // Clone skeleton cleanly and calibrate PBR material response + shadows + optional Balanced NPC LOD
   const rig = useMemo(() => {
     const cloned = cloneSkinnedScene(gltf.scene);
     const bones: Record<string, THREE.Bone> = {};
     const clonedMaterials: THREE.MeshStandardMaterial[] = [];
+    const createdGeos: THREE.BufferGeometry[] = [];
 
     cloned.traverse((obj) => {
       if ((obj as THREE.Bone).isBone) {
@@ -106,17 +352,26 @@ export function MixamoTravelerFigure({
       const sm = obj as THREE.SkinnedMesh;
       if (sm.isSkinnedMesh) {
         sm.frustumCulled = false;
-        const low = sm.name.toLowerCase();
-        const isLash = low.includes('eyelash') || low.includes('eyelassh');
-        const isHair = low.includes('hair');
-        sm.castShadow = !isLash;
-        sm.receiveShadow = true;
-
         const origMat = Array.isArray(sm.material) ? sm.material[0] : sm.material;
+        const slot = classifyMixamoMesh(sm.name, origMat?.name ?? '');
+
+        if (isNpcBalanced && (slot === 'eyelash' || slot === 'collar')) {
+          sm.visible = false;
+          return;
+        }
+        if (isNpcBalanced && sm.geometry) {
+          const lodGeo = buildBalancedMixamoNpcGeometry(sm.geometry, slot);
+          sm.geometry = lodGeo;
+          createdGeos.push(lodGeo);
+        }
+
+        sm.castShadow = isNpcBalanced ? false : slot !== 'eyelash';
+        sm.receiveShadow = !isNpcBalanced;
+
         if (origMat instanceof THREE.MeshStandardMaterial) {
           const mat = origMat.clone();
           mat.shadowSide = THREE.DoubleSide;
-          mat.envMapIntensity = isHair ? 0.72 : 0.88;
+          mat.envMapIntensity = slot === 'hair' ? 0.74 : slot === 'body' ? 0.92 : 0.88;
           if (mat.map) {
             mat.map.colorSpace = THREE.SRGBColorSpace;
             mat.map.anisotropy = 8;
@@ -124,6 +379,7 @@ export function MixamoTravelerFigure({
           if (mat.normalMap) {
             mat.normalMap.anisotropy = 4;
           }
+          applyMixamoAppearanceShader(mat, slot, appearanceUniforms);
           mat.needsUpdate = true;
           sm.material = mat;
           clonedMaterials.push(mat);
@@ -131,15 +387,27 @@ export function MixamoTravelerFigure({
       }
     });
 
-    return { cloned, bones, clonedMaterials };
-  }, [gltf.scene]);
+    return { cloned, bones, clonedMaterials, createdGeos };
+  }, [appearanceUniforms, gltf.scene, isNpcBalanced]);
 
-  // Adjust PBR envMapIntensity between sunlit planetary realms and dark deep space
+  // Adjust PBR envMapIntensity between sunlit planetary realms and dark deep space (case-insensitive slot detection!)
   useEffect(() => {
     const inPlanet = activeRealm.kind === 'planet';
     for (const mat of rig.clonedMaterials) {
-      const isHair = mat.name.includes('hair');
-      mat.envMapIntensity = inPlanet ? (isHair ? 0.78 : 0.96) : (isHair ? 0.65 : 0.76);
+      const lower = mat.name.toLowerCase();
+      const isHair = lower.includes('hair');
+      const isBody = lower.includes('body');
+      mat.envMapIntensity = isHair
+        ? inPlanet
+          ? 0.26
+          : 0.20
+        : isBody
+          ? inPlanet
+            ? 0.56
+            : 0.46
+          : inPlanet
+            ? 0.86
+            : 0.68;
     }
   }, [activeRealm.kind, rig.clonedMaterials]);
 
@@ -184,6 +452,7 @@ export function MixamoTravelerFigure({
   useEffect(() => {
     return () => {
       rig.clonedMaterials.forEach((m) => m.dispose());
+      rig.createdGeos.forEach((g) => g.dispose());
     };
   }, [rig]);
 
@@ -243,9 +512,30 @@ export function MixamoTravelerFigure({
 
   useFrame((state, rawDelta) => {
     if (!visible) return;
-    const dt = Math.min(rawDelta, 0.05);
+    let dt = Math.min(rawDelta, 0.05);
     const motion = reducedMotion ? 0.35 : 1.0;
     const t = state.clock.elapsedTime * motion + phaseOffset;
+
+    // NPC performance contract: pause mixer outside camera frustum and throttle to 30Hz beyond 18m
+    if (npcThrottleDist > 0 && rootRef.current) {
+      const distToCam = state.camera.position.distanceTo(rootRef.current.position);
+      if (distToCam > 5.0) {
+        _npcProjScreen.multiplyMatrices(state.camera.projectionMatrix, state.camera.matrixWorldInverse);
+        _npcFrustum.setFromProjectionMatrix(_npcProjScreen);
+        _npcSphere.center.copy(rootRef.current.position);
+        _npcSphere.center.y += 0.25;
+        if (!_npcFrustum.intersectsSphere(_npcSphere)) return;
+      }
+      if (distToCam > npcThrottleDist) {
+        npcAccumDtRef.current += dt;
+        if (npcAccumDtRef.current < 1 / 30) return;
+        dt = Math.min(npcAccumDtRef.current, 0.06);
+        npcAccumDtRef.current = 0;
+      } else {
+        npcAccumDtRef.current = 0;
+      }
+    }
+
     const pose = samplePose(t, dt);
     const s = pose.scale ?? scale;
     const inAtelier = Boolean(pose.inAtelier);

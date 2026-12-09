@@ -1,34 +1,14 @@
 import { X } from 'lucide-react';
 import {
   BODY_FORM_OPTIONS,
-  EYE_TONE_OPTIONS,
   GARMENT_PALETTES,
-  getAvailableAvatarStyleOptions,
   HAIR_PRESETS,
-  HERITAGE_OPTIONS,
-  HERITAGE_PRESET_DEFAULTS,
+  MIXAMO_DIVERSE_PRESETS,
   SKIN_PRESETS,
   type CrownStyleId,
-  type GarmentStyleId,
-  type HairStyleId,
 } from '../avatar/avatarConfig';
-import { isMixamoRuntimeAvailable } from '../avatar/mixamoManifest';
 import { useUniverseStore } from '../store/useUniverseStore';
 import { useModalFocus } from './useModalFocus';
-
-const HAIR_STYLE_LABELS: readonly { id: HairStyleId; label: string }[] = [
-  { id: 'flowing', label: 'Natural' },
-  { id: 'swept', label: 'Swept' },
-  { id: 'coils', label: 'Coils' },
-  { id: 'bob', label: 'Bob' },
-  { id: 'braids', label: 'Braids' },
-];
-
-const GARMENT_STYLE_LABELS: readonly { id: GarmentStyleId; label: string }[] = [
-  { id: 'tunic', label: 'Tailored' },
-  { id: 'mantle', label: 'Mantle' },
-  { id: 'cloak', label: 'Cloak' },
-];
 
 const CROWN_OPTIONS: readonly { id: CrownStyleId; label: string }[] = [
   { id: 'none', label: 'Natural' },
@@ -38,9 +18,10 @@ const CROWN_OPTIONS: readonly { id: CrownStyleId; label: string }[] = [
 ];
 
 /**
- * Interactive Avatar Studio Drawer
- * Frames a front-3/4 portrait of the live PBR Traveler so skin, heritage, hair, eyes,
- * clothing, and optional celestial accessories update in real time.
+ * Interactive Mixamo Avatar Studio Drawer
+ * Frames a front-3/4 portrait of the live motion-captured Mixamo Traveler so
+ * heritage preset, body form, melanin-calibrated skin tone, hair color,
+ * civic wardrobe, and optional accessories update in real time.
  */
 export function AvatarAtelierSheet() {
   const atelierOpen = useUniverseStore((s) => s.atelierOpen);
@@ -51,9 +32,6 @@ export function AvatarAtelierSheet() {
   const sheetRef = useModalFocus<HTMLElement>(atelierOpen, closeAtelier, '#btn-avatar-studio');
 
   if (!atelierOpen) return null;
-
-  const styleOptions = getAvailableAvatarStyleOptions();
-  const isCinemaMocap = avatar.avatarStyle === 'mixamo' && isMixamoRuntimeAvailable();
 
   return (
     <aside
@@ -67,7 +45,7 @@ export function AvatarAtelierSheet() {
       <div className="drawer-head">
         <div>
           <h2 className="drawer-title">Avatar studio</h2>
-          <div className="drawer-subline">Drag the scene to see your avatar from another angle.</div>
+          <div className="drawer-subline">Drag the scene to inspect your Mixamo Traveler from any angle.</div>
         </div>
         <button
           type="button"
@@ -82,26 +60,17 @@ export function AvatarAtelierSheet() {
 
       <div className="drawer-scroll">
         <div className="drawer-section-stack">
-          {/* Style & Body Form */}
+          {/* Body Form */}
           <section className="manual-block">
-            <div className="block-label">Body and art style</div>
+            <div className="block-label">Body form</div>
             <div className="atelier-pill-row">
               {BODY_FORM_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}
+                  id={`btn-avatar-form-${opt.id}`}
                   type="button"
                   className={`atelier-chip ${avatar.bodyForm === opt.id ? 'is-selected' : ''}`}
-                  onClick={() => updateAvatar({ bodyForm: opt.id })}
-                >
-                  {opt.label}
-                </button>
-              ))}
-              {styleOptions.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  className={`atelier-chip ${avatar.avatarStyle === opt.id ? 'is-selected' : ''}`}
-                  onClick={() => updateAvatar({ avatarStyle: opt.id })}
+                  onClick={() => updateAvatar({ avatarStyle: 'mixamo', bodyForm: opt.id })}
                 >
                   {opt.label}
                 </button>
@@ -109,52 +78,47 @@ export function AvatarAtelierSheet() {
             </div>
           </section>
 
-          {/* Facial Anthropometry / Heritage Morphs (Custom Realist & Stylized) */}
-          {isCinemaMocap ? (
-            <section className="manual-block">
-              <div className="block-label">Cinema Mocap Traveler</div>
-              <p className="drawer-subline" style={{ margin: '0 0 10px' }}>
-                Sculpted motion-captured PBR Traveler ({avatar.bodyForm === 'masculine' ? 'Leonard' : 'Kate'}) with 8
-                baked animations for idle, walk, run, jump, hover, flight, and waving.
-              </p>
-              <div className="atelier-pill-row">
-                <button
-                  type="button"
-                  className="atelier-chip"
-                  onClick={() => updateAvatar({ avatarStyle: 'realist' })}
-                >
-                  Customize skin, hair &amp; wardrobe →
-                </button>
-              </div>
-            </section>
-          ) : (
-            <>
-              <section className="manual-block">
-                <div className="block-label">Appearance presets</div>
+          {/* Diverse Mixamo Traveler Presets */}
+          <section className="manual-block">
+            <div className="block-label">Traveler heritage</div>
             <div className="atelier-pill-row">
-              {HERITAGE_OPTIONS.map((h) => (
-                <button
-                  key={h.id}
-                  type="button"
-                  className={`atelier-chip ${avatar.heritage === h.id ? 'is-selected' : ''}`}
-                  onClick={() => {
-                    const def = HERITAGE_PRESET_DEFAULTS[h.id];
-                    updateAvatar({
-                      heritage: h.id,
-                      skinTone: def.skinTone,
-                      hairColor: def.hairColor,
-                      hairStyle: def.hairStyle,
-                      eyeTone: def.eyeTone,
-                    });
-                  }}
-                >
-                  {h.short}
-                </button>
-              ))}
+              {MIXAMO_DIVERSE_PRESETS.map((preset) => {
+                const personaName =
+                  avatar.bodyForm === 'masculine' ? preset.masculineName : preset.feminineName;
+                return (
+                  <button
+                    key={preset.heritage}
+                    id={`btn-avatar-heritage-${preset.heritage}`}
+                    type="button"
+                    className={`atelier-chip ${avatar.heritage === preset.heritage ? 'is-selected' : ''}`}
+                    title={`${personaName} · ${preset.label}`}
+                    onClick={() =>
+                      updateAvatar({
+                        avatarStyle: 'mixamo',
+                        heritage: preset.heritage,
+                        skinTone: preset.skinTone,
+                        hairColor: preset.hairColor,
+                        hairStyle: preset.hairStyle,
+                        eyeTone: preset.eyeTone,
+                        garmentPrimary: preset.garmentPrimary,
+                        garmentSecondary: preset.garmentSecondary,
+                        trimFinish: preset.trimFinish,
+                      })
+                    }
+                  >
+                    <span
+                      className="atelier-dot"
+                      style={{ backgroundColor: preset.skinTone }}
+                      aria-hidden="true"
+                    />
+                    {personaName} · {preset.short}
+                  </button>
+                );
+              })}
             </div>
           </section>
 
-          {/* Skin tone */}
+          {/* Melanin-Calibrated Skin Tone */}
           <section className="manual-block">
             <div className="block-label">Skin tone</div>
             <div className="atelier-swatch-row">
@@ -162,105 +126,69 @@ export function AvatarAtelierSheet() {
                 <button
                   key={p.label}
                   type="button"
-                  className={`atelier-swatch ${avatar.skinTone === p.hex ? 'is-selected' : ''}`}
+                  className={`atelier-swatch ${avatar.skinTone.toLowerCase() === p.hex.toLowerCase() ? 'is-selected' : ''}`}
                   style={{ backgroundColor: p.hex }}
                   title={p.label}
                   aria-label={p.label}
-                  onClick={() => updateAvatar({ skinTone: p.hex, skinCelestialSheen: p.sheen > 0.4 ? 0.35 : 0.04 })}
+                  onClick={() =>
+                    updateAvatar({
+                      avatarStyle: 'mixamo',
+                      skinTone: p.hex,
+                      skinCelestialSheen: p.sheen,
+                    })
+                  }
                 />
               ))}
             </div>
           </section>
 
-          {/* Hair Style & Color */}
+          {/* Natural Hair Tone */}
           <section className="manual-block">
-            <div className="block-label">Hair</div>
-            <div className="atelier-pill-row" style={{ marginBottom: 10 }}>
-              {HAIR_STYLE_LABELS.map((hs) => (
-                <button
-                  key={hs.id}
-                  type="button"
-                  className={`atelier-chip ${avatar.hairStyle === hs.id ? 'is-selected' : ''}`}
-                  onClick={() => updateAvatar({ hairStyle: hs.id })}
-                >
-                  {hs.label}
-                </button>
-              ))}
-            </div>
+            <div className="block-label">Hair color</div>
             <div className="atelier-swatch-row">
               {HAIR_PRESETS.map((p) => (
                 <button
                   key={p.label}
                   type="button"
-                  className={`atelier-swatch ${avatar.hairColor === p.hex ? 'is-selected' : ''}`}
+                  className={`atelier-swatch ${avatar.hairColor.toLowerCase() === p.hex.toLowerCase() ? 'is-selected' : ''}`}
                   style={{ backgroundColor: p.hex }}
                   title={p.label}
                   aria-label={p.label}
-                  onClick={() => updateAvatar({ hairColor: p.hex })}
+                  onClick={() => updateAvatar({ avatarStyle: 'mixamo', hairColor: p.hex })}
                 />
               ))}
             </div>
           </section>
 
-          {/* Eyes */}
+          {/* Civic & Expedition Wardrobe */}
           <section className="manual-block">
-            <div className="block-label">Eyes</div>
-            <div className="atelier-pill-row">
-              {EYE_TONE_OPTIONS.map((eye) => (
-                <button
-                  key={eye.id}
-                  type="button"
-                  className={`atelier-chip ${avatar.eyeTone === eye.id ? 'is-selected' : ''}`}
-                  onClick={() => updateAvatar({ eyeTone: eye.id })}
-                >
-                  <span className="atelier-dot" style={{ backgroundColor: eye.hex }} />
-                  {eye.label}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          {/* Attire */}
-          <section className="manual-block">
-            <div className="block-label">Clothes</div>
-            <div className="atelier-pill-row" style={{ marginBottom: 10 }}>
-              {GARMENT_STYLE_LABELS.map((gs) => (
-                <button
-                  key={gs.id}
-                  type="button"
-                  className={`atelier-chip ${avatar.garmentStyle === gs.id ? 'is-selected' : ''}`}
-                  onClick={() => updateAvatar({ garmentStyle: gs.id })}
-                >
-                  {gs.label}
-                </button>
-              ))}
-            </div>
+            <div className="block-label">Wardrobe palette</div>
             <div className="atelier-swatch-row">
               {GARMENT_PALETTES.map((gp) => (
                 <button
                   key={gp.label}
                   type="button"
-                  className={`atelier-swatch ${avatar.garmentPrimary === gp.primary ? 'is-selected' : ''}`}
+                  className={`atelier-swatch ${avatar.garmentPrimary.toLowerCase() === gp.primary.toLowerCase() ? 'is-selected' : ''}`}
                   style={{
                     background: `linear-gradient(135deg, ${gp.primary} 55%, ${gp.secondary} 100%)`,
                   }}
                   title={gp.label}
                   aria-label={gp.label}
                   onClick={() =>
-                    updateAvatar({ garmentPrimary: gp.primary, garmentSecondary: gp.secondary })
+                    updateAvatar({
+                      avatarStyle: 'mixamo',
+                      garmentPrimary: gp.primary,
+                      garmentSecondary: gp.secondary,
+                    })
                   }
                 />
               ))}
             </div>
           </section>
-            </>
-          )}
 
           {/* Accessories */}
           <section className="manual-block">
-            <div className="block-label">
-              Accessories
-            </div>
+            <div className="block-label">Accessories</div>
             <div className="atelier-pill-row" style={{ marginBottom: 10 }}>
               {CROWN_OPTIONS.map((c) => (
                 <button

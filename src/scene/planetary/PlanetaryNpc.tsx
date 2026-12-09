@@ -2,7 +2,11 @@ import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { AvatarProfile } from '../../avatar/avatarConfig';
+import { AvatarErrorBoundary } from '../../avatar/AvatarErrorBoundary';
 import { flightRigState, SculptedEtherealFigure, type FluidPoseInput } from '../../avatar/EtherealAvatar';
+import { MixamoTravelerFigure } from '../../avatar/MixamoAvatar';
+import { preloadMixamoCharacter } from '../../avatar/mixamoLoader';
+import { isMixamoRuntimeAvailable } from '../../avatar/mixamoManifest';
 import type { AvatarEmoteId } from '../../avatar/humanKinematics';
 import {
   OPEN_CHORD_CAST,
@@ -29,20 +33,20 @@ export interface ActivePlanetNpcSpec {
   idleEmote: AvatarEmoteId;
 }
 
-/** Bespoke AvatarProfile looks for Mara, Idris, and Solene (reusing cached realist GLBs via SkeletonUtils.clone) */
+/** Bespoke racially diverse Mixamo AvatarProfile looks for Mara, Idris, and Solene */
 export const HERO_NPC_AVATARS: Readonly<Record<HeroNpcId, AvatarProfile>> = {
   mara: {
-    avatarStyle: 'realist',
+    avatarStyle: 'mixamo',
     bodyForm: 'feminine',
     heritage: 'latine',
     eyeTone: 'deep_brown',
-    skinTone: '#B57F58',
-    skinCelestialSheen: 0.05,
+    skinTone: '#A86D4A',
+    skinCelestialSheen: 0.16,
     hairStyle: 'swept',
-    hairColor: '#1A1C22',
+    hairColor: '#241812',
     garmentStyle: 'tunic',
-    garmentPrimary: '#242A34',
-    garmentSecondary: '#C8AE7E',
+    garmentPrimary: '#2A313D',
+    garmentSecondary: '#D8BA88',
     iridescence: 0.08,
     trimFinish: 'champagne',
     crownStyle: 'none',
@@ -50,17 +54,17 @@ export const HERO_NPC_AVATARS: Readonly<Record<HeroNpcId, AvatarProfile>> = {
     showOrbitMoons: false,
   },
   idris: {
-    avatarStyle: 'realist',
+    avatarStyle: 'mixamo',
     bodyForm: 'masculine',
-    heritage: 'african',
+    heritage: 'east_african',
     eyeTone: 'deep_brown',
-    skinTone: '#5A3322',
-    skinCelestialSheen: 0.05,
+    skinTone: '#4E2B1C',
+    skinCelestialSheen: 0.20,
     hairStyle: 'coils',
-    hairColor: '#17191E',
+    hairColor: '#131417',
     garmentStyle: 'tunic',
-    garmentPrimary: '#1E2C3E',
-    garmentSecondary: '#7EA5C9',
+    garmentPrimary: '#1D2E42',
+    garmentSecondary: '#90B8DC',
     iridescence: 0.08,
     trimFinish: 'silver',
     crownStyle: 'none',
@@ -68,17 +72,17 @@ export const HERO_NPC_AVATARS: Readonly<Record<HeroNpcId, AvatarProfile>> = {
     showOrbitMoons: false,
   },
   solene: {
-    avatarStyle: 'realist',
+    avatarStyle: 'mixamo',
     bodyForm: 'feminine',
     heritage: 'east_asian',
     eyeTone: 'amber',
-    skinTone: '#DFB692',
-    skinCelestialSheen: 0.05,
+    skinTone: '#DCAC86',
+    skinCelestialSheen: 0.14,
     hairStyle: 'swept',
-    hairColor: '#1C2029',
+    hairColor: '#16181F',
     garmentStyle: 'tunic',
-    garmentPrimary: '#1B2236',
-    garmentSecondary: '#C7D3E6',
+    garmentPrimary: '#1D2434',
+    garmentSecondary: '#CFDCEB',
     iridescence: 0.10,
     trimFinish: 'silver',
     crownStyle: 'none',
@@ -343,6 +347,18 @@ function GroundedHeroNpc({
     };
   }, [shadowAssets]);
 
+  const useMixamo = isMixamoRuntimeAvailable();
+  const fallbackNpc = (
+    <SculptedEtherealFigure
+      avatar={{ ...spec.avatar, avatarStyle: 'realist' }}
+      archetype={archetype}
+      enableRibbons={false}
+      npcPerformance={npcPerf}
+      phaseOffset={spec.coreIndex * 1.3}
+      samplePose={samplePose}
+    />
+  );
+
   return (
     <group
       name={`hero-npc-${spec.id}`}
@@ -359,14 +375,20 @@ function GroundedHeroNpc({
         document.body.style.cursor = 'default';
       }}
     >
-      <SculptedEtherealFigure
-        avatar={spec.avatar}
-        archetype={archetype}
-        enableRibbons={false}
-        npcPerformance={npcPerf}
-        phaseOffset={spec.coreIndex * 1.3}
-        samplePose={samplePose}
-      />
+      {useMixamo ? (
+        <AvatarErrorBoundary key={`npc-${spec.id}`} fallback={fallbackNpc}>
+          <MixamoTravelerFigure
+            avatar={spec.avatar}
+            archetype={archetype}
+            enableRibbons={false}
+            npcPerformance={npcPerf}
+            phaseOffset={spec.coreIndex * 1.3}
+            samplePose={samplePose}
+          />
+        </AvatarErrorBoundary>
+      ) : (
+        fallbackNpc
+      )}
       {shadowAssets && (
         <mesh
           geometry={shadowAssets.geo}
@@ -486,6 +508,10 @@ export function PlanetaryNpcLayer({
   });
 
   useEffect(() => {
+    if (isMixamoRuntimeAvailable()) {
+      preloadMixamoCharacter('masculine');
+      preloadMixamoCharacter('feminine');
+    }
     return () => {
       setNearbyNpc(null);
     };

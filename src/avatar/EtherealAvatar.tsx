@@ -1004,7 +1004,7 @@ export function EtherealAvatar() {
     [cameraMode, poseBuf],
   );
 
-  const useMixamo = avatar.avatarStyle === 'mixamo' && isMixamoRuntimeAvailable();
+  const useMixamo = isMixamoRuntimeAvailable();
   const deferredBodyForm = useDeferredValue(avatar.bodyForm);
   const deferredMixamoAvatar = useMemo(
     () => (deferredBodyForm === avatar.bodyForm ? avatar : { ...avatar, bodyForm: deferredBodyForm }),

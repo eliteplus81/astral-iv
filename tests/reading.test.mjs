@@ -26,6 +26,8 @@ await test('Astral IV reading regression checks', async (suite) => {
   const { useUniverseStore } = await server.ssrLoadModule('/src/store/useUniverseStore.ts');
   const {
     DEFAULT_AVATAR,
+    MIXAMO_DIVERSE_PRESETS,
+    SKIN_PRESETS,
     getAvailableAvatarStyleOptions,
     loadSavedAvatar,
     persistAvatar,
@@ -299,17 +301,42 @@ await test('Astral IV reading regression checks', async (suite) => {
     assert(samplePlanetTerrainHeight(9, 0, -20.5) > 2.7);
   });
 
-  await suite.test('compiled Mixamo runtime packs round-trip cleanly, reject tampering, and fall back safely', async () => {
-    // 1. Share tokens preserve mixamo, realist, and anime styles across both body forms
-    for (const avatarStyle of ['mixamo', 'realist', 'anime']) {
+  await suite.test('Mixamo-only diverse avatars and compiled runtime packs round-trip cleanly and fall back safely', async () => {
+    // 1. All 7 diverse Mixamo heritage presets across both body forms round-trip cleanly via share tokens
+    assert(MIXAMO_DIVERSE_PRESETS.length >= 7);
+    assert(SKIN_PRESETS.length >= 9);
+    for (const preset of MIXAMO_DIVERSE_PRESETS) {
       for (const bodyForm of ['masculine', 'feminine']) {
-        const token = encodeShareToken(3, { ...DEFAULT_AVATAR, avatarStyle, bodyForm });
+        const profile = {
+          ...DEFAULT_AVATAR,
+          avatarStyle: 'mixamo',
+          bodyForm,
+          heritage: preset.heritage,
+          skinTone: preset.skinTone,
+          hairColor: preset.hairColor,
+          garmentPrimary: preset.garmentPrimary,
+          garmentSecondary: preset.garmentSecondary,
+          trimFinish: preset.trimFinish,
+          eyeTone: preset.eyeTone,
+          hairStyle: preset.hairStyle,
+        };
+        const token = encodeShareToken(3, profile);
         const decoded = decodeShareToken(token);
-        assert.ok(decoded, `failed to decode share token for ${avatarStyle}/${bodyForm}`);
+        assert.ok(decoded, `failed to decode share token for ${preset.heritage}/${bodyForm}`);
         assert.equal(decoded.coreIndex, 3);
-        assert.equal(decoded.avatar.avatarStyle, avatarStyle);
+        assert.equal(decoded.avatar.avatarStyle, 'mixamo');
         assert.equal(decoded.avatar.bodyForm, bodyForm);
+        assert.equal(decoded.avatar.heritage, preset.heritage);
+        assert.equal(decoded.avatar.skinTone, preset.skinTone);
+        assert.equal(decoded.avatar.hairColor, preset.hairColor);
       }
+    }
+    // Legacy share tokens referencing realist/anime still decode cleanly without crashing
+    for (const legacyStyle of ['realist', 'anime']) {
+      const legacyToken = encodeShareToken(3, { ...DEFAULT_AVATAR, avatarStyle: legacyStyle });
+      const decoded = decodeShareToken(legacyToken);
+      assert.ok(decoded);
+      assert.equal(decoded.avatar.avatarStyle, legacyStyle);
     }
 
     // 2. Compiled AIVP v1 runtime container masks glTF bytes on the wire and verifies integrity on unpack
@@ -331,14 +358,8 @@ await test('Astral IV reading regression checks', async (suite) => {
     tampered[tampered.length - 1] ^= 0xff;
     await assert.rejects(() => unpackRuntimeAsset(tampered.buffer, keyHex));
 
-    // 3. When runtime packs are absent (e.g., public GitHub build), saved mixamo falls back to realist cleanly
-    persistAvatar({ ...DEFAULT_AVATAR, avatarStyle: 'mixamo', bodyForm: 'feminine' });
-    setMixamoRuntimeManifestOverride({ available: false, m: null, f: null, key: '' });
-    assert.equal(loadSavedAvatar()?.avatarStyle, 'realist');
-    assert.deepEqual(
-      getAvailableAvatarStyleOptions().map((o) => o.id),
-      ['realist', 'anime'],
-    );
+    // 3. Mixamo-only style options: exposes only 'mixamo' when runtime packs exist; legacy saved non-Mixamo migrates to 'mixamo'
+    persistAvatar({ ...DEFAULT_AVATAR, avatarStyle: 'realist', bodyForm: 'feminine' });
     setMixamoRuntimeManifestOverride({
       available: true,
       m: '/runtime/traveler-m-test.apak',
@@ -348,7 +369,15 @@ await test('Astral IV reading regression checks', async (suite) => {
     assert.equal(loadSavedAvatar()?.avatarStyle, 'mixamo');
     assert.deepEqual(
       getAvailableAvatarStyleOptions().map((o) => o.id),
-      ['mixamo', 'realist', 'anime'],
+      ['mixamo'],
+    );
+    // When runtime packs are absent (e.g., public GitHub CI build), saved mixamo falls back safely without exposing legacy options
+    persistAvatar({ ...DEFAULT_AVATAR, avatarStyle: 'mixamo', bodyForm: 'feminine' });
+    setMixamoRuntimeManifestOverride({ available: false, m: null, f: null, key: '' });
+    assert.equal(loadSavedAvatar()?.avatarStyle, 'realist');
+    assert.deepEqual(
+      getAvailableAvatarStyleOptions().map((o) => o.id),
+      [],
     );
     setMixamoRuntimeManifestOverride(null);
 

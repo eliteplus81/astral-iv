@@ -39,6 +39,7 @@ const SKY_DOME_FRAGMENT = /* glsl */ `
   uniform float uCloudStrength;
   uniform float uIsSolar;
   uniform float uStreakSpeed;
+  uniform float uSignIndex;
 
   float hash31(vec3 p) {
     p = fract(p * vec3(0.1031, 0.1030, 0.0973));
@@ -78,7 +79,28 @@ const SKY_DOME_FRAGMENT = /* glsl */ `
     float sunDisk = smoothstep(uSunSize * 1.12, uSunSize * 0.70, ang);
     float sunCorona = exp(-ang * mix(9.5, 3.8, clamp(uSunSize * 10.0, 0.0, 1.0))) * 0.72;
     float mieHorizon = pow(max(0.0, sunDot), 5.0) * exp(-abs(y) * 5.2) * 0.48;
-    sky += uSunColor * (sunDisk * 2.4 + sunCorona * 0.62 + mieHorizon);
+    // Real NASA atmospheric physics:
+    // - Mars (0): fine iron-oxide dust forward-scatters blue-slate wavelengths right around the Martian sun!
+    // - Pluto (7): New Horizons revealed crisp sapphire-blue photochemical methane/nitrogen limb haze!
+    if (abs(uSignIndex - 0.0) < 0.5) {
+      vec3 marsBlueMie = vec3(0.56, 0.70, 0.86) * pow(max(0.0, sunDot), 7.5) * 0.42;
+      sky += uSunColor * (sunDisk * 2.5 + sunCorona * 0.50) + marsBlueMie + uHorizon * mieHorizon * 0.55;
+    } else if (abs(uSignIndex - 7.0) < 0.5) {
+      float plutoHaze = exp(-abs(y - 0.02) * 14.5) * 0.52;
+      float upperHaze = exp(-abs(y - 0.09) * 20.0) * 0.20;
+      sky += vec3(0.32, 0.62, 0.98) * (plutoHaze + upperHaze);
+      sky += uSunColor * (sunDisk * 2.6 + sunCorona * 0.48);
+    } else {
+      sky += uSunColor * (sunDisk * 2.4 + sunCorona * 0.62 + mieHorizon);
+    }
+
+    // Subtle real Milky Way galactic plane band across crisp airless / thin-atmosphere skies (Moon, Mercury, Pluto)
+    if (uStarVis > 0.65 && y > 0.02) {
+      float mwPlane = abs(dot(d, normalize(vec3(0.42, 0.56, -0.71))));
+      float mwMask = exp(-mwPlane * 6.5) * smoothstep(0.02, 0.25, y) * (1.0 - sunCorona * 0.8);
+      float mwDust = fbm(d * 6.2 + vec3(2.1, -1.3, 4.4));
+      sky += vec3(0.34, 0.44, 0.64) * mwMask * smoothstep(0.30, 0.82, mwDust) * 0.16 * uStarVis;
+    }
 
     // High-altitude sculpted clouds / sulfuric veil / supersonic Neptune cirrus streaks
     if (uCloudStrength > 0.01 && y > -0.05) {
@@ -334,21 +356,21 @@ export function PlanetaryRealm({ signIndex, detailedGraphics }: { signIndex: num
     return new THREE.Vector3(sunDir.x * 1.15, Math.max(0.38, sunDir.y + 0.08), sunDir.z * 0.28 + 0.52).normalize();
   }, [sunDir]);
 
-  // CRITICAL: Explicitly configure the 2048x2048 shadow frustum & call updateProjectionMatrix() on mount!
+    // CRITICAL: Explicitly configure the 2048x2048 shadow frustum & call updateProjectionMatrix() on mount!
   useLayoutEffect(() => {
     const light = keyLightRef.current;
     if (!light) return;
     const cam = light.shadow.camera;
-    cam.left = -28;
-    cam.right = 28;
-    cam.top = 28;
-    cam.bottom = -28;
+    cam.left = -34;
+    cam.right = 34;
+    cam.top = 34;
+    cam.bottom = -34;
     cam.near = 10;
-    cam.far = 175;
+    cam.far = 185;
     cam.updateProjectionMatrix();
     light.shadow.mapSize.set(2048, 2048);
-    light.shadow.bias = -0.00028;
-    light.shadow.normalBias = 0.022;
+    light.shadow.bias = -0.00026;
+    light.shadow.normalBias = 0.024;
     light.shadow.needsUpdate = true;
     scene.add(light.target);
     return () => {
@@ -378,6 +400,7 @@ export function PlanetaryRealm({ signIndex, detailedGraphics }: { signIndex: num
         uCloudStrength: { value: cloudStr },
         uIsSolar: { value: signIndex === 4 ? 1.0 : 0.0 },
         uStreakSpeed: { value: signIndex === 11 ? 1.0 : signIndex === 8 ? 0.45 : 0.0 },
+        uSignIndex: { value: signIndex },
       },
     });
   }, [realm, signIndex, sunDir]);
@@ -670,6 +693,9 @@ diffuseColor.rgb *= triAlbedo;`,
       if (signIndex === 0 && z < 6.0 && z > -28 && Math.abs(x) < (strictMargin ? 8.2 : 6.2)) return false;
       if (Math.hypot(x, z - 12) < (strictMargin ? 5.2 : 3.4)) return false;
       if (sampleRouteMask(signIndex, x, z) > (strictMargin ? 0.04 : 0.42)) return false;
+      // Keep graded urban habitat colony pads clear of random geological slabs & boulders
+      const rx = Math.abs(x - getRouteCenterX(signIndex, z));
+      if (z < 12.5 && z > -28.0 && rx > 6.2 && rx < (strictMargin ? 16.5 : 14.5)) return false;
       if (signIndex === 1 && (Math.hypot(x + 14.5, z + 7) < 8.0 || Math.hypot(x - 14.5, z + 7) < 8.0)) return false;
       return true;
     };
@@ -871,20 +897,25 @@ diffuseColor.rgb *= triAlbedo;`,
 
   return (
     <group name={`planetary-realm-${sign.name.toLowerCase()}`}>
-      {/* Traveler-Following 2048x2048 Shadow-Casting Raking Sun Light + Outdoor Sky/Bounce Fill */}
+      {/* Traveler-Following 2048x2048 Shadow-Casting Raking Sun Light + Cinema Bounce/Rim Fill for PBR Worlds & Mixamo Skin */}
       <directionalLight
         ref={keyLightRef}
         position={[keyLightDir.x * 72, keyLightDir.y * 72, keyLightDir.z * 72 + 5]}
-        intensity={3.6}
+        intensity={3.75}
         color={realm.sunColor}
         castShadow
       />
       <directionalLight
-        position={[-keyLightDir.x * 110, 46, -keyLightDir.z * 110]}
-        intensity={0.26}
+        position={[-keyLightDir.x * 110, 42, -keyLightDir.z * 110]}
+        intensity={0.54}
         color={realm.skyHorizon}
       />
-      <hemisphereLight args={[realm.skyHorizon, realm.terrainColorLow, 0.42]} />
+      <directionalLight
+        position={[keyLightDir.z * 85, 22, -keyLightDir.x * 85]}
+        intensity={0.28}
+        color={realm.terrainColorHigh}
+      />
+      <hemisphereLight args={[realm.skyHorizon, realm.terrainColorMid, 0.58]} />
 
       {/* 1. 360° Bespoke Planetary Atmospheric Sky Dome */}
       <mesh material={skyMaterial}>

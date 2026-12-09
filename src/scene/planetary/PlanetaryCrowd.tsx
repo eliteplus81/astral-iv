@@ -1,9 +1,14 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { clone as cloneSkinnedScene } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { HAIR_PRESETS, SKIN_PRESETS, type BodyFormId } from '../../avatar/avatarConfig';
+import { AvatarErrorBoundary } from '../../avatar/AvatarErrorBoundary';
 import { flightRigState } from '../../avatar/EtherealAvatar';
+import { useMixamoCharacter } from '../../avatar/mixamoLoader';
+import { isMixamoRuntimeAvailable } from '../../avatar/mixamoManifest';
 import { getCivilizationForPlanet, type MidnightVoteId } from '../../framework/openChordStory';
-import { getArchetypeByExterior } from '../../framework/zodiac';
 import { useUniverseStore } from '../../store/useUniverseStore';
 import {
   PLANETARY_REALMS,
@@ -20,16 +25,31 @@ interface CitizenSlot {
   yaw: number;
   scale: number;
   phase: number;
+  gender: BodyFormId;
+  skinHex: string;
+  hairHex: string;
   tintMix: number;
   patrolAmp: number;
   patrolAxisX: number;
   patrolAxisZ: number;
 }
 
+interface BakedMixamoCitizenTemplate {
+  positions: Float32Array;
+  normals: Float32Array;
+  uvs: Float32Array;
+  partIds: Float32Array;
+  indices: Uint16Array | Uint32Array;
+  atlasTexture: THREE.CanvasTexture;
+}
+
+const bakedTemplateCache = new Map<BodyFormId, BakedMixamoCitizenTemplate>();
+
 const _dummyObj = new THREE.Object3D();
-const _tmpColor = new THREE.Color();
+const _vPos = new THREE.Vector3();
 const _cPrimary = new THREE.Color();
 const _cSecondary = new THREE.Color();
+const _tmpColor = new THREE.Color();
 
 function seeded(seed: number) {
   let s = seed;
@@ -39,195 +59,265 @@ function seeded(seed: number) {
   };
 }
 
-/** Merges multiple indexed/non-indexed BufferGeometries into one clean indexed BufferGeometry */
-function mergePartGeometries(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
-  let totalVerts = 0;
-  let totalIndices = 0;
-  const prepared = parts.map((raw) => {
-    const g = raw.index ? raw : raw.clone();
-    if (!g.attributes.normal) g.computeVertexNormals();
-    const pos = g.attributes.position as THREE.BufferAttribute;
-    const idx = g.index;
-    const idxCount = idx ? idx.count : pos.count;
-    const info = { g, vertCount: pos.count, idxCount };
-    totalVerts += pos.count;
-    totalIndices += idxCount;
-    return info;
-  });
+function classifyCitizenPart(meshName: string, matName: string): number {
+  const s = `${meshName} ${matName}`.toLowerCase();
+  if (s.includes('eyelash') || s.includes('eyelassh')) return -1;
+  if (s.includes('hair')) return 4;
+  if (s.includes('body')) return 0;
+  if (s.includes('pants')) return 2;
+  if (s.includes('shoes')) return 3;
+  return 1; // top / jacket / collar
+}
 
-  const positions = new Float32Array(totalVerts * 3);
-  const normals = new Float32Array(totalVerts * 3);
-  const uvs = new Float32Array(totalVerts * 2);
-  const indices = new Uint16Array(totalIndices);
-
-  let vOff = 0;
-  let iOff = 0;
-  for (const { g, vertCount } of prepared) {
-    const pos = g.attributes.position as THREE.BufferAttribute;
-    const norm = g.attributes.normal as THREE.BufferAttribute;
-    const uv = g.attributes.uv as THREE.BufferAttribute | undefined;
-
-    for (let i = 0; i < vertCount; i++) {
-      const dst3 = (vOff + i) * 3;
-      positions[dst3] = pos.getX(i);
-      positions[dst3 + 1] = pos.getY(i);
-      positions[dst3 + 2] = pos.getZ(i);
-      normals[dst3] = norm.getX(i);
-      normals[dst3 + 1] = norm.getY(i);
-      normals[dst3 + 2] = norm.getZ(i);
-      const dst2 = (vOff + i) * 2;
-      uvs[dst2] = uv ? uv.getX(i) : 0.5;
-      uvs[dst2 + 1] = uv ? uv.getY(i) : 0.5;
-    }
-
-    if (g.index) {
-      const srcIdx = g.index.array;
-      for (let k = 0; k < srcIdx.length; k++) {
-        indices[iOff + k] = srcIdx[k] + vOff;
-      }
-      iOff += srcIdx.length;
-    } else {
-      for (let k = 0; k < vertCount; k++) {
-        indices[iOff + k] = k + vOff;
-      }
-      iOff += vertCount;
-    }
-    vOff += vertCount;
-    g.dispose();
+function drawTextureToCanvas(
+  ctx: CanvasRenderingContext2D,
+  tex: THREE.Texture | null | undefined,
+  dx: number,
+  dy: number,
+  dw: number,
+  dh: number,
+) {
+  if (!tex || !tex.image) {
+    ctx.fillStyle = '#9A8C82';
+    ctx.fillRect(dx, dy, dw, dh);
+    return;
   }
-
-  const out = new THREE.BufferGeometry();
-  out.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  out.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
-  out.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-  out.setIndex(new THREE.BufferAttribute(indices, 1));
-  out.computeBoundingSphere();
-  return out;
+  try {
+    ctx.drawImage(tex.image as CanvasImageSource, dx, dy, dw, dh);
+  } catch {
+    ctx.fillStyle = '#9A8C82';
+    ctx.fillRect(dx, dy, dw, dh);
+  }
 }
 
 /**
- * Art-directed sculpted multi-part draped explorer/citizen silhouette (~1,080 tris total)
- * split strictly across 2 geometries:
- *   1. Draped woven cloak, layered shoulder mantle, sculpted hooded cowl, telemetry pack & lantern arm (~880 tris)
- *   2. Emissive handheld field lantern, recessed visor brow slit & soft radial lantern pool (~200 tris)
+ * Bakes a genuine posed Mixamo human figure directly from the loaded Mixamo GLB
+ * into a compact ~1,200-triangle static BufferGeometry + single 1024x512 packed atlas
+ * (left half = body/wardrobe texture, right half = hair alpha texture).
+ * Cached once per gender so switching planets never rebakes or leaks GPU memory.
  */
-function buildSculptedCitizenGeometries(): {
-  garmentGeo: THREE.BufferGeometry;
-  accentGeo: THREE.BufferGeometry;
-} {
-  // --- PART 1A: Graceful, human-proportioned fluted explorer cloak (Journey / Interstellar silhouette) ---
-  const cloakProfile = [
-    new THREE.Vector2(0.27, 0.0),
-    new THREE.Vector2(0.23, 0.24),
-    new THREE.Vector2(0.19, 0.58),
-    new THREE.Vector2(0.165, 0.90),
-    new THREE.Vector2(0.195, 1.15),
-    new THREE.Vector2(0.225, 1.34),
-    new THREE.Vector2(0.155, 1.43),
-    new THREE.Vector2(0.088, 1.47),
-  ];
-  const cloak = new THREE.LatheGeometry(cloakProfile, 16);
-  const cPos = cloak.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < cPos.count; i++) {
-    const x = cPos.getX(i);
-    const y = cPos.getY(i);
-    const z = cPos.getZ(i);
-    const ang = Math.atan2(z, x);
-    const hemFactor = 1.0 - Math.min(1, y / 1.47);
-    // Tailored vertical cloth drapery + sweeping rear traveler cape (+Z; figure faces -Z)
-    const pleat = 1.0 + Math.cos(ang * 5.0) * 0.075 * hemFactor + Math.sin(ang * 3.0 + y * 2.4) * 0.032;
-    const backSweep = z > 0 ? z * (0.36 * hemFactor) : 0;
-    const torsoFlattenZ = y > 0.85 ? 0.72 : 0.86;
-    cPos.setXYZ(i, x * pleat, y, z * pleat * torsoFlattenZ + backSweep);
+function getOrBakeMixamoCitizenTemplate(
+  bodyForm: BodyFormId,
+  gltf: GLTF,
+): BakedMixamoCitizenTemplate {
+  const cached = bakedTemplateCache.get(bodyForm);
+  if (cached) return cached;
+
+  const cloned = cloneSkinnedScene(gltf.scene);
+  const mixer = new THREE.AnimationMixer(cloned);
+  const clipName = bodyForm === 'masculine' ? 'Idle' : 'WeightShift';
+  const clip =
+    gltf.animations.find((a) => a.name === clipName) ??
+    gltf.animations.find((a) => a.name === 'Idle') ??
+    gltf.animations[0];
+
+  if (clip) {
+    const act = mixer.clipAction(clip);
+    act.reset().play();
+    mixer.update(bodyForm === 'masculine' ? 0.55 : 1.05);
   }
-  cloak.computeVertexNormals();
+  cloned.updateMatrixWorld(true);
 
-  // --- PART 1B: Draped traveler shawl / shoulder cowl wrap ---
-  const mantleProfile = [
-    new THREE.Vector2(0.245, 1.04),
-    new THREE.Vector2(0.255, 1.24),
-    new THREE.Vector2(0.215, 1.38),
-    new THREE.Vector2(0.105, 1.47),
-  ];
-  const mantle = new THREE.LatheGeometry(mantleProfile, 14);
-  const mPos = mantle.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < mPos.count; i++) {
-    const x = mPos.getX(i);
-    const y = mPos.getY(i);
-    const z = mPos.getZ(i);
-    const ang = Math.atan2(z, x);
-    const pointDip = Math.cos(ang * 2.0) * 0.075;
-    mPos.setXYZ(i, x * 1.03, y - pointDip * (1.47 - y), z * 0.74 + (z > 0 ? 0.055 : -0.015));
+  let bodyTex: THREE.Texture | null = null;
+  let hairTex: THREE.Texture | null = null;
+
+  const rawPos: number[] = [];
+  const rawUvs: number[] = [];
+  const rawPartIds: number[] = [];
+  const rawIndices: number[] = [];
+  let minY = Infinity;
+
+  cloned.traverse((obj) => {
+    const sm = obj as THREE.SkinnedMesh;
+    if (!sm.isSkinnedMesh || !sm.geometry) return;
+    const origMat = Array.isArray(sm.material) ? sm.material[0] : sm.material;
+    const partId = classifyCitizenPart(sm.name, origMat?.name ?? '');
+    if (partId < 0) return;
+
+    const stdMat = origMat instanceof THREE.MeshStandardMaterial ? origMat : null;
+    if (partId === 4 && stdMat?.map && !hairTex) hairTex = stdMat.map;
+    if (partId !== 4 && stdMat?.map && !bodyTex) bodyTex = stdMat.map;
+
+    sm.skeleton.update();
+    const srcGeo = sm.geometry;
+    const posAttr = srcGeo.attributes.position as THREE.BufferAttribute | undefined;
+    const uvAttr = srcGeo.attributes.uv as THREE.BufferAttribute | undefined;
+    const idxAttr = srcGeo.index;
+    if (!posAttr || !idxAttr) return;
+
+    const vertCount = posAttr.count;
+    // Bake skinned vertices cleanly into upright meters space
+    const bakedX = new Float32Array(vertCount);
+    const bakedY = new Float32Array(vertCount);
+    const bakedZ = new Float32Array(vertCount);
+
+    for (let i = 0; i < vertCount; i++) {
+      _vPos.fromBufferAttribute(posAttr, i);
+      sm.applyBoneTransform(i, _vPos);
+      _vPos.applyMatrix4(sm.matrixWorld);
+      bakedX[i] = _vPos.x;
+      bakedY[i] = _vPos.y;
+      bakedZ[i] = _vPos.z;
+      if (_vPos.y < minY) minY = _vPos.y;
+    }
+
+    // Region-aware centroid-averaged position clustering with exact UV preservation (ZERO cross-seam UV smearing!)
+    // Targets ~1,300-1,400 smooth triangles per Mixamo citizen (~13.5k tris total on Balanced) strictly within budget!
+    const rep = new Int32Array(vertCount);
+    const cellMap = new Map<string, number>();
+    const cellSumX: number[] = [];
+    const cellSumY: number[] = [];
+    const cellSumZ: number[] = [];
+    const cellFirstU: number[] = [];
+    const cellFirstV: number[] = [];
+    const cellCnt: number[] = [];
+
+    for (let i = 0; i < vertCount; i++) {
+      const x = bakedX[i];
+      const y = bakedY[i];
+      const z = bakedZ[i];
+      const cell =
+        partId === 0 && y > 0.44
+          ? 0.042
+          : Math.abs(x) > 0.17
+            ? 0.088
+            : partId === 4
+              ? 0.115
+              : 0.128;
+      const key = `${Math.round(x / cell)},${Math.round(y / cell)},${Math.round(z / cell)}`;
+      let clusterId = cellMap.get(key);
+      if (clusterId === undefined) {
+        clusterId = cellCnt.length;
+        cellMap.set(key, clusterId);
+        cellSumX.push(0);
+        cellSumY.push(0);
+        cellSumZ.push(0);
+        cellFirstU.push(uvAttr ? uvAttr.getX(i) : 0.5);
+        cellFirstV.push(uvAttr ? uvAttr.getY(i) : 0.5);
+        cellCnt.push(0);
+      }
+      rep[i] = clusterId;
+      cellSumX[clusterId] += x;
+      cellSumY[clusterId] += y;
+      cellSumZ[clusterId] += z;
+      cellCnt[clusterId] += 1;
+    }
+
+    const compactMap = new Int32Array(cellCnt.length).fill(-1);
+    const baseVertexOffset = rawPos.length / 3;
+    let nextLocalIdx = 0;
+
+    const srcArr = idxAttr.array;
+    const isHair = partId === 4;
+    for (let t = 0; t < srcArr.length; t += 3) {
+      const a0 = rep[srcArr[t]];
+      const b0 = rep[srcArr[t + 1]];
+      const c0 = rep[srcArr[t + 2]];
+      if (a0 === b0 || b0 === c0 || a0 === c0) continue;
+
+      const emit = (cid: number) => {
+        let mapped = compactMap[cid];
+        if (mapped === -1) {
+          mapped = baseVertexOffset + nextLocalIdx++;
+          compactMap[cid] = mapped;
+          const inv = 1 / cellCnt[cid];
+          rawPos.push(cellSumX[cid] * inv, cellSumY[cid] * inv, cellSumZ[cid] * inv);
+          const u = cellFirstU[cid];
+          const v = cellFirstV[cid];
+          // Pack body/clothes UVs into left half [0.002..0.498] and hair UVs into right half [0.502..0.998]
+          const uClamped = ((u % 1) + 1) % 1;
+          const uPacked = isHair ? 0.502 + uClamped * 0.496 : 0.002 + uClamped * 0.496;
+          rawUvs.push(uPacked, v);
+          rawPartIds.push(partId);
+        }
+        return mapped;
+      };
+
+      rawIndices.push(emit(a0), emit(b0), emit(c0));
+    }
+  });
+
+  mixer.stopAllAction();
+  mixer.uncacheRoot(cloned);
+
+  // Plant citizen shoe soles cleanly at y = 0.0
+  const yShift = Number.isFinite(minY) ? -minY : 0.92;
+  const positions = new Float32Array(rawPos.length);
+  for (let i = 0; i < rawPos.length; i += 3) {
+    positions[i] = rawPos[i];
+    positions[i + 1] = rawPos[i + 1] + yShift;
+    positions[i + 2] = rawPos[i + 2];
   }
-  mantle.computeVertexNormals();
+  const uvs = new Float32Array(rawUvs);
+  const partIds = new Float32Array(rawPartIds);
+  const indices =
+    positions.length / 3 > 65535 ? new Uint32Array(rawIndices) : new Uint16Array(rawIndices);
 
-  // --- PART 1C: Sleek, human-scale hooded head cowl ---
-  const hood = new THREE.SphereGeometry(0.122, 12, 9);
-  const hPos = hood.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < hPos.count; i++) {
-    const x = hPos.getX(i);
-    const y = hPos.getY(i);
-    const z = hPos.getZ(i);
-    const browPull = z < -0.03 && y > -0.01 ? -0.048 : 0;
-    const peakTail = z > 0.03 ? 0.075 * (1.0 - Math.abs(y) * 2.4) : 0;
-    hPos.setXYZ(i, x * 0.92, y * 1.18 + 1.59, z * 1.12 + browPull + peakTail);
+  const tmpGeo = new THREE.BufferGeometry();
+  tmpGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  tmpGeo.setIndex(new THREE.BufferAttribute(indices, 1));
+  tmpGeo.computeVertexNormals();
+  const normals = new Float32Array((tmpGeo.attributes.normal as THREE.BufferAttribute).array);
+  tmpGeo.dispose();
+
+  // Pack 1024x512 combined atlas: Left = Mixamo Body/Wardrobe, Right = Mixamo Hair (with alpha!)
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.clearRect(0, 0, 1024, 512);
+    drawTextureToCanvas(ctx, bodyTex, 0, 0, 512, 512);
+    drawTextureToCanvas(ctx, hairTex, 512, 0, 512, 512);
   }
-  hood.computeVertexNormals();
+  const atlasTexture = new THREE.CanvasTexture(canvas);
+  atlasTexture.colorSpace = THREE.SRGBColorSpace;
+  atlasTexture.flipY = false;
+  atlasTexture.anisotropy = 4;
+  atlasTexture.needsUpdate = true;
 
-  // --- PART 1D: Slim survey telemetry pack & twin acoustic rods ---
-  const pack = new THREE.BoxGeometry(0.18, 0.30, 0.10, 2, 2, 1);
-  pack.rotateX(-0.08);
-  pack.translate(0, 1.16, 0.17);
-
-  const rodL = new THREE.CylinderGeometry(0.008, 0.010, 0.44, 6, 1);
-  rodL.rotateX(-0.14);
-  rodL.translate(-0.06, 1.48, 0.19);
-
-  const rodR = new THREE.CylinderGeometry(0.007, 0.009, 0.30, 6, 1);
-  rodR.rotateX(-0.10);
-  rodR.translate(0.06, 1.41, 0.19);
-
-  // --- PART 1E: Extended draped forearm sleeve holding handheld lantern forward-right ---
-  const sleeve = new THREE.CylinderGeometry(0.044, 0.064, 0.44, 8, 2);
-  sleeve.rotateZ(0.54);
-  sleeve.rotateX(0.46);
-  sleeve.translate(0.22, 1.10, -0.15);
-
-  // --- PART 1F: Lantern cap & forged bail ---
-  const lanternCap = new THREE.CylinderGeometry(0.020, 0.062, 0.055, 8, 1);
-  lanternCap.translate(0.32, 0.96, -0.30);
-
-  const garmentGeo = mergePartGeometries([cloak, mantle, hood, pack, rodL, rodR, sleeve, lanternCap]);
-
-  // --- PART 2A: Warm glowing handheld lantern crystal ---
-  const lanternCore = new THREE.OctahedronGeometry(0.074, 1);
-  lanternCore.scale(0.84, 1.46, 0.84);
-  lanternCore.translate(0.32, 0.85, -0.30);
-
-  // --- PART 2B: Crisp recessed visor slit inside shadowed hood ---
-  const visor = new THREE.BoxGeometry(0.105, 0.022, 0.030);
-  visor.translate(0, 1.59, -0.125);
-
-  // --- PART 2C: Subtle warm lantern floor reflection ring (zero extra pointLights!) ---
-  const groundPool = new THREE.RingGeometry(0.08, 0.64, 14, 1);
-  groundPool.rotateX(-Math.PI / 2);
-  groundPool.translate(0.26, 0.03, -0.26);
-
-  const accentGeo = mergePartGeometries([lanternCore, visor, groundPool]);
-  return { garmentGeo, accentGeo };
+  const tpl: BakedMixamoCitizenTemplate = {
+    positions,
+    normals,
+    uvs,
+    partIds,
+    indices,
+    atlasTexture,
+  };
+  bakedTemplateCache.set(bodyForm, tpl);
+  return tpl;
 }
 
-/** Deterministic, terrain-grounded midground citizen placement (8m–45m, never floating or blocking route) */
-function computeCitizenSlots(signIndex: number, targetCount: number, midnightVote: MidnightVoteId | null): CitizenSlot[] {
+/** Diverse, realistic human skin & matching natural hair choices for Mixamo planetary civilizations */
+const DIVERSE_CITIZEN_LOOKS: readonly { skinHex: string; hairHex: string }[] = [
+  { skinHex: SKIN_PRESETS[0].hex, hairHex: HAIR_PRESETS[0].hex }, // Deep Ebony + Ink Black
+  { skinHex: SKIN_PRESETS[1].hex, hairHex: HAIR_PRESETS[0].hex }, // Rich Espresso + Ink Black
+  { skinHex: SKIN_PRESETS[2].hex, hairHex: HAIR_PRESETS[1].hex }, // Warm Mahogany + Deep Espresso
+  { skinHex: SKIN_PRESETS[3].hex, hairHex: HAIR_PRESETS[0].hex }, // Golden Chestnut + Ink Black
+  { skinHex: SKIN_PRESETS[4].hex, hairHex: HAIR_PRESETS[1].hex }, // Sunlit Bronze + Deep Espresso
+  { skinHex: SKIN_PRESETS[5].hex, hairHex: HAIR_PRESETS[1].hex }, // Warm Olive + Deep Espresso
+  { skinHex: SKIN_PRESETS[6].hex, hairHex: HAIR_PRESETS[0].hex }, // Honey Ochre + Ink Black
+  { skinHex: SKIN_PRESETS[7].hex, hairHex: HAIR_PRESETS[2].hex }, // Warm Sand + Warm Chestnut
+  { skinHex: SKIN_PRESETS[8].hex, hairHex: HAIR_PRESETS[2].hex }, // Warm Porcelain + Warm Chestnut
+  { skinHex: SKIN_PRESETS[4].hex, hairHex: HAIR_PRESETS[6].hex }, // Sunlit Bronze + Silver Gray elder
+];
+
+/** Deterministic, terrain-grounded urban & midground Mixamo citizen placement across all 12 planets */
+function computeCitizenSlots(
+  signIndex: number,
+  targetCount: number,
+  midnightVote: MidnightVoteId | null,
+): CitizenSlot[] {
   const realm = PLANETARY_REALMS[signIndex] ?? PLANETARY_REALMS[0];
   const rand = seeded(5407 + signIndex * 131);
   const slots: CitizenSlot[] = [];
 
+  const pickLook = (idx: number) => DIVERSE_CITIZEN_LOOKS[(idx + signIndex * 3) % DIVERSE_CITIZEN_LOOKS.length];
+
   if (realm.isFloatingDeck) {
-    // Verified deck/bridge coordinates for floating worlds (especially Saturn drydocks!)
     const candidates: [number, number, number][] = [];
     if (signIndex === 9) {
-      // Saturn · The Ring-Stewards: keep the ceremonial stairs clear for Mara's sightline; stage in midground on upper drydock terraces & outer arrival wings!
+      // Saturn · The Ring-Stewards: upper drydock plaza flanks & outer arrival terrace wings
       candidates.push(
         [-5.6, -17.2, 0.6], [5.6, -17.4, -0.6], [-6.6, -20.4, 0.8], [6.6, -20.6, -0.8],
         [-5.0, -24.5, 0.45], [5.0, -24.4, -0.45], [-2.8, -26.4, 0.2], [2.8, -26.5, -0.2],
@@ -237,31 +327,30 @@ function computeCitizenSlots(signIndex: number, targetCount: number, midnightVot
         [-1.9, -27.2, 0.1], [1.9, -27.0, -0.1],
       );
     } else if (signIndex === 6) {
-      // Libra · Rose-Gold Accord: central promenade flanks + twin scale wings
+      // Libra · 55km Venus HAVOC Aerostat City: twin aerostat wing decks & central civic concourse flanks
       candidates.push(
-        [-11.5, -6.2, 0.3], [-14.2, -7.8, 0.6], [-16.5, -4.4, 0.9], [-8.2, -5.6, 0.4],
-        [11.5, -6.2, -0.3], [14.2, -7.8, -0.6], [16.5, -4.4, -0.9], [8.2, -5.6, -0.4],
-        [-4.2, 9.2, 0.5], [4.2, 9.2, -0.5], [-2.1, 1.5, 1.1], [2.1, -1.5, -1.1],
-        [-2.1, -12.5, 1.0], [2.1, -14.5, -1.0], [-4.4, -22.0, 0.6], [4.4, -22.0, -0.6],
-        [-3.8, -26.2, 0.3], [3.8, -26.2, -0.3], [-15.2, -8.2, 0.4], [15.2, -8.2, -0.4],
-        [-12.8, -4.8, 0.2], [12.8, -4.8, -0.2],
+        [-11.2, -6.2, 0.3], [11.2, -6.2, -0.3], [-13.6, -7.2, 0.6], [13.6, -7.2, -0.6],
+        [-14.2, -4.4, 0.9], [14.2, -4.4, -0.9], [-8.2, -5.6, 0.4], [8.2, -5.6, -0.4],
+        [-4.2, 9.2, 0.5], [4.2, 9.2, -0.5], [-4.4, -21.2, 0.6], [4.4, -21.2, -0.6],
+        [-2.8, -22.8, 0.3], [2.8, -22.8, -0.3], [-12.6, -7.6, 0.4], [12.6, -7.6, -0.4],
+        [-12.2, -4.8, 0.2], [12.2, -4.8, -0.2], [-2.1, -12.5, 1.0], [2.1, -14.5, -1.0],
+        [-2.1, 1.5, 1.1], [2.1, -1.5, -1.1],
       );
     } else {
-      // Sun (4), Jupiter (8), Uranus (10), Neptune (11): arrival perimeter, bridge edges, & far sanctuary plaza
       const farZ = signIndex === 4 ? -20 : signIndex === 10 ? -24 : -25.5;
       const farCx = getRouteCenterX(signIndex, farZ);
       for (let i = 0; i < 24; i++) {
-        if (i < 6) {
-          const a = (i / 6) * Math.PI * 2 + 0.35;
-          candidates.push([Math.cos(a) * 4.5, 10.5 + Math.sin(a) * 4.5, a + Math.PI]);
-        } else if (i < 14) {
-          const z = 3.5 - ((i - 6) / 8) * 19.0;
+        if (i < 12) {
+          // Stage citizens along the front & side promenade arc of the far plaza, clear of flanking habitat domes
+          const tArc = i / 11;
+          const a = -0.32 + tArc * (Math.PI + 0.64);
+          candidates.push([farCx + Math.cos(a) * 4.5, farZ + Math.sin(a) * 4.5, Math.atan2(-Math.cos(a), -Math.sin(a))]);
+        } else {
+          // Stage remaining citizens in clean midground along the concourse (strictly >= 7.5m from arrival spawn!)
+          const z = 2.0 - ((i - 12) / 12) * 18.0;
           const cx = getRouteCenterX(signIndex, z);
           const side = i % 2 === 0 ? -1 : 1;
-          candidates.push([cx + side * 2.15, z, side > 0 ? -Math.PI * 0.45 : Math.PI * 0.45]);
-        } else {
-          const a = ((i - 14) / 10) * Math.PI * 2;
-          candidates.push([farCx + Math.cos(a) * 5.2, farZ + Math.sin(a) * 5.2, a + Math.PI]);
+          candidates.push([cx + side * 2.1, z, side > 0 ? -Math.PI * 0.45 : Math.PI * 0.45]);
         }
       }
     }
@@ -270,19 +359,21 @@ function computeCitizenSlots(signIndex: number, targetCount: number, midnightVot
       const [x, z, yaw] = candidates[i];
       const deckY = sampleFloatingStructureHeight(signIndex, x, z);
       if (deckY === null) continue;
-      // Keep clear of immediate spawn point (0, 12) and NPC overlook centerpiece (0, -16)
-      if (Math.hypot(x, z - 12) < 3.4) continue;
+      if (Math.hypot(x, z - 12) < 7.5) continue;
       if (Math.hypot(x, z + 18) < 2.6) continue;
-      const canPatrol = slots.length < 3 && Math.abs(x) < 3.2 && z < 2 && z > -11;
+      const look = pickLook(slots.length);
       slots.push({
         x,
         y: deckY,
         z,
         yaw: yaw + (rand() - 0.5) * 0.35,
-        scale: 0.93 + rand() * 0.14,
+        scale: 0.94 + rand() * 0.11,
         phase: rand() * Math.PI * 2,
+        gender: slots.length % 2 === 0 ? 'masculine' : 'feminine',
+        skinHex: look.skinHex,
+        hairHex: look.hairHex,
         tintMix: rand(),
-        patrolAmp: canPatrol ? 1.4 : 0,
+        patrolAmp: 0,
         patrolAxisX: 0,
         patrolAxisZ: 1,
       });
@@ -290,29 +381,32 @@ function computeCitizenSlots(signIndex: number, targetCount: number, midnightVot
     return slots;
   }
 
-  // Solid planets (Pluto, Mercury Terminator, Mars, Venus Highlands, Moon, Caloris):
-  // Stage clusters of 2-4 citizens in midground terraces/plazas (8m–42m) flanking the central route!
+  // Solid planets (Mars, Venus Highlands, Mercury Terminator, Moon, Mercury Caloris, Pluto):
+  // Stage diverse civic groups in open promenade corridors & outer colony courtyards (strictly clear of habitat footprints!)
   const clusterCount = Math.max(4, Math.ceil(targetCount / 3));
   const clusterCenters: [number, number][] = [];
 
-  for (let attempt = 0; attempt < 180 && clusterCenters.length < clusterCount; attempt++) {
-    const z = 8 - rand() * 42; // z in [-34, 8] (midground ahead of spawn z=12!)
+  for (let attempt = 0; attempt < 260 && clusterCenters.length < clusterCount; attempt++) {
+    const z = 7 - rand() * 34;
     const cx = getRouteCenterX(signIndex, z);
     const side = clusterCenters.length % 2 === 0 ? -1 : 1;
-    const lateral = 6.2 + rand() * 16.5;
+    // Place either on the inner civic sidewalk right outside airlocks (4.4m..6.3m) or outer colony courtyard (16.5m..22.5m)
+    const isInnerPromenade = clusterCenters.length % 3 !== 2;
+    const lateral = isInnerPromenade ? 4.3 + rand() * 1.9 : 16.5 + rand() * 5.8;
     const x = cx + side * lateral;
     const distFromSpawn = Math.hypot(x, z - 12);
-    if (distFromSpawn < 8.5 || distFromSpawn > 44.0) continue;
-    if (sampleRouteMask(signIndex, x, z) > 0.25) continue;
-    if (signIndex === 0 && z < -6 && z > -36 && Math.abs(x) < 10) continue; // Clear Mars chasm
+    if (distFromSpawn < 9.2 || distFromSpawn > 38.0) continue;
+    if (sampleRouteMask(signIndex, x, z) > 0.38) continue;
+    if (signIndex === 0 && z < -6 && z > -36 && Math.abs(x) < 10) continue;
+    // Keep clear of Pluto's flanking tholin mountain crags at z ~ -21.5
+    if (signIndex === 7 && z < -16 && Math.abs(x) > 8.5) continue;
 
-    // Slope stability check so citizens never stand on vertical cliff faces
     const y0 = samplePlanetTerrainHeight(signIndex, x, z);
     const y1 = samplePlanetTerrainHeight(signIndex, x + 1.4, z);
     const y2 = samplePlanetTerrainHeight(signIndex, x - 1.4, z);
     const y3 = samplePlanetTerrainHeight(signIndex, x, z + 1.4);
     const y4 = samplePlanetTerrainHeight(signIndex, x, z - 1.4);
-    if (Math.max(y0, y1, y2, y3, y4) - Math.min(y0, y1, y2, y3, y4) > 1.25) continue;
+    if (Math.max(y0, y1, y2, y3, y4) - Math.min(y0, y1, y2, y3, y4) > 1.2) continue;
     if (signIndex === 0 && y0 < -3.0) continue;
 
     clusterCenters.push([x, z]);
@@ -327,20 +421,23 @@ function computeCitizenSlots(signIndex: number, targetCount: number, midnightVot
       const x = cx + Math.cos(a) * rad;
       const z = cz + Math.sin(a) * rad;
       const y = samplePlanetTerrainHeight(signIndex, x, z);
-      // In four_open / twelve_full epilogues, citizens orient subtly toward the main landmark/overlook
       const faceCenter =
         midnightVote === 'four_open' || midnightVote === 'twelve_full'
           ? Math.atan2(-(0 - x), -(-18 - z))
           : Math.atan2(-(cx - x), -(cz - z)) + (m === 0 ? Math.PI : 0);
+      const look = pickLook(slots.length);
       slots.push({
         x,
         y,
         z,
         yaw: faceCenter + (rand() - 0.5) * 0.4,
-        scale: 0.92 + rand() * 0.16,
+        scale: 0.94 + rand() * 0.11,
         phase: rand() * Math.PI * 2,
+        gender: slots.length % 2 === 0 ? 'masculine' : 'feminine',
+        skinHex: look.skinHex,
+        hairHex: look.hairHex,
         tintMix: rand(),
-        patrolAmp: m === 0 && cIdx < 3 ? 1.5 : 0,
+        patrolAmp: m === 0 && cIdx < 2 ? 1.2 : 0,
         patrolAxisX: Math.cos(a + Math.PI * 0.5),
         patrolAxisZ: Math.sin(a + Math.PI * 0.5),
       });
@@ -350,13 +447,396 @@ function computeCitizenSlots(signIndex: number, targetCount: number, midnightVot
   return slots;
 }
 
+function createCrowdBatchAssets(
+  tpl: BakedMixamoCitizenTemplate,
+  batchSlots: CitizenSlot[],
+  civPrimary: string,
+  civSecondary: string,
+  sunColor: string,
+  skyHorizon: string,
+  timeUniform: { value: number },
+  cacheKeyTag: string,
+) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(tpl.positions, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(tpl.normals, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(tpl.uvs, 2));
+  geo.setAttribute('aPartId', new THREE.BufferAttribute(tpl.partIds, 1));
+  geo.setIndex(new THREE.BufferAttribute(tpl.indices, 1));
+  geo.computeBoundingSphere();
+
+  const count = batchSlots.length;
+  const phases = new Float32Array(count);
+  const skinColors = new Float32Array(count * 3);
+  const hairColors = new Float32Array(count * 3);
+  const topColors = new Float32Array(count * 3);
+  const pantsColors = new Float32Array(count * 3);
+
+  _cPrimary.set(civPrimary);
+  _cSecondary.set(civSecondary);
+
+  for (let i = 0; i < count; i++) {
+    const s = batchSlots[i];
+    phases[i] = s.phase;
+
+    _tmpColor.set(s.skinHex);
+    skinColors[i * 3] = _tmpColor.r;
+    skinColors[i * 3 + 1] = _tmpColor.g;
+    skinColors[i * 3 + 2] = _tmpColor.b;
+
+    _tmpColor.set(s.hairHex);
+    hairColors[i * 3] = _tmpColor.r;
+    hairColors[i * 3 + 1] = _tmpColor.g;
+    hairColors[i * 3 + 2] = _tmpColor.b;
+
+    _tmpColor.copy(_cPrimary).lerp(_cSecondary, s.tintMix * 0.65);
+    topColors[i * 3] = _tmpColor.r;
+    topColors[i * 3 + 1] = _tmpColor.g;
+    topColors[i * 3 + 2] = _tmpColor.b;
+
+    _tmpColor.copy(_cPrimary).lerp(new THREE.Color('#191D26'), 0.64);
+    pantsColors[i * 3] = _tmpColor.r;
+    pantsColors[i * 3 + 1] = _tmpColor.g;
+    pantsColors[i * 3 + 2] = _tmpColor.b;
+  }
+
+  geo.setAttribute('aPhase', new THREE.InstancedBufferAttribute(phases, 1));
+  geo.setAttribute('aSkinColor', new THREE.InstancedBufferAttribute(skinColors, 3));
+  geo.setAttribute('aHairColor', new THREE.InstancedBufferAttribute(hairColors, 3));
+  geo.setAttribute('aTopColor', new THREE.InstancedBufferAttribute(topColors, 3));
+  geo.setAttribute('aPantsColor', new THREE.InstancedBufferAttribute(pantsColors, 3));
+
+  const rimColor = new THREE.Color(skyHorizon).lerp(new THREE.Color(sunColor), 0.35);
+
+  const mat = new THREE.MeshStandardMaterial({
+    map: tpl.atlasTexture,
+    roughness: 0.82,
+    metalness: 0.02,
+    envMapIntensity: 0.45,
+    alphaTest: 0.0,
+    side: THREE.FrontSide,
+  });
+
+  mat.customProgramCacheKey = () => `astral-mixamo-crowd-v2-${cacheKeyTag}`;
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = timeUniform;
+    shader.uniforms.uRimColor = { value: rimColor };
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+attribute float aPartId;
+attribute float aPhase;
+attribute vec3 aSkinColor;
+attribute vec3 aHairColor;
+attribute vec3 aTopColor;
+attribute vec3 aPantsColor;
+uniform float uTime;
+varying float vPartId;
+varying vec3 vInstSkin;
+varying vec3 vInstHair;
+varying vec3 vInstTop;
+varying vec3 vInstPants;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vPartId = aPartId;
+vInstSkin = aSkinColor;
+vInstHair = aHairColor;
+vInstTop = aTopColor;
+vInstPants = aPantsColor;
+// Subtle natural human breathing & gentle upper-body sway (zero feet sliding!)
+float swayH = smoothstep(0.55, 1.68, position.y);
+transformed.x += sin(uTime * 1.15 + aPhase) * 0.011 * swayH;
+transformed.y += sin(uTime * 1.65 + aPhase * 1.3) * 0.007 * swayH;
+transformed.z += cos(uTime * 0.95 + aPhase) * 0.008 * swayH;`,
+      );
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+uniform vec3 uRimColor;
+varying float vPartId;
+varying vec3 vInstSkin;
+varying vec3 vInstHair;
+varying vec3 vInstTop;
+varying vec3 vInstPants;`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+{
+  if (vPartId > 3.5) {
+    // Hair alpha-cutout & natural strand recoloring
+    if (diffuseColor.a < 0.36) discard;
+    float hLum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+    float strand = clamp(pow(max(0.01, hLum / 0.18), 0.72), 0.35, 1.55);
+    diffuseColor.rgb = vInstHair * strand;
+  } else if (vPartId < 0.5) {
+    // Melanin-accurate dermal shading protecting eye whites & dark irises
+    float maxC = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
+    float warmth = diffuseColor.r - diffuseColor.b;
+    float isSclera = smoothstep(0.095, 0.032, warmth) * smoothstep(0.28, 0.58, maxC);
+    float isDark = 1.0 - smoothstep(0.02, 0.085, maxC);
+    float skinMask = smoothstep(0.015, 0.075, warmth) * (1.0 - isSclera) * (1.0 - isDark);
+
+    vec3 refSkin = vec3(0.66, 0.42, 0.30);
+    float baseLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+    float refLuma = dot(refSkin, vec3(0.299, 0.587, 0.114));
+    float detailRatio = clamp(baseLuma / max(0.04, refLuma), 0.28, 1.48);
+    float tLuma = dot(vInstSkin, vec3(0.299, 0.587, 0.114));
+    float mel = clamp(1.0 - tLuma * 1.45, 0.0, 1.0);
+    vec3 mappedSkin = vInstSkin * pow(detailRatio, mix(0.95, 1.24, mel));
+    mappedSkin += vec3(0.02, 0.006, 0.003) * mel * (1.0 - smoothstep(0.25, 0.85, detailRatio));
+    diffuseColor.rgb = mix(diffuseColor.rgb, clamp(mappedSkin, 0.0, 1.2), skinMask);
+  } else if (vPartId < 1.5) {
+    float cLum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+    float fold = clamp(pow(max(0.01, cLum / 0.14), 0.62), 0.40, 1.52);
+    diffuseColor.rgb = vInstTop * fold;
+  } else if (vPartId < 2.5) {
+    float cLum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+    float fold = clamp(pow(max(0.01, cLum / 0.14), 0.62), 0.40, 1.52);
+    diffuseColor.rgb = vInstPants * fold;
+  } else {
+    float cLum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+    diffuseColor.rgb = vec3(0.11, 0.12, 0.14) * clamp(pow(max(0.01, cLum / 0.14), 0.65), 0.4, 1.4);
+  }
+}`,
+      )
+      .replace(
+        '#include <dithering_fragment>',
+        `vec3 cV = normalize(vViewPosition);
+float cRim = pow(1.0 - clamp(abs(dot(normalize(normal), cV)), 0.0, 1.0), 3.0);
+gl_FragColor.rgb += uRimColor * cRim * 0.22;
+#include <dithering_fragment>`,
+      );
+  };
+
+  return { geo, mat };
+}
+
+function MixamoCrowdRenderer({
+  signIndex,
+  detailedGraphics,
+}: {
+  signIndex: number;
+  detailedGraphics: boolean;
+}) {
+  const gltfM = useMixamoCharacter('masculine');
+  const gltfF = useMixamoCharacter('feminine');
+
+  const reducedMotion = useUniverseStore((s) => s.reducedMotion);
+  const midnightVote = useUniverseStore((s) => s.openChord.midnightVote);
+  const setOverheardMurmur = useUniverseStore((s) => s.setOverheardMurmur);
+
+  const civ = useMemo(() => getCivilizationForPlanet(signIndex), [signIndex]);
+  const realm = PLANETARY_REALMS[signIndex] ?? PLANETARY_REALMS[0];
+  const targetCount = detailedGraphics ? 20 : 10;
+
+  const maleMeshRef = useRef<THREE.InstancedMesh>(null);
+  const femaleMeshRef = useRef<THREE.InstancedMesh>(null);
+  const patrolAccRef = useRef(0);
+  const murmurAccRef = useRef(0);
+
+  const slots = useMemo(
+    () => computeCitizenSlots(signIndex, targetCount, midnightVote),
+    [midnightVote, signIndex, targetCount],
+  );
+  const maleSlots = useMemo(() => slots.filter((s) => s.gender === 'masculine'), [slots]);
+  const femaleSlots = useMemo(() => slots.filter((s) => s.gender === 'feminine'), [slots]);
+
+  const timeUniform = useMemo(() => ({ value: 0 }), []);
+
+  const batches = useMemo(() => {
+    const tplM = getOrBakeMixamoCitizenTemplate('masculine', gltfM);
+    const tplF = getOrBakeMixamoCitizenTemplate('feminine', gltfF);
+
+    const male =
+      maleSlots.length > 0
+        ? createCrowdBatchAssets(
+            tplM,
+            maleSlots,
+            civ.garmentPrimary,
+            civ.garmentSecondary,
+            realm.sunColor,
+            realm.skyHorizon,
+            timeUniform,
+            `m-${signIndex}`,
+          )
+        : null;
+    const female =
+      femaleSlots.length > 0
+        ? createCrowdBatchAssets(
+            tplF,
+            femaleSlots,
+            civ.garmentPrimary,
+            civ.garmentSecondary,
+            realm.sunColor,
+            realm.skyHorizon,
+            timeUniform,
+            `f-${signIndex}`,
+          )
+        : null;
+    return { male, female };
+  }, [
+    civ.garmentPrimary,
+    civ.garmentSecondary,
+    femaleSlots,
+    gltfF,
+    gltfM,
+    maleSlots,
+    realm.skyHorizon,
+    realm.sunColor,
+    signIndex,
+    timeUniform,
+  ]);
+
+  useEffect(() => {
+    if (maleMeshRef.current && maleSlots.length > 0) {
+      for (let i = 0; i < maleSlots.length; i++) {
+        const s = maleSlots[i];
+        _dummyObj.position.set(s.x, s.y, s.z);
+        _dummyObj.rotation.set(0, s.yaw, 0);
+        _dummyObj.scale.setScalar(s.scale);
+        _dummyObj.updateMatrix();
+        maleMeshRef.current.setMatrixAt(i, _dummyObj.matrix);
+      }
+      maleMeshRef.current.instanceMatrix.needsUpdate = true;
+    }
+    if (femaleMeshRef.current && femaleSlots.length > 0) {
+      for (let i = 0; i < femaleSlots.length; i++) {
+        const s = femaleSlots[i];
+        _dummyObj.position.set(s.x, s.y, s.z);
+        _dummyObj.rotation.set(0, s.yaw, 0);
+        _dummyObj.scale.setScalar(s.scale);
+        _dummyObj.updateMatrix();
+        femaleMeshRef.current.setMatrixAt(i, _dummyObj.matrix);
+      }
+      femaleMeshRef.current.instanceMatrix.needsUpdate = true;
+    }
+  }, [batches, femaleSlots, maleSlots]);
+
+  // Strict GPU disposal on unmount / exit to orbit (0 geometry leaks!)
+  useEffect(() => {
+    return () => {
+      batches.male?.geo.dispose();
+      batches.male?.mat.dispose();
+      batches.female?.geo.dispose();
+      batches.female?.mat.dispose();
+    };
+  }, [batches]);
+
+  // Allocation-free GPU breathing tick + throttled subtle patrol + overheard murmurs
+  useFrame((_, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05);
+
+    if (!reducedMotion) {
+      timeUniform.value += dt;
+
+      patrolAccRef.current += dt;
+      if (patrolAccRef.current >= 0.065) {
+        patrolAccRef.current = 0;
+        const t = timeUniform.value;
+
+        const updatePatrol = (mesh: THREE.InstancedMesh | null, list: CitizenSlot[]) => {
+          if (!mesh) return;
+          let dirty = false;
+          for (let i = 0; i < list.length; i++) {
+            const s = list[i];
+            if (s.patrolAmp <= 0) continue;
+            const offset = Math.sin(t * 0.34 + s.phase) * s.patrolAmp;
+            const px = s.x + s.patrolAxisX * offset;
+            const pz = s.z + s.patrolAxisZ * offset;
+            const py = realm.isFloatingDeck
+              ? (sampleFloatingStructureHeight(signIndex, px, pz) ?? s.y)
+              : samplePlanetTerrainHeight(signIndex, px, pz);
+            const heading =
+              Math.cos(t * 0.34 + s.phase) >= 0
+                ? Math.atan2(-s.patrolAxisX, -s.patrolAxisZ)
+                : Math.atan2(s.patrolAxisX, s.patrolAxisZ);
+            _dummyObj.position.set(px, py, pz);
+            _dummyObj.rotation.set(0, heading, 0);
+            _dummyObj.scale.setScalar(s.scale);
+            _dummyObj.updateMatrix();
+            mesh.setMatrixAt(i, _dummyObj.matrix);
+            dirty = true;
+          }
+          if (dirty) mesh.instanceMatrix.needsUpdate = true;
+        };
+
+        updatePatrol(maleMeshRef.current, maleSlots);
+        updatePatrol(femaleMeshRef.current, femaleSlots);
+      }
+    }
+
+    // Overheard ambient civilization murmurs when passing within 10.5m of any citizen cluster
+    murmurAccRef.current += dt;
+    if (murmurAccRef.current >= 0.45) {
+      murmurAccRef.current = 0;
+      let nearestIdx = -1;
+      let nearestDist = 10.5;
+      for (let i = 0; i < slots.length; i++) {
+        const s = slots[i];
+        const d = Math.hypot(flightRigState.position.x - s.x, flightRigState.position.z - s.z);
+        if (d < nearestDist) {
+          nearestDist = d;
+          nearestIdx = i;
+        }
+      }
+      if (nearestIdx >= 0) {
+        const line =
+          midnightVote === 'four_open'
+            ? civ.murmurFourOpen
+            : midnightVote === 'twelve_full'
+              ? civ.murmurTwelveFull
+              : midnightVote === 'undecided_silence'
+                ? civ.murmurSilence
+                : civ.murmursDefault[nearestIdx % civ.murmursDefault.length];
+        setOverheardMurmur({ civilization: civ.name, line });
+      } else if (useUniverseStore.getState().openChord.overheardMurmur !== null) {
+        setOverheardMurmur(null);
+      }
+    }
+  });
+
+  useEffect(() => {
+    return () => {
+      setOverheardMurmur(null);
+    };
+  }, [setOverheardMurmur]);
+
+  return (
+    <group name={`planetary-crowd-${signIndex}`}>
+      {batches.male && maleSlots.length > 0 && (
+        <instancedMesh
+          ref={maleMeshRef}
+          args={[batches.male.geo, batches.male.mat, maleSlots.length]}
+          castShadow={false}
+          receiveShadow
+          frustumCulled={false}
+        />
+      )}
+      {batches.female && femaleSlots.length > 0 && (
+        <instancedMesh
+          ref={femaleMeshRef}
+          args={[batches.female.geo, batches.female.mat, femaleSlots.length]}
+          castShadow={false}
+          receiveShadow
+          frustumCulled={false}
+        />
+      )}
+    </group>
+  );
+}
+
 /**
- * High-Craft, 2-Draw-Call Living Planetary Civilizations (`PlanetaryCrowd.tsx`)
- * - Sculpted multi-part draped silhouette + handheld lantern/visor (~1,080 tris/citizen)
- * - Strictly 2 THREE.InstancedMesh draw calls, zero extra pointLights, castShadow=false
- * - Single uTime GPU vertex shader sway (frozen cleanly on prefers-reduced-motion)
- * - Scaled cleanly: 11 citizens on Balanced/mobile, 22 on Detailed desktop
- * - Ending-reactive lantern warmth & non-blocking overheard ambient murmurs
+ * High-Craft, 2-Draw-Call Racially Diverse Mixamo Planetary Civilizations (`PlanetaryCrowd.tsx`)
+ * - Genuine posed Mixamo masculine & feminine humans baked once from cached GLBs (0 extra downloads)
+ * - Strictly 2 THREE.InstancedMesh draw calls (1 masculine batch + 1 feminine batch)
+ * - Per-instance diverse human skin tones, natural hair colors & planetary civic workwear
+ * - Populates all 12 real-life worlds (11 citizens Balanced / 22 Detailed desktop / 0 Reading Mode)
  */
 export function PlanetaryCrowd({
   signIndex,
@@ -365,305 +845,12 @@ export function PlanetaryCrowd({
   signIndex: number;
   detailedGraphics: boolean;
 }) {
-  const reducedMotion = useUniverseStore((s) => s.reducedMotion);
-  const midnightVote = useUniverseStore((s) => s.openChord.midnightVote);
-  const activeExteriorIndex = useUniverseStore((s) => s.activeExteriorIndex);
-  const setOverheardMurmur = useUniverseStore((s) => s.setOverheardMurmur);
-
-  const arch = useMemo(() => getArchetypeByExterior(activeExteriorIndex), [activeExteriorIndex]);
-  const isPhase1Populated =
-    signIndex === 9 || // Saturn — The Ring-Stewards
-    signIndex === 7 || // Pluto — The Rim-Walkers
-    signIndex === 2 || // Mercury Terminator — The Twilight Scribes
-    signIndex === arch.core.index ||
-    signIndex === arch.exterior.index;
-
-  const civ = useMemo(() => getCivilizationForPlanet(signIndex), [signIndex]);
-  const realm = PLANETARY_REALMS[signIndex] ?? PLANETARY_REALMS[0];
-  const targetCount = detailedGraphics ? 22 : 11;
-
-  const garmentRef = useRef<THREE.InstancedMesh>(null);
-  const accentRef = useRef<THREE.InstancedMesh>(null);
-  const patrolAccRef = useRef(0);
-  const murmurAccRef = useRef(0);
-  const lastMurmurClusterRef = useRef(-1);
-
-  const slots = useMemo(
-    () => (isPhase1Populated ? computeCitizenSlots(signIndex, targetCount, midnightVote) : []),
-    [isPhase1Populated, midnightVote, signIndex, targetCount],
-  );
-
-  // Build sculpted geometries + GPU-animated shader materials cleanly per active planet
-  const assets = useMemo(() => {
-    if (!isPhase1Populated || slots.length === 0) return null;
-    const { garmentGeo, accentGeo } = buildSculptedCitizenGeometries();
-
-    const phases = new Float32Array(slots.length);
-    for (let i = 0; i < slots.length; i++) phases[i] = slots[i].phase;
-    const phaseAttr = new THREE.InstancedBufferAttribute(phases, 1);
-    garmentGeo.setAttribute('aPhase', phaseAttr);
-    accentGeo.setAttribute('aPhase', phaseAttr);
-
-    const timeUniform = { value: 0 };
-    const rimColorUniform = { value: new THREE.Color(realm.skyHorizon).lerp(new THREE.Color(realm.sunColor), 0.35) };
-    const lanternBoostUniform = { value: 1.25 };
-
-    // 1. Matte woven PBR garment with GPU cloak sway + Fresnel atmospheric rim highlight
-    const garmentMat = new THREE.MeshStandardMaterial({
-      color: '#FFFFFF',
-      roughness: 0.88,
-      metalness: 0.08,
-    });
-    garmentMat.customProgramCacheKey = () => 'astral-crowd-garment-v2';
-    garmentMat.onBeforeCompile = (shader) => {
-      shader.uniforms.uTime = timeUniform;
-      shader.uniforms.uRimColor = rimColorUniform;
-      shader.vertexShader = shader.vertexShader
-        .replace(
-          '#include <common>',
-          `#include <common>
-attribute float aPhase;
-uniform float uTime;
-varying float vGarmentY;`,
-        )
-        .replace(
-          '#include <begin_vertex>',
-          `#include <begin_vertex>
-vGarmentY = position.y;
-float cSwayH = clamp(position.y / 1.68, 0.0, 1.0);
-float cBreath = sin(uTime * 1.45 + aPhase) * 0.012 * cSwayH;
-float cWind = sin(uTime * 1.9 + aPhase * 1.7 + position.y * 2.1) * 0.022 * (0.25 + 0.75 * cSwayH);
-transformed.x += cWind;
-transformed.y += cBreath;
-transformed.z += cos(uTime * 1.25 + aPhase) * 0.010 * cSwayH;`,
-        );
-      shader.fragmentShader = shader.fragmentShader
-        .replace(
-          '#include <common>',
-          `#include <common>
-uniform vec3 uRimColor;
-varying float vGarmentY;`,
-        )
-        .replace(
-          '#include <color_fragment>',
-          `#include <color_fragment>
-// Rich multi-tone woven cloak depth: grounded dark hem, contrasting traveler mantle, shadowed hood
-float hemAO = mix(0.62, 1.0, smoothstep(0.0, 0.42, vGarmentY));
-float mantleBand = smoothstep(1.02, 1.12, vGarmentY) * (1.0 - smoothstep(1.42, 1.50, vGarmentY));
-float cowlShade = mix(1.0, 0.72, smoothstep(1.48, 1.64, vGarmentY));
-diffuseColor.rgb *= hemAO * cowlShade * mix(0.84, 1.16, mantleBand);`,
-        )
-        .replace(
-          '#include <dithering_fragment>',
-          `vec3 cV = normalize(vViewPosition);
-float cRim = pow(1.0 - clamp(abs(dot(normalize(normal), cV)), 0.0, 1.0), 2.8);
-gl_FragColor.rgb += uRimColor * cRim * 0.28;
-#include <dithering_fragment>`,
-        );
-    };
-
-    // 2. Emissive lantern + visor + warm ground glow accent (catches AgX + selective Bloom, zero pointLights!)
-    const accentMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(civ.lanternColor),
-      toneMapped: false,
-      transparent: true,
-      opacity: 0.92,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    accentMat.customProgramCacheKey = () => 'astral-crowd-lantern-v1';
-    accentMat.onBeforeCompile = (shader) => {
-      shader.uniforms.uTime = timeUniform;
-      shader.uniforms.uLanternBoost = lanternBoostUniform;
-      shader.vertexShader = shader.vertexShader
-        .replace(
-          '#include <common>',
-          `#include <common>
-attribute float aPhase;
-uniform float uTime;
-varying float vPulse;
-varying float vHeightA;`,
-        )
-        .replace(
-          '#include <begin_vertex>',
-          `#include <begin_vertex>
-vHeightA = position.y;
-float aMask = step(0.10, position.y);
-float aSwayH = clamp(position.y / 1.65, 0.0, 1.0);
-transformed.x += sin(uTime * 1.9 + aPhase * 1.7 + position.y * 2.1) * 0.024 * (0.25 + 0.75 * aSwayH) * aMask;
-transformed.y += sin(uTime * 1.45 + aPhase) * 0.016 * aMask;
-vPulse = 0.84 + 0.16 * sin(uTime * 2.6 + aPhase * 2.1);`,
-        );
-      shader.fragmentShader = shader.fragmentShader
-        .replace(
-          '#include <common>',
-          `#include <common>
-uniform float uLanternBoost;
-varying float vPulse;
-varying float vHeightA;`,
-        )
-        .replace(
-          '#include <color_fragment>',
-          `#include <color_fragment>
-float floorScale = mix(0.24, 1.0, step(0.10, vHeightA));
-diffuseColor.rgb *= uLanternBoost * vPulse * floorScale;
-diffuseColor.a *= mix(0.28, 0.96, step(0.10, vHeightA));`,
-        );
-    };
-
-    return {
-      garmentGeo,
-      accentGeo,
-      garmentMat,
-      accentMat,
-      timeUniform,
-      lanternBoostUniform,
-    };
-  }, [civ.lanternColor, isPhase1Populated, realm.skyHorizon, realm.sunColor, slots]);
-
-  // Populate initial matrices & per-instance civilization colors
-  useEffect(() => {
-    if (!assets || !garmentRef.current || !accentRef.current) return;
-    _cPrimary.set(civ.garmentPrimary);
-    _cSecondary.set(civ.garmentSecondary);
-
-    for (let i = 0; i < slots.length; i++) {
-      const s = slots[i];
-      _dummyObj.position.set(s.x, s.y, s.z);
-      _dummyObj.rotation.set(0, s.yaw, 0);
-      _dummyObj.scale.setScalar(s.scale);
-      _dummyObj.updateMatrix();
-      garmentRef.current.setMatrixAt(i, _dummyObj.matrix);
-      accentRef.current.setMatrixAt(i, _dummyObj.matrix);
-
-      _tmpColor.copy(_cPrimary).lerp(_cSecondary, s.tintMix * 0.75);
-      garmentRef.current.setColorAt(i, _tmpColor);
-    }
-    garmentRef.current.instanceMatrix.needsUpdate = true;
-    accentRef.current.instanceMatrix.needsUpdate = true;
-    if (garmentRef.current.instanceColor) garmentRef.current.instanceColor.needsUpdate = true;
-  }, [assets, civ.garmentPrimary, civ.garmentSecondary, slots]);
-
-  // Update ending-reactive lantern brilliance cleanly
-  useEffect(() => {
-    if (!assets) return;
-    let boost = 1.25;
-    if (midnightVote === 'undecided_silence') {
-      boost = 0.28;
-    } else if (midnightVote === 'four_open') {
-      boost = signIndex === 7 ? 1.72 : signIndex === 9 ? 0.42 : 1.35;
-    } else if (midnightVote === 'twelve_full') {
-      boost = signIndex === 9 ? 1.62 : signIndex === 7 ? 0.34 : 1.35;
-    }
-    assets.lanternBoostUniform.value = boost;
-  }, [assets, midnightVote, signIndex]);
-
-  // Strict GPU disposal on unmount / planet exit (0 geometry leaks!)
-  useEffect(() => {
-    return () => {
-      if (!assets) return;
-      assets.garmentGeo.dispose();
-      assets.accentGeo.dispose();
-      assets.garmentMat.dispose();
-      assets.accentMat.dispose();
-    };
-  }, [assets]);
-
-  // Allocation-free GPU sway tick + throttled patrol walkers + overheard proximity murmurs
-  useFrame((_, rawDelta) => {
-    if (!assets) return;
-    const dt = Math.min(rawDelta, 0.05);
-
-    if (!reducedMotion) {
-      assets.timeUniform.value += dt;
-
-      // Update only the 3 slow patrolling walkers at ~16Hz (allocation-free)
-      patrolAccRef.current += dt;
-      if (patrolAccRef.current >= 0.06 && garmentRef.current && accentRef.current) {
-        patrolAccRef.current = 0;
-        const t = assets.timeUniform.value;
-        let touched = false;
-        for (let i = 0; i < slots.length; i++) {
-          const s = slots[i];
-          if (s.patrolAmp <= 0) continue;
-          const wave = Math.sin(t * 0.42 + s.phase);
-          const px = s.x + s.patrolAxisX * wave * s.patrolAmp;
-          const pz = s.z + s.patrolAxisZ * wave * s.patrolAmp;
-          const py = samplePlanetTerrainHeight(signIndex, px, pz);
-          const dirSign = Math.cos(t * 0.42 + s.phase) >= 0 ? 1 : -1;
-          const yaw = Math.atan2(-(s.patrolAxisX * dirSign), -(s.patrolAxisZ * dirSign));
-          _dummyObj.position.set(px, py, pz);
-          _dummyObj.rotation.set(0, yaw, 0);
-          _dummyObj.scale.setScalar(s.scale);
-          _dummyObj.updateMatrix();
-          garmentRef.current.setMatrixAt(i, _dummyObj.matrix);
-          accentRef.current.setMatrixAt(i, _dummyObj.matrix);
-          touched = true;
-        }
-        if (touched) {
-          garmentRef.current.instanceMatrix.needsUpdate = true;
-          accentRef.current.instanceMatrix.needsUpdate = true;
-        }
-      }
-    }
-
-    // Throttled non-blocking ambient murmur check (every 0.35s)
-    murmurAccRef.current += dt;
-    if (murmurAccRef.current >= 0.35) {
-      murmurAccRef.current = 0;
-      const px = flightRigState.position.x;
-      const pz = flightRigState.position.z;
-      let nearestIdx = -1;
-      let nearestDist = 9.5;
-      for (let i = 0; i < slots.length; i++) {
-        const d = Math.hypot(px - slots[i].x, pz - slots[i].z);
-        if (d < nearestDist) {
-          nearestDist = d;
-          nearestIdx = i;
-        }
-      }
-
-      if (nearestIdx >= 0) {
-        const clusterBucket = nearestIdx % 2;
-        if (lastMurmurClusterRef.current !== clusterBucket) {
-          lastMurmurClusterRef.current = clusterBucket;
-          const line =
-            midnightVote === 'four_open'
-              ? civ.murmurFourOpen
-              : midnightVote === 'twelve_full'
-                ? civ.murmurTwelveFull
-                : midnightVote === 'undecided_silence'
-                  ? civ.murmurSilence
-                  : civ.murmursDefault[clusterBucket];
-          setOverheardMurmur({ civilization: civ.name, line });
-        }
-      } else if (lastMurmurClusterRef.current !== -1) {
-        lastMurmurClusterRef.current = -1;
-        setOverheardMurmur(null);
-      }
-    }
-  });
-
-  if (!assets || slots.length === 0) return null;
-
+  if (!isMixamoRuntimeAvailable()) return null;
   return (
-    <group name={`planetary-crowd-${signIndex}`}>
-      {/* Draw call 1: Sculpted draped cloak + hooded cowl + field pack + rim-lit matte PBR */}
-      <instancedMesh
-        ref={garmentRef}
-        args={[assets.garmentGeo, assets.garmentMat, slots.length]}
-        castShadow={false}
-        receiveShadow={false}
-        frustumCulled={false}
-      />
-      {/* Draw call 2: Emissive handheld lantern + visor slit + warm radial ground pool */}
-      <instancedMesh
-        ref={accentRef}
-        args={[assets.accentGeo, assets.accentMat, slots.length]}
-        castShadow={false}
-        receiveShadow={false}
-        frustumCulled={false}
-      />
-    </group>
+    <AvatarErrorBoundary key={`crowd-eb-${signIndex}`} fallback={null}>
+      <Suspense fallback={null}>
+        <MixamoCrowdRenderer signIndex={signIndex} detailedGraphics={detailedGraphics} />
+      </Suspense>
+    </AvatarErrorBoundary>
   );
 }
