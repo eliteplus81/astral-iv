@@ -7,7 +7,7 @@ export const planner = `<!doctype html>
 <meta name="description" content="Use the four roles to work through your own situation, compare two perspectives and draft a next step in your own words.">
 <link rel="stylesheet" href="/field-notes/journal.css"></head>
 <body><a class="skip" href="#content">Skip to content</a>
-<header class="masthead"><a class="wordmark" href="/field-notes/">Astral IV Journal</a><a class="app-link" href="/">Open Astral IV ↗</a></header>
+<header class="masthead"><a class="wordmark" href="/field-notes/">Astral IV Journal</a><a class="app-link" href="/">Open Astral IV</a></header>
 <main id="content" class="planner">
 <header><a class="return-library" href="/#archive">← Back to library</a>
 <h1 id="planner-title">Work through a decision</h1>

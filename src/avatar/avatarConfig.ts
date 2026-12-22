@@ -38,7 +38,7 @@ export interface AvatarProfile {
 }
 
 export const AVATAR_STYLE_OPTIONS: readonly { id: AvatarStyleId; label: string }[] = [
-  { id: 'mixamo', label: '✦ Mixamo Traveler' },
+  { id: 'mixamo', label: 'Mixamo Traveler' },
 ];
 
 export function getAvailableAvatarStyleOptions(): readonly { id: AvatarStyleId; label: string }[] {
@@ -46,8 +46,8 @@ export function getAvailableAvatarStyleOptions(): readonly { id: AvatarStyleId; 
 }
 
 export const BODY_FORM_OPTIONS: readonly { id: BodyFormId; label: string }[] = [
-  { id: 'masculine', label: '✦ Masculine' },
-  { id: 'feminine', label: '✧ Feminine' },
+  { id: 'masculine', label: 'Masculine' },
+  { id: 'feminine', label: 'Feminine' },
 ];
 
 export interface MixamoCharacterPreset {

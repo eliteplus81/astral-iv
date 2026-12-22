@@ -140,7 +140,7 @@ export const ELEMENT_PLAIN: Record<
   }
 > = {
   Fire: {
-    emoji: '🔥',
+    emoji: 'fire',
     shortTag: 'energy and action',
     plainTitle: 'Fire · Energy & Bold Visibility',
     plainMeaning: 'Drives action, personal presence, courage, and inspiring people toward what is possible.',
@@ -148,7 +148,7 @@ export const ELEMENT_PLAIN: Record<
     cycleNote: 'Aries → Leo → Sagittarius → Aries',
   },
   Earth: {
-    emoji: '🌿',
+    emoji: 'earth',
     shortTag: 'practical work',
     plainTitle: 'Earth · Building & Real Results',
     plainMeaning: 'Turns ideas into tangible quality, dependable processes, skill, and long-term execution.',
@@ -156,7 +156,7 @@ export const ELEMENT_PLAIN: Record<
     cycleNote: 'Taurus → Virgo → Capricorn → Taurus',
   },
   Air: {
-    emoji: '🌬️',
+    emoji: 'air',
     shortTag: 'ideas and people',
     plainTitle: 'Air · Thinking & Connection',
     plainMeaning: 'Connects information, builds social relationships, and designs smarter interconnected systems.',
@@ -164,7 +164,7 @@ export const ELEMENT_PLAIN: Record<
     cycleNote: 'Gemini → Libra → Aquarius → Gemini',
   },
   Water: {
-    emoji: '🌊',
+    emoji: 'water',
     shortTag: 'feelings and intuition',
     plainTitle: 'Water · Emotion & Insight',
     plainMeaning: 'Reads what lies beneath the surface—emotional trust, psychological depth, and creative vision.',

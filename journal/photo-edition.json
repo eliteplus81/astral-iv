@@ -425,6 +425,83 @@
       "Abrir o plano",
       "Ouvrir le planificateur",
       "Abrir el planificador"
+    ],
+    [
+      "Swipe or drag",
+      "Desliza ou arrasta",
+      "Deslize ou arraste",
+      "Glisse ou fais glisser",
+      "Desliza o arrastra"
+    ],
+    [
+      "Quick preview",
+      "Pré-visualização",
+      "Prévia rápida",
+      "Aperçu rapide",
+      "Vista previa"
+    ],
+    [
+      "Open full reading",
+      "Abrir leitura completa",
+      "Abrir leitura completa",
+      "Ouvrir la lecture complète",
+      "Abrir lectura completa"
+    ],
+    [
+      "Close preview",
+      "Fechar pré-visualização",
+      "Fechar prévia",
+      "Fermer l’aperçu",
+      "Cerrar vista previa"
+    ],
+    [
+      "Drag wheel to spin",
+      "Arrasta a roda para rodar",
+      "Arraste a roda para girar",
+      "Fais tourner la roue",
+      "Arrastra la rueda para girar"
+    ],
+    [
+      "Home",
+      "Início",
+      "Início",
+      "Accueil",
+      "Inicio"
+    ],
+    [
+      "Library",
+      "Biblioteca",
+      "Biblioteca",
+      "Bibliothèque",
+      "Biblioteca"
+    ],
+    [
+      "Map",
+      "Mapa",
+      "Mapa",
+      "Carte",
+      "Mapa"
+    ],
+    [
+      "Plan",
+      "Plano",
+      "Plano",
+      "Plan",
+      "Plan"
+    ],
+    [
+      "Reply",
+      "Responder",
+      "Responder",
+      "Répondre",
+      "Responder"
+    ],
+    [
+      "Next preview",
+      "Pré-visualização seguinte",
+      "Próxima prévia",
+      "Aperçu suivant",
+      "Siguiente vista previa"
     ]
   ]
 }

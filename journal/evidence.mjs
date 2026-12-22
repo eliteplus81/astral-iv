@@ -1,4 +1,5 @@
 import { deeperReading, exteriorIntro } from './essays.mjs';
+import { seal } from './print-art.mjs';
 import { readFileSync } from 'node:fs';
 const read = name => JSON.parse(readFileSync(new URL(name,import.meta.url),'utf8'));
 const {labels,entries,briefs,definitions,terms} = read('./evidence.json');
@@ -21,7 +22,8 @@ const sources = {
   sorry:'Ohio State University · 2016', plan:'European Review of Social Psychology · 2024',
   sign:'Lu et al. · Journal of Personality and Social Psychology'
 };
-const source = key => `<a class="citation" rel="noreferrer" href="${entries[key].url}"><span>${text('source')}</span> <span translate="no">${sources[key]} ↗</span></a>`;
+const extIcon = '<svg class="inline-ext-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M4.5 11.5L11.5 4.5M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const source = key => `<a class="citation" rel="noreferrer" href="${entries[key].url}"><span>${text('source')}</span> <span translate="no">${sources[key]}</span>${extIcon}</a>`;
 const finding = key => `<h3>${entries[key].title[0]}</h3><p>${entries[key].content[0]}</p>${source(key)}`;
 export function explanation(slug) {
   const item = briefs[slug];
@@ -66,5 +68,5 @@ export const research = signs => `<!doctype html><html lang="en"><head><meta cha
 <div class="research-layout"><nav>${Object.keys(groups).map((id,i)=>`<a href="#${id}"><span aria-hidden="true">0${i+1}</span><b>${text(id)}</b></a>`).join('')}<a href="#symbols"><span aria-hidden="true">06</span><b>${terms[7][0]}</b></a></nav>
 <div>${groupsHtml}<section id="framework"><h2>${text('frame')}</h2><p>${text('rule')}</p><a href="/#map">Explore your sign map</a></section>
 <section id="symbols"><h2>${terms[7][0]}</h2><p>${terms[8][0]}</p>
-${signs.map(s=>`<article class="symbol-entry"><h3><span aria-hidden="true">${s.glyph}</span> <a href="/signs/${s.name.toLowerCase()}/">${s.name}</a></h3>${category(s)}<p>${definitions[s.index][0]}</p>${roleContext(s.index)}</article>`).join('')}</section></div></div>
+${signs.map(s=>`<article class="symbol-entry"><h3>${seal(s.index)} <a href="/signs/${s.name.toLowerCase()}/">${s.name}</a></h3>${category(s)}<p>${definitions[s.index][0]}</p>${roleContext(s.index)}</article>`).join('')}</section></div></div>
 </main></body></html>`;

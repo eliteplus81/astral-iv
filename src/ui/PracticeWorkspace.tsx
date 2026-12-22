@@ -144,9 +144,9 @@ export function PracticeWorkspace({ manual, exercise, areaId, onAreaChange, isSa
 
         <section className="practice-further-reading" aria-labelledby="practice-further-title">
           <h4 id="practice-further-title">From Venus in Drafts</h4>
-          <a href={`${JOURNAL_URL}/${area.article.slug}/`} target="_blank" rel="noopener noreferrer">{area.article.title} <span aria-hidden="true">↗</span></a>
+          <a href={`${JOURNAL_URL}/${area.article.slug}/`} target="_blank" rel="noopener noreferrer">{area.article.title} <ArrowUpRight size={14} aria-hidden="true" /></a>
           <a href={`${JOURNAL_URL}/${exterior.name.toLowerCase()}-exterior/`} target="_blank" rel="noopener noreferrer">
-            Work through a {exterior.name} Exterior case <span aria-hidden="true">↗</span>
+            Work through a {exterior.name} Exterior case <ArrowUpRight size={14} aria-hidden="true" />
           </a>
         </section>
 

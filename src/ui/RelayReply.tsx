@@ -1,4 +1,4 @@
-import { ArrowRight, Compass, RotateCw, Users } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Compass, RotateCw, Users } from 'lucide-react';
 import { JOURNAL_URL } from '../config/app';
 import {
   getCivilizationForPlanet,
@@ -13,6 +13,7 @@ import {
 import { getArchetypeByExterior } from '../framework/zodiac';
 import { useUniverseStore } from '../store/useUniverseStore';
 import { ConstellationGeometrySvg } from './ConstellationGeometrySvg';
+import { ZodiacGlyph } from './ZodiacGlyph';
 
 interface RelayReplyProps {
   onPracticeChange: (area: string) => void;
@@ -211,7 +212,7 @@ export function RelayReply({ onPracticeChange, onOpenCompare, onReplayStory, rea
                 <div>
                   <dt>Your 4-sign geometry</dt>
                   <dd>
-                    {arch.core.glyph}{'\uFE0E'} {arch.core.name} → +120° {arch.exterior.glyph}{'\uFE0E'} {arch.exterior.name} · ±90° {arch.internals[0].name} / {arch.internals[1].name}
+                    <ZodiacGlyph signIndex={arch.core.index} size={13} /> {arch.core.name} → +120° <ZodiacGlyph signIndex={arch.exterior.index} size={13} /> {arch.exterior.name} · ±90° {arch.internals[0].name} / {arch.internals[1].name}
                   </dd>
                 </div>
                 <div>
@@ -286,7 +287,7 @@ export function RelayReply({ onPracticeChange, onOpenCompare, onReplayStory, rea
                   Apply this in the {essay.practiceArea} guide <span aria-hidden="true">↓</span>
                 </a>
                 <a href={`${JOURNAL_URL}/the-open-chord/`}>
-                  Read the complete five-part story in Venus in Drafts <span aria-hidden="true">↗</span>
+                  Read the complete five-part story in Venus in Drafts <ArrowUpRight size={14} aria-hidden="true" />
                 </a>
               </div>
             </details>

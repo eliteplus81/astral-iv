@@ -2,10 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { t } from '../locale';
 import {
   ArrowLeft,
+  ArrowLeftRight,
   ArrowRight,
   BookOpen,
   Calendar,
   Camera,
+  Check,
   Compass,
   Ellipsis,
   Footprints,
@@ -61,6 +63,7 @@ import { PracticeWorkspace } from './PracticeWorkspace';
 import { RelayReply } from './RelayReply';
 import { TouchFlightControls } from './TouchFlightControls';
 import { useModalFocus } from './useModalFocus';
+import { ZodiacGlyph } from './ZodiacGlyph';
 
 const CHAPTERS: readonly { step: StoryStep; short: string }[] = [
   { step: 1, short: '1 · Inner drive' },
@@ -169,6 +172,13 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [practiceArea, setPracticeArea] = useState(() => readPracticeArea(window.location.search)?.id ?? 'relationships');
   const [atlasExerciseIndex, setAtlasExerciseIndex] = useState<number | null>(null);
+  const [atlasPreviewIndex, setAtlasPreviewIndex] = useState<number>(activeExteriorIndex);
+  const [hoveredChapter, setHoveredChapter] = useState<StoryStep | null>(null);
+  const [storyDragX, setStoryDragX] = useState(0);
+  const [atlasDragX, setAtlasDragX] = useState(0);
+  const storyGestureRef = useRef<{ id: number; x: number; y: number; t: number; locked: 'x' | 'y' | null } | null>(null);
+  const atlasGestureRef = useRef<{ id: number; x: number; y: number; t: number; locked: 'x' | 'y' | null } | null>(null);
+  const sheetDismissRef = useRef<{ id: number; y: number } | null>(null);
   const hudToggleRef = useRef<HTMLButtonElement>(null);
   const atlasBackRef = useRef<HTMLButtonElement>(null);
   const closeWorlds = useCallback(() => {
@@ -297,6 +307,110 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
   const canToggleHud = canClearView && !realmTransition;
   const chapterExpanded = expandedChapter === storyStep;
   const nextChapter = CHAPTERS.find((chapter) => chapter.step === storyStep + 1);
+  const prevChapter = CHAPTERS.find((chapter) => chapter.step === storyStep - 1);
+
+  const chapterPreviewMeta = useMemo(() => ({
+    1: {
+      signIndex: arch.core.index,
+      subtitle: `${arch.core.name} · ${arch.core.rulingPlanet}`,
+      teaser: originSpec.title,
+    },
+    2: {
+      signIndex: arch.exterior.index,
+      subtitle: `${arch.exterior.name} · ${arch.exterior.rulingPlanet}`,
+      teaser: exteriorBeat.signatureOfferTitle,
+    },
+    3: {
+      signIndex: arch.internals[0].index,
+      subtitle: `${arch.internals[0].name} & ${arch.internals[1].name}`,
+      teaser: 'Two hidden records before midnight',
+    },
+    4: {
+      signIndex: arch.exterior.index,
+      subtitle: `${arch.core.name} → ${arch.exterior.name}`,
+      teaser: manual.governingDirective,
+    },
+    5: {
+      signIndex: arch.core.index,
+      subtitle: `${arch.core.name} · ${arch.exterior.name}`,
+      teaser: 'Seven practical guides & message replay',
+    },
+  }), [arch, exteriorBeat.signatureOfferTitle, manual.governingDirective, originSpec.title]);
+
+  const onStoryPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.button !== 0) return;
+    const target = e.target as HTMLElement;
+    if (target.closest('button, a, input, textarea, select, summary, [contenteditable]')) return;
+    storyGestureRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), locked: null };
+  };
+  const onStoryPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const g = storyGestureRef.current;
+    if (!g || g.id !== e.pointerId) return;
+    const dx = e.clientX - g.x;
+    const dy = e.clientY - g.y;
+    if (!g.locked) {
+      if (Math.hypot(dx, dy) < 10) return;
+      g.locked = Math.abs(dx) > Math.abs(dy) * 1.25 ? 'x' : 'y';
+      if (g.locked === 'x') e.currentTarget.setPointerCapture?.(e.pointerId);
+    }
+    if (g.locked === 'x') {
+      const blocked = (dx > 0 && storyStep <= 1) || (dx < 0 && storyStep >= 5);
+      setStoryDragX(blocked ? dx * 0.22 : Math.max(-130, Math.min(130, dx * 0.72)));
+    }
+  };
+  const onStoryPointerEnd = (e: React.PointerEvent<HTMLElement>) => {
+    const g = storyGestureRef.current;
+    if (!g || g.id !== e.pointerId) return;
+    const dx = e.clientX - g.x;
+    const dt = Math.max(1, performance.now() - g.t);
+    const vel = Math.abs(dx) / dt;
+    storyGestureRef.current = null;
+    setStoryDragX(0);
+    if (g.locked === 'x' && (Math.abs(dx) > 54 || (Math.abs(dx) > 26 && vel > 0.35))) {
+      if (dx < 0 && storyStep < 5) nextStoryStep();
+      else if (dx > 0 && storyStep > 1) prevStoryStep();
+    }
+  };
+
+  const onAtlasPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.button !== 0) return;
+    if ((e.target as HTMLElement).closest('button, a')) return;
+    atlasGestureRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), locked: null };
+  };
+  const onAtlasPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const g = atlasGestureRef.current;
+    if (!g || g.id !== e.pointerId) return;
+    const dx = e.clientX - g.x;
+    const dy = e.clientY - g.y;
+    if (!g.locked) {
+      if (Math.hypot(dx, dy) < 8) return;
+      g.locked = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'x' : 'y';
+      if (g.locked === 'x') e.currentTarget.setPointerCapture?.(e.pointerId);
+    }
+    if (g.locked === 'x') setAtlasDragX(Math.max(-110, Math.min(110, dx * 0.72)));
+  };
+  const onAtlasPointerEnd = (e: React.PointerEvent<HTMLElement>) => {
+    const g = atlasGestureRef.current;
+    if (!g || g.id !== e.pointerId) return;
+    const dx = e.clientX - g.x;
+    const dt = Math.max(1, performance.now() - g.t);
+    atlasGestureRef.current = null;
+    setAtlasDragX(0);
+    if (g.locked === 'x' && (Math.abs(dx) > 42 || (Math.abs(dx) > 22 && Math.abs(dx) / dt > 0.32))) {
+      setAtlasPreviewIndex((idx) => (idx + (dx < 0 ? 1 : 11)) % 12);
+    }
+  };
+
+  const onSheetHandleDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    sheetDismissRef.current = { id: e.pointerId, y: e.clientY };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  const onSheetHandleUp = (closeFn: () => void) => (e: React.PointerEvent<HTMLDivElement>) => {
+    const g = sheetDismissRef.current;
+    if (!g || g.id !== e.pointerId) return;
+    sheetDismissRef.current = null;
+    if (e.clientY - g.y > 42) closeFn();
+  };
 
   function toggleExploration() {
     setManualFlight(!manualFlight);
@@ -531,7 +645,7 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
             >
               <Calendar size={14} />
               <span className="birthday-signs">
-                {arch.core.glyph}{'\uFE0E'} → {arch.exterior.glyph}{'\uFE0E'}
+                <ZodiacGlyph signIndex={arch.core.index} size={13} /> → <ZodiacGlyph signIndex={arch.exterior.index} size={13} />
               </span>
               <span className="mobile-action-label">Change birthday</span>
             </button>
@@ -568,7 +682,7 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
           )}
           {!isEpilogueWalk && activeRealm.signIndex === arch.core.index && openChord.originArtifactRecovered && (
             <p className="planet-artifact-recovered" aria-live="polite">
-              ✓ Recovered {originSpec.artifactName} — return to orbit for the ring fracture.
+              <Check size={14} aria-hidden="true" className="inline-status-icon" /> Recovered {originSpec.artifactName} — return to orbit for the ring fracture.
             </p>
           )}
           <details className="planet-realm-details">
@@ -751,7 +865,28 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
       >
       {/* CHAPTERS 1-4: Narrative Card (Space Mode Only, hidden when inside planet or Atelier) */}
       {!hideHud && !isFullscreenCinematic && showStoryChrome && !isInsidePlanet && !compareOpen && !atelierOpen && !worldsOpen && storyStep >= 1 && storyStep <= 4 && (
-        <article className={`story-card hud-interactive ${chapterExpanded ? 'is-text-open' : ''}`} aria-live="polite">
+        <article
+          className={`story-card hud-interactive ${chapterExpanded ? 'is-text-open' : ''} ${storyDragX !== 0 ? 'is-swiping' : ''}`}
+          aria-live="polite"
+          style={storyDragX !== 0 ? { transform: `translate3d(${storyDragX}px, 0, 0)` } : undefined}
+          onDragStart={(e) => e.preventDefault()}
+          onPointerDown={onStoryPointerDown}
+          onPointerMove={onStoryPointerMove}
+          onPointerUp={onStoryPointerEnd}
+          onPointerCancel={onStoryPointerEnd}
+        >
+          {storyDragX < -18 && nextChapter && (
+            <div className="story-swipe-peek is-next" aria-hidden="true">
+              <span>{nextChapter.short}</span>
+              <ArrowRight size={14} />
+            </div>
+          )}
+          {storyDragX > 18 && prevChapter && (
+            <div className="story-swipe-peek is-prev" aria-hidden="true">
+              <ArrowLeft size={14} />
+              <span>{prevChapter.short}</span>
+            </div>
+          )}
           <div className="mobile-reading-head">
             <div>
               <h2>{chapterName}</h2>
@@ -782,14 +917,14 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
               </div>
               <h2 className="story-title">Inner drive</h2>
               <p className="story-signature">
-                <span aria-hidden="true">{arch.core.glyph}{'\uFE0E'}</span> {arch.core.name} · {arch.core.rulingPlanet}
+                <ZodiacGlyph signIndex={arch.core.index} size={15} /> {arch.core.name} · {arch.core.rulingPlanet}
               </p>
               <div className="origin-badge-strip">
                 <p className="story-copy">Your next words</p>
                 <p className="story-copy">{originSpec.openingBeat}</p>
                 {openChord.originArtifactRecovered ? (
                   <p className="origin-artifact-status is-recovered">
-                    ✓ Recovered · <strong>{originSpec.artifactName}</strong> — {originSpec.recoveryLine}
+                    <Check size={14} aria-hidden="true" className="inline-status-icon" /> Recovered · <strong>{originSpec.artifactName}</strong> — {originSpec.recoveryLine}
                   </p>
                 ) : (
                   <div className="origin-artifact-row">
@@ -861,7 +996,7 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
               <h2 className="story-title">Outward style</h2>
               <div data-replay={arch.core.index} />
               <p className="story-signature">
-                <span aria-hidden="true">{arch.exterior.glyph}{'\uFE0E'}</span> {arch.exterior.name} · {arch.exterior.rulingPlanet}
+                <ZodiacGlyph signIndex={arch.exterior.index} size={15} /> {arch.exterior.name} · {arch.exterior.rulingPlanet}
               </p>
               <p className="story-copy chord-offer-tag">
                 <strong>Your move:</strong> {exteriorBeat.signatureOfferTitle}
@@ -924,7 +1059,7 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
                 >
                   <summary id="sum-mara-ledger">
                     <span>{OPEN_CHORD_CHAPTER_3.maraLedger.title}</span>
-                    <small>{arch.internals[0].glyph}{'\uFE0E'} {arch.internals[0].name} check</small>
+                    <small><ZodiacGlyph signIndex={arch.internals[0].index} size={13} /> {arch.internals[0].name} check</small>
                   </summary>
                   <p className="chord-evidence-eyebrow">{OPEN_CHORD_CHAPTER_3.maraLedger.eyebrow}</p>
                   <p className="story-copy">{OPEN_CHORD_CHAPTER_3.maraLedger.summary}</p>
@@ -951,7 +1086,7 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
                 >
                   <summary id="sum-idris-sketch">
                     <span>{OPEN_CHORD_CHAPTER_3.idrisSketch.title}</span>
-                    <small>{arch.internals[1].glyph}{'\uFE0E'} {arch.internals[1].name} check</small>
+                    <small><ZodiacGlyph signIndex={arch.internals[1].index} size={13} /> {arch.internals[1].name} check</small>
                   </summary>
                   <p className="chord-evidence-eyebrow">{OPEN_CHORD_CHAPTER_3.idrisSketch.eyebrow}</p>
                   <p className="story-copy">{OPEN_CHORD_CHAPTER_3.idrisSketch.summary}</p>
@@ -1086,13 +1221,13 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
                 <div>
                   <span>Inner drive</span>
                   <strong>
-                    {arch.core.glyph}{'\uFE0E'} {arch.core.name} · {arch.core.rulingPlanet}
+                    <ZodiacGlyph signIndex={arch.core.index} size={14} /> {arch.core.name} · {arch.core.rulingPlanet}
                   </strong>
                 </div>
                 <div>
                   <span>Outward style</span>
                   <strong>
-                    {arch.exterior.glyph}{'\uFE0E'} {arch.exterior.name} · {arch.exterior.rulingPlanet}
+                    <ZodiacGlyph signIndex={arch.exterior.index} size={14} /> {arch.exterior.name} · {arch.exterior.rulingPlanet}
                   </strong>
                 </div>
                 <div>
@@ -1156,6 +1291,7 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
               <ArrowRight size={14} />
             </button>
           </div>
+          <div className="story-swipe-cue" aria-hidden="true">Swipe or drag</div>
           {showOrbitExplore && !manualFlight && (
             <button type="button" className="mobile-explore" onClick={toggleExploration}>Explore freely</button>
           )}
@@ -1269,6 +1405,12 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
           aria-modal="true"
           aria-labelledby="world-atlas-title"
         >
+          <div
+            className="sheet-grab-handle"
+            aria-hidden="true"
+            onPointerDown={onSheetHandleDown}
+            onPointerUp={onSheetHandleUp(closeWorlds)}
+          ><span /></div>
           <div className="drawer-head">
             <div>
               {atlasExercise && (
@@ -1295,7 +1437,79 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
           </div>
 
           <div key={atlasExercise?.sign ?? 'atlas'} className="drawer-scroll">
-            {atlasExercise ? <SignExercise exercise={atlasExercise} /> : <div className="worlds-grid">
+            {atlasExercise ? <SignExercise exercise={atlasExercise} /> : <>
+              {(() => {
+                const previewSign = ZODIAC_SIGNS[atlasPreviewIndex];
+                const previewRealm = PLANETARY_REALMS[previewSign.index];
+                const previewCiv = getCivilizationForPlanet(previewSign.index);
+                const nextSign = ZODIAC_SIGNS[(atlasPreviewIndex + 1) % 12];
+                const isHerePreview = isInsidePlanet && activeRealm.signIndex === previewSign.index;
+                return (
+                  <section
+                    className={`atlas-preview-stage ${atlasDragX !== 0 ? 'is-swiping' : ''}`}
+                    aria-label="Planet quick preview"
+                    style={{
+                      background: `radial-gradient(ellipse 85% 90% at 88% 18%, ${previewRealm.skyHorizon}52 0%, ${previewRealm.skyZenith}cc 55%, rgba(8, 12, 26, 0.96) 100%)`,
+                      transform: atlasDragX !== 0 ? `translate3d(${atlasDragX}px, 0, 0)` : undefined,
+                    }}
+                    onDragStart={(e) => e.preventDefault()}
+                    onPointerDown={onAtlasPointerDown}
+                    onPointerMove={onAtlasPointerMove}
+                    onPointerUp={onAtlasPointerEnd}
+                    onPointerCancel={onAtlasPointerEnd}
+                  >
+                    <div className="atlas-preview-top">
+                      <span className="atlas-preview-badge">
+                        <ZodiacGlyph signIndex={previewSign.index} size={14} /> {previewSign.name} · {previewSign.rulingPlanet}
+                      </span>
+                      <div className="atlas-preview-nav">
+                        <span className="atlas-preview-hint">Swipe or drag</span>
+                        <button type="button" className="dock-chip" aria-label="Previous planet preview" onClick={() => setAtlasPreviewIndex((atlasPreviewIndex + 11) % 12)}>
+                          <ArrowLeft size={13} />
+                        </button>
+                        <button type="button" className="dock-chip" aria-label="Next planet preview" onClick={() => setAtlasPreviewIndex((atlasPreviewIndex + 1) % 12)}>
+                          <ArrowRight size={13} />
+                        </button>
+                      </div>
+                    </div>
+                    <div className="atlas-preview-body">
+                      <div>
+                        <h3 className="atlas-preview-title">{previewRealm.realmTitle}</h3>
+                        <p className="atlas-preview-sub">{previewCiv.name} · {previewRealm.atmosphereLabel}</p>
+                        <p className="atlas-preview-copy">{previewRealm.landmarkPrompt}</p>
+                      </div>
+                      <button
+                        type="button"
+                        className="atlas-preview-peek"
+                        onClick={() => setAtlasPreviewIndex(nextSign.index)}
+                        aria-label={`Preview ${nextSign.name}`}
+                      >
+                        <small>Next</small>
+                        <strong><ZodiacGlyph signIndex={nextSign.index} size={13} /> {nextSign.name}</strong>
+                        <span>{nextSign.rulingPlanet}</span>
+                      </button>
+                    </div>
+                    <div className="atlas-preview-actions">
+                      <button type="button" className="dock-chip" onClick={() => setAtlasExerciseIndex(previewSign.index)}>
+                        Open guide
+                      </button>
+                      {sceneReady && !webglContextLost && (
+                        <button
+                          type="button"
+                          className="dock-chip is-active"
+                          onClick={() => {
+                            setWorldsOpen(false);
+                            if (!isHerePreview) enterPlanet(previewSign.index);
+                          }}
+                        >
+                          {isHerePreview ? 'Back to this world' : `Enter ${previewSign.rulingPlanet} →`}
+                        </button>
+                      )}
+                    </div>
+                  </section>
+                );
+              })()}
+              <div className="worlds-grid">
               {ZODIAC_SIGNS.map((s) => {
                 const realm = PLANETARY_REALMS[s.index];
                 const isHere = isInsidePlanet && activeRealm.signIndex === s.index;
@@ -1308,11 +1522,16 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
                         ? 'Balance'
                         : null;
                 return (
-                  <div key={s.name} className={`world-atlas-card ${isHere ? 'is-current' : ''}`}>
+                  <div
+                    key={s.name}
+                    className={`world-atlas-card ${isHere ? 'is-current' : ''} ${atlasPreviewIndex === s.index ? 'is-previewing' : ''}`}
+                    onMouseEnter={() => setAtlasPreviewIndex(s.index)}
+                    onFocus={() => setAtlasPreviewIndex(s.index)}
+                  >
                     <div className="world-atlas-head">
                       <span className="atlas-globe" aria-hidden="true" style={{ backgroundPosition: `${(s.index % 4) * 100 / 3}% ${Math.floor(s.index / 4) * 50}%` }} />
                       <span className="world-atlas-symbol" aria-hidden="true" style={{ color: s.visual.secondaryColor }}>
-                        {s.glyph}{'\uFE0E'}
+                        <ZodiacGlyph signIndex={s.index} size={18} />
                       </span>
                       <div>
                         <strong>{s.name}</strong>
@@ -1343,7 +1562,7 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
                   </div>
                 );
               })}
-            </div>}
+            </div></>}
           </div>
         </aside>
       )}
@@ -1472,6 +1691,12 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
           aria-modal="true"
           aria-labelledby="compare-title"
         >
+          <div
+            className="sheet-grab-handle"
+            aria-hidden="true"
+            onPointerDown={onSheetHandleDown}
+            onPointerUp={onSheetHandleUp(closeCompare)}
+          ><span /></div>
           <div className="drawer-head">
             <div>
               <h2 className="drawer-title" id="compare-title">Compare readings</h2>
@@ -1562,16 +1787,16 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
                       <div>
                         <span className="story-hl-label">You</span>
                         <strong>
-                          {dualAnalysis.self.exterior.glyph}{'\uFE0E'}{' '}
+                          <ZodiacGlyph signIndex={dualAnalysis.self.exterior.index} size={16} />{' '}
                           {dualAnalysis.self.exterior.name}
                         </strong>
                         <small>{dualAnalysis.self.exterior.sells}</small>
                       </div>
-                      <span className="compare-pair-amp">↔</span>
+                      <span className="compare-pair-amp" aria-hidden="true"><ArrowLeftRight size={16} /></span>
                       <div>
                         <span className="story-hl-label" data-personal>{comparePerson.name}</span>
                         <strong>
-                          {dualAnalysis.other.exterior.glyph}{'\uFE0E'}{' '}
+                          <ZodiacGlyph signIndex={dualAnalysis.other.exterior.index} size={16} />{' '}
                           {dualAnalysis.other.exterior.name}
                         </strong>
                         <small>{dualAnalysis.other.exterior.sells}</small>
@@ -1643,26 +1868,47 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
         </aside>
       )}
 
-      {/* BOTTOM 5-CHAPTER PROGRESS BAR (Space Mode) */}
+      {/* BOTTOM 5-CHAPTER PROGRESS BAR WITH LIVE HOVER/FOCUS PREVIEW (Space Mode) */}
       {!hideHud && !isFullscreenCinematic && showStoryChrome && !isInsidePlanet && !compareOpen && !atelierOpen && !worldsOpen && (
-        <nav className="story-progress-bar hud-interactive" aria-label="Reading chapters" inert={Boolean(realmTransition)}>
-          {CHAPTERS.map((ch) => {
-            const isCurrent = storyStep === ch.step;
-            const isDone = storyStep > ch.step;
-            return (
-              <button
-                key={ch.step}
-                type="button"
-                id={`chapter-step-${ch.step}`}
-                aria-current={isCurrent ? 'step' : undefined}
-                className={`story-step-pill ${isCurrent ? 'is-active' : ''} ${isDone ? 'is-done' : ''}`}
-                onClick={() => { if (!isCurrent) setStoryStep(ch.step); }}
-              >
-                {ch.short}
-              </button>
-            );
-          })}
-        </nav>
+        <div
+          className="story-progress-dock hud-interactive"
+          onMouseLeave={() => setHoveredChapter(null)}
+          inert={Boolean(realmTransition)}
+        >
+          {hoveredChapter && (
+            <div className="chapter-preview-popover" role="status" aria-live="polite">
+              <span className="chapter-preview-icon">
+                <ZodiacGlyph signIndex={chapterPreviewMeta[hoveredChapter].signIndex} size={15} />
+              </span>
+              <div>
+                <strong>{CHAPTERS[hoveredChapter - 1].short}</strong>
+                <small>{chapterPreviewMeta[hoveredChapter].subtitle}</small>
+                <p>{chapterPreviewMeta[hoveredChapter].teaser}</p>
+              </div>
+            </div>
+          )}
+          <nav className="story-progress-bar" aria-label="Reading chapters">
+            {CHAPTERS.map((ch) => {
+              const isCurrent = storyStep === ch.step;
+              const isDone = storyStep > ch.step;
+              return (
+                <button
+                  key={ch.step}
+                  type="button"
+                  id={`chapter-step-${ch.step}`}
+                  aria-current={isCurrent ? 'step' : undefined}
+                  className={`story-step-pill ${isCurrent ? 'is-active' : ''} ${isDone ? 'is-done' : ''}`}
+                  onMouseEnter={() => setHoveredChapter(ch.step)}
+                  onFocus={() => setHoveredChapter(ch.step)}
+                  onBlur={() => setHoveredChapter((prev) => (prev === ch.step ? null : prev))}
+                  onClick={() => { setHoveredChapter(null); if (!isCurrent) setStoryStep(ch.step); }}
+                >
+                  {ch.short}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
       )}
     </div>
     </>

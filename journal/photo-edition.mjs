@@ -47,6 +47,13 @@ const photo = (id,lead=false,alt='')=> {
     <figcaption><a translate="no" href="/artwork/#${name}">${[info.artist,info.date].filter(Boolean).join(' · ')}</a></figcaption></figure>`;
 };
 const swatches = ['vermillion', 'garden', 'iris', 'lagoon'];
+const playPauseIcons = '<span class="icon-play" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" focusable="false"><path d="M4.5 3.2L12.8 8L4.5 12.8Z" fill="currentColor"/></svg></span><span class="icon-pause" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" focusable="false"><rect x="3.5" y="3" width="3.2" height="10" rx="1" fill="currentColor"/><rect x="9.3" y="3" width="3.2" height="10" rx="1" fill="currentColor"/></svg></span>';
+const deskIcons = {
+  library: '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3.5 5.2C5.7 4.4 8.2 4.6 10 5.8C11.8 4.6 14.3 4.4 16.5 5.2V15.4C14.3 14.6 11.8 14.8 10 16C8.2 14.8 5.7 14.6 3.5 15.4Z"/><path d="M10 5.8V16"/></svg>',
+  map: '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="10" cy="10" r="6.8"/><circle cx="10" cy="10" r="2.2"/><path d="M10 3.2V5.4M10 14.6V16.8M3.2 10H5.4M14.6 10H16.8"/></svg>',
+  plan: '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M10 4V16M4 8.2L10 6L16 8.2"/><path d="M4.5 13.5A2.5 2.5 0 0 0 9.5 13.5L7 8.2Z" fill="none"/><path d="M10.5 13.5A2.5 2.5 0 0 0 15.5 13.5L13 8.2Z" fill="none"/></svg>',
+  research: '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M2.5 10C4.6 6.7 7.1 5.2 10 5.2C12.9 5.2 15.4 6.7 17.5 10C15.4 13.3 12.9 14.8 10 14.8C7.1 14.8 4.6 13.3 2.5 10Z"/><circle cx="10" cy="10" r="2.4"/></svg>',
+};
 const folioSpreads = [
   { id: 'breakfast', print: 'vermillion', num: '01', title: f(5), copy: f(6), path: '/family-on-call/', cta: f(10) },
   { id: 'confidence', print: 'iris', num: '02', title: f(7), copy: f(8), path: '/signs/', cta: f(9) },
@@ -55,38 +62,49 @@ const folioSpreads = [
 ];
 const folioStage = `<div class="folio-stage" data-slideshow="folio" data-interval="7500" data-print="vermillion" role="region" aria-roledescription="carousel" aria-label="${slideText(5)}">
   <div class="folio-viewport">
-    ${folioSpreads.map((s, i) => `<article class="cover-feature folio-slide" data-slide="${i}" data-plate="${s.print}"${i === 0 ? ' data-active="true"' : ' hidden'}>
+    ${folioSpreads.map((s, i) => {
+      const next = folioSpreads[(i + 1) % folioSpreads.length];
+      return `<article class="cover-feature folio-slide" data-slide="${i}" data-plate="${s.print}"${i === 0 ? ' data-active="true"' : ' hidden'}>
       ${photo(s.id, false, s.title)}
       <div class="folio-copy">
-        <div class="folio-kicker"><span class="folio-index" translate="no">${s.num} / 04</span><span>${slideText(7)}</span></div>
+        <div class="folio-kicker"><span class="folio-index" translate="no">${s.num} / 04</span><span>${slideText(7)}</span><span class="gesture-cue">${slideText(15)}</span></div>
         <h3>${s.title}</h3>
         <p>${s.copy}</p>
-        <a class="folio-cta" href="${s.path}">${s.cta}</a>
+        <div class="folio-actions">
+          <a class="folio-cta" href="${s.path}">${s.cta}</a>
+          <button type="button" class="preview-pill is-light" data-preview-trigger data-preview-group="folio">${slideText(16)}</button>
+        </div>
+        <button type="button" class="folio-peek" data-slide-jump="${(i + 1) % folioSpreads.length}">
+          <img src="/art/print-${next.id}.webp" width="56" height="40" alt="" loading="lazy" decoding="async">
+          <span><small>${slideText(25)}</small><strong>${next.title}</strong></span>
+        </button>
       </div>
-    </article>`).join('')}
+    </article>`;
+    }).join('')}
   </div>
   <div class="folio-rail">
     <div class="folio-tabs" role="tablist" aria-label="${slideText(5)}">
       ${folioSpreads.map((s, i) => `<button type="button" class="folio-tab" data-slide-to="${i}" data-plate="${s.print}" aria-selected="${i === 0 ? 'true' : 'false'}">
-        <span class="folio-tab-num" translate="no">${s.num}</span>
-        <strong>${s.title}</strong>
+        <img class="folio-tab-thumb" src="/art/print-${s.id}.webp" width="76" height="52" alt="" loading="lazy" decoding="async">
+        <span class="folio-tab-copy"><span class="folio-tab-num" translate="no">${s.num}</span><strong>${s.title}</strong></span>
         <i class="folio-progress" aria-hidden="true"></i>
       </button>`).join('')}
     </div>
     <div class="slide-controls">
       <button type="button" class="slide-btn" data-slide-prev aria-label="${slideText(0)}">←</button>
       <button type="button" class="slide-btn" data-slide-next aria-label="${slideText(1)}">→</button>
-      <button type="button" class="slide-btn slide-toggle" data-slide-toggle aria-pressed="false" aria-label="${slideText(2)}">❚❚</button>
+      <button type="button" class="slide-btn slide-toggle" data-slide-toggle data-state="playing" aria-pressed="false" aria-label="${slideText(2)}">${playPauseIcons}</button>
     </div>
   </div>
 </div>`;
 const draftSlipDeck = `<aside class="draft-slip-deck" data-slideshow="slip" data-interval="5800" role="region" aria-roledescription="carousel" aria-label="${slideText(7)}">
   <div class="draft-slip-head">
     <span class="draft-slip-badge">${slideText(7)}</span>
+    <span class="gesture-cue">${slideText(15)}</span>
     <div class="slide-controls">
       <button type="button" class="slide-btn" data-slide-prev aria-label="${slideText(0)}">←</button>
       <button type="button" class="slide-btn" data-slide-next aria-label="${slideText(1)}">→</button>
-      <button type="button" class="slide-btn slide-toggle" data-slide-toggle aria-pressed="false" aria-label="${slideText(2)}">❚❚</button>
+      <button type="button" class="slide-btn slide-toggle" data-slide-toggle data-state="playing" aria-pressed="false" aria-label="${slideText(2)}">${playPauseIcons}</button>
     </div>
   </div>
   <div class="draft-slip-slides">
@@ -126,7 +144,7 @@ const replyCompanion = `<aside class="reply-companion" aria-label="${slideText(8
 const signCarousel = `<section class="sign-carousel-band" aria-labelledby="carousel-signs-title">
   <header class="sign-carousel-head">
     <div>
-      <small>${slideText(7)}</small>
+      <small>${slideText(7)} · ${slideText(15)}</small>
       <h2 id="carousel-signs-title">${slideText(6)}</h2>
     </div>
     <div class="sign-carousel-actions">
@@ -138,18 +156,24 @@ const signCarousel = `<section class="sign-carousel-band" aria-labelledby="carou
     </div>
   </header>
   <div class="sign-carousel-track" tabindex="0" role="region" aria-label="${slideText(6)}">
-    ${portraitList.map((s, i) => `<a class="sign-plate-card" data-print="${swatches[i % 4]}" href="/signs/${s.name.toLowerCase()}/">
-      <div class="sign-plate-top">${seal(i)}<span class="sign-plate-num" translate="no">${String(i + 1).padStart(2, '0')}</span></div>
-      <strong>${s.name}</strong>
-      <p>${esc(fieldworkData.portraits[i][0])}</p>
-    </a>`).join('')}
+    ${portraitList.map((s, i) => `<article class="sign-plate-card" data-print="${swatches[i % 4]}" data-preview-img="/art/${s.name.toLowerCase()}-exterior.webp">
+      <a class="sign-plate-main" href="/signs/${s.name.toLowerCase()}/">
+        <div class="sign-plate-top">${seal(i)}<span class="sign-plate-num" translate="no">${String(i + 1).padStart(2, '0')}</span></div>
+        <strong>${s.name}</strong>
+        <p>${esc(fieldworkData.portraits[i][0])}</p>
+      </a>
+      <div class="sign-plate-foot">
+        <button type="button" class="preview-pill" data-preview-trigger data-preview-group="signs">${slideText(16)}</button>
+        <a class="sign-plate-go" href="/signs/${s.name.toLowerCase()}/" aria-label="${s.name}">→</a>
+      </div>
+    </article>`).join('')}
   </div>
 </section>`;
 const editionDesks = `<section class="edition-desks" aria-label="${slideText(12)}">
-  <a class="desk-tile" data-print="vermillion" href="/#archive"><span class="desk-mark" aria-hidden="true">✦</span><strong>Browse the library</strong><p>${f(4)}</p></a>
-  <a class="desk-tile" data-print="iris" href="/#map"><span class="desk-mark" aria-hidden="true">◎</span><strong>Explore your sign map</strong><p>${f(7)}</p></a>
-  <a class="desk-tile" data-print="garden" href="/plan/"><span class="desk-mark" aria-hidden="true">◇</span><strong>Work through a decision</strong><p>${f(16)}</p></a>
-  <a class="desk-tile" data-print="lagoon" href="/research/"><span class="desk-mark" aria-hidden="true">✧</span><strong>What the research says</strong><p>${label(10)}</p></a>
+  <a class="desk-tile" data-print="vermillion" href="/#archive"><span class="desk-mark" aria-hidden="true">${deskIcons.library}</span><strong>Browse the library</strong><p>${f(4)}</p></a>
+  <a class="desk-tile" data-print="iris" href="/#map"><span class="desk-mark" aria-hidden="true">${deskIcons.map}</span><strong>Explore your sign map</strong><p>${f(7)}</p></a>
+  <a class="desk-tile" data-print="garden" href="/plan/"><span class="desk-mark" aria-hidden="true">${deskIcons.plan}</span><strong>Work through a decision</strong><p>${f(16)}</p></a>
+  <a class="desk-tile" data-print="lagoon" href="/research/"><span class="desk-mark" aria-hidden="true">${deskIcons.research}</span><strong>What the research says</strong><p>${label(10)}</p></a>
 </section>`;
 export const coverIntro = `<div class="library-intro"><div>
   <h1><span>${f(0)}</span> <em>${f(1)}</em></h1>${cover}

@@ -231,7 +231,7 @@ export function startJournal(installRecall?: () => void) {
       }
       if (mapPlay) {
         mapPlay.setAttribute('aria-pressed', 'false');
-        mapPlay.textContent = '▶';
+        mapPlay.dataset.state = 'paused';
         mapPlay.setAttribute('aria-label', t('Play slideshow'));
       }
     };
@@ -247,7 +247,7 @@ export function startJournal(installRecall?: () => void) {
         stopMapAuto();
       } else {
         mapPlay.setAttribute('aria-pressed', 'true');
-        mapPlay.textContent = '❚❚';
+        mapPlay.dataset.state = 'playing';
         mapPlay.setAttribute('aria-label', t('Pause slideshow'));
         mapTimer = window.setInterval(() => {
           if (document.hidden || document.getElementById('map')?.hidden) return;
@@ -258,9 +258,52 @@ export function startJournal(installRecall?: () => void) {
     window.addEventListener('astral-language', () => {
       if (mapPlay) mapPlay.setAttribute('aria-label', t(mapTimer ? 'Pause slideshow' : 'Play slideshow'));
     });
+    // Interactive drag-to-spin & horizontal swipe directly on the zodiac wheel
+    let wheelDrag: { id: number; startX: number; startY: number; lastAngle: number; accum: number; moved: boolean } | null = null;
+    let suppressNodeClickUntil = 0;
+    const pointerWheelAngle = (ev: PointerEvent) => {
+      const rect = chart.getBoundingClientRect();
+      return (Math.atan2(ev.clientY - (rect.top + rect.height / 2), ev.clientX - (rect.left + rect.width / 2)) * 180) / Math.PI;
+    };
+    chart.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      wheelDrag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, lastAngle: pointerWheelAngle(e), accum: 0, moved: false };
+    });
+    chart.addEventListener('pointermove', (e) => {
+      if (!wheelDrag || wheelDrag.id !== e.pointerId) return;
+      const dist = Math.hypot(e.clientX - wheelDrag.startX, e.clientY - wheelDrag.startY);
+      if (!wheelDrag.moved && dist >= 10) {
+        wheelDrag.moved = true;
+        chart.classList.add('is-spinning');
+        chart.setPointerCapture?.(e.pointerId);
+        stopMapAuto();
+      }
+      if (!wheelDrag.moved) return;
+      const nextA = pointerWheelAngle(e);
+      let deltaA = nextA - wheelDrag.lastAngle;
+      if (deltaA > 180) deltaA -= 360;
+      if (deltaA < -180) deltaA += 360;
+      wheelDrag.lastAngle = nextA;
+      wheelDrag.accum += deltaA;
+      if (Math.abs(wheelDrag.accum) >= 26) {
+        const steps = wheelDrag.accum > 0 ? Math.floor(wheelDrag.accum / 26) : Math.ceil(wheelDrag.accum / 26);
+        wheelDrag.accum -= steps * 26;
+        stepMap(steps);
+      }
+    });
+    const endWheelDrag = (e: PointerEvent) => {
+      if (!wheelDrag || wheelDrag.id !== e.pointerId) return;
+      const wasMoved = wheelDrag.moved;
+      wheelDrag = null;
+      chart.classList.remove('is-spinning');
+      if (wasMoved) suppressNodeClickUntil = performance.now() + 260;
+    };
+    chart.addEventListener('pointerup', endWheelDrag);
+    chart.addEventListener('pointercancel', endWheelDrag);
     nodes.forEach((button, index) => {
       button.disabled = false;
       button.onclick = () => {
+        if (performance.now() < suppressNodeClickUntil) return;
         stopMapAuto();
         core.selectedIndex = index;
         core.dispatchEvent(new Event('change'));
@@ -1008,6 +1051,67 @@ export function startJournal(installRecall?: () => void) {
     start();
   }
 
+  // Reusable tactile swipe/drag gesture engine for slideshows & preview sheets
+  function attachSwipeDeck(
+    surface: HTMLElement,
+    onStep: (delta: number) => void,
+    onDragChange?: (dragging: boolean) => void,
+  ) {
+    let gesture: { id: number; x: number; y: number; t: number; locked: 'x' | 'y' | null } | null = null;
+    let suppressClickUntil = 0;
+    surface.addEventListener('dragstart', (e) => e.preventDefault());
+    surface.addEventListener('click', (e) => {
+      if (performance.now() < suppressClickUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+    surface.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      const target = e.target as HTMLElement;
+      if (target.closest('button, input, textarea, select, summary')) return;
+      gesture = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), locked: null };
+    });
+    surface.addEventListener('pointermove', (e) => {
+      if (!gesture || gesture.id !== e.pointerId) return;
+      const dx = e.clientX - gesture.x;
+      const dy = e.clientY - gesture.y;
+      if (!gesture.locked) {
+        if (Math.hypot(dx, dy) < 9) return;
+        gesture.locked = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'x' : 'y';
+        if (gesture.locked === 'x') {
+          surface.classList.add('is-dragging');
+          surface.setPointerCapture?.(e.pointerId);
+          onDragChange?.(true);
+        }
+      }
+      if (gesture.locked === 'x') {
+        const clamped = Math.max(-135, Math.min(135, dx * 0.72));
+        surface.style.setProperty('--drag-x', `${clamped}px`);
+        surface.style.setProperty('--drag-tilt', `${(clamped * 0.016).toFixed(2)}deg`);
+      }
+    });
+    const finish = (e: PointerEvent) => {
+      if (!gesture || gesture.id !== e.pointerId) return;
+      const g = gesture;
+      gesture = null;
+      const dx = e.clientX - g.x;
+      const dt = Math.max(1, performance.now() - g.t);
+      surface.classList.remove('is-dragging');
+      surface.style.removeProperty('--drag-x');
+      surface.style.removeProperty('--drag-tilt');
+      if (g.locked === 'x') {
+        onDragChange?.(false);
+        if (Math.abs(dx) > 10) suppressClickUntil = performance.now() + 280;
+        if (Math.abs(dx) > 44 || (Math.abs(dx) > 22 && Math.abs(dx) / dt > 0.32)) {
+          onStep(dx < 0 ? 1 : -1);
+        }
+      }
+    };
+    surface.addEventListener('pointerup', finish);
+    surface.addEventListener('pointercancel', finish);
+  }
+
   // Interactive editorial slideshows (hero cover plates, draft slips, folio spreads, sign carousel)
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   for (const host of document.querySelectorAll<HTMLElement>('[data-slideshow]')) {
@@ -1015,23 +1119,31 @@ export function startJournal(installRecall?: () => void) {
     if (slides.length < 2) continue;
     const metas = Array.from(host.querySelectorAll<HTMLElement>('[data-slide-meta]'));
     const dots = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-slide-to]'));
+    const jumps = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-slide-jump]'));
+    const coverPeek = host.querySelector<HTMLButtonElement>('[data-cover-peek]');
     const prevBtn = host.querySelector<HTMLButtonElement>('[data-slide-prev]');
     const nextBtn = host.querySelector<HTMLButtonElement>('[data-slide-next]');
     const toggleBtn = host.querySelector<HTMLButtonElement>('[data-slide-toggle]');
     const figure = host.querySelector<HTMLElement>('.venus-cover');
+    const swipeSurface =
+      host.querySelector<HTMLElement>('.venus-cover') ??
+      host.querySelector<HTMLElement>('.folio-viewport') ??
+      host.querySelector<HTMLElement>('.draft-slip-slides') ??
+      host;
     const intervalMs = Math.max(3500, Number(host.dataset.interval) || 6800);
     host.style.setProperty('--slide-ms', `${intervalMs}ms`);
     let current = 0;
     let paused = reduceMotion.matches;
     let hovering = false;
     let focused = false;
+    let dragging = false;
     let timer = 0;
 
     const syncToggle = () => {
-      host.classList.toggle('is-paused', paused || hovering || focused);
+      host.classList.toggle('is-paused', paused || hovering || focused || dragging);
       if (!toggleBtn) return;
       toggleBtn.setAttribute('aria-pressed', String(paused));
-      toggleBtn.textContent = paused ? '▶' : '❚❚';
+      toggleBtn.dataset.state = paused ? 'paused' : 'playing';
       toggleBtn.setAttribute('aria-label', t(paused ? 'Play slideshow' : 'Pause slideshow'));
     };
     const show = (nextIndex: number) => {
@@ -1048,7 +1160,7 @@ export function startJournal(installRecall?: () => void) {
         const active = Number(dot.dataset.slideTo) === current;
         dot.setAttribute('aria-selected', String(active));
         dot.classList.remove('is-ticking');
-        if (active && !paused && !hovering && !focused) {
+        if (active && !paused && !hovering && !focused && !dragging) {
           void dot.offsetWidth;
           dot.classList.add('is-ticking');
         }
@@ -1060,6 +1172,12 @@ export function startJournal(installRecall?: () => void) {
       }
       if (plate && host.classList.contains('folio-stage')) {
         host.dataset.print = plate;
+      }
+      if (coverPeek) {
+        const upcoming = slides[(current + 1) % slides.length];
+        const nextImg = upcoming.querySelector('img')?.getAttribute('src');
+        const peekImg = coverPeek.querySelector('img');
+        if (nextImg && peekImg) peekImg.src = nextImg;
       }
     };
     const clearTimer = () => {
@@ -1073,7 +1191,7 @@ export function startJournal(installRecall?: () => void) {
     const startTimer = () => {
       clearTimer();
       syncToggle();
-      if (paused || hovering || focused) return;
+      if (paused || hovering || focused || dragging) return;
       timer = window.setInterval(() => {
         if (document.hidden || editorOpen() || host.closest('[hidden]')) return;
         show(current + 1);
@@ -1081,9 +1199,16 @@ export function startJournal(installRecall?: () => void) {
     };
     prevBtn?.addEventListener('click', () => { show(current - 1); startTimer(); });
     nextBtn?.addEventListener('click', () => { show(current + 1); startTimer(); });
+    coverPeek?.addEventListener('click', () => { show(current + 1); startTimer(); });
     dots.forEach((dot) => {
       dot.addEventListener('click', () => {
         show(Number(dot.dataset.slideTo) || 0);
+        startTimer();
+      });
+    });
+    jumps.forEach((jump) => {
+      jump.addEventListener('click', () => {
+        show(Number(jump.dataset.slideJump) || 0);
         startTimer();
       });
     });
@@ -1092,6 +1217,15 @@ export function startJournal(installRecall?: () => void) {
       show(current);
       startTimer();
     });
+    attachSwipeDeck(
+      swipeSurface,
+      (delta) => { show(current + delta); startTimer(); },
+      (isDrag) => {
+        dragging = isDrag;
+        if (isDrag) { clearTimer(); syncToggle(); }
+        else { show(current); startTimer(); }
+      },
+    );
     host.addEventListener('pointerenter', () => { hovering = true; clearTimer(); syncToggle(); });
     host.addEventListener('pointerleave', () => { hovering = false; show(current); startTimer(); });
     host.addEventListener('focusin', () => { focused = true; clearTimer(); syncToggle(); });
@@ -1116,6 +1250,7 @@ export function startJournal(installRecall?: () => void) {
     startTimer();
   }
 
+  // 12-Sign Carousel: button stepping + mouse click-and-drag scrolling
   for (const band of document.querySelectorAll<HTMLElement>('.sign-carousel-band')) {
     const track = band.querySelector<HTMLElement>('.sign-carousel-track');
     const prevBtn = band.querySelector<HTMLButtonElement>('[data-carousel-prev]');
@@ -1135,5 +1270,201 @@ export function startJournal(installRecall?: () => void) {
     };
     prevBtn?.addEventListener('click', () => stepScroll(-1));
     nextBtn?.addEventListener('click', () => stepScroll(1));
+
+    let dragState: { id: number; startX: number; scrollLeft: number; moved: boolean } | null = null;
+    let blockTrackClickUntil = 0;
+    track.addEventListener('dragstart', (e) => e.preventDefault());
+    track.addEventListener('click', (e) => {
+      if (performance.now() < blockTrackClickUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+    track.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      if ((e.target as HTMLElement).closest('button')) return;
+      dragState = { id: e.pointerId, startX: e.clientX, scrollLeft: track.scrollLeft, moved: false };
+    });
+    track.addEventListener('pointermove', (e) => {
+      if (!dragState || dragState.id !== e.pointerId) return;
+      const dx = e.clientX - dragState.startX;
+      if (!dragState.moved && Math.abs(dx) > 7) {
+        dragState.moved = true;
+        track.classList.add('is-grabbing');
+        track.setPointerCapture?.(e.pointerId);
+      }
+      if (dragState.moved) {
+        track.scrollLeft = dragState.scrollLeft - dx;
+      }
+    });
+    const endTrackDrag = (e: PointerEvent) => {
+      if (!dragState || dragState.id !== e.pointerId) return;
+      const moved = dragState.moved;
+      dragState = null;
+      track.classList.remove('is-grabbing');
+      if (moved) blockTrackClickUntil = performance.now() + 260;
+    };
+    track.addEventListener('pointerup', endTrackDrag);
+    track.addEventListener('pointercancel', endTrackDrag);
+  }
+
+  // App-Store-style Quick Preview Bottom Sheet (swipe between items + drag handle down to dismiss)
+  const qpDialog = document.getElementById('quick-preview') as HTMLDialogElement | null;
+  if (qpDialog) {
+    const qpBody = document.getElementById('qp-body')!;
+    const qpImg = document.getElementById('qp-img') as HTMLImageElement;
+    const qpTitle = document.getElementById('qp-title')!;
+    const qpDesc = document.getElementById('qp-desc')!;
+    const qpOpen = document.getElementById('qp-open') as HTMLAnchorElement;
+    const qpCount = document.getElementById('qp-count')!;
+    const qpPrev = document.getElementById('qp-prev') as HTMLButtonElement;
+    const qpNext = document.getElementById('qp-next') as HTMLButtonElement;
+    const qpClose = document.getElementById('qp-close') as HTMLButtonElement;
+    const qpHandle = qpDialog.querySelector<HTMLElement>('[data-qp-handle]');
+
+    type PreviewItem = { title: string; desc: string; href: string; img: string; print: string };
+    let activeGroup = 'signs';
+    let activeItems: PreviewItem[] = [];
+    let activeIdx = 0;
+
+    const readGroupItems = (group: string): { items: PreviewItem[]; nodes: Element[] } => {
+      if (group === 'signs') {
+        const cards = Array.from(document.querySelectorAll<HTMLElement>('.sign-plate-card'));
+        return {
+          nodes: cards,
+          items: cards.map((card) => ({
+            title: card.querySelector('strong')?.textContent?.trim() ?? '',
+            desc: card.querySelector('p')?.textContent?.trim() ?? '',
+            href: card.querySelector<HTMLAnchorElement>('a.sign-plate-main')?.getAttribute('href') ?? '/signs/',
+            img: card.dataset.previewImg ?? '/art/the-twelve-signs.webp',
+            print: card.dataset.print ?? 'iris',
+          })),
+        };
+      }
+      if (group === 'folio') {
+        const slides = Array.from(document.querySelectorAll<HTMLElement>('.folio-slide'));
+        return {
+          nodes: slides,
+          items: slides.map((slide) => ({
+            title: slide.querySelector('h3')?.textContent?.trim() ?? '',
+            desc: slide.querySelector('p')?.textContent?.trim() ?? '',
+            href: slide.querySelector<HTMLAnchorElement>('.folio-cta')?.getAttribute('href') ?? '/',
+            img: slide.querySelector<HTMLImageElement>('img')?.getAttribute('src') ?? '/art/print-breakfast.webp',
+            print: slide.dataset.plate ?? 'vermillion',
+          })),
+        };
+      }
+      const rows = Array.from(document.querySelectorAll<HTMLElement>('.catalogue li:not([hidden])'));
+      const swatches = ['vermillion', 'garden', 'iris', 'lagoon'];
+      return {
+        nodes: rows,
+        items: rows.map((row, i) => ({
+          title: row.querySelector('h2')?.textContent?.trim() ?? '',
+          desc: row.querySelector('p')?.textContent?.trim() ?? '',
+          href: row.querySelector<HTMLAnchorElement>('a.book')?.getAttribute('href') ?? '/#archive',
+          img: row.querySelector<HTMLImageElement>('img')?.getAttribute('src') ?? '/art/journal-city.webp',
+          print: swatches[i % 4],
+        })),
+      };
+    };
+
+    const renderPreview = (index: number) => {
+      if (!activeItems.length) return;
+      activeIdx = (index + activeItems.length) % activeItems.length;
+      const item = activeItems[activeIdx];
+      qpDialog.dataset.print = item.print;
+      qpImg.src = item.img;
+      qpImg.alt = item.title;
+      qpTitle.textContent = item.title;
+      qpDesc.textContent = item.desc;
+      qpOpen.href = item.href;
+      qpCount.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${String(activeItems.length).padStart(2, '0')}`;
+    };
+
+    const closePreview = () => {
+      qpDialog.style.removeProperty('--sheet-y');
+      if (qpDialog.open) qpDialog.close();
+    };
+
+    document.addEventListener('click', (e) => {
+      const trigger = (e.target as Element | null)?.closest<HTMLButtonElement>('[data-preview-trigger]');
+      if (!trigger) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const group = trigger.dataset.previewGroup || 'archive';
+      activeGroup = group;
+      const { items, nodes } = readGroupItems(group);
+      const card = trigger.closest('.sign-plate-card, .folio-slide, li');
+      const idx = card ? Math.max(0, nodes.indexOf(card)) : 0;
+      activeItems = items;
+      renderPreview(idx);
+      if (!qpDialog.open) qpDialog.showModal();
+      qpClose.focus();
+    });
+
+    qpPrev.addEventListener('click', () => renderPreview(activeIdx - 1));
+    qpNext.addEventListener('click', () => renderPreview(activeIdx + 1));
+    qpClose.addEventListener('click', closePreview);
+    qpOpen.addEventListener('click', closePreview);
+    qpDialog.addEventListener('click', (e) => {
+      if (e.target === qpDialog) closePreview();
+    });
+    qpDialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); renderPreview(activeIdx - 1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); renderPreview(activeIdx + 1); }
+    });
+    attachSwipeDeck(qpBody, (delta) => renderPreview(activeIdx + delta));
+
+    // Drag down on grab handle to dismiss bottom sheet
+    let dismissDrag: { id: number; startY: number } | null = null;
+    const handleTarget = qpHandle ?? qpDialog;
+    handleTarget.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      dismissDrag = { id: e.pointerId, startY: e.clientY };
+      qpDialog.classList.add('is-dismissing');
+      handleTarget.setPointerCapture?.(e.pointerId);
+    });
+    handleTarget.addEventListener('pointermove', (e) => {
+      if (!dismissDrag || dismissDrag.id !== e.pointerId) return;
+      const dy = Math.max(0, e.clientY - dismissDrag.startY);
+      qpDialog.style.setProperty('--sheet-y', `${dy}px`);
+    });
+    const endDismiss = (e: PointerEvent) => {
+      if (!dismissDrag || dismissDrag.id !== e.pointerId) return;
+      const dy = e.clientY - dismissDrag.startY;
+      dismissDrag = null;
+      qpDialog.classList.remove('is-dismissing');
+      if (dy > 58) closePreview();
+      else qpDialog.style.removeProperty('--sheet-y');
+    };
+    handleTarget.addEventListener('pointerup', endDismiss);
+    handleTarget.addEventListener('pointercancel', endDismiss);
+
+    window.addEventListener('astral-language', () => {
+      if (!qpDialog.open) return;
+      activeItems = readGroupItems(activeGroup).items;
+      renderPreview(activeIdx);
+    });
+  }
+
+  // Mobile Bottom App Navigation Dock active state
+  const appDock = document.querySelector<HTMLElement>('.app-tab-bar');
+  if (appDock) {
+    const syncDock = () => {
+      const hash = location.hash.split('?')[0];
+      const path = location.pathname;
+      let active = 'home';
+      if (path === '/plan/') active = 'plan';
+      else if (path !== '/') active = 'archive';
+      else if (hash === '#map' || hash === '#reading') active = 'map';
+      else if (hash === '#archive') active = 'archive';
+      else if (hash === '#replay' || hash === '#friendship' || hash === '#space') active = 'replay';
+      appDock.querySelectorAll<HTMLAnchorElement>('[data-dock]').forEach((a) => {
+        if (a.dataset.dock === active) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      });
+    };
+    window.addEventListener('hashchange', syncDock);
+    syncDock();
   }
 }

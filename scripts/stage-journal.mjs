@@ -124,11 +124,16 @@ try {
       .replace('href="/journal.css"', 'href="/journal/styles.css"')
       .replace('</head>', `${hreflangs}  <script type="module" src="/journal/client.ts"></script>\n</head>`);
     await mkdir(dirname(target), { recursive: true });
+    const extArrowSvg = '<svg class="inline-ext-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M4.5 11.5L11.5 4.5M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     let branded = publish(html, route, journalOrigin, mirrors)
       .replaceAll('Astral IV Journal — What I meant and how it sounded', 'Venus in Drafts — A journal of everyday conversations')
       .replaceAll('Astral IV Journal','Venus in Drafts')
       .replaceAll('Journal index','Library')
-      .replace('</head>', '<meta name="theme-color" content="#fffaf2"><meta property="og:site_name" content="Venus in Drafts"></head>');
+      .replaceAll('<span aria-hidden="true">↗</span>', extArrowSvg)
+      .replace(/\s*↗(?=<\/a>)/g, ' ' + extArrowSvg)
+      .replace('<meta name="viewport" content="width=device-width, initial-scale=1">', '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">')
+      .replace('<meta name="viewport" content="width=device-width,initial-scale=1">', '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">')
+      .replace('</head>', '<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#fffaf2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Venus in Drafts"><meta property="og:site_name" content="Venus in Drafts"></head>');
     if (entry.name === 'index.html') {
       const pageTitle = (branded.match(/<title>([^<]*)<\/title>/)?.[1] || 'Venus in Drafts').replaceAll('&amp;', '&');
       const pageDesc = (branded.match(/<meta name="description" content="([^"]*)"/)?.[1] || '').replaceAll('&amp;', '&').replaceAll('&quot;', '"');
@@ -159,6 +164,22 @@ try {
   const locations = routes.sort().map(route => "<url><loc>" + journalOrigin + route + "</loc></url>");
   await writeFile(join(staticFiles, 'sitemap.xml'), '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + locations.join('') + '</urlset>');
   await writeFile(join(staticFiles, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: ' + journalOrigin + '/sitemap.xml\n');
+  await writeFile(
+    join(staticFiles, 'manifest.webmanifest'),
+    JSON.stringify({
+      name: 'Venus in Drafts',
+      short_name: 'Venus',
+      description: 'A journal of everyday conversations, message replay, and twelve sign portraits.',
+      start_url: '/',
+      display: 'standalone',
+      background_color: '#fffaf2',
+      theme_color: '#9c1747',
+      icons: [
+        { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+        { src: '/illustrated-cover.png', sizes: '1200x630', type: 'image/png', purpose: 'any' },
+      ],
+    }, null, 2),
+  );
   for (const name of [
     'radley-regular.woff2', 'radley-italic.woff2', 'radley-OFL.txt',
     'barlow-condensed-semibold.woff2', 'barlowcondensed-OFL.txt',

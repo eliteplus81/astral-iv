@@ -356,7 +356,7 @@ export function analyzeDualConstellation(
     kind: 'exterior_pair',
     fromSign: self.exterior,
     toSign: other.exterior,
-    label: `${self.exterior.name} ↔ ${other.exterior.name} Exterior`,
+    label: `${self.exterior.name} × ${other.exterior.name} Exterior`,
     insight: `Outward exchange between "${self.exterior.sells}" and "${other.exterior.sells}".`,
     color: '#F0FFF9',
   });
@@ -366,7 +366,7 @@ export function analyzeDualConstellation(
     kind: 'core_pair',
     fromSign: self.core,
     toSign: other.core,
-    label: `${self.core.name} ↔ ${other.core.name} Core`,
+    label: `${self.core.name} × ${other.core.name} Core`,
     insight: `Underlying engines: ${self.core.modality} ${self.core.element} paired with ${other.core.modality} ${other.core.element}.`,
     color: '#FFE46B',
   });
@@ -414,7 +414,7 @@ export function analyzeDualConstellation(
         kind: 'cross_echo',
         fromSign: self.exterior,
         toSign: other.core,
-        label: `Exterior ↔ Internal Echo (${self.exterior.name})`,
+        label: `Exterior × Internal Echo (${self.exterior.name})`,
         insight: `Your Exterior directly mirrors ${otherName}'s internal ${self.exterior.name} axis.`,
         color: '#38FFD6',
       });
@@ -427,7 +427,7 @@ export function analyzeDualConstellation(
         kind: 'cross_echo',
         fromSign: other.exterior,
         toSign: self.core,
-        label: `Internal ↔ Exterior Echo (${other.exterior.name})`,
+        label: `Internal × Exterior Echo (${other.exterior.name})`,
         insight: `${otherName}'s Exterior mirrors your internal ${other.exterior.name} axis.`,
         color: '#38FFD6',
       });

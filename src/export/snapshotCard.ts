@@ -195,7 +195,7 @@ export function renderConstellationCardDataUrl(opts: SnapshotCardOptions): strin
   ctx.fillText(
     compArch
       ? `${ext.name}  ×  ${compArch.exterior.name}`
-      : `${ext.glyph}\uFE0E ${ext.name} Exterior`,
+      : `${ext.name} Exterior`,
     82,
     y,
   );
@@ -205,7 +205,7 @@ export function renderConstellationCardDataUrl(opts: SnapshotCardOptions): strin
   ctx.font = '400 26px system-ui, -apple-system, sans-serif';
   ctx.fillText(
     compArch && opts.companion
-      ? `You (${selfArch.core.name} Core)  ↔  ${opts.companion.name} (${compArch.core.name} Core)`
+      ? `You (${selfArch.core.name} Core)  ×  ${opts.companion.name} (${compArch.core.name} Core)`
       : `${selfArch.core.name} Core  ·  ${selfArch.internals[0].name} & ${selfArch.internals[1].name} Internals (±90°)`,
     82,
     y,

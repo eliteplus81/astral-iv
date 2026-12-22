@@ -689,7 +689,7 @@ img { display: block; max-width: 100%; }
  [data-lesson]:has(.slip):not([data-lesson=the-value-people-can-use]) :focus-visible { outline-color:#1f1779 }
  [data-lesson]:has(.slip) .moves summary::after { color:var(--cool) }
  [data-lesson]:has(.slip) .slip { background:#fff2e0 }
- [data-lesson=turning-a-decision-into-a-chord] .instruments button::before { content:'▶ '; font-size:.72em }
+ [data-lesson=turning-a-decision-into-a-chord] .instruments button::before { content:''; display:inline-block; width:.68em; height:.68em; margin-right:.38em; background:currentColor; clip-path:polygon(15% 8%, 92% 50%, 15% 92%); vertical-align:-.04em }
  .activity .instruments input[type=text] { cursor:text }
 }
 
@@ -1656,7 +1656,7 @@ body:has(.recall[open]){overflow:hidden}
 .own-guide:has(.draft-bridge:not([hidden])) > :is(strong,p) {display:none}
 .own-guide .draft-bridge {border:0;padding:0;margin:0}
 .draft-bridge button.question-toggle {display:block;background:transparent;color:inherit;box-shadow:inset 0 0 0 1px currentColor;margin-bottom:.75rem}
-.draft-bridge button.question-toggle[aria-pressed=true]::before {content:"✓ "}
+.draft-bridge button.question-toggle[aria-pressed=true]::before {content:"";display:inline-block;width:.88em;height:.88em;margin-right:.36em;vertical-align:-.12em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .draft-bridge button[hidden] {display:none!important}
 @media print {.draft-bridge,.bring-reply {display:none}}
 .into-replay {display:block;margin:.8rem 0;padding:.8rem 1.1rem;border:0;border-radius:1.4rem;background:#252245;color:#fef2e1;font:600 1rem/1.4 var(--ui);cursor:pointer}

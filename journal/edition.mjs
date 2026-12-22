@@ -36,7 +36,7 @@ export const casebook = `<!doctype html><html lang="en"><head>
 <meta name="description" content="Three friends read your dinner invitation. Nobody answered. See what changes when the restaurant needs a headcount, then try The Last Locker.">
 <link rel="stylesheet" href="/field-notes/journal.css"></head>
 <body><a class="skip" href="#content">Skip to content</a>
-<header class="masthead"><a class="wordmark" href="/field-notes/">Astral IV Journal</a><a class="app-link" href="/">Open Astral IV ↗</a></header>
+<header class="masthead"><a class="wordmark" href="/field-notes/">Astral IV Journal</a><a class="app-link" href="/">Open Astral IV</a></header>
 <main id="content" class="case-page">
 ${groupCase}
 <section id="sample">
@@ -69,7 +69,7 @@ ${groupCase}
 <p>The separate workbook covers twelve everyday dilemmas, from sharing credit to setting a deadline. Each one gives you a decision, the cost of making it and words you can use.</p>
 <p>A 17-page fillable PDF with a four-sign reference, one case for each outward action and two reusable worksheets. Print it or type directly into the file.</p>
 
-${checkout ? `<a class="purchase" href="${escape(checkout)}">View price and buy the PDF ↗</a>` : '<p class="availability">The workbook is not on sale yet. The interactive case above is free.</p>'}</div></section></details>
+${checkout ? `<a class="purchase" href="${escape(checkout)}">View price and buy the PDF <svg class="inline-ext-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M4.5 11.5L11.5 4.5M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : '<p class="availability">The workbook is not on sale yet. The interactive case above is free.</p>'}</div></section></details>
 </main>
 <footer class="footer"><a href="/field-notes/">Journal index</a><a href="/">Astral IV</a></footer></body></html>`;
 
@@ -133,7 +133,38 @@ export function publish(html, route, origin, _mirrors) {
     page = page.replace(/(<div class="reading-tools"><a )href="[^"]*">[^<]+<\/a>/, '$1href="#explanation">Read the explanation</a>');
   }
   page = artDirection(addPhotography(currentLinks(page),route),route);
-  page = page.replace('</body>', '<div class="signature"><a href="/" translate="no"><span>Venus <i>in</i> Drafts</span></a><span>Built on Astral IV</span></div></body>');
+  const quickPreviewDialog = route === '/'
+    ? `<dialog class="quick-preview-sheet" id="quick-preview" aria-labelledby="qp-title">
+      <div class="sheet-grab-handle" data-qp-handle aria-hidden="true"><span></span></div>
+      <div class="qp-bar">
+        <span class="qp-count" id="qp-count" translate="no">01 / 01</span>
+        <span class="gesture-cue">Swipe or drag</span>
+        <div class="slide-controls">
+          <button type="button" class="slide-btn" id="qp-prev" aria-label="Previous slide">←</button>
+          <button type="button" class="slide-btn" id="qp-next" aria-label="Next slide">→</button>
+          <button type="button" class="slide-btn qp-close" id="qp-close" aria-label="Close preview"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
+        </div>
+      </div>
+      <div class="qp-body" id="qp-body">
+        <figure class="qp-media"><img id="qp-img" src="/art/print-stage.webp" width="700" height="420" alt="" decoding="async"></figure>
+        <div class="qp-copy">
+          <h3 id="qp-title"></h3>
+          <p id="qp-desc"></p>
+          <div class="qp-actions">
+            <a class="qp-open" id="qp-open" href="/">Open full reading →</a>
+          </div>
+        </div>
+      </div>
+    </dialog>`
+    : '';
+  const appDock = `<nav class="app-tab-bar" aria-label="Journal">
+    <a${active('/', route === '/')} data-dock="home"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 9.2L10 3.8L16.5 9.2V16.2H12.2V12H7.8V16.2H3.5Z"/></svg><span>Home</span></a>
+    <a href="/#archive" data-dock="archive"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 5.2C5.7 4.4 8.2 4.6 10 5.8C11.8 4.6 14.3 4.4 16.5 5.2V15.4C14.3 14.6 11.8 14.8 10 16C8.2 14.8 5.7 14.6 3.5 15.4Z"/><path d="M10 5.8V16"/></svg><span>Library</span></a>
+    <a href="/#map" data-dock="map"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.8"/><circle cx="10" cy="10" r="2.2"/><path d="M10 3.2V5.4M10 14.6V16.8M3.2 10H5.4M14.6 10H16.8"/></svg><span>Map</span></a>
+    <a${active('/plan/', route === '/plan/')} data-dock="plan"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 4V16M4 8.2L10 6L16 8.2"/><path d="M4.5 13.5A2.5 2.5 0 0 0 9.5 13.5L7 8.2Z"/><path d="M10.5 13.5A2.5 2.5 0 0 0 15.5 13.5L13 8.2Z"/></svg><span>Plan</span></a>
+    <a href="/#replay" data-dock="replay"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5.5H16V13.5H8.2L4 16.5Z"/></svg><span>Reply</span></a>
+  </nav>`;
+  page = page.replace('</body>', '<div class="signature"><a href="/" translate="no"><span>Venus <i>in</i> Drafts</span></a><span>Built on Astral IV</span></div>' + quickPreviewDialog + appDock + '</body>');
   if (route === '/') page = page.replace('</body>', '<div class="credit-link"><a href="/artwork/">Artwork and credits</a></div></body>');
   if (route !== '/artwork/' && route !== '/') {
     const key = thumb(route).split('/').pop().replace('.webp','');

@@ -1187,7 +1187,7 @@
 
         <button id="btn-change-birthday" class="hud-chip" type="button" title="Change birthday">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-          <span id="bday-glyphs">♊&#xFE0E; → ♎&#xFE0E;</span>
+          <span id="bday-glyphs">Gemini → Libra</span>
         </button>
 
         <button id="btn-audio" class="hud-chip is-icon-only" type="button" title="Toggle calm ambient sound [M]" aria-label="Toggle calm ambient sound">
@@ -1206,7 +1206,7 @@
         <div>
 
           <div class="drawer-title-row">
-            <span id="reading-glyph" class="drawer-glyph">♎&#xFE0E;</span>
+            <span id="reading-glyph" class="drawer-glyph" aria-hidden="true"></span>
             <h2 id="reading-title" class="drawer-title">Libra Archetype</h2>
           </div>
           <div id="reading-sub" class="drawer-subline"></div>
@@ -1224,7 +1224,7 @@
           <h2 class="drawer-title">Compare readings</h2>
 
         </div>
-        <button id="btn-compare-close" class="close-btn" type="button" aria-label="Close comparison">✕</button>
+        <button id="btn-compare-close" class="close-btn" type="button" aria-label="Close comparison"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <div id="compare-scroll" class="drawer-scroll"></div>
     </aside>
@@ -1240,7 +1240,7 @@
 
             <h2 id="arrival-heading" class="arrival-title">What did they hear?</h2>
           </div>
-          <button id="btn-arrival-close" class="close-btn is-hidden" type="button" aria-label="Return to reading">✕</button>
+          <button id="btn-arrival-close" class="close-btn is-hidden" type="button" aria-label="Return to reading"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
 
         <p class="arrival-lead">
@@ -1266,7 +1266,7 @@
         </div>
 
         <div class="welcome-whisper-preview">
-          <span id="prev-core">♊&#xFE0E; Gemini Inner drive → <strong>♎&#xFE0E; Libra Outward style</strong></span>
+          <span id="prev-core">Gemini Inner drive → <strong>Libra Outward style</strong></span>
           <span id="prev-sub" class="welcome-whisper-sub"><span>What you bring:</span> <span>Social connection</span></span>
         </div>
 
@@ -1431,19 +1431,38 @@
       ];
     }
 
+    const SIGN_GLYPH_PATHS = [
+      'M50 86V49C50 4 5 7 15 38Q18 47 27 48M50 49C50 4 95 7 85 38Q82 47 73 48',
+      'M12 14Q49 60 88 14M50 37a25 25 0 1 1-.1 0',
+      'M18 14Q50 28 82 14M18 86Q50 72 82 86M34 21V79M66 21V79',
+      'M86 33Q51 4 21 32C-3 59 54 65 39 36Q32 25 20 33M14 67Q49 96 79 68C103 41 46 35 61 64Q68 75 80 67',
+      'M31 47a14 14 0 1 0 .1 .1M37 49C11-6 91-2 66 50S83 85 86 74',
+      'M10 19Q23 14 23 32V65M23 32Q41 3 41 32V65M41 32Q59 3 59 32V62Q59 80 84 88M50 89Q88 68 82 36Q79 19 59 48',
+      'M13 78H87M13 62H39C4 8 96 8 61 62H87',
+      'M9 20Q22 15 22 35V70M22 35Q40 1 40 35V70M40 35Q58 1 58 35V60Q58 88 89 71L78 69M89 71L85 83',
+      'M17 85L82 17L51 17M82 17V48M18 46L54 82',
+      'M8 27Q21 4 29 29L42 69M29 29Q54 0 55 32L57 63C60 91 98 78 85 56Q69 36 50 77Q40 93 28 85',
+      'M10 44L28 30L35 44L51 30L59 44L75 30L83 44L93 36M10 70L28 56L35 70L51 56L59 70L75 56L83 70L93 62',
+      'M22 13Q61 50 22 87M78 13Q39 50 78 87M17 50H83',
+    ];
+    function signGlyphSvg(index, size = 15) {
+      const p = SIGN_GLYPH_PATHS[((index % 12) + 12) % 12];
+      return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.14em"><path d="${p}"/></svg>`;
+    }
+
     const SIGNS = [
-      { index: 0,  name: 'Aries',       glyph: '♈\uFE0E', biomeId: 0,  biomeTitle: 'Volcanic Basalt Forge',    element: 'Fire',  modality: 'Cardinal', degree: 0,   sells: 'Action',                                 prop: "Let's make it happen.",                                          plainSummary: 'Breaks hesitation and turns intention into immediate forward motion.',                  r: 6.8, mode: 1, sub: 0, c1: '#1C1412', c2: '#D94E22', c3: '#F5A642', rim: '#D66B3E', em: 1.00, irid: 0.06, ns: 3.0,  sp: 0.22, tilt: 0.24, rot: 0.14, ring: 'none',         rc1: '#8C624A', rc2: '#4A362C', moonCount: 1, moonA: '#8E827A', moonB: '#6E645E' },
-      { index: 1,  name: 'Taurus',      glyph: '♉\uFE0E', biomeId: 1,  biomeTitle: 'Emerald Super-Earth',      element: 'Earth', modality: 'Fixed',    degree: 30,  sells: 'Tangibility, processes and results',     prop: 'Here is something real that works.',                             plainSummary: 'Builds dependable quality, concrete proof, and steady real-world value.',                r: 7.7, mode: 4, sub: 0, c1: '#164A32', c2: '#B87A4B', c3: '#E8D5A8', rim: '#76B5E8', em: 0.50, irid: 0.08, ns: 2.35, sp: 0.08, tilt: 0.16, rot: 0.06, ring: 'brassStepped', rc1: '#D8C7A6', rc2: '#8B7B62', moonCount: 1, moonA: '#C2BEB6', moonB: '#9A968E' },
-      { index: 2,  name: 'Gemini',      glyph: '♊\uFE0E', biomeId: 2,  biomeTitle: 'Stratospheric Super-Earth',element: 'Air',   modality: 'Mutable',  degree: 60,  sells: 'Information and data',                   prop: 'Here is something worth knowing.',                               plainSummary: 'Connects dots rapidly, clarifies complex ideas, and sparks fresh insight.',              r: 6.7, mode: 2, sub: 0, c1: '#1B3A5C', c2: '#6EB5E0', c3: '#DFC7A2', rim: '#9ED2F5', em: 0.60, irid: 0.14, ns: 2.9,  sp: 0.24, tilt: 0.30, rot: 0.15, ring: 'none',         rc1: '#B8CCD8', rc2: '#7B8E9C', moonCount: 2, moonA: '#C8CFD6', moonB: '#9EA8B2' },
-      { index: 3,  name: 'Cancer',      glyph: '♋\uFE0E', biomeId: 3,  biomeTitle: 'Pelagic Ocean World',      element: 'Water', modality: 'Cardinal', degree: 90,  sells: 'Emotional bonds',                        prop: 'You belong here.',                                               plainSummary: 'Creates genuine belonging, emotional loyalty, and protective trust.',                    r: 7.2, mode: 0, sub: 1, c1: '#0E2947', c2: '#3A8CA8', c3: '#C8D8E6', rim: '#7DB8E8', em: 0.55, irid: 0.12, ns: 2.4,  sp: 0.13, tilt: 0.18, rot: 0.08, ring: 'none',         rc1: '#A4B8CC', rc2: '#64798F', moonCount: 1, moonA: '#D2DAE2', moonB: '#A6B4C2' },
-      { index: 4,  name: 'Leo',         glyph: '♌\uFE0E', biomeId: 4,  biomeTitle: 'Solar Photosphere Giant',  element: 'Fire',  modality: 'Fixed',    degree: 120, sells: 'Individual personhood',                  prop: 'Recognize the significance of the individual.',                  plainSummary: 'Radiates unmistakable personal identity, dignity, and creative presence.',              r: 8.5, mode: 5, sub: 0, c1: '#C44A14', c2: '#F09A2E', c3: '#FFF0B8', rim: '#FFC96B', em: 1.45, irid: 0.08, ns: 2.8,  sp: 0.20, tilt: 0.09, rot: 0.08, ring: 'solarCorona',  rc1: '#E4BD82', rc2: '#9E6E46', moonCount: 2, moonA: '#CCB99E', moonB: '#9E8872' },
-      { index: 5,  name: 'Virgo',       glyph: '♍\uFE0E', biomeId: 5,  biomeTitle: 'Alpine Jade Biosphere',    element: 'Earth', modality: 'Mutable',  degree: 150, sells: 'Practical skills and competence',        prop: 'I know how to do this properly.',                                plainSummary: 'Spots flaws early, refines systems cleanly, and proves mastery through craft.',         r: 7.0, mode: 1, sub: 1, c1: '#174030', c2: '#4E825E', c3: '#D6C49A', rim: '#8BC2B4', em: 0.45, irid: 0.08, ns: 2.8,  sp: 0.09, tilt: 0.20, rot: 0.08, ring: 'none',         rc1: '#C9BC9C', rc2: '#7E8C7A', moonCount: 1, moonA: '#C7C1B5', moonB: '#9D978B' },
-      { index: 6,  name: 'Libra',       glyph: '♎\uFE0E', biomeId: 6,  biomeTitle: 'Venusian Pearl World',     element: 'Air',   modality: 'Cardinal', degree: 180, sells: 'Social connection',                      prop: 'We can create something valuable together.',                     plainSummary: 'Weighs terms fairly, builds alliances, and designs harmonious partnerships.',           r: 7.6, mode: 3, sub: 0, c1: '#4A4357', c2: '#D4A8B2', c3: '#EDE2D8', rim: '#EDD4CC', em: 0.55, irid: 0.14, ns: 2.2,  sp: 0.12, tilt: 0.16, rot: 0.07, ring: 'twinGlass',    rc1: '#E2D6CE', rc2: '#A89BA4', moonCount: 2, moonA: '#D6CFD0', moonB: '#ADAAB2' },
-      { index: 7,  name: 'Scorpio',     glyph: '♏\uFE0E', biomeId: 7,  biomeTitle: 'Cryo-Obsidian Abyss',      element: 'Water', modality: 'Fixed',    degree: 210, sells: 'In-depth intuition',                     prop: 'There is something deeper worth understanding.',                 plainSummary: 'Reads hidden motives, uncovers root truths, and holds intense focus.',                  r: 7.3, mode: 5, sub: 1, c1: '#141226', c2: '#7A5EA8', c3: '#A85C7E', rim: '#8B74B8', em: 0.65, irid: 0.10, ns: 2.9,  sp: 0.10, tilt: 0.26, rot: 0.07, ring: 'none',         rc1: '#8C7BA6', rc2: '#4E4466', moonCount: 1, moonA: '#8A8496', moonB: '#666073' },
-      { index: 8,  name: 'Sagittarius', glyph: '♐\uFE0E', biomeId: 8,  biomeTitle: 'Juno Storm Giant',         element: 'Fire',  modality: 'Mutable',  degree: 240, sells: 'Excitement and optimism',                prop: 'Look at what is possible.',                                      plainSummary: 'Expands horizons, rallies belief in bigger futures, and energizes exploration.',        r: 8.8, mode: 0, sub: 0, c1: '#5C2418', c2: '#D47B4A', c3: '#EBD6B7', rim: '#D9A77C', em: 0.55, irid: 0.08, ns: 2.4,  sp: 0.18, tilt: 0.30, rot: 0.11, ring: 'crystalWide',  rc1: '#E3D0B2', rc2: '#9B856A', moonCount: 2, moonA: '#D4C29E', moonB: '#B8C0C8' },
-      { index: 9,  name: 'Capricorn',   glyph: '♑\uFE0E', biomeId: 9,  biomeTitle: 'Obsidian Rift World',      element: 'Earth', modality: 'Cardinal', degree: 270, sells: 'Long-term planning and execution',       prop: 'Here is how we reach the objective.',                            plainSummary: 'Architects multi-step roadmaps, enforces discipline, and finishes the climb.',          r: 8.0, mode: 4, sub: 1, c1: '#22282B', c2: '#7A5440', c3: '#C4B399', rim: '#C4A88B', em: 0.45, irid: 0.06, ns: 2.8,  sp: 0.05, tilt: 0.14, rot: 0.05, ring: 'none',         rc1: '#C2B49A', rc2: '#736C62', moonCount: 1, moonA: '#A69E94', moonB: '#7F7870' },
-      { index: 10, name: 'Aquarius',    glyph: '♒\uFE0E', biomeId: 10, biomeTitle: 'Cobalt Methane Giant',     element: 'Air',   modality: 'Fixed',    degree: 300, sells: 'Deep intellectual systems thinking',     prop: 'Here is how everything connects and can be improved.',           plainSummary: 'Sees the whole blueprint, spots leverage points, and invents better structures.',       r: 7.6, mode: 5, sub: 2, c1: '#102C60', c2: '#3B82C4', c3: '#D6ECFF', rim: '#6EB8F5', em: 0.55, irid: 0.10, ns: 2.8,  sp: 0.16, tilt: 0.36, rot: 0.11, ring: 'relayMulti',   rc1: '#A4C8E0', rc2: '#5F7F99', moonCount: 2, moonA: '#C4D2DE', moonB: '#98A8B8' },
-      { index: 11, name: 'Pisces',      glyph: '♓\uFE0E', biomeId: 11, biomeTitle: 'Cryo-Glacier Ocean',       element: 'Water', modality: 'Mutable',  degree: 330, sells: 'Dreams',                                 prop: 'Imagine what could exist.',                                      plainSummary: 'Envisions inspiring worlds, weaves story & atmosphere, and sparks imagination.',        r: 7.4, mode: 3, sub: 1, c1: '#2B3E66', c2: '#9BB4D6', c3: '#DCE6F2', rim: '#A8C8E8', em: 0.50, irid: 0.14, ns: 2.5,  sp: 0.08, tilt: 0.24, rot: 0.08, ring: 'tideHalo',     rc1: '#BCCCE0', rc2: '#6F84A4', moonCount: 1, moonA: '#D0DAE6', moonB: '#9CAEC2' },
+      { index: 0,  name: 'Aries',       glyph: 'AR', biomeId: 0,  biomeTitle: 'Volcanic Basalt Forge',    element: 'Fire',  modality: 'Cardinal', degree: 0,   sells: 'Action',                                 prop: "Let's make it happen.",                                          plainSummary: 'Breaks hesitation and turns intention into immediate forward motion.',                  r: 6.8, mode: 1, sub: 0, c1: '#1C1412', c2: '#D94E22', c3: '#F5A642', rim: '#D66B3E', em: 1.00, irid: 0.06, ns: 3.0,  sp: 0.22, tilt: 0.24, rot: 0.14, ring: 'none',         rc1: '#8C624A', rc2: '#4A362C', moonCount: 1, moonA: '#8E827A', moonB: '#6E645E' },
+      { index: 1,  name: 'Taurus',      glyph: 'TA', biomeId: 1,  biomeTitle: 'Emerald Super-Earth',      element: 'Earth', modality: 'Fixed',    degree: 30,  sells: 'Tangibility, processes and results',     prop: 'Here is something real that works.',                             plainSummary: 'Builds dependable quality, concrete proof, and steady real-world value.',                r: 7.7, mode: 4, sub: 0, c1: '#164A32', c2: '#B87A4B', c3: '#E8D5A8', rim: '#76B5E8', em: 0.50, irid: 0.08, ns: 2.35, sp: 0.08, tilt: 0.16, rot: 0.06, ring: 'brassStepped', rc1: '#D8C7A6', rc2: '#8B7B62', moonCount: 1, moonA: '#C2BEB6', moonB: '#9A968E' },
+      { index: 2,  name: 'Gemini',      glyph: 'GE', biomeId: 2,  biomeTitle: 'Stratospheric Super-Earth',element: 'Air',   modality: 'Mutable',  degree: 60,  sells: 'Information and data',                   prop: 'Here is something worth knowing.',                               plainSummary: 'Connects dots rapidly, clarifies complex ideas, and sparks fresh insight.',              r: 6.7, mode: 2, sub: 0, c1: '#1B3A5C', c2: '#6EB5E0', c3: '#DFC7A2', rim: '#9ED2F5', em: 0.60, irid: 0.14, ns: 2.9,  sp: 0.24, tilt: 0.30, rot: 0.15, ring: 'none',         rc1: '#B8CCD8', rc2: '#7B8E9C', moonCount: 2, moonA: '#C8CFD6', moonB: '#9EA8B2' },
+      { index: 3,  name: 'Cancer',      glyph: 'CA', biomeId: 3,  biomeTitle: 'Pelagic Ocean World',      element: 'Water', modality: 'Cardinal', degree: 90,  sells: 'Emotional bonds',                        prop: 'You belong here.',                                               plainSummary: 'Creates genuine belonging, emotional loyalty, and protective trust.',                    r: 7.2, mode: 0, sub: 1, c1: '#0E2947', c2: '#3A8CA8', c3: '#C8D8E6', rim: '#7DB8E8', em: 0.55, irid: 0.12, ns: 2.4,  sp: 0.13, tilt: 0.18, rot: 0.08, ring: 'none',         rc1: '#A4B8CC', rc2: '#64798F', moonCount: 1, moonA: '#D2DAE2', moonB: '#A6B4C2' },
+      { index: 4,  name: 'Leo',         glyph: 'LE', biomeId: 4,  biomeTitle: 'Solar Photosphere Giant',  element: 'Fire',  modality: 'Fixed',    degree: 120, sells: 'Individual personhood',                  prop: 'Recognize the significance of the individual.',                  plainSummary: 'Radiates unmistakable personal identity, dignity, and creative presence.',              r: 8.5, mode: 5, sub: 0, c1: '#C44A14', c2: '#F09A2E', c3: '#FFF0B8', rim: '#FFC96B', em: 1.45, irid: 0.08, ns: 2.8,  sp: 0.20, tilt: 0.09, rot: 0.08, ring: 'solarCorona',  rc1: '#E4BD82', rc2: '#9E6E46', moonCount: 2, moonA: '#CCB99E', moonB: '#9E8872' },
+      { index: 5,  name: 'Virgo',       glyph: 'VI', biomeId: 5,  biomeTitle: 'Alpine Jade Biosphere',    element: 'Earth', modality: 'Mutable',  degree: 150, sells: 'Practical skills and competence',        prop: 'I know how to do this properly.',                                plainSummary: 'Spots flaws early, refines systems cleanly, and proves mastery through craft.',         r: 7.0, mode: 1, sub: 1, c1: '#174030', c2: '#4E825E', c3: '#D6C49A', rim: '#8BC2B4', em: 0.45, irid: 0.08, ns: 2.8,  sp: 0.09, tilt: 0.20, rot: 0.08, ring: 'none',         rc1: '#C9BC9C', rc2: '#7E8C7A', moonCount: 1, moonA: '#C7C1B5', moonB: '#9D978B' },
+      { index: 6,  name: 'Libra',       glyph: 'LI', biomeId: 6,  biomeTitle: 'Venusian Pearl World',     element: 'Air',   modality: 'Cardinal', degree: 180, sells: 'Social connection',                      prop: 'We can create something valuable together.',                     plainSummary: 'Weighs terms fairly, builds alliances, and designs harmonious partnerships.',           r: 7.6, mode: 3, sub: 0, c1: '#4A4357', c2: '#D4A8B2', c3: '#EDE2D8', rim: '#EDD4CC', em: 0.55, irid: 0.14, ns: 2.2,  sp: 0.12, tilt: 0.16, rot: 0.07, ring: 'twinGlass',    rc1: '#E2D6CE', rc2: '#A89BA4', moonCount: 2, moonA: '#D6CFD0', moonB: '#ADAAB2' },
+      { index: 7,  name: 'Scorpio',     glyph: 'SC', biomeId: 7,  biomeTitle: 'Cryo-Obsidian Abyss',      element: 'Water', modality: 'Fixed',    degree: 210, sells: 'In-depth intuition',                     prop: 'There is something deeper worth understanding.',                 plainSummary: 'Reads hidden motives, uncovers root truths, and holds intense focus.',                  r: 7.3, mode: 5, sub: 1, c1: '#141226', c2: '#7A5EA8', c3: '#A85C7E', rim: '#8B74B8', em: 0.65, irid: 0.10, ns: 2.9,  sp: 0.10, tilt: 0.26, rot: 0.07, ring: 'none',         rc1: '#8C7BA6', rc2: '#4E4466', moonCount: 1, moonA: '#8A8496', moonB: '#666073' },
+      { index: 8,  name: 'Sagittarius', glyph: 'SA', biomeId: 8,  biomeTitle: 'Juno Storm Giant',         element: 'Fire',  modality: 'Mutable',  degree: 240, sells: 'Excitement and optimism',                prop: 'Look at what is possible.',                                      plainSummary: 'Expands horizons, rallies belief in bigger futures, and energizes exploration.',        r: 8.8, mode: 0, sub: 0, c1: '#5C2418', c2: '#D47B4A', c3: '#EBD6B7', rim: '#D9A77C', em: 0.55, irid: 0.08, ns: 2.4,  sp: 0.18, tilt: 0.30, rot: 0.11, ring: 'crystalWide',  rc1: '#E3D0B2', rc2: '#9B856A', moonCount: 2, moonA: '#D4C29E', moonB: '#B8C0C8' },
+      { index: 9,  name: 'Capricorn',   glyph: 'CP', biomeId: 9,  biomeTitle: 'Obsidian Rift World',      element: 'Earth', modality: 'Cardinal', degree: 270, sells: 'Long-term planning and execution',       prop: 'Here is how we reach the objective.',                            plainSummary: 'Architects multi-step roadmaps, enforces discipline, and finishes the climb.',          r: 8.0, mode: 4, sub: 1, c1: '#22282B', c2: '#7A5440', c3: '#C4B399', rim: '#C4A88B', em: 0.45, irid: 0.06, ns: 2.8,  sp: 0.05, tilt: 0.14, rot: 0.05, ring: 'none',         rc1: '#C2B49A', rc2: '#736C62', moonCount: 1, moonA: '#A69E94', moonB: '#7F7870' },
+      { index: 10, name: 'Aquarius',    glyph: 'AQ', biomeId: 10, biomeTitle: 'Cobalt Methane Giant',     element: 'Air',   modality: 'Fixed',    degree: 300, sells: 'Deep intellectual systems thinking',     prop: 'Here is how everything connects and can be improved.',           plainSummary: 'Sees the whole blueprint, spots leverage points, and invents better structures.',       r: 7.6, mode: 5, sub: 2, c1: '#102C60', c2: '#3B82C4', c3: '#D6ECFF', rim: '#6EB8F5', em: 0.55, irid: 0.10, ns: 2.8,  sp: 0.16, tilt: 0.36, rot: 0.11, ring: 'relayMulti',   rc1: '#A4C8E0', rc2: '#5F7F99', moonCount: 2, moonA: '#C4D2DE', moonB: '#98A8B8' },
+      { index: 11, name: 'Pisces',      glyph: 'PI', biomeId: 11, biomeTitle: 'Cryo-Glacier Ocean',       element: 'Water', modality: 'Mutable',  degree: 330, sells: 'Dreams',                                 prop: 'Imagine what could exist.',                                      plainSummary: 'Envisions inspiring worlds, weaves story & atmosphere, and sparks imagination.',        r: 7.4, mode: 3, sub: 1, c1: '#2B3E66', c2: '#9BB4D6', c3: '#DCE6F2', rim: '#A8C8E8', em: 0.50, irid: 0.14, ns: 2.5,  sp: 0.08, tilt: 0.24, rot: 0.08, ring: 'tideHalo',     rc1: '#BCCCE0', rc2: '#6F84A4', moonCount: 1, moonA: '#D0DAE6', moonB: '#9CAEC2' },
     ].map((s) => ({ ...s, pos: planetPos(s.index) }));
 
     function getArchetypeByCore(coreIdx) {
@@ -1900,13 +1919,13 @@
     ];
 
     const AVATAR_STYLE_OPTIONS = [
-      { id: 'realist', label: '✦ Realist' },
-      { id: 'anime',   label: '✧ Stylized' },
+      { id: 'realist', label: 'Realist' },
+      { id: 'anime',   label: 'Stylized' },
     ];
 
     const BODY_FORM_OPTIONS = [
-      { id: 'masculine', label: '✦ Masculine' },
-      { id: 'feminine',  label: '✧ Feminine' },
+      { id: 'masculine', label: 'Masculine' },
+      { id: 'feminine',  label: 'Feminine' },
     ];
 
     const DEFAULT_AVATAR = {
@@ -2259,8 +2278,8 @@
       const sm = MANUALS[self.exterior.index];
       const om = MANUALS[other.exterior.index];
       const bridges = [
-        { kind: 'exterior', from: self.exterior, to: other.exterior, color: [0.94, 1.0, 0.98], hex: '#F0FFF9', label: `${self.exterior.name} ↔ ${other.exterior.name} Exterior` },
-        { kind: 'core', from: self.core, to: other.core, color: [1.0, 0.89, 0.42], hex: '#FFE46B', label: `${self.core.name} ↔ ${other.core.name} Core` },
+        { kind: 'exterior', from: self.exterior, to: other.exterior, color: [0.94, 1.0, 0.98], hex: '#F0FFF9', label: `${self.exterior.name} × ${other.exterior.name} Exterior` },
+        { kind: 'core', from: self.core, to: other.core, color: [1.0, 0.89, 0.42], hex: '#FFE46B', label: `${self.core.name} × ${other.core.name} Core` },
       ];
       const echoes = [];
       const selfInts = self.internals.map((s) => s.index);
@@ -2426,13 +2445,13 @@
       y += 70;
 
       ctx.fillStyle = '#F2FBF9'; ctx.font = '500 68px Georgia, serif';
-      ctx.fillText(compArch ? `${ext.name}  ×  ${compArch.exterior.name}` : `${ext.glyph} ${ext.name} Exterior`, 82, y);
+      ctx.fillText(compArch ? `${ext.name}  ×  ${compArch.exterior.name}` : `${ext.name} Exterior`, 82, y);
       y += 44;
 
       ctx.fillStyle = 'rgba(226,244,240,0.82)'; ctx.font = '400 26px -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.fillText(
         compArch && companion
-          ? `You (${selfArch.core.name} Core)  ↔  ${companion.name} (${compArch.core.name} Core)`
+          ? `You (${selfArch.core.name} Core)  ·  ${companion.name} (${compArch.core.name} Core)`
           : `${selfArch.core.name} Core  ·  ${selfArch.internals[0].name} & ${selfArch.internals[1].name} Internals (±90°)`,
         82, y
       );
@@ -5575,7 +5594,7 @@
           b.type = 'button';
           b.className = 'cusp-pill' + (coreIdx === ci ? ' is-selected' : '');
           b.setAttribute('aria-pressed', String(coreIdx === ci));
-          b.textContent = `${s.glyph} ${s.name}`;
+          b.innerHTML = `${signGlyphSvg(s.index, 14)} ${esc(s.name)}`;
           b.addEventListener('click', () => {
             state.cuspChoice = ci;
             syncArrivalPreview();
@@ -5586,7 +5605,7 @@
       }
 
       el('offline-replay').dataset.replay = String(coreIdx);
-      el('prev-core').innerHTML = `${arch.core.glyph} ${esc(arch.core.name)} Inner drive → <strong>${arch.exterior.glyph} ${esc(arch.exterior.name)} Outward style</strong>`;
+      el('prev-core').innerHTML = `${signGlyphSvg(arch.core.index, 14)} ${esc(arch.core.name)} Inner drive → <strong>${signGlyphSvg(arch.exterior.index, 14)} ${esc(arch.exterior.name)} Outward style</strong>`;
       el('prev-sub').innerHTML = `<span>What you bring:</span> <span>${esc(arch.exterior.sells)}</span>`;
       el('btn-arrival-close').classList.toggle('is-hidden', state.userCoreIndex === null);
       el('btn-preview-sample').classList.toggle('is-hidden', state.userCoreIndex !== null);
@@ -5606,7 +5625,7 @@
       if (state.storyStep === 1) {
         bodyHtml = `
 
-          <h2 class="story-title"><span style="color:#FFE46B">${arch.core.glyph}</span> ${esc(arch.core.name)}</h2>
+          <h2 class="story-title"><span style="color:#FFE46B">${signGlyphSvg(arch.core.index, 22)}</span> ${esc(arch.core.name)}</h2>
           <p class="story-copy">
             Your birth sign represents what motivates you in private.
           </p>
@@ -5619,7 +5638,7 @@
       } else if (state.storyStep === 2) {
         bodyHtml = `
 
-          <h2 class="story-title"><span style="color:${ext.c2}">${ext.glyph}</span> ${esc(ext.name)}</h2>
+          <h2 class="story-title"><span style="color:${ext.c2}">${signGlyphSvg(ext.index, 22)}</span> ${esc(ext.name)}</h2>
           <p class="story-copy">
             Four signs ahead of your birth sign is your outward style. It represents how others may experience you.
           </p>
@@ -5633,17 +5652,17 @@
       } else if (state.storyStep === 3) {
         bodyHtml = `
 
-          <h2 class="story-title"><span style="color:#C4B5FD">${arch.internals[0].glyph} ${arch.internals[1].glyph}</span> ${esc(arch.internals[0].name)} &amp; ${esc(arch.internals[1].name)}</h2>
+          <h2 class="story-title"><span style="color:#C4B5FD">${signGlyphSvg(arch.internals[0].index, 20)} ${signGlyphSvg(arch.internals[1].index, 20)}</span> ${esc(arch.internals[0].name)} &amp; ${esc(arch.internals[1].name)}</h2>
           <p class="story-copy">
             The signs three places on either side of your birth sign offer two ways to weigh a decision.
           </p>
           <div class="story-balance-pair">
             <div class="story-balance-pill">
-              <strong>${arch.internals[0].glyph} ${esc(arch.internals[0].name)}</strong>
+              <strong>${signGlyphSvg(arch.internals[0].index, 14)} ${esc(arch.internals[0].name)}</strong>
               <span>${esc(arch.internals[0].sells)}</span>
             </div>
             <div class="story-balance-pill">
-              <strong>${arch.internals[1].glyph} ${esc(arch.internals[1].name)}</strong>
+              <strong>${signGlyphSvg(arch.internals[1].index, 14)} ${esc(arch.internals[1].name)}</strong>
               <span>${esc(arch.internals[1].sells)}</span>
             </div>
           </div>
@@ -5658,8 +5677,8 @@
             <span>Your outward pace is</span> <strong>${esc(extMod.plainName)}</strong>. <span>Your private pace is</span> <strong>${esc(coreMod.plainName)}</strong>. <span>Notice when you switch between them.</span>
           </p>
           <div class="story-blueprint-row">
-            <div><span>Inner drive</span><strong>${arch.core.glyph} ${esc(arch.core.name)}</strong></div>
-            <div><span>Outward style</span><strong>${ext.glyph} ${esc(ext.name)}</strong></div>
+            <div><span>Inner drive</span><strong>${signGlyphSvg(arch.core.index, 14)} ${esc(arch.core.name)}</strong></div>
+            <div><span>Outward style</span><strong>${signGlyphSvg(ext.index, 14)} ${esc(ext.name)}</strong></div>
             <div><span>Balance (±3)</span><strong>${esc(arch.internals[0].name)} · ${esc(arch.internals[1].name)}</strong></div>
           </div>
         `;
@@ -5739,7 +5758,7 @@
           </section>
       ` : '';
 
-      el('reading-glyph').textContent = ext.glyph;
+      el('reading-glyph').innerHTML = signGlyphSvg(ext.index, 22);
       el('reading-glyph').style.color = ext.c2;
       el('reading-title').textContent = 'In practice';
       el('reading-sub').innerHTML = `<span>${esc(ext.name)}</span> <span>outward style in everyday situations.</span>`;
@@ -5879,13 +5898,13 @@
               <div class="compare-pair-banner">
                 <div>
                   <span class="story-hl-label">You</span>
-                  <strong>${dual.self.exterior.glyph} ${esc(dual.self.exterior.name)}</strong>
+                  <strong>${signGlyphSvg(dual.self.exterior.index, 16)} ${esc(dual.self.exterior.name)}</strong>
                   <small>${esc(dual.self.exterior.sells)}</small>
                 </div>
-                <span class="compare-pair-amp">↔</span>
+                <span class="compare-pair-amp" aria-hidden="true">×</span>
                 <div>
                   <span class="story-hl-label" data-personal>${esc(state.comparePerson.name)}</span>
-                  <strong>${dual.other.exterior.glyph} ${esc(dual.other.exterior.name)}</strong>
+                  <strong>${signGlyphSvg(dual.other.exterior.index, 16)} ${esc(dual.other.exterior.name)}</strong>
                   <small>${esc(dual.other.exterior.sells)}</small>
                 </div>
               </div>
@@ -5957,7 +5976,7 @@
       el('compare-sheet').classList.toggle('is-hidden', !(showChrome && state.compareOpen));
       progressBar.classList.toggle('is-hidden', !(showChrome && !state.compareOpen));
 
-      el('bday-glyphs').textContent = `${arch.core.glyph} → ${ext.glyph}`;
+      el('bday-glyphs').innerHTML = `${signGlyphSvg(arch.core.index, 13)} → ${signGlyphSvg(ext.index, 13)}`;
       el('btn-compare-someone').classList.toggle('is-active', state.compareOpen);
       el('btn-audio').classList.toggle('is-active', state.audioEnabled);
       el('icon-audio-off').classList.toggle('is-hidden', state.audioEnabled);
@@ -6906,7 +6925,7 @@
           const sx = (clip[0]*0.5 + 0.5)*w, sy = (1 - (clip[1]*0.5 + 0.5))*h;
           if (sx < 54 || sx > w - 54 || sy < 62 || sy > h - 108) return;
 
-          const text = `${sign.glyph} ${tr(sign.name)}`;
+          const text = tr(sign.name);
           const roleFont = isRole ? '700 8.5px "SF Mono", ui-monospace, monospace' : '600 7.5px "SF Mono", ui-monospace, monospace';
           const nameFont = isRole ? '600 12.5px -apple-system, BlinkMacSystemFont, sans-serif' : '500 11px -apple-system, BlinkMacSystemFont, sans-serif';
           labelCtx.font = roleFont;
@@ -6953,7 +6972,7 @@
             const ca = getArchetypeByCore(comp.coreIndex);
             compBadges.push({
               pos: [state.wingmanPos[0], state.wingmanPos[1] + 1.25, state.wingmanPos[2]],
-              role: `${ca.exterior.glyph} ${ca.exterior.name.toUpperCase()} EXT`,
+              role: `${ca.exterior.name.toUpperCase()} EXT`,
               name: comp.name,
               accent: ca.exterior.c2,
             });
@@ -6964,7 +6983,7 @@
             const ang = (idx / Math.max(1, state.circleMembers.length)) * Math.PI * 2 + elapsed * 0.14;
             compBadges.push({
               pos: [Math.cos(ang) * 24, 15.5, Math.sin(ang) * 24],
-              role: `${ca.exterior.glyph} ${ca.exterior.name.toUpperCase()}`,
+              role: `${ca.exterior.name.toUpperCase()}`,
               name: m.name,
               accent: ca.exterior.c2,
             });

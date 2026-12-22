@@ -91,9 +91,10 @@ export function atlas(names, exercises, values, escape) {
       <div class="map-stepper" role="group" aria-label="Twelve sign portraits">
         <button type="button" class="slide-btn" id="map-prev" aria-label="Previous sign">←</button>
         <span class="map-step-count" id="map-step-count" translate="no">03 / 12</span>
-        <button type="button" class="slide-btn slide-toggle" id="map-play" aria-pressed="false" aria-label="Play slideshow">▶</button>
+        <button type="button" class="slide-btn slide-toggle" id="map-play" data-state="paused" aria-pressed="false" aria-label="Play slideshow"><span class="icon-play" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" focusable="false"><path d="M4.5 3.2L12.8 8L4.5 12.8Z" fill="currentColor"/></svg></span><span class="icon-pause" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" focusable="false"><rect x="3.5" y="3" width="3.2" height="10" rx="1" fill="currentColor"/><rect x="9.3" y="3" width="3.2" height="10" rx="1" fill="currentColor"/></svg></span></button>
         <button type="button" class="slide-btn" id="map-next" aria-label="Next sign">→</button>
       </div>
+      <span class="map-drag-cue">Drag wheel to spin</span>
       <a id="my-portrait" href="/signs/gemini/">Read my Gemini portrait →</a>
     </div>
     <div id="reading">${names

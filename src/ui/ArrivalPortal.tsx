@@ -7,6 +7,7 @@ import { getArchetypeByCore, resolveBirthDateToCore, ZODIAC_SIGNS } from '../fra
 import { useUniverseStore } from '../store/useUniverseStore';
 
 import { useModalFocus } from './useModalFocus';
+import { ZodiacGlyph } from './ZodiacGlyph';
 
 /**
  * The conversation preview uses the draft birthday.
@@ -138,7 +139,7 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
                       aria-pressed={selectedCoreIndex === ci}
                     onClick={() => setCuspChoice(ci)}
                   >
-                    {s.glyph}{'\uFE0E'} {s.name}
+                    <ZodiacGlyph signIndex={s.index} size={14} /> <span>{s.name}</span>
                   </button>
                 );
               })}

@@ -43,7 +43,7 @@ export function library(html, atlas) {
     const topic = essay?.group ?? Object.keys(groups).find((id) => groups[id].includes(key)) ?? 'signs';
     const context = situations[key];
     const [title, desc] = essay ? [essay.title[0],essay.intro[0]] : conversations[key] || [items[key][0][0],items[key][1][0]];
-    return `<li data-topic="${topic}" data-also="${conversations[key] ? (key === 'the-120-degree-shift' ? 'practice' : 'people') : context?.[0] || ''}" data-tags="${essay?.tags || (conversations[key] ? '' : context?.[4] || '')}"><a class="book" href="/${key}/"><img src="/art/print-${libraryPhoto(key)}.webp" width="610" height="300" alt="${title.replaceAll('"', '&quot;')}" loading="lazy">${librarySeal(key)}<div><h2>${title}</h2><p>${desc}</p></div></a></li>`;
+    return `<li data-topic="${topic}" data-also="${conversations[key] ? (key === 'the-120-degree-shift' ? 'practice' : 'people') : context?.[0] || ''}" data-tags="${essay?.tags || (conversations[key] ? '' : context?.[4] || '')}"><a class="book" href="/${key}/"><img src="/art/print-${libraryPhoto(key)}.webp" width="610" height="300" alt="${title.replaceAll('"', '&quot;')}" loading="lazy">${librarySeal(key)}<div><h2>${title}</h2><p>${desc}</p></div></a><button type="button" class="book-preview-btn" data-preview-trigger data-preview-group="archive">Quick preview</button></li>`;
   });
   return html.replaceAll('Still thinking about that text? Try two ways it could sound, then decide whether to follow up. Your sign offers a symbolic perspective.',
     coverDescription).replace(

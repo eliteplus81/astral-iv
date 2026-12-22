@@ -1,0 +1,16 @@
+{
+  "name": "Astral IV",
+  "short_name": "Astral IV",
+  "description": "Four-Sign Archetype Reading — What I meant and how it sounded.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#060914",
+  "theme_color": "#060914",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
