@@ -17,12 +17,10 @@ import {
   Maximize,
   MessageSquare,
   Minimize,
-  Moon,
   Orbit,
   RotateCw,
   Settings,
   Sparkles,
-  Sun,
   User,
   Users,
   Volume2,
@@ -64,7 +62,9 @@ import { SignExercise } from './SignExercise';
 import { PracticeWorkspace } from './PracticeWorkspace';
 import { RelayReply } from './RelayReply';
 import { TouchFlightControls } from './TouchFlightControls';
+import { ThemeOrbSwitch } from './ThemeOrbSwitch';
 import { useModalFocus } from './useModalFocus';
+import { useCrossDeviceSwipe, useSheetDismiss } from './useSwipeGesture';
 import { ZodiacGlyph } from './ZodiacGlyph';
 
 const CHAPTERS: readonly { step: StoryStep; short: string }[] = [
@@ -176,36 +176,32 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
   const [atlasExerciseIndex, setAtlasExerciseIndex] = useState<number | null>(null);
   const [atlasPreviewIndex, setAtlasPreviewIndex] = useState<number>(activeExteriorIndex);
   const [hoveredChapter, setHoveredChapter] = useState<StoryStep | null>(null);
-  const [storyDragX, setStoryDragX] = useState(0);
-  const [atlasDragX, setAtlasDragX] = useState(0);
-  const [theme, setTheme] = useState<'dark' | 'light'>(() =>
-    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
-  );
-  useEffect(() => {
-    const sync = () => {
-      setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
-    };
-    window.addEventListener('astral-theme', sync);
-    return () => window.removeEventListener('astral-theme', sync);
-  }, []);
-  const toggleTheme = () => {
-    const next = theme === 'light' ? 'dark' : 'light';
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem('astral.theme', next); } catch { /* ignore */ }
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    if (meta) meta.content = next === 'light' ? '#ebe7f5' : '#060914';
-    setTheme(next);
-    window.dispatchEvent(new Event('astral-theme'));
-  };
-  const storyGestureRef = useRef<{ id: number; x: number; y: number; t: number; locked: 'x' | 'y' | null } | null>(null);
-  const atlasGestureRef = useRef<{ id: number; x: number; y: number; t: number; locked: 'x' | 'y' | null } | null>(null);
-  const sheetDismissRef = useRef<{ id: number; y: number } | null>(null);
+  const [storyCardEl, setStoryCardEl] = useState<HTMLElement | null>(null);
+  const [atlasStageEl, setAtlasStageEl] = useState<HTMLElement | null>(null);
+  const [worldsHandleEl, setWorldsHandleEl] = useState<HTMLDivElement | null>(null);
+  const [compareHandleEl, setCompareHandleEl] = useState<HTMLDivElement | null>(null);
   const hudToggleRef = useRef<HTMLButtonElement>(null);
   const atlasBackRef = useRef<HTMLButtonElement>(null);
   const closeWorlds = useCallback(() => {
     setWorldsOpen(false);
     setAtlasExerciseIndex(null);
   }, [setWorldsOpen]);
+  const { dragX: storyDragX, isSwiping: storySwiping } = useCrossDeviceSwipe(storyCardEl, {
+    onSwipe: (delta) => {
+      if (delta > 0 && storyStep < 5) nextStoryStep();
+      else if (delta < 0 && storyStep > 1) prevStoryStep();
+    },
+    canSwipePrev: storyStep > 1,
+    canSwipeNext: storyStep < 5,
+    maxDrag: 130,
+  });
+  const { dragX: atlasDragX, isSwiping: atlasSwiping } = useCrossDeviceSwipe(atlasStageEl, {
+    onSwipe: (delta) => setAtlasPreviewIndex((idx) => (idx + (delta > 0 ? 1 : 11)) % 12),
+    maxDrag: 112,
+    ignoreSelector: 'button, a',
+  });
+  const { sheetY: worldsSheetY, isDismissing: worldsDismissing } = useSheetDismiss(worldsHandleEl, closeWorlds);
+  const { sheetY: compareSheetY, isDismissing: compareDismissing } = useSheetDismiss(compareHandleEl, closeCompare);
   const compareDialogRef = useModalFocus<HTMLElement>(compareOpen, closeCompare, '#btn-more-actions, #btn-compare-someone');
   const worldsDialogRef = useModalFocus<HTMLElement>(worldsOpen, closeWorlds, '#btn-worlds-atlas');
 
@@ -358,81 +354,6 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
     },
   }), [arch, exteriorBeat.signatureOfferTitle, manual.governingDirective, originSpec.title]);
 
-  const onStoryPointerDown = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.button !== 0) return;
-    const target = e.target as HTMLElement;
-    if (target.closest('button, a, input, textarea, select, summary, [contenteditable]')) return;
-    storyGestureRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), locked: null };
-  };
-  const onStoryPointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    const g = storyGestureRef.current;
-    if (!g || g.id !== e.pointerId) return;
-    const dx = e.clientX - g.x;
-    const dy = e.clientY - g.y;
-    if (!g.locked) {
-      if (Math.hypot(dx, dy) < 10) return;
-      g.locked = Math.abs(dx) > Math.abs(dy) * 1.25 ? 'x' : 'y';
-      if (g.locked === 'x') e.currentTarget.setPointerCapture?.(e.pointerId);
-    }
-    if (g.locked === 'x') {
-      const blocked = (dx > 0 && storyStep <= 1) || (dx < 0 && storyStep >= 5);
-      setStoryDragX(blocked ? dx * 0.22 : Math.max(-130, Math.min(130, dx * 0.72)));
-    }
-  };
-  const onStoryPointerEnd = (e: React.PointerEvent<HTMLElement>) => {
-    const g = storyGestureRef.current;
-    if (!g || g.id !== e.pointerId) return;
-    const dx = e.clientX - g.x;
-    const dt = Math.max(1, performance.now() - g.t);
-    const vel = Math.abs(dx) / dt;
-    storyGestureRef.current = null;
-    setStoryDragX(0);
-    if (g.locked === 'x' && (Math.abs(dx) > 54 || (Math.abs(dx) > 26 && vel > 0.35))) {
-      if (dx < 0 && storyStep < 5) nextStoryStep();
-      else if (dx > 0 && storyStep > 1) prevStoryStep();
-    }
-  };
-
-  const onAtlasPointerDown = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.button !== 0) return;
-    if ((e.target as HTMLElement).closest('button, a')) return;
-    atlasGestureRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), locked: null };
-  };
-  const onAtlasPointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    const g = atlasGestureRef.current;
-    if (!g || g.id !== e.pointerId) return;
-    const dx = e.clientX - g.x;
-    const dy = e.clientY - g.y;
-    if (!g.locked) {
-      if (Math.hypot(dx, dy) < 8) return;
-      g.locked = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'x' : 'y';
-      if (g.locked === 'x') e.currentTarget.setPointerCapture?.(e.pointerId);
-    }
-    if (g.locked === 'x') setAtlasDragX(Math.max(-110, Math.min(110, dx * 0.72)));
-  };
-  const onAtlasPointerEnd = (e: React.PointerEvent<HTMLElement>) => {
-    const g = atlasGestureRef.current;
-    if (!g || g.id !== e.pointerId) return;
-    const dx = e.clientX - g.x;
-    const dt = Math.max(1, performance.now() - g.t);
-    atlasGestureRef.current = null;
-    setAtlasDragX(0);
-    if (g.locked === 'x' && (Math.abs(dx) > 42 || (Math.abs(dx) > 22 && Math.abs(dx) / dt > 0.32))) {
-      setAtlasPreviewIndex((idx) => (idx + (dx < 0 ? 1 : 11)) % 12);
-    }
-  };
-
-  const onSheetHandleDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    sheetDismissRef.current = { id: e.pointerId, y: e.clientY };
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-  };
-  const onSheetHandleUp = (closeFn: () => void) => (e: React.PointerEvent<HTMLDivElement>) => {
-    const g = sheetDismissRef.current;
-    if (!g || g.id !== e.pointerId) return;
-    sheetDismissRef.current = null;
-    if (e.clientY - g.y > 42) closeFn();
-  };
-
   function toggleExploration() {
     setManualFlight(!manualFlight);
     if (window.matchMedia('(max-width: 768px), (any-pointer: coarse)').matches) {
@@ -568,18 +489,7 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
 
         {showStoryChrome && (
           <nav className={`utility-cluster hud-interactive ${mobileMenuOpen ? 'is-menu-open' : ''}`} aria-label="Reading actions">
-            <button
-              type="button"
-              id="btn-theme-toggle"
-              className="hud-chip theme-chip"
-              onClick={toggleTheme}
-              aria-pressed={theme === 'light'}
-              aria-label={theme === 'light' ? 'Dark mode' : 'Light mode'}
-              title={theme === 'light' ? 'Dark mode' : 'Light mode'}
-            >
-              {theme === 'light' ? <Moon size={14} aria-hidden="true" /> : <Sun size={14} aria-hidden="true" />}
-              <span>{theme === 'light' ? 'Dark mode' : 'Light mode'}</span>
-            </button>
+            <ThemeOrbSwitch id="btn-theme-toggle" />
             <button type="button" className="hud-chip settings-chip" onClick={onOpenSettings} aria-label="Settings">
               <Settings size={14} />
               <span>Settings</span>
@@ -900,14 +810,10 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
       {/* CHAPTERS 1-4: Narrative Card (Space Mode Only, hidden when inside planet or Atelier) */}
       {!hideHud && !isFullscreenCinematic && showStoryChrome && !isInsidePlanet && !compareOpen && !atelierOpen && !worldsOpen && storyStep >= 1 && storyStep <= 4 && (
         <article
-          className={`story-card hud-interactive ${chapterExpanded ? 'is-text-open' : ''} ${storyDragX !== 0 ? 'is-swiping' : ''}`}
+          ref={setStoryCardEl}
+          className={`story-card hud-interactive ${chapterExpanded ? 'is-text-open' : ''} ${storySwiping || storyDragX !== 0 ? 'is-swiping' : ''}`}
           aria-live="polite"
           style={storyDragX !== 0 ? { transform: `perspective(1200px) translate3d(${storyDragX}px, 0, 14px) rotateY(${(storyDragX * 0.045).toFixed(2)}deg)` } : undefined}
-          onDragStart={(e) => e.preventDefault()}
-          onPointerDown={onStoryPointerDown}
-          onPointerMove={onStoryPointerMove}
-          onPointerUp={onStoryPointerEnd}
-          onPointerCancel={onStoryPointerEnd}
         >
           {storyDragX < -18 && nextChapter && (
             <div className="story-swipe-peek is-next" aria-hidden="true">
@@ -1434,16 +1340,16 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
         <aside
           ref={worldsDialogRef}
           tabIndex={-1}
-          className="story-reading-sheet worlds-sheet hud-interactive"
+          className={`story-reading-sheet worlds-sheet hud-interactive ${worldsDismissing ? 'is-dismissing' : ''}`}
+          style={worldsSheetY > 0 ? { transform: `translate3d(0, ${worldsSheetY}px, 0)` } : undefined}
           role="dialog"
           aria-modal="true"
           aria-labelledby="world-atlas-title"
         >
           <div
+            ref={setWorldsHandleEl}
             className="sheet-grab-handle"
             aria-hidden="true"
-            onPointerDown={onSheetHandleDown}
-            onPointerUp={onSheetHandleUp(closeWorlds)}
           ><span /></div>
           <div className="drawer-head">
             <div>
@@ -1480,17 +1386,13 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
                 const isHerePreview = isInsidePlanet && activeRealm.signIndex === previewSign.index;
                 return (
                   <section
-                    className={`atlas-preview-stage ${atlasDragX !== 0 ? 'is-swiping' : ''}`}
+                    ref={setAtlasStageEl}
+                    className={`atlas-preview-stage ${atlasSwiping || atlasDragX !== 0 ? 'is-swiping' : ''}`}
                     aria-label="Planet quick preview"
                     style={{
                       background: `radial-gradient(ellipse 85% 90% at 88% 18%, ${previewRealm.skyHorizon}52 0%, ${previewRealm.skyZenith}cc 55%, rgba(8, 12, 26, 0.96) 100%)`,
                       transform: atlasDragX !== 0 ? `perspective(1100px) translate3d(${atlasDragX}px, 0, 14px) rotateY(${(atlasDragX * 0.055).toFixed(2)}deg)` : undefined,
                     }}
-                    onDragStart={(e) => e.preventDefault()}
-                    onPointerDown={onAtlasPointerDown}
-                    onPointerMove={onAtlasPointerMove}
-                    onPointerUp={onAtlasPointerEnd}
-                    onPointerCancel={onAtlasPointerEnd}
                   >
                     <div className="atlas-preview-top">
                       <span className="atlas-preview-badge">
@@ -1720,16 +1622,16 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
         <aside
           ref={compareDialogRef}
           tabIndex={-1}
-          className="story-reading-sheet hud-interactive"
+          className={`story-reading-sheet hud-interactive ${compareDismissing ? 'is-dismissing' : ''}`}
+          style={compareSheetY > 0 ? { transform: `translate3d(0, ${compareSheetY}px, 0)` } : undefined}
           role="dialog"
           aria-modal="true"
           aria-labelledby="compare-title"
         >
           <div
+            ref={setCompareHandleEl}
             className="sheet-grab-handle"
             aria-hidden="true"
-            onPointerDown={onSheetHandleDown}
-            onPointerUp={onSheetHandleUp(closeCompare)}
           ><span /></div>
           <div className="drawer-head">
             <div>

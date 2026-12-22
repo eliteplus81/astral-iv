@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { X } from 'lucide-react';
 import {
   BODY_FORM_OPTIONS,
@@ -9,6 +10,7 @@ import {
 } from '../avatar/avatarConfig';
 import { useUniverseStore } from '../store/useUniverseStore';
 import { useModalFocus } from './useModalFocus';
+import { useSheetDismiss } from './useSwipeGesture';
 
 const CROWN_OPTIONS: readonly { id: CrownStyleId; label: string }[] = [
   { id: 'none', label: 'Natural' },
@@ -30,6 +32,8 @@ export function AvatarAtelierSheet({ readingMode = false }: { readingMode?: bool
   const closeAtelier = useUniverseStore((s) => s.closeAtelier);
 
   const sheetRef = useModalFocus<HTMLElement>(atelierOpen, closeAtelier, '#btn-avatar-studio');
+  const [handleEl, setHandleEl] = useState<HTMLDivElement | null>(null);
+  const { sheetY, isDismissing } = useSheetDismiss(handleEl, closeAtelier);
 
   if (!atelierOpen) return null;
 
@@ -37,11 +41,13 @@ export function AvatarAtelierSheet({ readingMode = false }: { readingMode?: bool
     <aside
       ref={sheetRef}
       tabIndex={-1}
-      className="story-reading-sheet atelier-sheet hud-interactive"
+      className={`story-reading-sheet atelier-sheet hud-interactive ${isDismissing ? 'is-dismissing' : ''}`}
+      style={sheetY > 0 ? { transform: `translate3d(0, ${sheetY}px, 0)` } : undefined}
       role="dialog"
       aria-modal="true"
       aria-label="Avatar Studio"
     >
+      <div ref={setHandleEl} className="sheet-grab-handle" aria-hidden="true"><span /></div>
       <div className="drawer-head">
         <div>
           <h2 className="drawer-title">Avatar studio</h2>

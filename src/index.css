@@ -5721,6 +5721,8 @@ select.field-select::picker-icon {
 
 .story-card {
   touch-action: pan-y;
+  overscroll-behavior-x: contain;
+  cursor: grab;
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
@@ -5798,6 +5800,7 @@ select.field-select::picker-icon {
   gap: 12px;
   cursor: grab;
   touch-action: pan-y;
+  overscroll-behavior-x: contain;
   user-select: none;
   -webkit-user-select: none;
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease;
@@ -6424,4 +6427,363 @@ html[data-theme='light'] .display-settings {
   background: rgba(252, 250, 255, 0.96);
   color: #1a1030;
   border-color: rgba(46, 26, 88, 0.2);
+}
+
+/* ==========================================================================
+   Celestial 3D Sliding-Orb Theme Switch & Cross-Device Sheet Dismiss Polish
+   ========================================================================== */
+.story-reading-sheet {
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.story-reading-sheet.is-dismissing {
+  transition: none;
+}
+
+.theme-orb-switch {
+  --track-w: 62px;
+  --track-h: 32px;
+  --track-pad: 3px;
+  --orb-d: calc(var(--track-h) - (var(--track-pad) * 2) - 2px);
+  --orb-shift: calc(var(--track-w) - var(--track-h));
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--track-w);
+  min-width: var(--track-w);
+  height: var(--track-h);
+  min-height: var(--track-h);
+  padding: var(--track-pad);
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  background: transparent;
+  border: 1px solid rgba(255, 228, 164, 0.4);
+  box-shadow: 0 10px 24px -8px rgba(2, 5, 18, 0.72), 0 2px 6px rgba(2, 5, 18, 0.34);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.theme-orb-switch.is-compact {
+  --track-w: 54px;
+  --track-h: 28px;
+  --track-pad: 2.5px;
+}
+.theme-orb-switch:hover {
+  transform: translateY(-1.5px);
+}
+.theme-orb-switch:focus-visible {
+  outline: 2px solid #ffe49c;
+  outline-offset: 2px;
+}
+.theme-orb-switch::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+  border: 2px solid rgba(255, 226, 144, 0.85);
+  transform: scale(0.88);
+}
+.theme-orb-switch.is-shifting::after {
+  animation: astral-orb-shift-ring 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes astral-orb-shift-ring {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.36);
+  }
+}
+
+.theme-orb-switch .orb-sky {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 78% 36%, rgba(132, 160, 255, 0.45), transparent 58%),
+    linear-gradient(135deg, #070b1e 0%, #17204d 54%, #352160 100%);
+  box-shadow: inset 0 2px 6px rgba(2, 4, 14, 0.78), inset 0 -1px 2px rgba(255, 224, 152, 0.24);
+  transition: background 0.5s ease, box-shadow 0.5s ease;
+}
+.theme-orb-switch .orb-sky::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 68% 85% at 50% 100%, rgba(255, 198, 120, 0.26), transparent 72%);
+  opacity: 0.55;
+  transition: opacity 0.48s ease, background 0.48s ease;
+}
+html[data-theme='light'] .theme-orb-switch .orb-sky::before {
+  background: radial-gradient(ellipse 72% 90% at 50% 100%, rgba(255, 246, 196, 0.72), transparent 70%);
+  opacity: 0.9;
+}
+.theme-orb-switch .orb-stars,
+.theme-orb-switch .orb-clouds {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.42s ease, transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.theme-orb-switch .orb-stars {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+.theme-orb-switch .orb-stars i {
+  position: absolute;
+  display: block;
+}
+.theme-orb-switch .orb-stars i:nth-child(1) {
+  width: 7px;
+  height: 7px;
+  right: 9px;
+  top: 5px;
+  background: #fff4c6;
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  animation: astral-orb-twinkle 2.8s ease-in-out infinite alternate;
+}
+.theme-orb-switch .orb-stars i:nth-child(2) {
+  width: 5px;
+  height: 5px;
+  right: 19px;
+  bottom: 5px;
+  background: #d6e4ff;
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  animation: astral-orb-twinkle 3.4s ease-in-out 0.8s infinite alternate;
+}
+.theme-orb-switch .orb-stars i:nth-child(3) {
+  width: 2.5px;
+  height: 2.5px;
+  right: 6px;
+  bottom: 7px;
+  border-radius: 50%;
+  background: #ffffff;
+  opacity: 0.86;
+}
+@keyframes astral-orb-twinkle {
+  from {
+    opacity: 0.5;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+}
+
+.theme-orb-switch .orb-clouds {
+  opacity: 0;
+  transform: translate3d(-10px, 6px, 0) scale(0.75);
+}
+.theme-orb-switch .orb-clouds i {
+  position: absolute;
+  display: block;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(244, 238, 255, 0.72));
+  box-shadow: 0 2px 5px rgba(52, 32, 108, 0.18);
+}
+.theme-orb-switch .orb-clouds i:nth-child(1) {
+  width: 17px;
+  height: 6.5px;
+  left: 6px;
+  bottom: 5px;
+}
+.theme-orb-switch .orb-clouds i:nth-child(2) {
+  width: 11px;
+  height: 5px;
+  left: 13px;
+  top: 6px;
+  opacity: 0.84;
+}
+
+.theme-orb-switch .orb-knob {
+  position: relative;
+  z-index: 2;
+  display: block;
+  flex: none;
+  width: var(--orb-d);
+  height: var(--orb-d);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 26%, #ffffff 0%, #eff2ff 36%, #bcc6ec 72%, #6d7ab2 100%);
+  box-shadow:
+    inset -2px -3px 5px rgba(26, 36, 86, 0.44),
+    inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.94),
+    0 0 12px rgba(206, 222, 255, 0.68),
+    0 3px 8px rgba(2, 4, 14, 0.64);
+  transform: translate3d(0, 0, 0) rotate(0deg);
+  transition: transform 0.56s cubic-bezier(0.34, 1.46, 0.64, 1), background 0.44s ease, box-shadow 0.44s ease;
+}
+.theme-orb-switch:hover .orb-knob {
+  transform: translate3d(2.5px, 0, 0) rotate(18deg) scale(1.05);
+}
+.theme-orb-switch:active .orb-knob {
+  transform: translate3d(4px, 0, 0) scaleX(1.14) scaleY(0.92);
+}
+.theme-orb-switch .orb-crater {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(94, 108, 166, 0.34);
+  box-shadow: inset 1px 1px 1.5px rgba(34, 44, 96, 0.44);
+  transition: opacity 0.32s ease, transform 0.42s ease;
+}
+.theme-orb-switch .orb-crater.c1 {
+  width: 30%;
+  height: 30%;
+  top: 22%;
+  right: 20%;
+}
+.theme-orb-switch .orb-crater.c2 {
+  width: 20%;
+  height: 20%;
+  bottom: 24%;
+  left: 24%;
+}
+.theme-orb-switch .orb-crater.c3 {
+  width: 14%;
+  height: 14%;
+  bottom: 30%;
+  right: 30%;
+}
+
+html[data-theme='light'] .theme-orb-switch {
+  border-color: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 10px 24px -8px rgba(72, 42, 148, 0.34), 0 2px 6px rgba(72, 42, 148, 0.14);
+}
+html[data-theme='light'] .theme-orb-switch .orb-sky {
+  background:
+    radial-gradient(circle at 80% 46%, rgba(255, 238, 166, 0.76), transparent 54%),
+    linear-gradient(135deg, #5a96ff 0%, #9b8cf8 48%, #f6a9ca 100%);
+  box-shadow: inset 0 2px 5px rgba(44, 24, 96, 0.24), inset 0 -1px 2px rgba(255, 255, 255, 0.68);
+}
+html[data-theme='light'] .theme-orb-switch .orb-stars {
+  opacity: 0;
+  transform: translate3d(10px, -6px, 0) scale(0.5);
+}
+html[data-theme='light'] .theme-orb-switch .orb-clouds {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+html[data-theme='light'] .theme-orb-switch .orb-knob {
+  transform: translate3d(var(--orb-shift), 0, 0) rotate(180deg);
+  background: radial-gradient(circle at 32% 28%, #fffef2 0%, #ffe172 36%, #f99d36 74%, #de4b4c 100%);
+  box-shadow:
+    inset -2px -2px 5px rgba(176, 52, 28, 0.36),
+    inset 1.5px 1.5px 3px rgba(255, 255, 232, 0.96),
+    0 0 14px rgba(255, 196, 72, 0.92),
+    0 0 24px rgba(255, 134, 118, 0.44),
+    0 3px 8px rgba(96, 30, 18, 0.34);
+}
+html[data-theme='light'] .theme-orb-switch:hover .orb-knob {
+  transform: translate3d(calc(var(--orb-shift) - 2.5px), 0, 0) rotate(162deg) scale(1.05);
+}
+html[data-theme='light'] .theme-orb-switch:active .orb-knob {
+  transform: translate3d(calc(var(--orb-shift) - 4px), 0, 0) rotate(180deg) scaleX(1.14) scaleY(0.92);
+}
+html[data-theme='light'] .theme-orb-switch .orb-crater {
+  opacity: 0;
+  transform: scale(0.25);
+}
+
+html.theme-transitioning::view-transition-old(root),
+html.theme-transitioning::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.theme-transitioning::view-transition-old(root) {
+  z-index: 1;
+}
+html.theme-transitioning::view-transition-new(root) {
+  z-index: 2;
+  animation: astral-theme-reveal 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes astral-theme-reveal {
+  from {
+    clip-path: circle(0px at var(--theme-x, 90%) var(--theme-y, 36px));
+  }
+  to {
+    clip-path: circle(var(--theme-r, 150vmax) at var(--theme-x, 90%) var(--theme-y, 36px));
+  }
+}
+
+@media (max-width: 640px) {
+  html,
+  body,
+  #root,
+  .hud-layer {
+    overflow-x: clip;
+  }
+
+  .hud-layer.has-view-toggle .hud-top {
+    inset-inline-end: 58px;
+    gap: 6px;
+  }
+
+  .hud-layer:not(.is-clear-view) .view-toggle {
+    min-width: 38px;
+    width: 38px;
+    min-height: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .hud-layer:not(.is-clear-view) .view-toggle span {
+    display: none;
+  }
+
+  .hud-top .brand-block {
+    padding: 3px 9px 3px 5px;
+    gap: 5px;
+  }
+
+  .hud-top .brand-orb-mark {
+    width: 20px;
+    height: 20px;
+  }
+
+  .hud-top .brand-title {
+    font-size: clamp(0.82rem, 3vw, 1.04rem);
+    letter-spacing: 0.05em;
+  }
+
+  .hud-top .utility-cluster {
+    gap: 4px;
+  }
+
+  .hud-top .utility-cluster > .hud-chip {
+    min-width: 34px;
+    min-height: 34px;
+  }
+
+  .utility-cluster .theme-orb-switch {
+    --track-w: 48px;
+    --track-h: 26px;
+    --track-pad: 2px;
+  }
+}
+
+@media (max-width: 480px) {
+  .utility-cluster .theme-orb-switch {
+    --track-w: 46px;
+    --track-h: 25px;
+    --track-pad: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-orb-switch .orb-stars i,
+  .theme-orb-switch.is-shifting::after {
+    animation: none !important;
+  }
+  .theme-orb-switch .orb-knob,
+  .theme-orb-switch .orb-sky,
+  .theme-orb-switch .orb-stars,
+  .theme-orb-switch .orb-clouds {
+    transition-duration: 0.01ms !important;
+  }
 }

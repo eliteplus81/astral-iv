@@ -86,10 +86,15 @@ function readingMap(index) {
 export function publish(html, route, origin, _mirrors) {
   const active = (href, match) => (match ? ` href="${href}" aria-current="page"` : ` href="${href}"`);
   const themeBtn =
-    `<button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch colour theme" aria-pressed="false">` +
-    `<span class="theme-icon-sun" aria-hidden="true"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="10" cy="10" r="3.6"/><path d="M10 2.5V4.4M10 15.6V17.5M2.5 10H4.4M15.6 10H17.5M4.7 4.7L6.1 6.1M13.9 13.9L15.3 15.3M15.3 4.7L13.9 6.1M6.1 13.9L4.7 15.3"/></svg></span>` +
-    `<span class="theme-icon-moon" aria-hidden="true"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M15.8 12.6A6.5 6.5 0 0 1 7.4 4.2A6.6 6.6 0 1 0 15.8 12.6Z"/></svg></span>` +
-    `<span class="theme-toggle-label">Light mode</span></button>`;
+    `<button type="button" class="theme-toggle theme-orb-switch" id="theme-toggle" role="switch" aria-checked="false" aria-label="Switch colour theme">` +
+    `<span class="orb-sky" aria-hidden="true">` +
+    `<span class="orb-stars"><i></i><i></i><i></i></span>` +
+    `<span class="orb-clouds"><i></i><i></i></span>` +
+    `</span>` +
+    `<span class="orb-knob" aria-hidden="true">` +
+    `<span class="orb-crater c1"></span><span class="orb-crater c2"></span><span class="orb-crater c3"></span>` +
+    `</span>` +
+    `</button>`;
   const nav =
     themeBtn + `<details class="site-menu"><summary>Menu</summary><nav class="ed-nav" aria-label="Journal"><a class="start-message" href="/#replay">Write a clearer message</a><a${active('/#archive', route === '/')}>Browse the library</a><a${active('/research/', route === '/research/')}>What the research says</a><a${active('/signs/', route.startsWith('/signs/'))}>Read about your sign</a><a href="/#map">Explore your sign map</a><a${active('/plan/', route === '/plan/')}>Work through a decision</a><a href="/casebook/">Try the group chat case</a></nav></details>`;
   const mark = '<img src="/favicon.svg" alt="" width="40" height="40"><span translate="no">Venus <i>in</i> Drafts</span>';
@@ -151,7 +156,7 @@ export function publish(html, route, origin, _mirrors) {
         </div>
       </div>
       <div class="qp-body" id="qp-body">
-        <figure class="qp-media"><img id="qp-img" src="/art/print-stage.webp" width="700" height="420" alt="" decoding="async"></figure>
+        <figure class="qp-media"><img id="qp-img" draggable="false" src="/art/print-stage.webp" width="700" height="420" alt="" decoding="async"></figure>
         <div class="qp-copy">
           <h3 id="qp-title"></h3>
           <p id="qp-desc"></p>

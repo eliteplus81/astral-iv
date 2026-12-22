@@ -43,7 +43,7 @@ const photo = (id,lead=false,alt='')=> {
   const name='print-'+id;
   const info=credits[name];
   if(!info?.download) throw Error('No source for '+name);
-  return `<figure class="print-photo"><img src="/art/${name}.webp" width="1050" height="680" alt="${esc(alt)}" ${lead?'fetchpriority="high"':'loading="lazy" decoding="async"'}>
+  return `<figure class="print-photo"><img draggable="false" src="/art/${name}.webp" width="1050" height="680" alt="${esc(alt)}" ${lead?'fetchpriority="high"':'loading="lazy" decoding="async"'}>
     <figcaption><a translate="no" href="/artwork/#${name}">${[info.artist,info.date].filter(Boolean).join(' · ')}</a></figcaption></figure>`;
 };
 const swatches = ['vermillion', 'garden', 'iris', 'lagoon'];
@@ -75,7 +75,7 @@ const folioStage = `<div class="folio-stage" data-slideshow="folio" data-interva
           <button type="button" class="preview-pill is-light" data-preview-trigger data-preview-group="folio">${slideText(16)}</button>
         </div>
         <button type="button" class="folio-peek" data-slide-jump="${(i + 1) % folioSpreads.length}">
-          <img src="/art/print-${next.id}.webp" width="56" height="40" alt="" decoding="async">
+          <img draggable="false" src="/art/print-${next.id}.webp" width="56" height="40" alt="" decoding="async">
           <span><small>${slideText(25)}</small><strong>${next.title}</strong></span>
         </button>
       </div>
@@ -85,7 +85,7 @@ const folioStage = `<div class="folio-stage" data-slideshow="folio" data-interva
   <div class="folio-rail">
     <div class="folio-tabs" role="tablist" aria-label="${slideText(5)}">
       ${folioSpreads.map((s, i) => `<button type="button" class="folio-tab" data-slide-to="${i}" data-plate="${s.print}" aria-selected="${i === 0 ? 'true' : 'false'}">
-        <img class="folio-tab-thumb" src="/art/print-${s.id}.webp" width="76" height="52" alt="" decoding="async">
+        <img class="folio-tab-thumb" draggable="false" src="/art/print-${s.id}.webp" width="76" height="52" alt="" decoding="async">
         <span class="folio-tab-copy"><span class="folio-tab-num" translate="no">${s.num}</span><strong>${s.title}</strong></span>
         <i class="folio-progress" aria-hidden="true"></i>
       </button>`).join('')}
@@ -108,17 +108,17 @@ const draftSlipDeck = `<aside class="draft-slip-deck" data-slideshow="slip" data
     </div>
   </div>
   <div class="draft-slip-slides">
-    <a class="draft-slip-card" data-slide="0" data-plate="lagoon" data-active="true" href="/casebook/">
+    <a class="draft-slip-card" draggable="false" data-slide="0" data-plate="lagoon" data-active="true" href="/casebook/">
       <strong>${esc(word(12))}</strong>
       <p>${esc(word(13))}</p>
       <span>${slideText(13)} →</span>
     </a>
-    <a class="draft-slip-card" data-slide="1" data-plate="garden" href="/plan/" hidden>
+    <a class="draft-slip-card" draggable="false" data-slide="1" data-plate="garden" href="/plan/" hidden>
       <strong>${f(16)}</strong>
       <p>${f(11)}</p>
       <span>${slideText(14)} →</span>
     </a>
-    <a class="draft-slip-card" data-slide="2" data-plate="iris" href="/research/" hidden>
+    <a class="draft-slip-card" draggable="false" data-slide="2" data-plate="iris" href="/research/" hidden>
       <strong>${label(10)}</strong>
       <p>${f(8)}</p>
       <span>What the research says →</span>
@@ -157,7 +157,7 @@ const signCarousel = `<section class="sign-carousel-band" aria-labelledby="carou
   </header>
   <div class="sign-carousel-track" tabindex="0" role="region" aria-label="${slideText(6)}">
     ${portraitList.map((s, i) => `<article class="sign-plate-card" data-print="${swatches[i % 4]}" data-preview-img="/art/${s.name.toLowerCase()}-exterior.webp">
-      <a class="sign-plate-main" href="/signs/${s.name.toLowerCase()}/">
+      <a class="sign-plate-main" draggable="false" href="/signs/${s.name.toLowerCase()}/">
         <div class="sign-plate-top">${seal(i)}<span class="sign-plate-num" translate="no">${String(i + 1).padStart(2, '0')}</span></div>
         <strong>${s.name}</strong>
         <p>${esc(fieldworkData.portraits[i][0])}</p>

@@ -258,48 +258,124 @@ export function startJournal(installRecall?: () => void) {
     window.addEventListener('astral-language', () => {
       if (mapPlay) mapPlay.setAttribute('aria-label', t(mapTimer ? 'Pause slideshow' : 'Play slideshow'));
     });
-    // Interactive drag-to-spin & horizontal swipe directly on the zodiac wheel
-    let wheelDrag: { id: number; startX: number; startY: number; lastAngle: number; accum: number; moved: boolean } | null = null;
+    // Interactive drag-to-spin, horizontal swipe & trackpad wheel directly on the zodiac wheel
+    let wheelDrag: { id: number; mode: 'touch' | 'pointer'; startX: number; startY: number; lastX: number; lastAngle: number; accum: number; swipeAccum: number; useLinear: boolean; moved: boolean } | null = null;
+    let wheelRecentTouchUntil = 0;
+    let wheelScrollCooldownUntil = 0;
+    let wheelScrollAccum = 0;
+    let wheelScrollLastAt = 0;
     let suppressNodeClickUntil = 0;
-    const pointerWheelAngle = (ev: PointerEvent) => {
+    const wheelPolar = (clientX: number, clientY: number) => {
       const rect = chart.getBoundingClientRect();
-      return (Math.atan2(ev.clientY - (rect.top + rect.height / 2), ev.clientX - (rect.left + rect.width / 2)) * 180) / Math.PI;
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = clientX - cx;
+      const dy = clientY - cy;
+      return {
+        angle: (Math.atan2(dy, dx) * 180) / Math.PI,
+        distRatio: Math.hypot(dx, dy) / Math.max(1, Math.min(rect.width, rect.height) * 0.5),
+      };
     };
-    chart.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
-      wheelDrag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, lastAngle: pointerWheelAngle(e), accum: 0, moved: false };
-    });
-    chart.addEventListener('pointermove', (e) => {
-      if (!wheelDrag || wheelDrag.id !== e.pointerId) return;
-      const dist = Math.hypot(e.clientX - wheelDrag.startX, e.clientY - wheelDrag.startY);
-      if (!wheelDrag.moved && dist >= 10) {
+    const startWheel = (id: number, mode: 'touch' | 'pointer', x: number, y: number) => {
+      const p = wheelPolar(x, y);
+      wheelDrag = {
+        id, mode, startX: x, startY: y, lastX: x, lastAngle: p.angle,
+        accum: 0, swipeAccum: 0, useLinear: p.distRatio < 0.34, moved: false,
+      };
+    };
+    const moveWheel = (x: number, y: number, pointerId?: number) => {
+      if (!wheelDrag) return false;
+      const dist = Math.hypot(x - wheelDrag.startX, y - wheelDrag.startY);
+      if (!wheelDrag.moved && dist >= 9) {
         wheelDrag.moved = true;
         chart.classList.add('is-spinning');
-        chart.setPointerCapture?.(e.pointerId);
+        if (pointerId !== undefined) {
+          try { chart.setPointerCapture?.(pointerId); } catch { /* ignore */ }
+        }
         stopMapAuto();
       }
-      if (!wheelDrag.moved) return;
-      const nextA = pointerWheelAngle(e);
-      let deltaA = nextA - wheelDrag.lastAngle;
-      if (deltaA > 180) deltaA -= 360;
-      if (deltaA < -180) deltaA += 360;
-      wheelDrag.lastAngle = nextA;
-      wheelDrag.accum += deltaA;
-      if (Math.abs(wheelDrag.accum) >= 26) {
-        const steps = wheelDrag.accum > 0 ? Math.floor(wheelDrag.accum / 26) : Math.ceil(wheelDrag.accum / 26);
-        wheelDrag.accum -= steps * 26;
-        stepMap(steps);
+      if (!wheelDrag.moved) return false;
+      if (wheelDrag.useLinear) {
+        wheelDrag.swipeAccum += x - wheelDrag.lastX;
+        wheelDrag.lastX = x;
+        if (Math.abs(wheelDrag.swipeAccum) >= 38) {
+          const steps = wheelDrag.swipeAccum < 0 ? 1 : -1;
+          wheelDrag.swipeAccum = 0;
+          stepMap(steps);
+        }
+      } else {
+        const nextA = wheelPolar(x, y).angle;
+        let deltaA = nextA - wheelDrag.lastAngle;
+        if (deltaA > 180) deltaA -= 360;
+        if (deltaA < -180) deltaA += 360;
+        wheelDrag.lastAngle = nextA;
+        wheelDrag.accum += deltaA;
+        if (Math.abs(wheelDrag.accum) >= 26) {
+          const steps = wheelDrag.accum > 0 ? Math.floor(wheelDrag.accum / 26) : Math.ceil(wheelDrag.accum / 26);
+          wheelDrag.accum -= steps * 26;
+          stepMap(steps);
+        }
       }
-    });
-    const endWheelDrag = (e: PointerEvent) => {
-      if (!wheelDrag || wheelDrag.id !== e.pointerId) return;
+      return true;
+    };
+    const endWheel = () => {
+      if (!wheelDrag) return;
       const wasMoved = wheelDrag.moved;
       wheelDrag = null;
       chart.classList.remove('is-spinning');
-      if (wasMoved) suppressNodeClickUntil = performance.now() + 260;
+      if (wasMoved) suppressNodeClickUntil = performance.now() + 280;
     };
-    chart.addEventListener('pointerup', endWheelDrag);
-    chart.addEventListener('pointercancel', endWheelDrag);
+    chart.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      wheelRecentTouchUntil = performance.now() + 500;
+      const t0 = e.touches[0];
+      startWheel(t0.identifier, 'touch', t0.clientX, t0.clientY);
+    }, { passive: true });
+    chart.addEventListener('touchmove', (e) => {
+      if (!wheelDrag || wheelDrag.mode !== 'touch') return;
+      const t0 = Array.from(e.touches).find((item) => item.identifier === wheelDrag!.id);
+      if (!t0) return;
+      if (moveWheel(t0.clientX, t0.clientY)) e.preventDefault();
+    }, { passive: false });
+    chart.addEventListener('touchend', () => {
+      if (wheelDrag?.mode === 'touch') {
+        wheelRecentTouchUntil = performance.now() + 450;
+        endWheel();
+      }
+    });
+    chart.addEventListener('touchcancel', () => {
+      if (wheelDrag?.mode === 'touch') endWheel();
+    });
+    chart.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary) return;
+      if (e.pointerType === 'touch' && performance.now() < wheelRecentTouchUntil) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      startWheel(e.pointerId, 'pointer', e.clientX, e.clientY);
+    });
+    chart.addEventListener('pointermove', (e) => {
+      if (!wheelDrag || wheelDrag.mode !== 'pointer' || wheelDrag.id !== e.pointerId) return;
+      moveWheel(e.clientX, e.clientY, e.pointerType === 'touch' ? undefined : e.pointerId);
+    });
+    const endWheelPointer = (e: PointerEvent) => {
+      if (!wheelDrag || wheelDrag.mode !== 'pointer' || wheelDrag.id !== e.pointerId) return;
+      try { if (chart.hasPointerCapture?.(e.pointerId)) chart.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+      endWheel();
+    };
+    chart.addEventListener('pointerup', endWheelPointer);
+    chart.addEventListener('pointercancel', endWheelPointer);
+    chart.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.2 || Math.abs(e.deltaX) < 5) return;
+      e.preventDefault();
+      const now = performance.now();
+      if (now - wheelScrollLastAt > 180) wheelScrollAccum = 0;
+      wheelScrollLastAt = now;
+      wheelScrollAccum += e.deltaX;
+      if (now >= wheelScrollCooldownUntil && Math.abs(wheelScrollAccum) >= 40) {
+        stepMap(wheelScrollAccum > 0 ? 1 : -1);
+        wheelScrollAccum = 0;
+        wheelScrollCooldownUntil = now + 400;
+      }
+    }, { passive: false });
     nodes.forEach((button, index) => {
       button.disabled = false;
       button.onclick = () => {
@@ -1051,14 +1127,73 @@ export function startJournal(installRecall?: () => void) {
     start();
   }
 
-  // Reusable tactile swipe/drag gesture engine for slideshows & preview sheets
+  // Cross-device tactile swipe/drag gesture engine (iOS/Android touch, mouse, stylus & trackpad wheel)
   function attachSwipeDeck(
     surface: HTMLElement,
     onStep: (delta: number) => void,
-    onDragChange?: (dragging: boolean) => void,
+    opts?: {
+      dragTarget?: HTMLElement;
+      onDragChange?: (dragging: boolean) => void;
+      ignoreSelector?: string;
+    },
   ) {
-    let gesture: { id: number; x: number; y: number; t: number; locked: 'x' | 'y' | null } | null = null;
+    const visual = opts?.dragTarget ?? surface;
+    const ignore = opts?.ignoreSelector ?? 'button, input, textarea, select, summary';
+    type GestureState = {
+      id: number;
+      mode: 'touch' | 'pointer';
+      pointerType: string;
+      x: number;
+      y: number;
+      lastX: number;
+      t: number;
+      locked: 'x' | 'y' | null;
+    };
+    let gesture: GestureState | null = null;
+    let recentTouchUntil = 0;
     let suppressClickUntil = 0;
+    let wheelAccum = 0;
+    let wheelLastAt = 0;
+    let wheelCooldownUntil = 0;
+
+    const shouldIgnore = (target: EventTarget | null, clientX: number, clientY: number) => {
+      if (!(target instanceof HTMLElement)) return false;
+      if (target.closest(ignore)) return true;
+      if (surface instanceof HTMLDialogElement && target === surface) {
+        const rect = surface.getBoundingClientRect();
+        if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) {
+          return true;
+        }
+      }
+      return false;
+    };
+
+    const applyDrag = (dx: number) => {
+      const clamped = Math.max(-135, Math.min(135, dx * 0.72));
+      visual.style.setProperty('--drag-x', `${clamped}px`);
+      visual.style.setProperty('--drag-tilt', `${(clamped * 0.016).toFixed(2)}deg`);
+    };
+
+    const clearDrag = () => {
+      visual.classList.remove('is-dragging');
+      visual.style.removeProperty('--drag-x');
+      visual.style.removeProperty('--drag-tilt');
+    };
+
+    const completeGesture = (g: GestureState, endX: number, cancelled: boolean) => {
+      const dx = endX - g.x;
+      const dt = Math.max(1, performance.now() - g.t);
+      clearDrag();
+      if (g.locked === 'x') {
+        opts?.onDragChange?.(false);
+        if (Math.abs(dx) > 10) suppressClickUntil = performance.now() + 300;
+        const passed = cancelled
+          ? Math.abs(dx) >= 42
+          : Math.abs(dx) >= 36 || (Math.abs(dx) >= 18 && Math.abs(dx) / dt >= 0.25);
+        if (passed) onStep(dx < 0 ? 1 : -1);
+      }
+    };
+
     surface.addEventListener('dragstart', (e) => e.preventDefault());
     surface.addEventListener('click', (e) => {
       if (performance.now() < suppressClickUntil) {
@@ -1066,50 +1201,114 @@ export function startJournal(installRecall?: () => void) {
         e.stopPropagation();
       }
     }, true);
-    surface.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
-      const target = e.target as HTMLElement;
-      if (target.closest('button, input, textarea, select, summary')) return;
-      gesture = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), locked: null };
-    });
-    surface.addEventListener('pointermove', (e) => {
-      if (!gesture || gesture.id !== e.pointerId) return;
-      const dx = e.clientX - gesture.x;
-      const dy = e.clientY - gesture.y;
+
+    // 1. Native Touch Events (non-passive touchmove locks horizontal swipe so iOS/Android never cancel it)
+    surface.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      const t0 = e.touches[0];
+      if (shouldIgnore(e.target, t0.clientX, t0.clientY)) return;
+      recentTouchUntil = performance.now() + 550;
+      gesture = {
+        id: t0.identifier, mode: 'touch', pointerType: 'touch',
+        x: t0.clientX, y: t0.clientY, lastX: t0.clientX, t: performance.now(), locked: null,
+      };
+    }, { passive: true });
+
+    surface.addEventListener('touchmove', (e) => {
+      if (!gesture || gesture.mode !== 'touch') return;
+      if (e.touches.length > 1) {
+        const g = gesture;
+        gesture = null;
+        clearDrag();
+        if (g.locked === 'x') opts?.onDragChange?.(false);
+        return;
+      }
+      const t0 = Array.from(e.touches).find((item) => item.identifier === gesture!.id);
+      if (!t0) return;
+      const dx = t0.clientX - gesture.x;
+      const dy = t0.clientY - gesture.y;
+      gesture.lastX = t0.clientX;
       if (!gesture.locked) {
-        if (Math.hypot(dx, dy) < 9) return;
-        gesture.locked = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'x' : 'y';
+        if (Math.hypot(dx, dy) < 8) return;
+        gesture.locked = Math.abs(dx) > Math.abs(dy) * 1.05 ? 'x' : 'y';
         if (gesture.locked === 'x') {
-          surface.classList.add('is-dragging');
-          surface.setPointerCapture?.(e.pointerId);
-          onDragChange?.(true);
+          visual.classList.add('is-dragging');
+          opts?.onDragChange?.(true);
         }
       }
       if (gesture.locked === 'x') {
-        const clamped = Math.max(-135, Math.min(135, dx * 0.72));
-        surface.style.setProperty('--drag-x', `${clamped}px`);
-        surface.style.setProperty('--drag-tilt', `${(clamped * 0.016).toFixed(2)}deg`);
+        e.preventDefault();
+        applyDrag(dx);
       }
-    });
-    const finish = (e: PointerEvent) => {
-      if (!gesture || gesture.id !== e.pointerId) return;
+    }, { passive: false });
+
+    const onTouchFinish = (cancelled: boolean) => (e: TouchEvent) => {
+      if (!gesture || gesture.mode !== 'touch') return;
+      const t0 = Array.from(e.changedTouches).find((item) => item.identifier === gesture!.id);
+      if (!t0 && !cancelled) return;
       const g = gesture;
       gesture = null;
-      const dx = e.clientX - g.x;
-      const dt = Math.max(1, performance.now() - g.t);
-      surface.classList.remove('is-dragging');
-      surface.style.removeProperty('--drag-x');
-      surface.style.removeProperty('--drag-tilt');
-      if (g.locked === 'x') {
-        onDragChange?.(false);
-        if (Math.abs(dx) > 10) suppressClickUntil = performance.now() + 280;
-        if (Math.abs(dx) > 44 || (Math.abs(dx) > 22 && Math.abs(dx) / dt > 0.32)) {
-          onStep(dx < 0 ? 1 : -1);
+      recentTouchUntil = performance.now() + 500;
+      completeGesture(g, t0 ? t0.clientX : g.lastX, cancelled);
+    };
+    surface.addEventListener('touchend', onTouchFinish(false));
+    surface.addEventListener('touchcancel', onTouchFinish(true));
+
+    // 2. Mouse, Stylus & Synthetic Pointer Events
+    surface.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary) return;
+      if (e.pointerType === 'touch' && performance.now() < recentTouchUntil) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (shouldIgnore(e.target, e.clientX, e.clientY)) return;
+      gesture = {
+        id: e.pointerId, mode: 'pointer', pointerType: e.pointerType,
+        x: e.clientX, y: e.clientY, lastX: e.clientX, t: performance.now(), locked: null,
+      };
+    });
+
+    surface.addEventListener('pointermove', (e) => {
+      if (!gesture || gesture.mode !== 'pointer' || gesture.id !== e.pointerId) return;
+      const dx = e.clientX - gesture.x;
+      const dy = e.clientY - gesture.y;
+      gesture.lastX = e.clientX;
+      if (!gesture.locked) {
+        if (Math.hypot(dx, dy) < 8) return;
+        gesture.locked = Math.abs(dx) > Math.abs(dy) * 1.05 ? 'x' : 'y';
+        if (gesture.locked === 'x') {
+          visual.classList.add('is-dragging');
+          if (gesture.pointerType !== 'touch') {
+            try { surface.setPointerCapture?.(e.pointerId); } catch { /* ignore */ }
+          }
+          opts?.onDragChange?.(true);
         }
       }
+      if (gesture.locked === 'x') applyDrag(dx);
+    });
+
+    const onPointerFinish = (cancelled: boolean) => (e: PointerEvent) => {
+      if (!gesture || gesture.mode !== 'pointer' || gesture.id !== e.pointerId) return;
+      const g = gesture;
+      gesture = null;
+      try { if (surface.hasPointerCapture?.(e.pointerId)) surface.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+      completeGesture(g, e.clientX || g.lastX, cancelled);
     };
-    surface.addEventListener('pointerup', finish);
-    surface.addEventListener('pointercancel', finish);
+    surface.addEventListener('pointerup', onPointerFinish(false));
+    surface.addEventListener('pointercancel', onPointerFinish(true));
+
+    // 3. Laptop Trackpad Two-Finger Horizontal Swipe (Wheel)
+    surface.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.25 || Math.abs(e.deltaX) < 5) return;
+      e.preventDefault();
+      const now = performance.now();
+      if (now - wheelLastAt > 180) wheelAccum = 0;
+      wheelLastAt = now;
+      wheelAccum += e.deltaX;
+      if (now >= wheelCooldownUntil && Math.abs(wheelAccum) >= 44) {
+        onStep(wheelAccum > 0 ? 1 : -1);
+        wheelAccum = 0;
+        wheelCooldownUntil = now + 440;
+      }
+    }, { passive: false });
   }
 
   // Interactive editorial slideshows (hero cover plates, draft slips, folio spreads, sign carousel)
@@ -1125,11 +1324,15 @@ export function startJournal(installRecall?: () => void) {
     const nextBtn = host.querySelector<HTMLButtonElement>('[data-slide-next]');
     const toggleBtn = host.querySelector<HTMLButtonElement>('[data-slide-toggle]');
     const figure = host.querySelector<HTMLElement>('.venus-cover');
-    const swipeSurface =
-      host.querySelector<HTMLElement>('.venus-cover') ??
+    const dragTarget =
+      figure ??
       host.querySelector<HTMLElement>('.folio-viewport') ??
       host.querySelector<HTMLElement>('.draft-slip-slides') ??
       host;
+    const swipeSurface =
+      host.classList.contains('venus-cover-stage') || host.classList.contains('draft-slip-deck')
+        ? host
+        : dragTarget;
     const intervalMs = Math.max(3500, Number(host.dataset.interval) || 6800);
     host.style.setProperty('--slide-ms', `${intervalMs}ms`);
     let current = 0;
@@ -1146,12 +1349,19 @@ export function startJournal(installRecall?: () => void) {
       toggleBtn.dataset.state = paused ? 'paused' : 'playing';
       toggleBtn.setAttribute('aria-label', t(paused ? 'Play slideshow' : 'Pause slideshow'));
     };
-    const show = (nextIndex: number) => {
+    const show = (nextIndex: number, dir?: 1 | -1) => {
+      const prev = current;
       current = (nextIndex + slides.length) % slides.length;
+      const moveDir = dir ?? (current === prev ? undefined : 1);
       slides.forEach((slide, i) => {
         const active = i === current;
         slide.hidden = !active;
         slide.toggleAttribute('data-active', active);
+        if (active && moveDir && !reduceMotion.matches) {
+          slide.dataset.dir = moveDir < 0 ? 'prev' : 'next';
+        } else {
+          delete slide.dataset.dir;
+        }
       });
       metas.forEach((meta) => {
         meta.hidden = Number(meta.dataset.slideMeta) !== current;
@@ -1194,21 +1404,22 @@ export function startJournal(installRecall?: () => void) {
       if (paused || hovering || focused || dragging) return;
       timer = window.setInterval(() => {
         if (document.hidden || editorOpen() || host.closest('[hidden]')) return;
-        show(current + 1);
+        show(current + 1, 1);
       }, intervalMs);
     };
-    prevBtn?.addEventListener('click', () => { show(current - 1); startTimer(); });
-    nextBtn?.addEventListener('click', () => { show(current + 1); startTimer(); });
-    coverPeek?.addEventListener('click', () => { show(current + 1); startTimer(); });
+    prevBtn?.addEventListener('click', () => { show(current - 1, -1); startTimer(); });
+    nextBtn?.addEventListener('click', () => { show(current + 1, 1); startTimer(); });
+    coverPeek?.addEventListener('click', () => { show(current + 1, 1); startTimer(); });
     dots.forEach((dot) => {
       dot.addEventListener('click', () => {
-        show(Number(dot.dataset.slideTo) || 0);
+        const targetIdx = Number(dot.dataset.slideTo) || 0;
+        show(targetIdx, targetIdx < current ? -1 : 1);
         startTimer();
       });
     });
     jumps.forEach((jump) => {
       jump.addEventListener('click', () => {
-        show(Number(jump.dataset.slideJump) || 0);
+        show(Number(jump.dataset.slideJump) || 0, 1);
         startTimer();
       });
     });
@@ -1219,11 +1430,15 @@ export function startJournal(installRecall?: () => void) {
     });
     attachSwipeDeck(
       swipeSurface,
-      (delta) => { show(current + delta); startTimer(); },
-      (isDrag) => {
-        dragging = isDrag;
-        if (isDrag) { clearTimer(); syncToggle(); }
-        else { show(current); startTimer(); }
+      (delta) => { show(current + delta, delta < 0 ? -1 : 1); startTimer(); },
+      {
+        dragTarget,
+        ignoreSelector: 'button, input, textarea, select, summary, .slide-controls, .cover-next-peek',
+        onDragChange: (isDrag) => {
+          dragging = isDrag;
+          if (isDrag) { clearTimer(); syncToggle(); }
+          else { show(current); startTimer(); }
+        },
       },
     );
     host.addEventListener('pointerenter', () => { hovering = true; clearTimer(); syncToggle(); });
@@ -1237,8 +1452,8 @@ export function startJournal(installRecall?: () => void) {
       }
     });
     host.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') { e.preventDefault(); show(current - 1); startTimer(); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); show(current + 1); startTimer(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(current - 1, -1); startTimer(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); show(current + 1, 1); startTimer(); }
     });
     reduceMotion.addEventListener('change', (e) => {
       paused = e.matches;
@@ -1250,7 +1465,7 @@ export function startJournal(installRecall?: () => void) {
     startTimer();
   }
 
-  // 12-Sign Carousel: button stepping + mouse click-and-drag scrolling
+  // 12-Sign Carousel: button stepping + mouse/stylus click-and-drag scrolling
   for (const band of document.querySelectorAll<HTMLElement>('.sign-carousel-band')) {
     const track = band.querySelector<HTMLElement>('.sign-carousel-track');
     const prevBtn = band.querySelector<HTMLButtonElement>('[data-carousel-prev]');
@@ -1281,7 +1496,8 @@ export function startJournal(installRecall?: () => void) {
       }
     }, true);
     track.addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      if (e.pointerType === 'touch' || !e.isPrimary) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       if ((e.target as HTMLElement).closest('button')) return;
       dragState = { id: e.pointerId, startX: e.clientX, scrollLeft: track.scrollLeft, moved: false };
     });
@@ -1291,7 +1507,7 @@ export function startJournal(installRecall?: () => void) {
       if (!dragState.moved && Math.abs(dx) > 7) {
         dragState.moved = true;
         track.classList.add('is-grabbing');
-        track.setPointerCapture?.(e.pointerId);
+        try { track.setPointerCapture?.(e.pointerId); } catch { /* ignore */ }
       }
       if (dragState.moved) {
         track.scrollLeft = dragState.scrollLeft - dx;
@@ -1302,13 +1518,14 @@ export function startJournal(installRecall?: () => void) {
       const moved = dragState.moved;
       dragState = null;
       track.classList.remove('is-grabbing');
-      if (moved) blockTrackClickUntil = performance.now() + 260;
+      try { if (track.hasPointerCapture?.(e.pointerId)) track.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+      if (moved) blockTrackClickUntil = performance.now() + 280;
     };
     track.addEventListener('pointerup', endTrackDrag);
     track.addEventListener('pointercancel', endTrackDrag);
   }
 
-  // App-Store-style Quick Preview Bottom Sheet (swipe between items + drag handle down to dismiss)
+  // App-Store-style Quick Preview Bottom Sheet (cross-device swipe anywhere + drag handle down to dismiss)
   const qpDialog = document.getElementById('quick-preview') as HTMLDialogElement | null;
   if (qpDialog) {
     const qpBody = document.getElementById('qp-body')!;
@@ -1368,7 +1585,7 @@ export function startJournal(installRecall?: () => void) {
       };
     };
 
-    const renderPreview = (index: number) => {
+    const renderPreview = (index: number, dir?: 1 | -1) => {
       if (!activeItems.length) return;
       activeIdx = (index + activeItems.length) % activeItems.length;
       const item = activeItems[activeIdx];
@@ -1379,10 +1596,16 @@ export function startJournal(installRecall?: () => void) {
       qpDesc.textContent = item.desc;
       qpOpen.href = item.href;
       qpCount.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${String(activeItems.length).padStart(2, '0')}`;
+      if (dir && !reduceMotion.matches) {
+        qpBody.classList.remove('qp-enter-next', 'qp-enter-prev');
+        void qpBody.offsetWidth;
+        qpBody.classList.add(dir < 0 ? 'qp-enter-prev' : 'qp-enter-next');
+      }
     };
 
     const closePreview = () => {
       qpDialog.style.removeProperty('--sheet-y');
+      qpBody.classList.remove('qp-enter-next', 'qp-enter-prev');
       if (qpDialog.open) qpDialog.close();
     };
 
@@ -1402,43 +1625,85 @@ export function startJournal(installRecall?: () => void) {
       qpClose.focus();
     });
 
-    qpPrev.addEventListener('click', () => renderPreview(activeIdx - 1));
-    qpNext.addEventListener('click', () => renderPreview(activeIdx + 1));
+    qpPrev.addEventListener('click', () => renderPreview(activeIdx - 1, -1));
+    qpNext.addEventListener('click', () => renderPreview(activeIdx + 1, 1));
     qpClose.addEventListener('click', closePreview);
     qpOpen.addEventListener('click', closePreview);
     qpDialog.addEventListener('click', (e) => {
       if (e.target === qpDialog) closePreview();
     });
     qpDialog.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') { e.preventDefault(); renderPreview(activeIdx - 1); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); renderPreview(activeIdx + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); renderPreview(activeIdx - 1, -1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); renderPreview(activeIdx + 1, 1); }
     });
-    attachSwipeDeck(qpBody, (delta) => renderPreview(activeIdx + delta));
+    attachSwipeDeck(
+      qpDialog,
+      (delta) => renderPreview(activeIdx + delta, delta < 0 ? -1 : 1),
+      {
+        dragTarget: qpBody,
+        ignoreSelector: 'button, a, input, textarea, select, [data-qp-handle]',
+      },
+    );
 
-    // Drag down on grab handle to dismiss bottom sheet
-    let dismissDrag: { id: number; startY: number } | null = null;
+    // Cross-device drag down on grab handle to dismiss bottom sheet (touch + mouse/pen)
+    let dismissDrag: { id: number; mode: 'touch' | 'pointer'; startY: number; lastY: number } | null = null;
+    let dismissTouchUntil = 0;
     const handleTarget = qpHandle ?? qpDialog;
-    handleTarget.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
-      dismissDrag = { id: e.pointerId, startY: e.clientY };
+    handleTarget.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      const t0 = e.touches[0];
+      dismissTouchUntil = performance.now() + 500;
+      dismissDrag = { id: t0.identifier, mode: 'touch', startY: t0.clientY, lastY: t0.clientY };
       qpDialog.classList.add('is-dismissing');
-      handleTarget.setPointerCapture?.(e.pointerId);
+    }, { passive: true });
+    handleTarget.addEventListener('touchmove', (e) => {
+      if (!dismissDrag || dismissDrag.mode !== 'touch') return;
+      const t0 = Array.from(e.touches).find((item) => item.identifier === dismissDrag!.id);
+      if (!t0) return;
+      e.preventDefault();
+      dismissDrag.lastY = t0.clientY;
+      const dy = Math.max(0, t0.clientY - dismissDrag.startY);
+      qpDialog.style.setProperty('--sheet-y', `${dy}px`);
+    }, { passive: false });
+    const endTouchDismiss = (e: TouchEvent) => {
+      if (!dismissDrag || dismissDrag.mode !== 'touch') return;
+      const t0 = Array.from(e.changedTouches).find((item) => item.identifier === dismissDrag!.id);
+      const dy = (t0 ? t0.clientY : dismissDrag.lastY) - dismissDrag.startY;
+      dismissDrag = null;
+      dismissTouchUntil = performance.now() + 450;
+      qpDialog.classList.remove('is-dismissing');
+      if (dy > 52) closePreview();
+      else qpDialog.style.removeProperty('--sheet-y');
+    };
+    handleTarget.addEventListener('touchend', endTouchDismiss);
+    handleTarget.addEventListener('touchcancel', endTouchDismiss);
+    handleTarget.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary) return;
+      if (e.pointerType === 'touch' && performance.now() < dismissTouchUntil) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      dismissDrag = { id: e.pointerId, mode: 'pointer', startY: e.clientY, lastY: e.clientY };
+      qpDialog.classList.add('is-dismissing');
+      if (e.pointerType !== 'touch') {
+        try { handleTarget.setPointerCapture?.(e.pointerId); } catch { /* ignore */ }
+      }
     });
     handleTarget.addEventListener('pointermove', (e) => {
-      if (!dismissDrag || dismissDrag.id !== e.pointerId) return;
+      if (!dismissDrag || dismissDrag.mode !== 'pointer' || dismissDrag.id !== e.pointerId) return;
+      dismissDrag.lastY = e.clientY;
       const dy = Math.max(0, e.clientY - dismissDrag.startY);
       qpDialog.style.setProperty('--sheet-y', `${dy}px`);
     });
-    const endDismiss = (e: PointerEvent) => {
-      if (!dismissDrag || dismissDrag.id !== e.pointerId) return;
-      const dy = e.clientY - dismissDrag.startY;
+    const endPointerDismiss = (e: PointerEvent) => {
+      if (!dismissDrag || dismissDrag.mode !== 'pointer' || dismissDrag.id !== e.pointerId) return;
+      const dy = (e.clientY || dismissDrag.lastY) - dismissDrag.startY;
       dismissDrag = null;
       qpDialog.classList.remove('is-dismissing');
-      if (dy > 58) closePreview();
+      try { if (handleTarget.hasPointerCapture?.(e.pointerId)) handleTarget.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+      if (dy > 52) closePreview();
       else qpDialog.style.removeProperty('--sheet-y');
     };
-    handleTarget.addEventListener('pointerup', endDismiss);
-    handleTarget.addEventListener('pointercancel', endDismiss);
+    handleTarget.addEventListener('pointerup', endPointerDismiss);
+    handleTarget.addEventListener('pointercancel', endPointerDismiss);
 
     window.addEventListener('astral-language', () => {
       if (!qpDialog.open) return;
@@ -1515,28 +1780,56 @@ export function startJournal(installRecall?: () => void) {
     document.querySelectorAll<HTMLElement>('#map .astrolabe').forEach((el) => attachTilt(el, 6, 0));
   }
 
-  // Persisted Light / Dark spatial theme toggle (no flash, 5-language aware)
+  // Celestial 3D Sliding-Orb Theme Toggle with Radial Eclipse Transition (5-language aware)
   const themeToggle = document.getElementById('theme-toggle') as HTMLButtonElement | null;
   if (themeToggle) {
-    const themeLabel = themeToggle.querySelector<HTMLElement>('.theme-toggle-label');
     const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     const getTheme = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+    let shiftPulseTimer = 0;
     const syncThemeUi = () => {
       const mode = getTheme();
       const nextLabel = mode === 'light' ? t('Dark mode') : t('Light mode');
-      themeToggle.setAttribute('aria-pressed', String(mode === 'light'));
-      themeToggle.setAttribute('aria-label', `${t('Switch colour theme')}: ${nextLabel}`);
-      if (themeLabel) themeLabel.textContent = nextLabel;
+      const fullLabel = `${t('Switch colour theme')}: ${nextLabel}`;
+      themeToggle.setAttribute('aria-checked', String(mode === 'light'));
+      themeToggle.setAttribute('aria-label', fullLabel);
+      themeToggle.title = nextLabel;
       if (themeMeta) themeMeta.content = mode === 'light' ? '#ebe7f5' : '#120a22';
+    };
+    const commitTheme = (next: 'light' | 'dark') => {
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('venus.theme', next); } catch { /* private mode */ }
+      syncThemeUi();
     };
     if (!document.documentElement.dataset.theme) {
       document.documentElement.dataset.theme = 'dark';
     }
     themeToggle.addEventListener('click', () => {
       const next = getTheme() === 'light' ? 'dark' : 'light';
-      document.documentElement.dataset.theme = next;
-      try { localStorage.setItem('venus.theme', next); } catch { /* private mode */ }
-      syncThemeUi();
+      const rect = themeToggle.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxR = Math.ceil(Math.hypot(Math.max(cx, window.innerWidth - cx), Math.max(cy, window.innerHeight - cy)));
+      document.documentElement.style.setProperty('--theme-x', `${cx}px`);
+      document.documentElement.style.setProperty('--theme-y', `${cy}px`);
+      document.documentElement.style.setProperty('--theme-r', `${maxR}px`);
+      themeToggle.classList.remove('is-shifting');
+      void themeToggle.offsetWidth;
+      themeToggle.classList.add('is-shifting');
+      window.clearTimeout(shiftPulseTimer);
+      shiftPulseTimer = window.setTimeout(() => themeToggle.classList.remove('is-shifting'), 640);
+
+      const startVT = (document as Document & {
+        startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+      }).startViewTransition;
+      if (typeof startVT === 'function' && !reduceMotion.matches) {
+        document.documentElement.classList.add('theme-transitioning');
+        const vt = startVT.call(document, () => commitTheme(next));
+        vt.finished.finally(() => {
+          document.documentElement.classList.remove('theme-transitioning');
+        });
+      } else {
+        commitTheme(next);
+      }
     });
     window.addEventListener('astral-language', syncThemeUi);
     syncThemeUi();
