@@ -23,7 +23,7 @@ const CROWN_OPTIONS: readonly { id: CrownStyleId; label: string }[] = [
  * heritage preset, body form, melanin-calibrated skin tone, hair color,
  * civic wardrobe, and optional accessories update in real time.
  */
-export function AvatarAtelierSheet() {
+export function AvatarAtelierSheet({ readingMode = false }: { readingMode?: boolean } = {}) {
   const atelierOpen = useUniverseStore((s) => s.atelierOpen);
   const avatar = useUniverseStore((s) => s.avatar);
   const updateAvatar = useUniverseStore((s) => s.updateAvatar);
@@ -45,7 +45,7 @@ export function AvatarAtelierSheet() {
       <div className="drawer-head">
         <div>
           <h2 className="drawer-title">Avatar studio</h2>
-          <div className="drawer-subline">Drag the scene to inspect your Mixamo Traveler from any angle.</div>
+          <div className="drawer-subline">{readingMode ? 'Choose your traveler’s appearance here. Switch to 3D in Settings to see the result.' : 'Drag the scene to see your traveler from any angle.'}</div>
         </div>
         <button
           type="button"

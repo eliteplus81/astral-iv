@@ -8,10 +8,12 @@ interface ConstellationGeometrySvgProps {
   compact?: boolean;
 }
 
-const CX = 210;
-const CY = 122;
-const RX = 152;
-const RY = 86;
+const SVG_W = 460;
+const SVG_H = 276;
+const CX = 230;
+const CY = 138;
+const RX = 148;
+const RY = 84;
 
 function stationPoint(index: number): { x: number; y: number } {
   // Match 3D clockwise ring orientation around the solar nexus
@@ -20,6 +22,75 @@ function stationPoint(index: number): { x: number; y: number } {
     x: CX + Math.cos(angle) * RX,
     y: CY + Math.sin(angle) * RY,
   };
+}
+
+interface PlacedLabel {
+  id: string;
+  x: number;
+  y: number;
+  text: string;
+  fill: string;
+  halfW: number;
+  halfH: number;
+}
+
+function placeRingLabels(items: Array<{ id: string; pt: { x: number; y: number }; text: string; fill: string; preferInside?: boolean }>): PlacedLabel[] {
+  const placed: PlacedLabel[] = items.map((item) => {
+    const dx = item.pt.x - CX;
+    const dy = item.pt.y - CY;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    const dir = item.preferInside ? -1 : 1;
+    const offset = item.preferInside ? 24 : 22;
+    const halfW = Math.max(26, item.text.length * 3.55);
+    const halfH = 8.5;
+    return {
+      id: item.id,
+      x: Math.max(halfW + 8, Math.min(SVG_W - halfW - 8, item.pt.x + ux * offset * dir)),
+      y: Math.max(16, Math.min(SVG_H - 10, item.pt.y + uy * offset * dir + 3)),
+      text: item.text,
+      fill: item.fill,
+      halfW,
+      halfH,
+    };
+  });
+
+  // Deterministic relaxation pass so no two callout labels can collide for any of the 12 Core signs
+  for (let pass = 0; pass < 14; pass++) {
+    let moved = false;
+    for (let i = 0; i < placed.length; i++) {
+      for (let j = i + 1; j < placed.length; j++) {
+        const a = placed[i];
+        const b = placed[j];
+        const overlapX = a.halfW + b.halfW + 8 - Math.abs(a.x - b.x);
+        const overlapY = a.halfH + b.halfH + 4 - Math.abs(a.y - b.y);
+        if (overlapX > 0 && overlapY > 0) {
+          moved = true;
+          const pushY = overlapY * 0.55 + 1.5;
+          if (a.y <= b.y) {
+            a.y = Math.max(16, a.y - pushY);
+            b.y = Math.min(SVG_H - 10, b.y + pushY);
+          } else {
+            a.y = Math.min(SVG_H - 10, a.y + pushY);
+            b.y = Math.max(16, b.y - pushY);
+          }
+          if (Math.abs(a.y - b.y) < a.halfH + b.halfH + 2) {
+            const pushX = overlapX * 0.35 + 2;
+            if (a.x <= b.x) {
+              a.x = Math.max(a.halfW + 8, a.x - pushX);
+              b.x = Math.min(SVG_W - b.halfW - 8, b.x + pushX);
+            } else {
+              a.x = Math.min(SVG_W - a.halfW - 8, a.x + pushX);
+              b.x = Math.max(b.halfW + 8, b.x - pushX);
+            }
+          }
+        }
+      }
+    }
+    if (!moved) break;
+  }
+  return placed;
 }
 
 /**
@@ -70,6 +141,27 @@ export function ConstellationGeometrySvg({
 
   const isSilence = midnightVote === 'undecided_silence';
 
+  const ringDist = (a: number, b: number) => {
+    const d = Math.abs(a - b);
+    return Math.min(d, 12 - d);
+  };
+  const maraCrowded = ringDist(maraIdx, coreIdx) <= 1 || ringDist(maraIdx, extIdx) <= 1;
+  const idrisCrowded = ringDist(idrisIdx, coreIdx) <= 1 || ringDist(idrisIdx, extIdx) <= 1;
+  const labels = compact
+    ? []
+    : placeRingLabels([
+        { id: 'core', pt: corePt, text: `Core · ${archetype.core.name}`, fill: '#FFE484' },
+        { id: 'ext', pt: extPt, text: `+120° · ${archetype.exterior.name}`, fill: '#FFFFFF' },
+        { id: 'mara', pt: maraPt, text: '◆ Mara', fill: '#F1DDC2', preferInside: maraCrowded },
+        {
+          id: 'idris',
+          pt: idrisPt,
+          text: midnightVote === 'twelve_full' ? '◇ Outer gap' : '◎ Idris',
+          fill: midnightVote === 'twelve_full' ? '#FFAE8E' : '#A8D8FF',
+          preferInside: idrisCrowded,
+        },
+      ]);
+
   const stateDescription =
     midnightVote === 'four_open'
       ? `Four-world Open Chord lit across ${archetype.core.name}, ${archetype.exterior.name}, ${archetype.internals[0].name}, and ${archetype.internals[1].name}; outer twelve-world ring dimmed.`
@@ -82,7 +174,7 @@ export function ConstellationGeometrySvg({
   return (
     <figure className={`chord-geometry-figure ${compact ? 'is-compact' : ''} ${isSilence ? 'is-silence' : ''}`}>
       <svg
-        viewBox="0 0 420 244"
+        viewBox={`0 0 ${SVG_W} ${SVG_H}`}
         role="img"
         aria-labelledby={`${titleId} ${descId}`}
         className="chord-geometry-svg"
@@ -241,21 +333,20 @@ export function ConstellationGeometrySvg({
           </g>
         )}
 
-        {/* Crisp callout labels for Core, Exterior, Mara, and Idris / Outer Gap */}
+        {/* Crisp, collision-free callout labels for Core, Exterior, Mara, and Idris / Outer Gap */}
         {!compact && (
           <g className="chord-svg-labels">
-            <text x={corePt.x} y={corePt.y < CY ? corePt.y - 13 : corePt.y + 20} textAnchor="middle" fill="#FFE484">
-              CORE · {archetype.core.name.toUpperCase()}
-            </text>
-            <text x={extPt.x} y={extPt.y < CY ? extPt.y - 13 : extPt.y + 20} textAnchor="middle" fill="#FFFFFF">
-              +120° · {archetype.exterior.name.toUpperCase()}
-            </text>
-            <text x={maraPt.x - 14} y={maraPt.y + 22} textAnchor="end" fill="#F1DDC2">
-              ◆ MARA
-            </text>
-            <text x={idrisPt.x - 14} y={idrisPt.y - 14} textAnchor="end" fill={midnightVote === 'twelve_full' ? '#FFAE8E' : '#A8D8FF'}>
-              {midnightVote === 'twelve_full' ? '◇ OUTER GAP' : '◎ IDRIS'}
-            </text>
+            {labels.map((label) => (
+              <text
+                key={label.id}
+                x={label.x.toFixed(1)}
+                y={label.y.toFixed(1)}
+                textAnchor="middle"
+                fill={label.fill}
+              >
+                {label.text}
+              </text>
+            ))}
           </g>
         )}
       </svg>

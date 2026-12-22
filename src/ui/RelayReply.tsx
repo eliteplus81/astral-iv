@@ -99,7 +99,7 @@ export function RelayReply({ onPracticeChange, onOpenCompare, onReplayStory, rea
   return (
     <section className="open-chord-climax" aria-labelledby="midnight-vote-heading">
       <div className="open-chord-kicker">
-        <span>{vote === 'undecided_silence' ? '12:01 AM · THE MIDNIGHT RECORD' : vote ? '00:00 · THE MIDNIGHT RECORD' : '11:59 PM · THE MIDNIGHT VOTE'}</span>
+        <span>{vote === 'undecided_silence' ? '12:01 AM · THE MIDNIGHT RECORD' : vote ? '00:00 · THE MIDNIGHT RECORD' : '11:59 PM · THE MIDNIGHT VOTE'}</span>{' '}
         <span>{kickerRight}</span>
       </div>
 
@@ -286,7 +286,7 @@ export function RelayReply({ onPracticeChange, onOpenCompare, onReplayStory, rea
                   Apply this in the {essay.practiceArea} guide <span aria-hidden="true">↓</span>
                 </a>
                 <a href={`${JOURNAL_URL}/the-open-chord/`}>
-                  Read the complete five-part story in the Journal <span aria-hidden="true">↗</span>
+                  Read the complete five-part story in Venus in Drafts <span aria-hidden="true">↗</span>
                 </a>
               </div>
             </details>

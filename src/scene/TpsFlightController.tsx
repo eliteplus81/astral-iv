@@ -322,6 +322,7 @@ export function TpsFlightController() {
     const active = cameraMode === 'flight' || cameraMode === 'atelier' || inPlanet;
     const enteredFlight = prevCameraModeRef.current !== 'flight' &&
       prevCameraModeRef.current !== 'atelier' && cameraMode === 'flight';
+    const enteredAtelier = prevCameraModeRef.current !== 'atelier' && cameraMode === 'atelier';
     prevCameraModeRef.current = cameraMode;
 
     if (!active) return;
@@ -498,6 +499,25 @@ export function TpsFlightController() {
     // MODE A: AVATAR STUDIO (ATELIER) — Crisp Front-3/4 Studio Portrait
     // =========================================================================
     if (cameraMode === 'atelier') {
+      if (enteredAtelier) {
+        dragRef.current.userDragged = false;
+        manualOrbit.current = null;
+        if (!inPlanet) {
+          computeSunlitVantage(journeyStationIndex, _destPos, _planetPos);
+          // Ensure the Traveler is positioned cleanly in sunlit orbital space (not at default origin or obscured by a giant planet)
+          const pRadius = ZODIAC_SIGNS[journeyStationIndex].visual.radius;
+          const distFromPlanet = flightRigState.position.distanceTo(_planetPos);
+          if (flightRigState.position.length() < 260 || distFromPlanet < pRadius * 1.65) {
+            flightRigState.position.copy(_destPos);
+          }
+          const faceDir = _planetPos.clone().sub(flightRigState.position).normalize();
+          flightRigState.yaw = Math.atan2(-faceDir.x, -faceDir.z);
+          flightRigState.prevYaw = flightRigState.yaw;
+        }
+        flightRigState.camOrbitYaw = Math.PI - 0.24;
+        flightRigState.camOrbitPitch = 0.08;
+        flightRigState.camDistance = 2.45;
+      }
       flightRigState.velocity.set(0, 0, 0);
       flightRigState.speed = 0;
       flightRigState.glideBlend = 0;
@@ -521,7 +541,11 @@ export function TpsFlightController() {
       if (isDesktop) {
         _desiredCam.addScaledVector(_right, 0.66);
       }
-      camera.position.lerp(_desiredCam, 1 - Math.exp(-dt * 9.0));
+      if (enteredAtelier || reducedMotion || camera.position.distanceTo(_desiredCam) > 20) {
+        camera.position.copy(_desiredCam);
+      } else {
+        camera.position.lerp(_desiredCam, 1 - Math.exp(-dt * 9.0));
+      }
       _lookAtPt.copy(flightRigState.position).add(new THREE.Vector3(0, isDesktop ? 0.22 : -0.55, 0));
       if (isDesktop) _lookAtPt.addScaledVector(_right, 0.66);
       camera.lookAt(_lookAtPt);

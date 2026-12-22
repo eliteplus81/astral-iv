@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Astral IV | Offline reading</title>
   <style>
     :root {
@@ -1058,6 +1058,113 @@
     }
     .offline-steps dt { color: var(--ink-paper); }
 
+    /* Mobile 360px overflow & typography polish */
+    html, body, .hud-layer, .arrival-backdrop { max-width: 100%; overflow-x: hidden; }
+    .arrival-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .arrival-card, .story-card, .story-reading-sheet { max-width: calc(100vw - 20px); overflow-x: hidden; }
+    .field-select { max-width: 100%; min-width: 0; }
+    select.field-select::picker-icon { display: none; }
+    .offline-ambiguity-mirror {
+      padding: 15px;
+      border-radius: 14px;
+      background: rgba(15, 29, 53, 0.92);
+      border: 1px solid rgba(142, 166, 203, 0.34);
+      color: #f4f1e8;
+    }
+    .offline-ambiguity-kicker {
+      display: block;
+      font: 600 0.74rem/1.3 var(--font-sans);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      margin-bottom: 4px;
+    }
+    .offline-ambiguity-mirror h3 {
+      margin: 0 0 10px;
+      font: 400 1.28rem/1.2 var(--font-display);
+      color: #fffaf0;
+    }
+    .offline-ambiguity-quote {
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(240, 203, 139, 0.28);
+      font: italic 1.06rem/1.4 var(--font-display);
+      color: #ffefd0;
+    }
+    .offline-ambiguity-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0;
+    }
+    .offline-ambiguity-grid > div {
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(150, 173, 209, 0.2);
+    }
+    .offline-ambiguity-grid > div.is-rewrite {
+      grid-column: 1 / -1;
+      background: rgba(23, 42, 73, 0.95);
+      border-color: rgba(240, 203, 139, 0.42);
+    }
+    .offline-ambiguity-grid dt {
+      font: 600 0.72rem/1.25 var(--font-sans);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      margin-bottom: 3px;
+    }
+    .offline-ambiguity-grid dd {
+      margin: 0;
+      font: 400 0.9rem/1.45 var(--font-sans);
+      color: #f2f0e8;
+    }
+    .offline-ambiguity-grid .is-rewrite dd {
+      font: 400 1rem/1.45 var(--font-display);
+      color: #fff2d6;
+    }
+    .offline-mirror-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      margin-top: 11px;
+    }
+    .offline-copy-btn {
+      min-height: 40px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(240, 203, 139, 0.55);
+      background: rgba(240, 203, 139, 0.12);
+      color: #ffebc7;
+      font: 600 0.86rem/1.2 var(--font-sans);
+      cursor: pointer;
+    }
+    .offline-copy-btn:hover { background: rgba(240, 203, 139, 0.22); }
+    .offline-mirror-status { font: 400 0.84rem/1.35 var(--font-sans); color: #cfe0f6; }
+    .offline-wires-tip {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(240, 203, 139, 0.28);
+      color: #ffefd0;
+    }
+    @media (max-width: 520px) {
+      .offline-ambiguity-grid { grid-template-columns: 1fr; }
+      .hud-top { left: 10px; right: 10px; max-width: calc(100vw - 20px); }
+      .arrival-backdrop { padding: 10px; }
+      .arrival-card, .story-welcome-card { width: 100%; max-width: 100%; padding: 16px 14px; gap: 11px; }
+      .arrival-title { font-size: 1.72rem; }
+      .arrival-lead { font-size: 0.94rem; line-height: 1.48; }
+      .story-progress-bar { max-width: calc(100vw - 16px); gap: 3px; padding: 4px; }
+      .story-step-pill { font-size: 0.78rem; padding: 5px 8px; letter-spacing: 0.02em; }
+      .hud-chip { font-size: 0.82rem; padding: 5px 9px; }
+    }
+
   </style>
 </head>
 <body>
@@ -1131,13 +1238,13 @@
         <div class="arrival-head">
           <div>
 
-            <h2 id="arrival-heading" class="arrival-title">Find your <em>four signs</em></h2>
+            <h2 id="arrival-heading" class="arrival-title">What did they hear?</h2>
           </div>
           <button id="btn-arrival-close" class="close-btn is-hidden" type="button" aria-label="Return to reading">✕</button>
         </div>
 
         <p class="arrival-lead">
-          Explore what drives you, how you show up, and two perspectives that help you weigh a decision.
+          Still thinking about that text? Try two ways it could sound, then decide whether to follow up. Your sign offers a symbolic perspective.
         </p>
 
         <div class="date-row">
@@ -1160,9 +1267,10 @@
 
         <div class="welcome-whisper-preview">
           <span id="prev-core">♊&#xFE0E; Gemini Inner drive → <strong>♎&#xFE0E; Libra Outward style</strong></span>
-          <span id="prev-sub" class="welcome-whisper-sub">What you bring: Social connection</span>
+          <span id="prev-sub" class="welcome-whisper-sub"><span>What you bring:</span> <span>Social connection</span></span>
         </div>
 
+        <div id="offline-replay" data-replay="2"></div>
         <div class="welcome-cta-stack">
           <button id="btn-begin-reading" class="lens-btn is-primary welcome-primary-btn" type="button" disabled>
             Start my reading
@@ -5477,8 +5585,9 @@
         });
       }
 
+      el('offline-replay').dataset.replay = String(coreIdx);
       el('prev-core').innerHTML = `${arch.core.glyph} ${esc(arch.core.name)} Inner drive → <strong>${arch.exterior.glyph} ${esc(arch.exterior.name)} Outward style</strong>`;
-      el('prev-sub').textContent = `What you bring: ${arch.exterior.sells}`;
+      el('prev-sub').innerHTML = `<span>What you bring:</span> <span>${esc(arch.exterior.sells)}</span>`;
       el('btn-arrival-close').classList.toggle('is-hidden', state.userCoreIndex === null);
       el('btn-preview-sample').classList.toggle('is-hidden', state.userCoreIndex !== null);
     }
@@ -5544,9 +5653,9 @@
         bodyHtml = `
 
           <h2 class="story-title">Your whole map</h2>
-          <blockquote class="story-directive">“${esc(m.dir)}”</blockquote>
+          <blockquote class="story-directive">“<span>${esc(m.dir)}</span>”</blockquote>
           <p class="story-copy">
-            Your outward pace is <strong>${esc(extMod.plainName)}</strong>. Your private pace is <strong>${esc(coreMod.plainName)}</strong>. Notice when you switch between them.
+            <span>Your outward pace is</span> <strong>${esc(extMod.plainName)}</strong>. <span>Your private pace is</span> <strong>${esc(coreMod.plainName)}</strong>. <span>Notice when you switch between them.</span>
           </p>
           <div class="story-blueprint-row">
             <div><span>Inner drive</span><strong>${arch.core.glyph} ${esc(arch.core.name)}</strong></div>
@@ -5610,15 +5719,36 @@
       const m = MANUALS[ext.index];
       const steps = m.sit[state.activeSituation] || m.sit.negotiation;
       const labels = ['Start here', 'Check first', 'Set a limit', 'Take the next step'];
+      const mirror = window.AstralLanguages?.getPoliteAmbiguityMirror?.(arch.core.index) || null;
+      const mirrorHtml = mirror ? `
+          <section class="offline-ambiguity-mirror" aria-labelledby="offline-ambiguity-title">
+            <span class="offline-ambiguity-kicker"><span>Polite ambiguity</span> · <span>${esc(arch.core.name)}</span> → <span>${esc(ext.name)}</span></span>
+            <h3 id="offline-ambiguity-title">How your texts can be misread</h3>
+            <blockquote class="offline-ambiguity-quote">${esc(mirror.politeLine)}</blockquote>
+            <dl class="offline-ambiguity-grid">
+              <div><dt>What you meant</dt><dd>${esc(mirror.privateMeaning)}</dd></div>
+              <div><dt>How it can land</dt><dd>${esc(mirror.outsideReading)}</dd></div>
+              <div><dt>When it’s too soft</dt><dd>${esc(mirror.tooSoft)}</dd></div>
+              <div><dt>When it’s too sharp</dt><dd>${esc(mirror.tooSharp)}</dd></div>
+              <div class="is-rewrite"><dt>Cleaner phrasing</dt><dd>${esc(mirror.cleanRewrite)}</dd></div>
+            </dl>
+            <div class="offline-mirror-actions">
+              <button type="button" id="btn-offline-copy-mirror" class="offline-copy-btn">Copy 4-sign takeaway</button>
+              <small id="offline-mirror-status" class="offline-mirror-status" role="status"></small>
+            </div>
+          </section>
+      ` : '';
 
       el('reading-glyph').textContent = ext.glyph;
       el('reading-glyph').style.color = ext.c2;
       el('reading-title').textContent = 'In practice';
-      el('reading-sub').textContent = ext.name + ' outward style in everyday situations.';
+      el('reading-sub').innerHTML = `<span>${esc(ext.name)}</span> <span>outward style in everyday situations.</span>`;
 
       readingScroll.innerHTML = `
         <div class="drawer-section-stack">
           ${offlineSignExercise(ext.index)}
+          ${mirrorHtml}
+          <div data-replay="${arch.core.index}"></div>
           <details class="manual-block" ${SIGN_EXERCISES.length ? '' : 'open'}>
             <summary>More practice situations</summary>
             <label class="field-group">
@@ -5666,9 +5796,34 @@
         renderReadingSheet();
         el('select-situation').focus({ preventScroll: true });
       });
+      const copyMirrorBtn = el('btn-offline-copy-mirror');
+      if (copyMirrorBtn) {
+        copyMirrorBtn.addEventListener('click', async () => {
+          const statusEl = el('offline-mirror-status');
+          const tr = (s) => (window.AstralLanguages && typeof window.AstralLanguages.t === 'function' ? window.AstralLanguages.t(s) : s);
+          const summary = window.AstralLanguages?.formatFourSignTakeaway?.(arch.core.index, tr) || '';
+          try {
+            await navigator.clipboard.writeText(summary);
+            if (statusEl) statusEl.textContent = 'Copied 4-sign takeaway — none of your private notes were included.';
+          } catch {
+            if (statusEl) statusEl.textContent = 'Use Copy on your device';
+          }
+        });
+      }
+      readingScroll.querySelectorAll('details').forEach((details) => {
+        const summary = details.querySelector(':scope > summary');
+        if (!summary) return;
+        summary.setAttribute('aria-expanded', String(details.open));
+        details.addEventListener('toggle', () => {
+          summary.setAttribute('aria-expanded', String(details.open));
+        });
+      });
     }
 
 
+    window.addEventListener('astral-language', () => {
+      if (state.compareOpen && state.comparePerson) renderCompareSheet();
+    });
     function renderCompareSheet() {
       const arch = getArchetypeByExterior(state.activeExterior);
 
@@ -5712,7 +5867,12 @@
         const runBtn = el('btn-run-compare');
         if (runBtn) runBtn.addEventListener('click', () => setComparePerson(state.cmpNameDraft, state.cmpMonthDraft, state.cmpDayDraft));
       } else {
-        const dual = analyzeDualConstellation(getSelfCoreIndex(), state.comparePerson.coreIndex, state.comparePerson.name);
+        const languages = window.AstralLanguages;
+        const dual = languages?.analyzeDualConstellation
+          ? languages.analyzeDualConstellation(getSelfCoreIndex(), state.comparePerson.coreIndex, state.comparePerson.name, languages.t)
+          : analyzeDualConstellation(getSelfCoreIndex(), state.comparePerson.coreIndex, state.comparePerson.name);
+        const echoes = dual.exactCrossEchoes || dual.echoes;
+        const wires = window.AstralLanguages?.describeTextCrossWires?.(getSelfCoreIndex(), state.comparePerson.coreIndex, state.comparePerson.name) || null;
         compareScroll.innerHTML = `
           <div class="drawer-section-stack">
             <section class="manual-block">
@@ -5724,7 +5884,7 @@
                 </div>
                 <span class="compare-pair-amp">↔</span>
                 <div>
-                  <span class="story-hl-label">${esc(state.comparePerson.name)}</span>
+                  <span class="story-hl-label" data-personal>${esc(state.comparePerson.name)}</span>
                   <strong>${dual.other.exterior.glyph} ${esc(dual.other.exterior.name)}</strong>
                   <small>${esc(dual.other.exterior.sells)}</small>
                 </div>
@@ -5737,10 +5897,18 @@
               <p class="block-copy" style="margin-top:6px">${esc(dual.modalityNote)}</p>
             </section>
 
-            ${dual.echoes.length > 0 ? `
+            ${wires ? `
+              <section class="manual-block">
+                <div class="block-label">Where your texts can cross wires</div>
+                <p class="block-copy" style="margin-top:6px">${esc(wires.summary)}</p>
+                <p class="block-copy offline-wires-tip">${esc(wires.bridgePrompt)}</p>
+              </section>
+            ` : ''}
+
+            ${echoes.length > 0 ? `
               <section class="manual-block">
                 <div class="block-label">Where your signs overlap</div>
-                <ul class="cw-list">${dual.echoes.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
+                <ul class="cw-list">${echoes.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
               </section>
             ` : ''}
 
@@ -6699,6 +6867,7 @@
 
       const labelMode = state.cosmos.labelMode || 'roles';
       const sm = state.cosmosScaleMult || 1.0;
+      const tr = (s) => (window.AstralLanguages && typeof window.AstralLanguages.t === 'function' ? window.AstralLanguages.t(s) : s);
 
       if (labelMode !== 'off') {
         const roleIndices = new Set();
@@ -6706,17 +6875,17 @@
 
         if (state.showArcs) {
           if (state.ignitionStage === 1) {
-            entries.push({ sign: arch.core, role: 'INNER ENGINE · BIRTH', accent: '#FFE46B', isRole: true });
+            entries.push({ sign: arch.core, role: tr('INNER ENGINE · BIRTH'), accent: '#FFE46B', isRole: true });
             roleIndices.add(arch.core.index);
           } else if (state.ignitionStage === 2) {
-            entries.push({ sign: arch.core, role: 'INNER ENGINE · BIRTH', accent: '#FFE46B', isRole: true });
-            entries.push({ sign: arch.exterior, role: 'OUTER STYLE · +4 STEPS', accent: '#FFFFFF', isRole: true });
+            entries.push({ sign: arch.core, role: tr('INNER ENGINE · BIRTH'), accent: '#FFE46B', isRole: true });
+            entries.push({ sign: arch.exterior, role: tr('OUTER STYLE · +4 STEPS'), accent: '#FFFFFF', isRole: true });
             roleIndices.add(arch.core.index); roleIndices.add(arch.exterior.index);
           } else {
-            entries.push({ sign: arch.exterior, role: 'OUTER STYLE · +4 STEPS', accent: '#FFFFFF', isRole: true });
-            entries.push({ sign: arch.core, role: 'INNER ENGINE · BIRTH', accent: '#FFE46B', isRole: true });
-            entries.push({ sign: arch.internals[0], role: 'INNER BALANCE · ±3', accent: '#C4B5FD', isRole: true });
-            entries.push({ sign: arch.internals[1], role: 'INNER BALANCE · ±3', accent: '#C4B5FD', isRole: true });
+            entries.push({ sign: arch.exterior, role: tr('OUTER STYLE · +4 STEPS'), accent: '#FFFFFF', isRole: true });
+            entries.push({ sign: arch.core, role: tr('INNER ENGINE · BIRTH'), accent: '#FFE46B', isRole: true });
+            entries.push({ sign: arch.internals[0], role: tr('INNER BALANCE · ±3'), accent: '#C4B5FD', isRole: true });
+            entries.push({ sign: arch.internals[1], role: tr('INNER BALANCE · ±3'), accent: '#C4B5FD', isRole: true });
             roleIndices.add(arch.exterior.index); roleIndices.add(arch.core.index);
             roleIndices.add(arch.internals[0].index); roleIndices.add(arch.internals[1].index);
           }
@@ -6726,7 +6895,7 @@
           SIGNS.forEach((s) => {
             if (roleIndices.has(s.index)) return;
             const info = ELEMENT_PLAIN[s.element];
-            entries.push({ sign: s, role: `${s.element.toUpperCase()} · ${info.shortTag.toUpperCase()}`, accent: info.color, isRole: false });
+            entries.push({ sign: s, role: `${tr(s.element).toUpperCase()} · ${tr(info.shortTag).toUpperCase()}`, accent: info.color, isRole: false });
           });
         }
 
@@ -6737,7 +6906,7 @@
           const sx = (clip[0]*0.5 + 0.5)*w, sy = (1 - (clip[1]*0.5 + 0.5))*h;
           if (sx < 54 || sx > w - 54 || sy < 62 || sy > h - 108) return;
 
-          const text = `${sign.glyph} ${sign.name}`;
+          const text = `${sign.glyph} ${tr(sign.name)}`;
           const roleFont = isRole ? '700 8.5px "SF Mono", ui-monospace, monospace' : '600 7.5px "SF Mono", ui-monospace, monospace';
           const nameFont = isRole ? '600 12.5px -apple-system, BlinkMacSystemFont, sans-serif' : '500 11px -apple-system, BlinkMacSystemFont, sans-serif';
           labelCtx.font = roleFont;

@@ -794,10 +794,10 @@ export function MixamoTravelerFigure({
         {chestBone &&
           showOrbitMoons &&
           createPortal(
-            <group scale={100} position={[0, 12, 0]} rotation={[0.34, Math.PI, -0.22]}>
+            <group scale={100} position={[0, -4, 0]} rotation={[0.14, Math.PI, -0.12]}>
               <group ref={moonRingRef}>
                 <mesh rotation={[Math.PI * 0.5, 0, 0]}>
-                  <torusGeometry args={[0.64, 0.0032, 8, 64]} />
+                  <torusGeometry args={[0.74, 0.0032, 8, 64]} />
                   <meshBasicMaterial
                     color="#F0FFF9"
                     transparent
@@ -806,11 +806,11 @@ export function MixamoTravelerFigure({
                     depthWrite={false}
                   />
                 </mesh>
-                <mesh position={[0.64, 0, 0]}>
+                <mesh position={[0.74, 0, 0]}>
                   <sphereGeometry args={[0.032, 16, 16]} />
                   <meshBasicMaterial color={archetype.internals[0].visual.secondaryColor} toneMapped={false} />
                 </mesh>
-                <mesh position={[-0.64, 0, 0]}>
+                <mesh position={[-0.74, 0, 0]}>
                   <sphereGeometry args={[0.032, 16, 16]} />
                   <meshBasicMaterial color={archetype.internals[1].visual.secondaryColor} toneMapped={false} />
                 </mesh>

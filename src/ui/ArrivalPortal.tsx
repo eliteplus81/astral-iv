@@ -2,15 +2,15 @@ import { useState } from 'react';
 import { ArrowRight, Settings, X } from 'lucide-react';
 import { JOURNAL_URL } from '../config/app';
 import { BIRTH_MONTHS } from '../framework/birthDate';
-import { getOriginForElement } from '../framework/openChordStory';
+
 import { getArchetypeByCore, resolveBirthDateToCore, ZODIAC_SIGNS } from '../framework/zodiac';
 import { useUniverseStore } from '../store/useUniverseStore';
 
 import { useModalFocus } from './useModalFocus';
 
 /**
- * Pure Single-Purpose Welcome Screen (Zero Configuration Clutter)
- * One human question (Birthday Month & Day) -> Begins the 5-chapter guided cosmic reading.
+ * The conversation preview uses the draft birthday.
+ * Only starting the story commits the reading.
  */
 export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }) {
   const committedMonth = useUniverseStore((s) => s.birthMonth);
@@ -22,6 +22,7 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
   const setStoryStep = useUniverseStore((s) => s.setStoryStep);
   const closeArrival = useUniverseStore((s) => s.closeArrival);
 
+  const [sampleDate, setSampleDate] = useState(userCoreIndex === null);
   const [birthMonth, setBirthMonth] = useState(committedMonth);
   const [birthDay, setBirthDay] = useState(committedDay);
   const [cuspChoice, setCuspChoice] = useState(userCoreIndex);
@@ -32,7 +33,7 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
   const selectedCoreIndex = cuspChoice !== null && cuspChoice === dateRes.cuspAlternateCoreIndex
     ? cuspChoice : dateRes.coreIndex;
   const previewArch = getArchetypeByCore(selectedCoreIndex);
-  const previewOrigin = getOriginForElement(previewArch.core.element);
+
   const maxDays = BIRTH_MONTHS[birthMonth - 1].days;
 
   return (
@@ -48,7 +49,7 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
         <div className="arrival-intro">
         <div className="arrival-header">
           <h2 id="arrival-heading" className="arrival-title">
-            {userCoreIndex === null ? <>Find your <em>four signs</em></> : 'Change your birthday'}
+            {userCoreIndex === null ? '“That’s not how I meant to come across.”' : 'Change your birthday'}
           </h2>
           <div className="arrival-header-actions">
             <button type="button" className="drawer-close-btn" onClick={onOpenSettings} aria-label="Settings" title="Settings">
@@ -69,12 +70,13 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
 
         <p className="arrival-lead">
           {userCoreIndex === null
-            ? 'Twenty minutes before midnight, an orbital acoustic bridge linking twelve worlds fractures between two partners. Enter your birthday to step into the deciding vote through your four-sign map.'
+            ? 'Still thinking about that text? Try two ways it could sound, then decide whether to follow up. Your sign offers a symbolic perspective.'
             : 'Changing your date starts a new reading from Chapter 1.'}
         </p>
         </div>
 
         <div className="arrival-form">
+        {sampleDate && <small className="arrival-note">Change the sample date to your birthday.</small>}
         <div className="date-select-row">
           <label className="field-group">
             <span className="field-label">Birth month</span>
@@ -85,6 +87,7 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
               onChange={(e) => {
                 const nextM = Number(e.target.value);
                 const nextDay = Math.min(birthDay, BIRTH_MONTHS[nextM - 1].days);
+                setSampleDate(false);
                 setCuspChoice(null);
                 setBirthMonth(nextM);
                 setBirthDay(nextDay);
@@ -105,6 +108,7 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
               className="field-select"
               value={Math.min(birthDay, maxDays)}
               onChange={(e) => {
+                setSampleDate(false);
                 setCuspChoice(null);
                 setBirthDay(Number(e.target.value));
               }}
@@ -143,24 +147,19 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
         )}
 
         <dl className="welcome-reading-preview">
-          <div><dt>Inner drive</dt><dd>{previewArch.core.name}</dd></div>
-          <div><dt>Outward style</dt><dd>{previewArch.exterior.name}</dd></div>
-          <div className="welcome-origin-row">
-            <dt>Origin · {previewOrigin.startClock}</dt>
-            <dd>
-              {previewOrigin.title} <span className="welcome-origin-artifact">· {previewOrigin.artifactName}</span>
-            </dd>
-          </div>
+          <div><dt>What I meant</dt><dd>{previewArch.core.name}</dd></div>
+          <div><dt>How it sounded</dt><dd>{previewArch.exterior.name}</dd></div>
         </dl>
-
+        <div data-replay={selectedCoreIndex} />
+        <a href={JOURNAL_URL+'/signs/'+previewArch.core.name.toLowerCase()+'/'} className="welcome-sample-link">Read your sign portrait</a>
         <div className="welcome-cta-stack">
           <button
             id="btn-begin-reading"
             type="button"
-            className="lens-btn is-primary welcome-primary-btn"
+            className="lens-btn welcome-primary-btn"
             onClick={() => beginStory(selectedCoreIndex, birthMonth, birthDay)}
           >
-            <span>{userCoreIndex === null ? 'Start my reading' : 'Start a new reading'}</span>
+            <span>{userCoreIndex === null ? 'Explore my story' : 'Start a new reading'}</span>
             <ArrowRight size={15} />
           </button>
 
@@ -176,14 +175,14 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
             </button>
             <button type="button" className="welcome-sample-link" onClick={() => {
               previewSampleStory();
-              setStoryStep(5);
+              setStoryStep(5, false, true);
             }}>
               Browse practical guides
             </button>
             </div>
           )}
         </div>
-        <a href={JOURNAL_URL} className="welcome-sample-link">Read the Astral IV Journal</a>
+        <a href={JOURNAL_URL} className="welcome-sample-link">Read Venus in Drafts</a>
         <p className="arrival-note">Your reading stays in this browser. It’s a symbolic guide for reflection.</p>
         </div>
       </div>

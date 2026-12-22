@@ -1,54 +1,194 @@
-import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { stageAudio } from './audio/stage.mjs';
+import { splitTranslations } from './journal-locales.mjs';
+import { publishReadingLinks } from '../journal/reading-links.mjs';
+import { essays, essayDocument } from '../journal/essays.mjs';
+import { research } from '../journal/evidence.mjs';
+import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { casebook, publish } from '../journal/edition.mjs';
+import { planner } from '../journal/planner.mjs';
+import { build, createServer } from 'vite';
+import { portraitPages } from '../journal/portraits.mjs';
+import { gallery, journalTranslations } from '../journal/everyday.mjs';
+import { createHash } from 'node:crypto';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const publicDir = join(root, 'public');
 const source = join(publicDir, 'field-notes');
 const output = join(root, 'dist-journal');
-const journalOrigin = 'https://astral-iv-journal.pages.dev';
+const journalOrigin = 'https://venus-in-drafts.pages.dev';
 const appOrigin = 'https://astral-iv.pages.dev';
 
-if (relative(root, output) !== 'dist-journal') throw new Error('Unexpected journal output directory');
-await rm(output, { recursive: true, force: true });
-await mkdir(join(output, 'fonts'), { recursive: true });
+const staging = await mkdtemp(join(root, '.journal-build-'));
+try {
+  const staticFiles = join(staging, 'public');
+  await mkdir(join(staticFiles, 'fonts'), { recursive: true });
+  await mkdir(join(staticFiles, 'art'), { recursive: true });
+  const paintings = join(root, 'journal', 'paintings');
+  const sources = JSON.parse(await readFile(join(paintings, 'credits.json'), 'utf8'));
+  // The composite is made from the twelve credited sign paintings and zodiac type.
+  const medallions = 'af7dd9d32c5ded15f4a9910b2672e802b6bef9efc92d09cc051cbee2b6f65614';
+  const expected = new Set([...Object.keys(sources).map(id => id + '.webp'), 'worlds.webp']);
+  for (const file of await readdir(paintings)) {
+    if (!file.endsWith('.webp')) continue;
+    const data = await readFile(join(paintings, file));
+    const hash = file === 'worlds.webp' ? medallions : sources[file.slice(0, -5)]?.sha256;
+    if (!expected.delete(file) || hash !== createHash('sha256').update(data).digest('hex'))
+      throw Error('Check artwork attribution for ' + file);
+    await writeFile(join(staticFiles,'art',file), data);
+  }
+  if (expected.size) throw Error('Missing credited art ' + [...expected].join(', '));
+  await mkdir(join(staging, 'journal'));
+  for (const name of ['client.ts', 'conversation.ts', 'reply.ts', 'emotions.ts', 'browse.ts', 'studio.ts', 'drafts.ts', 'planner.ts', 'compare.ts', 'recall.ts', 'meaning.ts', 'styles.css','venus.css']) {
+    await copyFile(join(root, 'journal', name), join(staging, 'journal', name));
+  }
 
-const files = await readdir(source, { recursive: true, withFileTypes: true });
-for (const entry of files) {
-  if (!entry.isFile()) continue;
-  const path = join(entry.parentPath, entry.name);
-  const name = relative(source, path);
-  const target = join(output, name);
-  await mkdir(dirname(target), { recursive: true });
-  if (entry.name.endsWith('.html')) {
-    const html = await readFile(path, 'utf8');
+  // Static imports let Vite preload the exact module graph for each route.
+  for (const entry of ['read', 'practice', 'lesson']) {
+    await writeFile(join(staging, 'journal', entry + '.ts'), [
+      entry === 'lesson' && "import './studio';",
+      entry !== 'read' && "import { installRecall } from './recall';",
+      "import { startJournal } from './client';",
+      entry === 'read' ? "startJournal();" : "startJournal(installRecall);",
+    ].filter(Boolean).join('\n'));
+  }
+  // Mirror the shared modules so the staged client uses the game's calendar rules.
+  for (const name of ['locale.ts','replay.ts','locale.css',...(await readdir(join(root,'src','translations'))).map(file=>'translations/'+file),'framework/zodiac.ts', 'framework/birthDate.ts', 'framework/politeAmbiguity.ts', 'config/app.ts']) {
+    const target = join(staging, 'src', name);
+    await mkdir(dirname(target), { recursive: true });
+    await copyFile(join(root, 'src', name), target);
+    if (name.startsWith('translations/') && name.endsWith('.json')) {
+      const dictionary = JSON.parse(await readFile(target, 'utf8'));
+      Object.assign(dictionary, journalTranslations(name.split('/')[1].slice(0,-5)));
+      // Preserve article titles in each language when replacing the old imprint.
+      for (const [key, value] of Object.entries(dictionary)) {
+        if (key.endsWith(' | Astral IV Journal')) {
+          dictionary[key.replace(' | Astral IV Journal',' | Venus in Drafts')] = value.split(' | ')[0] + ' | Venus in Drafts';
+        }
+      }
+      await writeFile(target, JSON.stringify(dictionary));
+    }
+  }
+  await copyFile(join(root, 'journal', 'translationBundles.ts'), join(staging, 'src', 'translationBundles.ts'));
+  // Resolve the same TypeScript framework used by the game at build time.
+  const server = await createServer({ root, configFile:false, server:{ middlewareMode:true, watch:null, ws:false }, optimizeDeps:{noDiscovery:true,include:[]} });
+  let portraits, mirrors;
+  try {
+    mirrors = await server.ssrLoadModule('/src/framework/politeAmbiguity.ts');
+    const zodiac = await server.ssrLoadModule('/src/framework/zodiac.ts');
+    portraits = portraitPages(
+      zodiac,
+      await server.ssrLoadModule('/src/framework/operatingManual.ts'),
+      mirrors,
+    );
+    portraits.set('/research/',research(zodiac.ZODIAC_SIGNS));
+  } finally {
+    await server.close();
+  }
+  const entries = [];
+  portraits.set('/artwork/', gallery);
+  for (const slug of Object.keys(essays)) portraits.set('/'+slug+'/',essayDocument(slug));
+  const routes = [];
+  const files = await readdir(source, { recursive: true, withFileTypes: true });
+  files.push({ name: 'index.html', parentPath: join(source, 'casebook'), isFile: () => true });
+  files.push({ name: 'index.html', parentPath: join(source, 'plan'), isFile: () => true });
+  for (const route of portraits.keys()) files.push({name:'index.html',parentPath:join(source,route.slice(1)),isFile:()=>true});
+  for (const entry of files) {
+    if (!entry.isFile()) continue;
+    const path = join(entry.parentPath, entry.name);
+    const name = relative(source, path);
+    const target = join(staging, name);
+    if (!entry.name.endsWith('.html')) {
+      if (/\.(?:jpe?g|webp|gif|png|avif|svg)$/i.test(name) && name !== 'favicon.svg')
+        throw Error('Register the image in journal/paintings first ' + name);
+      await copyFile(path, join(staticFiles, name));
+      continue;
+    }
+
     const route = '/' + name.replaceAll('\\', '/').replace(/index\.html$/, '');
-    const canonical = entry.name === 'index.html'
-      ? `  <link rel="canonical" href="${journalOrigin}${route}">\n`
+    const hreflangs = entry.name === 'index.html'
+      ? [
+          `  <link rel="canonical" href="${journalOrigin}${route}">`,
+          `  <link rel="alternate" hreflang="x-default" href="${journalOrigin}${route}">`,
+          ...['en', 'pt-BR', 'pt-PT', 'fr', 'es'].map(
+            (code) => `  <link rel="alternate" hreflang="${code}" href="${journalOrigin}${route}?lang=${code}">`,
+          ),
+        ].join('\n') + '\n'
       : '';
-    const staged = html
+    if (entry.name === 'index.html') routes.push(route);
+    const authored = (route === '/plan/' ? planner : route === '/casebook/' ? casebook : portraits.get(route) ?? await readFile(path, 'utf8')).replaceAll('\r\n', '\n');
+    const html = authored
       .replace(/href="\/(?="|\?)/g, `href="${appOrigin}/`)
       .replaceAll('href="/field-notes/', 'href="/')
-      .replace('</head>', `${canonical}</head>`);
-    await writeFile(target, staged);
-  } else {
-    await copyFile(path, target);
+      .replace('href="/journal.css"', 'href="/journal/styles.css"')
+      .replace('</head>', `${hreflangs}  <script type="module" src="/journal/client.ts"></script>\n</head>`);
+    await mkdir(dirname(target), { recursive: true });
+    let branded = publish(html, route, journalOrigin, mirrors)
+      .replaceAll('Astral IV Journal — What I meant and how it sounded', 'Venus in Drafts — A journal of everyday conversations')
+      .replaceAll('Astral IV Journal','Venus in Drafts')
+      .replaceAll('Journal index','Library')
+      .replace('</head>', '<meta name="theme-color" content="#fffaf2"><meta property="og:site_name" content="Venus in Drafts"></head>');
+    if (entry.name === 'index.html') {
+      const pageTitle = (branded.match(/<title>([^<]*)<\/title>/)?.[1] || 'Venus in Drafts').replaceAll('&amp;', '&');
+      const pageDesc = (branded.match(/<meta name="description" content="([^"]*)"/)?.[1] || '').replaceAll('&amp;', '&').replaceAll('&quot;', '"');
+      const isHome = route === '/';
+      const isCollection = ['/signs/', '/artwork/', '/research/', '/casebook/', '/plan/'].includes(route);
+      const ld = {
+        '@context': 'https://schema.org',
+        '@type': isHome ? 'WebSite' : isCollection ? 'CollectionPage' : 'Article',
+        name: pageTitle,
+        ...(isHome || isCollection ? {} : { headline: pageTitle }),
+        description: pageDesc,
+        url: journalOrigin + route,
+        inLanguage: ['en', 'pt-BR', 'pt-PT', 'fr', 'es'],
+        publisher: {
+          '@type': 'Organization',
+          name: 'Venus in Drafts',
+          url: journalOrigin + '/',
+        },
+      };
+      branded = branded.replace('</head>', `<script type="application/ld+json">${JSON.stringify(ld).replaceAll('<', '\\u003c')}</script></head>`);
+    }
+    const script = branded.includes('data-lesson=') ? 'lesson'
+      : /id="(reading|result|sample)"/.test(branded) ? 'practice' : 'read';
+    await writeFile(target, branded.replace('/journal/client.ts', '/journal/' + script + '.ts'));
+    entries.push(target);
   }
-}
 
-for (const name of [
-  'radley-regular.woff2', 'radley-OFL.txt',
-  'barlow-condensed-semibold.woff2', 'barlowcondensed-OFL.txt',
-]) {
-  await copyFile(join(publicDir, 'fonts', name), join(output, 'fonts', name));
+  const locations = routes.sort().map(route => "<url><loc>" + journalOrigin + route + "</loc></url>");
+  await writeFile(join(staticFiles, 'sitemap.xml'), '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + locations.join('') + '</urlset>');
+  await writeFile(join(staticFiles, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: ' + journalOrigin + '/sitemap.xml\n');
+  for (const name of [
+    'radley-regular.woff2', 'radley-italic.woff2', 'radley-OFL.txt',
+    'barlow-condensed-semibold.woff2', 'barlowcondensed-OFL.txt',
+  ]) {
+    await copyFile(join(publicDir, 'fonts', name), join(staticFiles, 'fonts', name));
+  }
+  const type = join(root, 'journal','type');
+  for (const font of await readdir(type)) await copyFile(join(type,font),join(staticFiles,'fonts',font));
+  await copyFile(join(root,'journal','venus.svg'),join(staticFiles,'favicon.svg'));
+  await copyFile(join(root,'journal','illustrated-cover.png'),join(staticFiles,'illustrated-cover.png'));
+  await copyFile(join(root,'journal','venus-share.png'),join(staticFiles,'venus-share.png'));
+  await copyFile(join(root,'journal','orbit.svg'),join(staticFiles,'orbit.svg'));
+  await copyFile(join(publicDir, '_headers'), join(staticFiles, '_headers'));
+  await writeFile(
+    join(staticFiles, '_redirects'),
+    '/the-last-relay /the-open-chord/ 301\n/the-last-relay/ /the-open-chord/ 301\n',
+  );
+
+  await build({
+    configFile: false,
+    root: staging,
+    build: {
+      outDir: output,
+      emptyOutDir: true,
+      rolldownOptions: { input: entries },
+    },
+  });
+  await publishReadingLinks(output, staging, routes, journalOrigin);
+  await splitTranslations(output, staging, routes);
+  stageAudio(output, routes);
+} finally {
+  await rm(staging, { recursive: true, force: true });
 }
-await copyFile(join(publicDir, 'favicon.svg'), join(output, 'favicon.svg'));
-await copyFile(join(publicDir, '_headers'), join(output, '_headers'));
-await writeFile(
-  join(output, '_redirects'),
-  [
-    '/the-last-relay /the-open-chord/ 301',
-    '/the-last-relay/ /the-open-chord/ 301',
-    '',
-  ].join('\n'),
-);

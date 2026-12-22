@@ -59,11 +59,14 @@ npm exec --yes --package=wrangler@4.169.0 -- wrangler deploy --config wrangler.w
 npm exec --yes --package=wrangler@4.169.0 -- wrangler deploy --config wrangler.worker.jsonc
 ```
 
-The [Astral IV Journal](https://astral-iv-journal.pages.dev/) is a separate Pages project. Its articles are authored under `public/field-notes/`. Run `npm run build:journal` and publish `dist-journal/` independently.
+[Venus in Drafts](https://venus-in-drafts.pages.dev/) (formerly Astral IV Journal) is a separate Pages project. Its articles are authored under `public/field-notes/` and `journal/`. The Vite build emits a static page for each article and bundles the TypeScript interface in `journal/`. Run `npm run build:journal`, use `npm run preview:journal` to check the build locally, and publish `dist-journal/` independently. The legacy `astral-iv-journal` Pages project redirects permanently (HTTP 301) via `cloudflare/astral-iv-journal-redirect/`.
 
 ```sh
-npm exec --yes --package=wrangler@4.169.0 -- wrangler pages deploy dist-journal --project-name astral-iv-journal --branch main
+npm exec --yes --package=wrangler@4.169.0 -- wrangler pages deploy dist-journal --project-name venus-in-drafts --branch main
+npm exec --yes --package=wrangler@4.169.0 -- wrangler pages deploy cloudflare/astral-iv-journal-redirect --project-name astral-iv-journal --branch main
 ```
+
+Set the optional `JOURNAL_CASEBOOK_URL` to a hosted HTTPS checkout that delivers the casebook before running the Journal build. With no URL, the free case remains available and the purchase link is omitted. Keep the full PDF outside the public directories.
 
 The reading runs in the browser, with the birthday stored on the device. Planetary surface exploration, flight, Avatar Studio, and the twelve sign guides in the World atlas are part of the hosted experience. The built standalone edition includes the guided reading, its sign exercises, comparison, and embedded fonts in a single file. It requires WebGL. Both editions use self-hosted or embedded Fahkwang, Radley, and Barlow Condensed.
 

@@ -25,6 +25,7 @@ import {
   type ZodiacSignDefinition,
 } from '../framework/zodiac';
 import { getOperatingManualByExterior } from '../framework/operatingManual';
+import { describeTextCrossWires } from '../framework/politeAmbiguity';
 
 export interface CircleMember {
   id: string;
@@ -314,6 +315,10 @@ export interface DualConstellationAnalysis {
   exactCrossEchoes: string[];
   modalityNote: string;
   commercialComplement: string;
+  textCrossWires: {
+    summary: string;
+    bridgePrompt: string;
+  };
   protocol: {
     leverage: string;
     watchpoint: string;
@@ -331,11 +336,17 @@ export function analyzeDualConstellation(
   selfCoreIndex: number,
   otherCoreIndex: number,
   otherName: string,
+  translate: (key: string) => string = (key) => key,
 ): DualConstellationAnalysis {
   const self = getArchetypeByCore(selfCoreIndex);
   const other = getArchetypeByCore(otherCoreIndex);
   const selfManual = getOperatingManualByExterior(self.exterior.index);
   const otherManual = getOperatingManualByExterior(other.exterior.index);
+  const phrase = (template: string, values: Record<string, string>) =>
+    translate(template).replace(/\{(\w+)\}/g, (token, key) => values[key] ?? token);
+  const label = (s: string) => translate(s).toLowerCase();
+  const firstRisk = label(selfManual.centralRisk.name);
+  const secondRisk = label(otherManual.centralRisk.name);
 
   const bridges: CrossLayerBridge[] = [];
   const exactCrossEchoes: string[] = [];
@@ -366,12 +377,12 @@ export function analyzeDualConstellation(
 
   if (self.exterior.index === other.exterior.index) {
     exactCrossEchoes.push(
-      `You share all four signs. Notice when you both fall back on the same habit.`,
+      translate('You share all four signs. Notice when you both fall back on the same habit.'),
     );
   } else {
     if (self.exterior.index === other.core.index) {
       exactCrossEchoes.push(
-        `${self.exterior.name} is your outward style and ${otherName}’s inner drive. Ask whether they recognize that trait in themselves.`,
+        phrase("{sign} is your outward style and {name}’s inner drive. Ask whether that feels familiar.", { sign: translate(self.exterior.name), name: otherName }),
       );
       bridges.push({
         kind: 'cross_echo',
@@ -384,7 +395,7 @@ export function analyzeDualConstellation(
     }
     if (other.exterior.index === self.core.index) {
       exactCrossEchoes.push(
-        `${other.exterior.name} is ${otherName}’s outward style and your inner drive. Notice when they express a trait you tend to keep private.`,
+        phrase("{sign} is {name}’s outward style and your inner drive. When do you keep that trait private?", { sign: translate(other.exterior.name), name: otherName }),
       );
       bridges.push({
         kind: 'cross_echo',
@@ -397,7 +408,7 @@ export function analyzeDualConstellation(
     }
     if (otherIntIdx.includes(self.exterior.index)) {
       exactCrossEchoes.push(
-        `${self.exterior.name} is your outward style and one of ${otherName}’s balance signs. Compare how you each use that perspective.`,
+        phrase("{sign} is your outward style and one of {name}’s balance signs. How do you each use it?", { sign: translate(self.exterior.name), name: otherName }),
       );
       bridges.push({
         kind: 'cross_echo',
@@ -410,7 +421,7 @@ export function analyzeDualConstellation(
     }
     if (selfIntIdx.includes(other.exterior.index)) {
       exactCrossEchoes.push(
-        `${other.exterior.name} is ${otherName}’s outward style and one of your balance signs. Compare how you each use that perspective.`,
+        phrase("{sign} is {name}’s outward style and one of your balance signs. How do you each use it?", { sign: translate(other.exterior.name), name: otherName }),
       );
       bridges.push({
         kind: 'cross_echo',
@@ -424,12 +435,16 @@ export function analyzeDualConstellation(
     const sharedInternals = self.internals.filter((s) => otherIntIdx.includes(s.index));
     if (sharedInternals.length === 2) {
       exactCrossEchoes.push(
-        `You share ${sharedInternals[0].name} and ${sharedInternals[1].name} as balance signs. Try weighing a decision together from both perspectives.`,
+        phrase("You share {first} and {second} as balance signs. Consider a decision together from both perspectives.", {
+          first: translate(sharedInternals[0].name), second: translate(sharedInternals[1].name),
+        }),
       );
     }
     if (self.exterior.element === other.exterior.element) {
       exactCrossEchoes.push(
-        `Your outward styles share the ${self.exterior.element} element. Look for common ground in how you approach a task.`,
+        phrase("Your outward styles share the same element ({element}). Where do you approach a task in similar ways?", {
+          element: translate(self.exterior.element),
+        }),
       );
     }
   }
@@ -437,13 +452,19 @@ export function analyzeDualConstellation(
   // Modality pairing note (strictly from confirmed Modality Inversion table)
   const mA = self.exterior.modality;
   const mB = other.exterior.modality;
-  const pace = { Cardinal: 'starting things', Fixed: 'keeping things steady', Mutable: 'adapting as you go' };
+  const pace = { Cardinal: 'getting started', Fixed: 'keeping things steady', Mutable: 'adapting as you go' };
   const modalityNote =
     mA === mB
-      ? `You both lean toward ${pace[mA]}. Agree who decides if you get stuck.`
-      : `Your outward style favors ${pace[mA]}. ${otherName}’s favors ${pace[mB]}. Ask when each approach would help.`;
+      ? phrase("You both tend to favour {first}. Agree who decides if you get stuck.", {
+          first: translate(pace[mA]),
+        })
+      : phrase("You tend to favour {first}. For {name}, the tendency is {second}. When would each approach help?", {
+          first: translate(pace[mA]), second: translate(pace[mB]), name: otherName,
+        });
 
   const commercialComplement = `You naturally sell "${self.exterior.sells}" (${selfManual.commercialSpecialization.split(',')[0].toLowerCase()}), while ${otherName} sells "${other.exterior.sells}" (${otherManual.commercialSpecialization.split(',')[0].toLowerCase()}).`;
+
+  const textCrossWires = describeTextCrossWires(selfCoreIndex, otherCoreIndex, otherName);
 
   return {
     self,
@@ -452,9 +473,17 @@ export function analyzeDualConstellation(
     exactCrossEchoes,
     modalityNote,
     commercialComplement,
+    textCrossWires,
     protocol: {
-      leverage: `Look for a task where your strength, ${self.exterior.sells.toLowerCase()}, and ${otherName}’s strength, ${other.exterior.sells.toLowerCase()}, can both help.`,
-      watchpoint: `Compare what each of you may need to watch for: ${selfManual.centralRisk.name.toLowerCase()} and ${otherManual.centralRisk.name.toLowerCase()}. Agree on scope and deadlines early.`,
+      leverage: phrase("Your strength is {first}. For {name}, it’s {second}. Choose a task that uses both.", {
+        first: label(self.exterior.sells), second: label(other.exterior.sells), name: otherName,
+      }),
+      watchpoint: phrase(
+        firstRisk === secondRisk
+          ? "You may both fall into the same trap — {first}. Agree on the scope and deadline first."
+          : "Watch for two pitfalls — {first} and {second}. Agree on the scope and deadline first.",
+        { first: firstRisk, second: secondRisk },
+      ),
       ownership: 'Give each task one owner. Choose based on what each person has shown they can do.',
       grounding: 'Use this as a conversation starter. Base important decisions on what people actually do.',
     },

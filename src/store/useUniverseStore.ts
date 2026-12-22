@@ -161,6 +161,7 @@ interface UniverseState {
 
   /** Single continuous 5-chapter guided story spine (0 = Welcome) */
   storyStep: StoryStep;
+  practiceOnly: boolean;
   openChord: OpenChordState;
   compareOpen: boolean;
   comparePerson: ComparePerson | null;
@@ -227,7 +228,7 @@ interface UniverseState {
 
   beginStory: (coreIndex: number, month: number, day: number) => void;
   previewSampleStory: () => void;
-  setStoryStep: (step: StoryStep, remember?: boolean) => void;
+  setStoryStep: (step: StoryStep, remember?: boolean, practiceOnly?: boolean) => void;
   nextStoryStep: () => void;
   prevStoryStep: () => void;
   chooseFirstCall: (partner: ChordPartnerId) => void;
@@ -308,6 +309,7 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
   birthDay: initialProfile?.day ?? SAMPLE_BIRTH_DATE.day,
 
   storyStep: initialChapter,
+  practiceOnly: false,
   openChord: { ...INITIAL_OPEN_CHORD_STATE },
   compareOpen: false,
   comparePerson: null,
@@ -441,7 +443,7 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
     }));
   },
 
-  setStoryStep: (step, remember = true) => {
+  setStoryStep: (step, remember = true, practiceOnly = false) => {
     cancelRealmTransition();
     const state = get();
     if (step === 0) {
@@ -468,6 +470,7 @@ export const useUniverseStore = create<UniverseState>((set, get) => ({
     if (view.autopilotDestination) etherealAudio.playLockChime(view.autopilotDestination.index);
     set({
       storyStep: step,
+      practiceOnly: step === 5 && practiceOnly,
       ...guidedTravel,
       ...view,
       activeRealm: { kind: 'space' },

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], details > summary:first-of-type, [tabindex="0"]';
+const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), a[href], details > summary:first-of-type, [tabindex="0"]';
 
 export function useModalFocus<T extends HTMLElement>(
   active: boolean,
@@ -40,8 +40,11 @@ export function useModalFocus<T extends HTMLElement>(
       document.removeEventListener('keydown', handleKey);
       requestAnimationFrame(() => {
         if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
-        const previous = opener?.isConnected && !opener.closest('[inert], [hidden]') ? opener : null;
-        const fallback = returnFocusSelector ? document.querySelector<HTMLElement>(returnFocusSelector) : null;
+        const visible = (el: HTMLElement) => el.getClientRects().length > 0 && !el.closest('[inert], [hidden]');
+        const previous = opener?.isConnected && visible(opener) ? opener : null;
+        const fallback = returnFocusSelector
+          ? Array.from(document.querySelectorAll<HTMLElement>(returnFocusSelector)).find(visible)
+          : null;
         (openedByKeyboard ? previous ?? fallback : fallback ?? previous)?.focus({ preventScroll: true });
       });
     };

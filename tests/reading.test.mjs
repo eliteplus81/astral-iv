@@ -569,7 +569,7 @@ await test('Astral IV reading regression checks', async (suite) => {
       assert(existsSync(`public/field-notes/${slug}/index.html`), `Missing companion essay ${slug}`);
     }
     const appRedirects = readFileSync('public/_redirects', 'utf8');
-    assert(appRedirects.includes('/field-notes/the-last-relay/ https://astral-iv-journal.pages.dev/the-open-chord/ 301'));
+    assert(appRedirects.includes('/field-notes/the-last-relay/ https://venus-in-drafts.pages.dev/the-open-chord/ 301'));
   });
 
   await suite.test('Phase 1: 4 Elemental Origins, 12 Civilizations, Balanced NPC caps, Ending 5, and Epilogue Walks', async () => {

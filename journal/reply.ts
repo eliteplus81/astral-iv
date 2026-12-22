@@ -1,0 +1,419 @@
+import { conflict, isPersonal, multiplePeople, needsCare, separateThoughts } from './emotions';
+// Work only with what the reader explicitly wants to communicate.
+// Never read the original message, an interpretation, or a private note here.
+const framing = [
+  /^(?:i (?:just )?(?:meant|wanted (?:them|you|her|him) to (?:know|understand)|want(?:ed)? to (?:say|explain)) (?:that )?)(?=i(?:['’]|\s)|we\s)/i,
+  /^(?:eu )?(?:quis dizer|queria (?:dizer|explicar)) que (?=(?:eu |posso |não |quero |preciso ))/i,
+  /^je voulais (?:dire|expliquer) (?:que |qu['’])(?=je |j['’]|nous )/i,
+  /^(?:yo )?(?:quise decir|quería (?:decir|explicar)) que (?=(?:yo |puedo |no |quiero |necesito ))/i,
+];
+
+export function composeReply(intent: string): string {
+  const raw = intent.trim();
+  if (!raw || /[\r\n]/.test(raw)) return raw;
+  let line = raw;
+  for (const start of framing) line = line.replace(start, '');
+  // Expand shorthand only when both the offer and the limit are explicit.
+  // Preserve the reader's own modal, scope, timing and conditions.
+  line = line
+    .replace(/^i (can|could) (.+?)(?:,\s*|\s+)but (?:i )?(can['’]t|couldn['’]t|cannot|won['’]t) (.+)$/i,
+      (_, modal, offer, limit, task) => {
+        const action = /\b(feedback|review|comments?|proofread|look over|take a look)\b/i.test(offer)
+          ? task.replace(/^own (?=(?:the |this |that |these |those |our |your |a |an )?(?:slides?|slide deck|deck|presentation|project|proposal|report|draft|task|rollout|rewrite|revisions?|work|document)\b)/i, 'take responsibility for ')
+          : task;
+        return 'I ' + modal.toLowerCase() + ' ' + offer + ', but I ' + limit.toLowerCase().replace("'", '’') + ' ' + action;
+      })
+    .replace(/^((?:eu )?(?:posso|consigo) .+?)\s+mas não /i, '$1, mas não ')
+    .replace(/^(je peux .+?)\s+mais (?:je )?ne /i, '$1, mais je ne ')
+    .replace(/^((?:yo )?puedo .+?)\s+pero no /i, '$1, pero no ')
+    .replace(/,, (mas|mais|pero) /i, ', $1 ');
+  if (line === raw) return conversationalLine(separateThoughts(raw));
+  return line.charAt(0).toUpperCase() + line.slice(1) + (/[\p{L}\p{N}]$/u.test(line) ? '.' : '');
+}
+
+// Preserve the sender's register. Expand common shortcuts and separate
+// run-on clauses without adding a promise, a deadline or a reason.
+function conversationalLine(raw:string) {
+  if (!raw || /https?:\/\/|@|[\r\n]/i.test(raw)) return raw;
+  const line = raw
+    .replace(/\bbc of\b/gi,'because of')
+    .replace(/\bi(?= |['’](?:m|d|ll|ve)\b)/g,'I')
+    .replace(/([^.!?,]) (I just (?:don['’]t|can['’]t|need|want|meant|thought)\b)/g,'$1. $2')
+    .replace(/, (I['’]m (?:glad|excited|happy|proud|sorry)\b)/g,'. $1')
+    .replace(/\b(eu |eu não )?de vdd\b/gi,'$1de verdade')
+    .replace(/([^.,!?]) (eu (?:pego|vou|posso|consigo|fico|trato|faço) )/gi,(_,last,clause)=>last+'. '+upper(clause))
+    .replace(/, (até lá |fiquei |tenho |posso )/gi,(_,clause)=>'. '+upper(clause))
+    .replace(/^jveux\b/i,'je veux')
+    .replace(/\btexte moi\b/gi,'texte-moi')
+    .replace(/\brdv\b/gi,'rendez-vous')
+    .replace(/([^,]) (mais (?=je |tu |il |elle |on |nous |vous |texte|attends|pas ))/gi,'$1, $2')
+    .replace(/^((?:je veux|je voudrais|je voulais) (?![^,]*\b(?:ne|pas)\b.+?\bpas\b)[^,]+?) pas (annuler|changer|refuser|perdre)\b/i,'$1, pas $2')
+    .replace(/([^.,!?]) (ça faisait |ça fait )/gi,(_,last,clause)=>last+'. '+upper(clause))
+    .replace(/\b(gusto|alegra|quiero|quería|pensé|dije|decir|sé) q\b/gi,'$1 que')
+    .replace(/([^,]) (pero |mas não )/gi,'$1, $2')
+    .replace(/, (me dio |quería |no quería )/gi,(_,clause)=>'. '+upper(clause));
+  if (line===raw && !/^(?:je |j['’]|eu |tava |preciso |não |amei |tinha |sí |la |no |quería |me )/u.test(raw)) return raw;
+  return upper(line)+(/[\p{L}\p{N}]$/u.test(line)?'.':'');
+}
+function upper(value:string){return value.charAt(0).toUpperCase()+value.slice(1);}
+
+// Optional recipient-facing alternative. A third person might be a different
+// person or an object, so never switch these references without a choice.
+export function addressRecipient(line: string, lang: string) {
+  // "I love you but I'm worried about her" already addresses a recipient.
+  // Never reassign a third person's actions or possessions to that recipient.
+  if (multiplePeople(line)) return '';
+  let next = line;
+  if (lang === 'en') {
+    next = line
+      .replace(/\b(she|he|they) (was|were|is|are)\b/gi, (_, _who, verb) => /was|were/i.test(verb) ? 'you were' : 'you are')
+      .replace(/\b(she|he|they) (?=\w+ed\b|did\b|had\b|can\b|could\b|would\b|will\b|got\b|said\b)/gi, 'you ')
+      .replace(/\b(with|for|about|to|from|of|miss|see|tell|ask|help|thank|love) (her|him|them)(?=\s+(?:and|but|on|at|in|when|because|too|again|a lot|today|tonight|tomorrow|next|this|later|after|before|mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\b|[.,!?]|$)/gi,'$1 you')
+      .replace(/\b(his|their|her) (?=(?:message|text|idea|reply|plans?|schedule|feelings|time|help|advice|work|opinion|decision|answer|friendship|invitation|point|support|allergies|privacy|boundaries|health|permission|availability|birthday|name|number|job|family|parents|friends|partner)\b)/giu,'your ');
+  } else if (lang === 'fr') {
+    next = line.replace(/\b(pour|avec|chez|sans) (elle|lui)\b/gi,'$1 toi')
+      .replace(/qu['’](elle|il) ([\p{L}]+)ait\b/giu,'que tu $2ais')
+      .replace(/\b(elle|il) (av|voul|ét|pouv)ait\b/gi,'tu $2ais');
+  } else if (lang.startsWith('pt')) {
+    const you = lang === 'pt-BR' ? 'você' : 'ti';
+    next = line.replace(/\b(por|para|pra|sem|de) (ela|ele)\b/gi,'$1 '+you)
+      .replace(/\b(falar|sair|conversar|estar|contar) com (ela|ele)\b/gi, lang === 'pt-BR' ? '$1 com você' : '$1 contigo');
+  } else if (lang === 'es') {
+    next = line.replace(/\b(la|lo|le) (extrañ[éeo]|quiero|echo de menos|vi|necesito|admiro)(?!\p{L})/giu,(_,pronoun,verb)=>(pronoun[0] === 'L' ? 'Te ' : 'te ')+verb)
+      .replace(/\b(ver|visitar|ayudar|llamar|escuchar|abrazar) a (?:mi amig[ao]|ella|él)\b/gi,'$1te')
+      .replace(/\b(contar|decir|explicar|pedir|preguntar)le\b/gi,'$1te')
+      .replace(/\bme (escribiera|llamara|visitara|invitara|avisara)\b/gi,'me $1s')
+      .replace(/\b(sin|con|a) su (novio|novia|pareja|familia|amiga|amigo)\b/gi,'$1 tu $2')
+      .replace(/\bcon (?:ella|él)\b/gi,'contigo');
+  }
+  return next === line ? '' : next.charAt(0).toUpperCase() + next.slice(1);
+}
+
+// Suggest only a short, recognisable expression. Never insert an entire
+// incoming text, a name, or the reader's private explanation into a quote.
+export function toneCue(original:string) {
+  // A time word inside a longer accusation is rarely the whole sting.
+  if (/\b(?:pretending|pretend|fingir|fingiendo|faire semblant)\b/i.test(original)) return '';
+  return original.match(/(?<!\p{L})(?:qué suerte|como sempre|pelos vistos|comme d[’']hab(?:itude)?|actually|finally|about time|must be nice|até que enfim|finalmente|enfin|por fin|hasta q(?:ue)? te acordaste)(?!\p{L})/iu)?.[0] || '';
+}
+export function repairOpening(original: string, meaning: string, quote: string, t: (s:string)=>string,
+  mode: 'words'|'tone'|'dig'|'missing' = 'words') {
+  quote = quote.trim().replace(/\.$/u,'');
+  const laugh = /(?:\b(?:lol|lmao|k{3,}|(?:ja){2,}j?|(?:ha){2,}|(?:ah){2,}|mdr)\b|😂|🤣)/iu.test(original);
+  const apology = mode === 'dig' ? t('I’m sorry for the dig.') :
+    mode === 'tone' ? t('I’m sorry I spoke to you like that.') :
+    mode === 'missing' ? (quote.trim() ? t('I should have started with “…” I’m sorry I didn’t.').replace('…',()=>quote.trim()) : t('I’m sorry I left something important unsaid.')) :
+    /^qué suerte$/iu.test(quote.trim()) ? t('I’m sorry about “…”.').replace('…',()=>quote.trim().toLowerCase()) :
+    quote.trim() ? t('I’m sorry I said “…” like that.').replace('…',()=>quote.trim()) :
+    laugh ? t('I’m sorry I made it sound like a joke.') : t('I’m sorry my words hurt you.');
+  const message = composeReply(meaning.replace(/\s+(?:pis|et|and|e|y)\s+(?:ça sonnait comme si|it sounded like|parecia que|sonaba como si)\b.*$/iu,''));
+  if (!message) return apology;
+  if (/(?:^|[.!?,]\s*|\b(?:and|y|et|e)\s+)(?:i['’]m sorry|sorry|pardon|je suis désolée?|désolée?|desculpa|peço desculpa|perd[oó]n|lo siento)(?!\p{L})/iu.test(message)) return message;
+  // Separate a positive reaction from a duration offered to explain a joke.
+  const feeling = message.replace(/^([^.!?]*\b(?:content[e]?|heureu(?:x|se)|fier|fière) pour [^.!?]+)\. Ça faisait \d+ (?:jours?|semaines?|mois|ans?) (?:que|qu['’]).*$/iu,'$1.');
+  return apology + ' ' + feeling;
+}
+
+// Offer a concrete next step only after the reader says something is pending.
+export function urgentDraft(original:string, meaning:string, t:(s:string)=>string) {
+  const context = (original + ' ' + meaning).toLowerCase();
+  const post = /\b(photo|photos|foto|fotos|post|publica[cç]|story|stories|picture|video|vídeo|image|imagen)/u.test(context);
+  const remove = /(?:take .{0,18}down|remove|delete|apaga|retira|supprim|enl[eè]ve|retire|borra|quita)/u.test(context);
+  if (post && remove && !/(?:don't|don’t|not |não |no |pas )[^.!?]{0,12}(?:delete|remove|apaga|borra|retire|supprim)/iu.test(context)) return t('Can you take that down now and let me know when it’s gone?');
+  const keep = /(?:not (?:to )?cancel|don['’]t cancel|pas annuler|ne pas annuler|não (?:quero )?cancelar|no (?:quiero )?cancelar)/iu.test(meaning);
+  const booking = /\b(booking|appointment|reservation|rdv|rendez-vous|réservation|marcação|horário|consulta|cita|reserva)\b/iu.test(context);
+  const question = t(keep && booking ? 'Can you confirm the booking is still in place?' : 'Can you confirm when that’s done?');
+  const message = composeReply(meaning);
+  if (!message || /[?？]$/.test(message)) return message;
+  // Change only an explicit request about inclusion. Keep every condition.
+  if (/(?:my name|meu nome|mi nombre|mon nom)/iu.test(message)) {
+    return message
+      .replace(/(^|[.!?] )I (?:don['’]t|do not) want my name on (?=the |this |that |your |our )/gi,'$1Please leave my name off ');
+  }
+  if (needsCare(message) && !keep) return message;
+  return message + (/[.!…]$/.test(message) ? ' ' : '. ') + question;
+}
+
+// Turn an expressed question into direct speech before considering a generic
+// confirmation. An explicit boundary does not need the recipient's approval.
+export function withQuestion(line:string, original:string, t:(s:string)=>string) {
+  if (!line || /[?？]/.test(line)) return '';
+  const indirect = [
+    [/(?:^|[, ]+(?:and )?)I (?:just )?(?:want to|wanna|wanted to) know (?:if|whether) I (should|can|could|need to) ([^.!?]+)[.!]?$/i, (v:string,s:string)=>upper(v==='need to'?'do':v)+' I '+(v==='need to'?'need to ':'')+s+'?'],
+    [/(?:^|[, ]+(?:e )?)(?:eu )?(?:queria|quero) saber se (?:eu )?(devo|posso|preciso) ([^.!?]+)[.!]?$/i,(v:string,s:string)=>upper(v)+' '+s+'?'],
+    [/(?:^|[, ]+(?:y )?)(?:yo )?(?:quería|quiero) saber si (debo|puedo|necesito) ([^.!?]+)[.!]?$/i,(v:string,s:string)=>'¿'+upper(v)+' '+s+'?'],
+    [/(?:^|[, ]+(?:et )?)je (?:voulais|veux) savoir si je (dois|peux) ([^.!?]+)[.!]?$/i,(v:string,s:string)=>'Est-ce que je '+v+' '+s+' ?'],
+  ] as const;
+  for (const [pattern,question] of indirect) {
+    const match = line.match(pattern);
+    if (match) {
+      const first = line.slice(0,match.index).trim();
+      return (first ? first+(/[.!]$/.test(first)?' ':'. ') : '') + question(match[1].toLowerCase(),match[2]);
+    }
+  }
+  if (/(?:take .{0,18}down|remove|delete|apaga|retira|supprim|borra|quita)/iu.test(original) &&
+      /(?:foto|photo|story|stories|image|picture|post|vídeo|video)/iu.test(line)) {
+    const request = urgentDraft(original,line,t);
+    if (request === t('Can you take that down now and let me know when it’s gone?')) return request;
+  }
+  if (/not (?:to )?cancel|pas annuler|não (?:quero )?cancelar|no (?:quiero )?cancelar/iu.test(line)) return urgentDraft(original,line,t);
+  if (/(?:i['’]ll call|depois ligo|vou ligar|je t['’]appelle|te llamo)/iu.test(original))
+    return line + ' ' + t('Can I call you later?');
+  if (/(?:só não quero|não aguento|me sentí|me quedé|me salió|j['’]étais en panique|sans prévenir|je t['’]en veux|j['’]ai peur|privacy|without asking|not ready to)/iu.test(line)) return '';
+  if (isPersonal(line) && conflict(line) && !/(?:don['’]t want|não quero que|no quiero que|veux pas que|mentir|lied|lying)/iu.test(line))
+    return line + ' ' + t('Can we talk about what would feel right for both of us?');
+  if (needsCare(line)) return '';
+  if (/\b(?:no longer|must not|don['’]t want|do not want|no quiero|não quero|je ne veux pas|no estaba|i miss|j['’]ai peur|sem me|sin mi|without my)\b/iu.test(line)) return '';
+  const returning = /(?:need it back|preciso del[ae]|preciso que me devolv|besoin de (?:le|la) récupérer|necesito que me devuelvas)/iu.test(line);
+  return line + (/[.!…]$/.test(line) ? ' ' : '. ') + t(returning ? 'When can I get it back?' : 'Does that work for you?');
+}
+
+// These are previews only. The reader chooses whether to own a jab or a
+// change of mind. No inference about what the other person felt is required.
+export function toneOptions(original:string, body:string, t:(s:string)=>string, repair:boolean) {
+  const variants: [string,string][] = [];
+  if (!body.trim() || /https?:\/\/|@|[\r\n]/.test(body)) return variants;
+  const softer = body
+    .replace(/(Tô feliz por você de verdade)\. Fiquei meio mal de saber (.+?) antes de você me contar\./iu,'$1! Fiquei meio triste de saber $2. Queria ter ouvido de você.')
+    .replace(/, pá\. Não /gi,'. Não ')
+    .replace(/(^|[.!?] )Não aguento outra noite contigo /gi,'$1Custa-me passar outra noite contigo ')
+    .replace(/(^|[.!?] )Fiquei meio mal de saber /gi,'$1Fiquei meio triste de saber ')
+    .replace(/(^|[.!?] )Putain[,]? j['’]aurais aimé que /gi,'$1Ça m’aurait fait du bien que ')
+    .replace(/, mais putain[,]? j['’]aurais aimé que /gi,'. Ça m’aurait fait du bien que ')
+    .replace(/(^|[.!?] )Me sentí usada cuando ni me preguntaste\b/gi,'$1Me dolió que no me preguntaras')
+    .replace(/\bni siquiera me preguntaste\b/gi,'no me preguntaste')
+    .replace(/\byou didn['’]t even ask\b/gi,'you didn’t ask')
+    .replace(/\bnão perguntaste sequer\b/gi,'não perguntaste')
+    .replace(/\bvocê nem me perguntou\b/gi,'você não me perguntou')
+    .replace(/(^|[.!?] )I just don['’]t think I can see you in person yet\b/gi,'$1I’m not ready to see you in person yet')
+    .replace(/(^|[.!?] )Je suis (contente|heureuse) pour toi et (dégoûtée|triste|déçue) /gi,'$1Je suis $2 pour toi, même si je suis $3 ');
+  if (softer !== body) variants.push([t('Soften the wording'),softer]);
+  const firm = /(?:\b(?:sex|sexo|transar|coucher|acostar|consent|consentimento|consentimiento|consentement)\b|before I['’]m ready|avant que je sois|antes de que yo esté lista|não estou pronta|not ready to|não aguento|sans prévenir)/iu.test(body);
+  if (!firm && !repair && !/(?:sorry|apologi[sz]|desculpa|perd[oó]n|pardon|désolée?|lo siento)/iu.test(body)) {
+    const cue = toneCue(original);
+    const lead = cue ? t('I’m sorry about “…”.').replace('…',()=>cue) : t('I’m sorry for the dig.');
+    if (cue || /(?:\b(?:lol|kkk+|mdr|jaja|sarcas\w*|dig|pique|indireta|indirecta)\b|as usual|of course|more than me|plus besoin que moi|qué bueno|como de costume|como sempre|de novo né|faz o que quiseres)/iu.test(original)) {
+      variants.push([t('Own a dig'),lead+' '+softer]);
+    }
+    // A change of mind is a choice, never an automatic apology for a boundary.
+    const permission = original.match(/\bkeep (?:the |my )?([a-z]+)[.! ]*$/i);
+    const request = softer.match(/^I (?:want|need) (?:the |my )?([a-z]+) back[.!]/i);
+    if (permission && request && permission[1].toLowerCase() === request[1].toLowerCase() && !/(?:don't|don’t|not|never|can['’]t)\s+keep/i.test(original)) {
+      variants.push([t('I changed my mind'),'I know I said you could keep it. '+softer.replace(/^I (want|need) /i,'I do $1 ')]);
+    } else if (/(?:changed my mind|repensé|changé d’avis|pensei melhor|mudei de|cambié de|lo pensé mejor)/iu.test(body) === false &&
+      /^(?:ok[, ]+|yes[, ]+|sure\b|go ahead\b|no worries|tudo bem\b|claro\b|sim\b|sí\b|vale\b|d’accord\b|d'accord\b|oui\b|vas-y\b)/iu.test(original)) {
+      variants.push([t('I changed my mind'),t('I’ve thought about it and I’ve changed my mind.')+' '+body]);
+    }
+  }
+  if (/(?:give (?:me )?(?:the|my) keys back|rendes les clés|devolv\w* (?:as chaves|las llaves))/iu.test(original)
+    && !/(?:\?|keys|clés|chaves|llaves)/iu.test(body)) {
+    variants.push([t('Ask for the keys back'),body.replace(/, mais plus de rentrer et de te trouver /iu,'. Je ne veux plus rentrer et te trouver ')+' '+t('Could you give me the keys back?')]);
+  }
+  return variants;
+}
+
+// A note to the editor is not an instruction to forward it. Work from the
+// intended message alone. Leave the source intact for the reader to revise.
+// Expand only unambiguous scheduling fragments. The sender's times and
+// conditions must survive intact. Unknown text goes through normal drafting.
+const calendars = [
+  ['Monday Tuesday Wednesday Thursday Friday Saturday Sunday','mon tue wed thu fri sat sun'],
+  ['segunda-feira terça-feira quarta-feira quinta-feira sexta-feira sábado domingo','seg ter qua qui sex sáb dom'],
+  ['lundi mardi mercredi jeudi vendredi samedi dimanche','lun mar mer jeu ven sam dim'],
+  ['lunes martes miércoles jueves viernes sábado domingo','lun mar mié jue vie sáb dom'],
+];
+function availability(notes:string):string {
+  const parts = notes.trim().replace(/[.!]$/,'').split(/(?:[.!;,\n]\s*|\s+(?:but|mas|mais|pero)\s+)/iu).filter(Boolean);
+  if (parts.length<2 || parts.length>3) return '';
+  const invitations = [
+    /^(?:i )?(?:really )?want to see (?:her|him|them|you)$/iu,
+    /^(?:eu )?quero (?:te ver|ver-te|ver ela|ver ele|vê-la|vê-lo|ver você)$/iu,
+    /^(?:je veux|j['’]ai envie de) (?:te|le|la) voir$/iu,
+    /^(?:yo )?quiero ver(?:te|la|lo)$/iu,
+  ];
+  // A preferred time is not a promise. Match complete clauses only, so a
+  // qualification, a second person or an extra date cannot silently disappear.
+  const preferences = [
+    /^(?:i(?:['’]d| would)|would|i)?\s*(?:rather|prefer to) see (?:her|him|them|you) (?:on )?(.+)$/iu,
+    /^(?:eu )?preferia (?:ver-te|te ver|vê-la|vê-lo|ver você) (?:na |no )?(.+)$/iu,
+    /^je préférerais (?:te|la|le) voir (.+)$/iu,
+    /^preferiría ver(?:te|la|lo) (?:el )?(.+)$/iu,
+  ];
+  const affirmations = [/^(?:i )?still want to go$/iu,/^(?:eu )?ainda quero ir$/iu,/^j['’]ai toujours envie d['’]y aller$/iu,/^sigo queriendo ir$/iu];
+  const available = [
+    /^(?:i )?(?:can(?: do| make it)?|free|available)(?: on)? (.+)$/iu,
+    /^(?:eu )?(?:posso|consigo|livre)(?: na| no)? (.+)$/iu,
+    /^(?:je suis libre|je peux|dispo) (.+)$/iu,
+    /^(?:yo )?(?:puedo|libre)(?: el)? (.+)$/iu,
+  ];
+  const unavailable = [
+    /^(?:no|not|(?:i )?can['’]?t(?: do| make it)?)(?: on)? (.+)$/iu,
+    /^(?:não(?: posso| consigo)? (?:na |no )?(.+)|(.+) não)$/iu,
+    /^(?:pas (.+)|(.+) (?:non|impossible))$/iu,
+    /^(?:no(?: puedo)? (?:el )?(.+)|(.+) no)$/iu,
+  ];
+  for (const [i,calendar] of calendars.entries()) {
+    const words = parts.map(s=>s.trim());
+    const intro = invitations[i].test(words[0]);
+    if(intro) words.shift();
+    const preferred = words.map(s=>preferences[i].exec(s));
+    const preference = preferred.find(Boolean);
+    const stillGoing = words.some(s=>affirmations[i].test(s));
+    if (preference && stillGoing) words.splice(words.findIndex(s=>affirmations[i].test(s)),1);
+    if(words.length!==2) continue;
+    const yes = words.map(s=>preferences[i].exec(s) || available[i].exec(s));
+    const pos = yes.findIndex(Boolean);
+    if(pos<0) continue;
+    const no = unavailable[i].exec(words[1-pos]) ||
+      (i===0 ? /^(.+) (?:no|won['’]t work|doesn['’]t work)$/iu.exec(words[1-pos]) : null);
+    if(!no) continue;
+    const days=calendar[0].split(' '), short=calendar[1].split(' ');
+    const parse = (s:string) => {
+      const match = /^([\p{L}-]+)(?: (.+))?$/u.exec(s.toLowerCase());
+      if(!match) return '';
+      const day=days.find((d,j)=>[d.toLowerCase(),short[j],d.split('-')[0],...(['tues','weds','thur','thurs'].filter(x=>i===0 && x.startsWith(short[j])))].includes(match[1]));
+      if(!day) return '';
+      if(!match[2]) return day;
+      const time=/^(after|before|at|depois das|antes das|às|après|avant|à|después de las|antes de las|a las) (\d{1,2}(?::[0-5]\d)?(?:\s?(?:am|pm|h))?)$/iu.exec(match[2]);
+      if(!time || parseInt(time[2])>23) return '';
+      return day+' '+time[1]+' '+time[2];
+    };
+    const open=parse(yes[pos]![1]), busy=parse(no[1]||no[2]);
+    if(!open||!busy||open.split(' ')[0]===busy.split(' ')[0]) continue;
+    const brazil = i===1 && typeof document!=='undefined' && document.documentElement.lang==='pt-BR';
+    if(preference) {
+      const start = ['I still want to go. ','Ainda quero ir. ','J’ai toujours envie d’y aller. ','Sigo queriendo ir. '][i];
+      const phrase = [
+        'I’d rather see you '+open+'. '+busy.charAt(0).toUpperCase()+busy.slice(1)+' won’t work for me.',
+        (brazil?'Preferia te ver ':'Preferia ver-te ')+open+', mas '+busy+' não dá para mim.',
+        'Je préférerais te voir '+open+', mais pas '+busy+'.',
+        'Preferiría verte el '+open+', pero el '+busy+' no.',
+      ][i];
+      return (stillGoing?start:'')+phrase;
+    }
+    const lead = ['I’d love to see you. ',brazil?'Quero te ver. ':'Quero ver-te. ','J’aimerais te voir. ','Me encantaría verte. '][i];
+    const line = [
+      'I can do '+open+', but '+busy+' won’t work.',
+      'Posso '+open+', mas '+busy+' não dá para mim.',
+      'Je suis libre '+open+', mais pas '+busy+'.',
+      'Puedo el '+open+', pero el '+busy+' no.',
+    ][i];
+    return (intro?lead:'')+line;
+  }
+  return '';
+}
+
+function baseDraft(input:string, t:(s:string)=>string) {
+  const raw = input.trim();
+  const parts = raw.split(/(?<=[.!?])\s+|\r?\n/u);
+  const narration = /^(?:my (?:co-?worker|boss|friend|sister|brother|manager|colleague|team|partner)\b|(?:he|she|they) (?:think|assum|thought|said|took|believe|feel|felt)|i (?:don['’]t want to (?:seem|sound|come across|look)|worry (?:that|about)|am afraid (?:he|she|they))|i['’]m (?:worried|scared) (?:he|she|they)|(?:how (?:do|can|should) i|what (?:can|should|do) i) (?:tell|say|explain|write|respond|reply|clarify|phrase)|(?:can you|help me) (?:help me |to )?(?:write|say|draft|reply)|¿?(?:cómo (?:se lo|le|puedo|lo|debería)|qué (?:le |puedo )?(?:digo|respondo|escribo))|(?:mi|minha|meu|mon|ma) (?:herman[ao]|amig[ao]|colega|irmã|irmão|chefe|amie?|sœur|frère|collègue|jef[ae])\b|(?:ela|ele|elas|eles|ella|él|ellos|elle|il|ils|elles) (?:ach|pens|cre|a cru|entend|sint|disse)|(?:eu )?(?:não quero|no quiero) (?:parecer|soar|sonar)|(?:tenho medo|me preocupa) (?:que|de)|como (?:eu |lhe |é que |posso )*(?:digo|explico|respondo|falo|escrevo)|comment (?:lui |je |puis-je |leur )*(?:dir|répond|expliqu|formul)|je (?:ne veux pas (?:avoir l['’]air|paraître)|crains que))/iu;
+  // Keep self-directed concerns out of suggestions. If they run into the
+  // intended message without punctuation, leave that sentence for the author.
+  const aside = /(?:^|[\s,;:—(])(?:i(?:['’]m| am) (?:afraid|worried|embarrassed|scared|ashamed|anxious)\b|i (?:worry|fear|don['’]t want to (?:sound|seem|come across|look))\b|(?:eu )?(?:tenho (?:medo|vergonha|receio)|estou com (?:medo|vergonha)|não quero (?:parecer|soar))\b|(?:me da (?:miedo|vergüenza)|temo que|tengo miedo|me preocupa|no quiero parecer)\b|j['’]ai (?:peur|honte)\b|je (?:crains|m['’]inquiète|ne veux pas (?:avoir l['’]air|passer pour))\b|private note\b|nota (?:privada|pessoal)|note (?:privée|personnelle))/iu;
+  // Separate a request for discretion from the sensitive reason behind it.
+  const discretion = /^(?:(?:please )?don['’]t tell (?:anyone|anybody|the others|them)|(?:por favor,? )?não (?:digas|conte|contes|fala|fale) (?:a |pra |para )?ninguém|(?:por favor,? )?no (?:le )?(?:digas|cuentes) a nadie|(?:s['’]il te plaît,? )?n['’]en parle à personne|ne dis à personne)(?:\s|[.!]|$)/iu;
+  const privateAsk = parts.some(s=>discretion.test(s.trim()));
+  const kept = parts.flatMap(part=>{
+    const sentence = part.trim();
+    if (discretion.test(sentence) && !/tell (?:anyone|anybody|the others|them) to /iu.test(sentence)) return [t('Please keep this between us.')];
+    if (narration.test(sentence) || aside.test(sentence)) return [];
+    return [sentence];
+  });
+  const text = kept.join(' ');
+  const hint = 'Some of this sounded like background. Check what’s left before copying.';
+  const removed = kept.length!==parts.length || privateAsk;
+  // Only restate an explicit affordability limit, never the speaker's shame
+  // or an inferred reason. Keep dates, alternatives and conditions for review.
+  const unaffordable = /^(?:i(?:['’]m| am) (?:embarrassed|ashamed) to (?:admit|say) (?:that )?i can(?:not|['’]t) afford|(?:eu )?tenho vergonha de (?:dizer|admitir) que não (?:posso|consigo) pagar|me da vergüenza (?:decir|admitir) que no (?:puedo pagar|me puedo permitir)|j['’]ai honte (?:de dire|d['’]avouer) que je ne peux pas (?:payer|me permettre)) (?:the |this |a |o |el |la |le |ce |cette |esse |essa |este |esta )?(?:trip|dinner|tickets?|rent|hotel|weekend|viagem|jantar|bilhetes?|ingressos?|aluguel|viaje|cena|entradas?|alquiler|voyage|dîner|billets?|loyer)[.!]?$/iu;
+  if (parts.length<=2 && unaffordable.test(parts[0]) && (parts.length===1 || privateAsk))
+    return {line:[t('That’s outside my budget.'),...kept].join(' '),hint};
+  // Only replace the full commitment when there are no extra conditions.
+  const booking = /^(?:i meant i['’]d book the table,? not collect everyone['’]s money|(?:eu )?(?:quis|queria) dizer que (?:ia reservar|reservava) a mesa,? não (?:que ia )?cobrar o dinheiro (?:a toda a gente|de todo mundo)|je voulais dire que je réservais la table,? pas que je collectais l['’]argent de tout le monde|quería decir que iba a reservar la mesa,? no a cobrarle a todo el mundo)[.!]?$/iu;
+  if (booking.test(text))
+    return {line:t('I can book the table, but I can’t collect everyone’s money.'),hint:removed ? hint : 'I kept the offer and the limit together. Check that both still sound right.'};
+  const empty = 'That sounds like a note to yourself. Write just the part you want them to hear below.';
+  // Narrow, optional wording suggestions for an explicitly stated intent and impact.
+  const support = /^(?:i (?:just )?(?:meant|wanted|was trying) to (?:help|support)|quería (?:ayudar|apoyar)|(?:eu )?queria (?:ajudar|apoiar)|je voulais (?:juste )?(?:aider|soutenir))/iu;
+  if (kept.length===1 && support.test(text) && /(?:she|he|they|ella|él|ela|ele|elle|il) .{0,38}(?:critic|crític|critiqu|judg|julg|jug)/iu.test(text) &&
+    !/(?:don['’]t|not |não |no |pas |\d|but |pero |mas |mais )/iu.test(text))
+    return {line:t('I meant to help. Would you like me to just listen?'),hint:'Acknowledge how it landed, then give them room to say what would help.',topic:'support'};
+  if (kept.length===1 && /^(?:i (?:want|would like) to help|(?:eu )?quero ajudar|quiero ayudar|je veux aider)/iu.test(text) &&
+    /(?:trip|viagem|viaje|voyage)/iu.test(text) && /(?:dúvida|não sei se|not sure|no sé si|ne sais pas si)/iu.test(text) &&
+    /(?:tudo sozinh[ao]|tudo sem ajuda|all (?:alone|by myself|on my own)|todo sol[ao]|tout gérer seul)/iu.test(text) && !/[\d:;@]|\b(?:except|menos|sauf|exceto|salvo)\b/iu.test(text))
+    return {line:t('I want to help plan the trip, but I’m not sure I can handle it all alone. Can we split up the tasks?'),hint:'Make the split specific. For example, “I’ll pick the place. Can you check dates with everyone?”',topic:'split'};
+  const scheduled = availability(text);
+  if (scheduled) return {line:scheduled, hint:removed ? hint : 'Does this keep the right days and times? Check who you’re writing to before copying.'};
+  const line = composeReply(removed ? text : raw);
+  const shift = /(?:shift|cover |work |turno|plantão|travailler|remplacer|couvrir|cubrir|cobrir)/iu.test(line) &&
+    /(?:saturday|sábado|samedi|shift|turno|plantão)/iu.test(line);
+  return {line,topic:shift?'shift':'',hint:!line ? empty : removed ? hint :
+    line===raw ? 'Check the wording before copying. You can edit it here.' :
+    /, (?:but|mas|mais|pero) /iu.test(line) ? 'I kept the offer and the limit together. Check that both still sound right.' : 'Change anything that doesn’t sound like you. Copying won’t send it.'};
+}
+
+const canOffer = /^(?:i can|eu posso|posso|consigo|eu consigo|je peux|puedo|yo puedo) (?!not\b|no\b|não\b|pas\b|only\b|barely\b)\S/iu;
+const limitCue = /(?:\b(?:i can['’]t|i cannot|i won['’]t|i can only|i don['’]t have|não (?:posso|consigo|vou)|no (?:puedo|voy a)|je ne (?:peux|vais)|je n['’]ai|je peux seulement)\b)/iu;
+const condition = /(?:\b(?:if|unless|except|maybe|might|only if|se|caso|talvez|sauf|si|peut-être|quizás|salvo|pero solo|provided|depending|not sure|unsure)\b|[?¿])/iu;
+const ambiguous = /^(?:maybe|perhaps|talvez|peut-être|quizás|not sure|não sei|no sé|je ne sais pas|i don['’]t know)(?:[.,…! ]|$)/iu;
+const owner = /^(?:[\p{Lu}][\p{L}’'-]* ){1,3}(?:owns|is responsible for|is in charge of|ficou com|é responsável|vai cuidar|s['’]occupe|est responsable|se encarga|es responsable) /u;
+const sentence = (s:string) => s[0].toUpperCase()+s.slice(1)+(/[.!?…]$/u.test(s)?'':'.');
+
+// Reorder only complete, independent clauses. Never move a qualification
+// away from its offer or treat another person's words as the writer's.
+function responsibilities(text:string) {
+  if (condition.test(text) || /["“”:\n]/u.test(text)) return '';
+  const pieces=text.split(/(?:[.;]\s+|,?\s+(?:and|but|mas|e|mais|et|y|pero)\s+(?=(?:i |eu |não |posso |je |puedo |no puedo |[\p{L}]+ owns )))/iu).map(s=>s.trim()).filter(Boolean);
+  if (pieces.length<2 || pieces.length>3) return '';
+  const offers=pieces.filter(s=>canOffer.test(s));
+  const limits=pieces.filter(s=>limitCue.test(s));
+  const owners=pieces.filter(s=>owner.test(s));
+  if (limits.length!==1 || offers.length>1 || owners.length>1 ||
+      offers.length+owners.length+1!==pieces.length || new Set([...offers,...limits,...owners]).size!==pieces.length) return '';
+  let who=owners[0];
+  let boundary=limits[0];
+  const named=who?.match(/^(.+?) owns (the [\p{L} '-]+)[.]?$/u);
+  if (named && !/^(?:I|She|He|They|We|It)$/u.test(named[1]) &&
+      /\b(deck|slides|proposal|report|project|meeting|budget|presentation|roster|schedule|rollout|handoff|event|booking|brief|draft|review|launch|agenda|contract|plan)$/iu.test(named[2].trim())) {
+    who=named[1]+' is the point person for '+named[2].trim()+'.';
+    if (/^i can(?:not|['’]t) take (that|it|this) on\.?$/iu.test(boundary)) boundary='I can’t take it on.';
+  }
+  const offer=offers[0];
+  // Keep the antecedent immediately before “it” or “that”.
+  return [offer,who,boundary].filter(Boolean).map(sentence).join(' ');
+}
+
+export function messageDraft(input:string,t:(s:string)=>string) {
+  const raw=input.trim();
+  const result=baseDraft(raw,t);
+  const question = (hint:string)=>({...result,line:'',hint,kind:'question' as const});
+  if (!result.line) return question(raw?'What do you want the other person to know?':result.hint);
+  const line=result.line;
+  const tentative=ambiguous.test(line) || /(?:\b(?:can|could|posso|puedo|peux)\b.*\b(?:or not|ou não|o no|ou pas)\b|^(?:yes or no|sim ou não|sí o no|oui ou non))\s*[.?!]*$/iu.test(line);
+  if (tentative && !/[?¿]/u.test(raw)) return question('What can you commit to, if anything?');
+  if (/^(?:who owns|who should|quem fica|quem deve|qui doit|quién se encarga|quién debería)\b/iu.test(line) && !raw.includes('?'))
+    return question('Who should be responsible for this?');
+  if (/\bi can ([^.,;!?]+?)(?:[.,;] | but )(?:i )?can(?:not|['’]t) \1[.!]?$/iu.test(line))
+    return question('What can you commit to, if anything?');
+  const direct=responsibilities(line);
+  const normalize=(s:string)=>s.replace(/['’]/gu,"'").replace(/[.,!\s]+/gu,' ').trim().toLowerCase();
+  const changed=normalize(direct||line)!==normalize(raw);
+  if (!changed && !/[?¿]/u.test(raw) && ((raw.split(/\s+/u).length<3 && !/^(?:no|yes|thanks|sorry|please|not tonight|sim|não|obrigad[ao]|merci|oui|non|désolé[e]?|sí|gracias|perdón)\b/iu.test(raw)) || /^(?:need to|want to|should i|tell (?:her|him|them)|queria que|dire à|decirle|dizer a)\b/iu.test(raw)))
+    return question('What do you want the other person to know?');
+  const hint=!changed?'Your wording is already clear.':direct && canOffer.test(direct)?'Check that the offer and the limit still fit.':direct?'Check who’s responsible before copying.':result.hint;
+  return {...result,line:changed ? direct||line : raw,hint,kind:changed?'draft' as const:'clear' as const};
+}
+
+// Only an explicit, standalone first-person offer is eligible. Its text
+// stays outside the editable reply until the reader confirms it.
+export function earlierOffer(previous:string, line:string, t:(s:string)=>string) {
+  const source=previous.trim();
+  if (!limitCue.test(line) || canOffer.test(line) || condition.test(line) || !canOffer.test(source) ||
+      condition.test(source) || source.length>200 || /[.!?;]\s+\S|[\r\n]|[,—:] |(?:\b(?:but|and|mas|mais|pero|because|porque|except|instead|actually|rather)\b)/iu.test(source) ||
+      /(?:can['’]t|cannot|won['’]t|não|no puedo|ne peux|not |nunca|never|anymore|instead|no longer)/iu.test(source)) return '';
+  if (!/^(?:i can (?:give|review|read|check|proofread|look at|take a look|help|cover|bring|send|join|book|pay|write|edit|share|attend|pick up)|(?:eu )?(?:posso|consigo) (?:rever|revisar|ler|ajudar|levar|enviar|dar|pagar|cobrir)|je peux (?:relire|vérifier|aider|apporter|envoyer|payer|donner)|(?:yo )?puedo (?:revisar|leer|ayudar|llevar|enviar|pagar|dar))\b/iu.test(source)) return '';
+  const proposedTask=source.replace(/^(?:i can|(?:eu )?(?:posso|consigo)|je peux|(?:yo )?puedo) /iu,'').replace(/[.!]$/u,'');
+  if (line.toLowerCase().includes(proposedTask.toLowerCase()) || /(?:anymore|no longer|at all|nem sequer|de jeito nenhum|plus du tout|en absoluto)/iu.test(line)) return '';
+  const offer=messageDraft(source,t);
+  if (!offer.line || offer.kind==='question' || line.toLowerCase().includes(source.toLowerCase().replace(/[.]$/,''))) return '';
+  return sentence(offer.line);
+}

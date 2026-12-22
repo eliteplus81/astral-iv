@@ -1,0 +1,128 @@
+[
+  [
+    "{n} min read",
+    "{n} min de leitura",
+    "{n} min de leitura",
+    "{n} min de lecture",
+    "{n} min de lectura"
+  ],
+  [
+    "Why these four signs? See the {sign} map →",
+    "Porquê estes quatro signos? Ver o mapa de {sign} →",
+    "Por que estes quatro signos? Ver o mapa de {sign} →",
+    "Pourquoi ces quatre signes ? Voir la carte de {sign} →",
+    "¿Por qué estos cuatro signos? Ver el mapa de {sign} →"
+  ],
+  [
+    "The heaviest load is {n} of six shifts. Who has room to take one?",
+    "Uma pessoa faz {n} dos seis turnos. Quem pode assumir um deles?",
+    "Uma pessoa faz {n} dos seis turnos. Quem pode cobrir um deles?",
+    "Une personne assure {n} des six services. Qui peut en reprendre un ?",
+    "Una persona cubre {n} de los seis turnos. ¿Quién puede asumir uno?"
+  ],
+  [
+    "{name} still has both Fridays. Equal totals hide the weekend cost.",
+    "As duas sextas continuam a cargo de {name}. Contar os turnos esconde o custo dos fins-de-semana.",
+    "As duas sextas continuam com {name}. Contar turnos esconde o peso dos fins de semana.",
+    "Les deux vendredis restent à la charge de {name}. Le nombre de services masque le coût des week-ends.",
+    "Los dos viernes siguen a cargo de {name}. Contar turnos oculta el coste de los fines de semana."
+  ],
+  [
+    "{m} min debugging / {n} min left",
+    "{m} min a testar / restam {n} min",
+    "{m} min de teste / restam {n} min",
+    "{m} min de test / reste {n} min",
+    "{m} min de prueba / quedan {n} min"
+  ],
+  [
+    "Give your teammate {n} minutes to repeat the step. Record the first obstacle and end on time.",
+    "Reserva {n} min para a outra pessoa repetir o passo. Regista a primeira dificuldade e termina a horas.",
+    "Reserve {n} min para a outra pessoa repetir a etapa. Anote a primeira dificuldade e termine no horário.",
+    "Laisse {n} min à ton collègue pour répéter l’étape. Note le premier obstacle et termine à l’heure.",
+    "Deja {n} min para que tu colega repita el paso. Anota el primer obstáculo y termina a tiempo."
+  ],
+  [
+    "I can drop off dinner Wednesday. No pressure, I’ll wait to hear from you.",
+    "Posso levar-te o jantar na quarta. Sem pressa, fico à espera que me digas.",
+    "Posso levar o jantar na quarta. Sem pressa, espero você me avisar.",
+    "Je peux te déposer le dîner mercredi. Rien ne presse, tu me diras.",
+    "Puedo llevarte la cena el miércoles. Sin prisa, ya me dirás."
+  ],
+  [
+    "Would a short walk help? No pressure, I’ll wait to hear from you.",
+    "Apetece-te dar uma volta? Sem pressa, fico à espera que me digas.",
+    "Quer dar uma volta? Sem pressa, espero você me avisar.",
+    "Une petite balade te ferait du bien ? Rien ne presse, tu me diras.",
+    "¿Te vendría bien dar un paseo? Sin prisa, ya me dirás."
+  ],
+  [
+    "I’m free to talk tonight. No pressure, I’ll wait to hear from you.",
+    "Posso falar hoje à noite. Sem pressa, fico à espera que me digas.",
+    "Posso conversar hoje à noite. Sem pressa, espero você me avisar.",
+    "Je suis libre ce soir pour discuter. Rien ne presse, tu me diras.",
+    "Puedo hablar esta noche. Sin prisa, ya me dirás."
+  ],
+  [
+    "{k} km · Flat $6 · Meter ${price}",
+    "{k} km · Fixo 6 $ · Taxímetro {price} $",
+    "{k} km · Fixo $6 · Taxímetro ${price}",
+    "{k} km · Forfait 6 $ · Compteur {price} $",
+    "{k} km · Fijo 6 $ · Taxímetro {price} $"
+  ],
+  [
+    "Meter saves ${n}. Would that still hold at {k} km?",
+    "Com o taxímetro poupas {n} $. E se forem {k} km?",
+    "Com o taxímetro você economiza ${n}. E em {k} km?",
+    "Le compteur te fait économiser {n} $. Et à {k} km ?",
+    "Con el taxímetro ahorras {n} $. ¿Y a los {k} km?"
+  ],
+  [
+    "Flat fare saves ${n}. Would that still hold at {k} km?",
+    "Com a tarifa fixa poupas {n} $. E se forem {k} km?",
+    "Com o preço fixo você economiza ${n}. E em {k} km?",
+    "Le forfait te fait économiser {n} $. Et à {k} km ?",
+    "Con la tarifa fija ahorras {n} $. ¿Y a los {k} km?"
+  ],
+  [
+    "“I’ve committed Tuesday. I can’t make that time.”",
+    "«Já tenho um compromisso na terça. Não consigo a essa hora.»",
+    "“Já tenho compromisso na terça. Não consigo nesse horário.”",
+    "« J’ai déjà quelque chose mardi. Je ne peux pas à cette heure-là. »",
+    "«Ya tengo un compromiso el martes. No puedo a esa hora.»"
+  ],
+  [
+    "“I’ve committed Tuesday. Could we meet Thursday?”",
+    "«Já tenho um compromisso na terça. Pode ser na quinta?»",
+    "“Já tenho compromisso na terça. Pode ser na quinta?”",
+    "« J’ai déjà quelque chose mardi. On se voit jeudi ? »",
+    "«Ya tengo un compromiso el martes. ¿Quedamos el jueves?»"
+  ],
+  [
+    "Anticipating disappointment doesn’t change the booking. ",
+    "Recear desiludir alguém não altera o compromisso. ",
+    "O medo de decepcionar alguém não muda o compromisso. ",
+    "Craindre de décevoir ne change pas le rendez-vous. ",
+    "El miedo a decepcionar no cambia el compromiso. "
+  ],
+  [
+    "The delays alone cannot tell you how they feel. Ask whether they want a scheduled check-in first.",
+    "O tempo de resposta não revela o que a pessoa sente. Começa por perguntar se prefere combinar uma hora para falar.",
+    "O tempo de resposta não revela o que a pessoa sente. Pergunte se prefere marcar um horário para conversar.",
+    "Le délai de réponse ne dit pas ce que l’autre ressent. Demande d’abord si un rendez-vous lui conviendrait.",
+    "El tiempo de respuesta no revela lo que siente. Pregunta primero si prefiere fijar una hora para hablar."
+  ],
+  [
+    "“I’m on the floor until five. Fridays are easier.” Replies now arrive sooner. Ask whether Friday works for both of you.",
+    "«Estou na loja até às cinco. À sexta é mais fácil.» As respostas chegam mais cedo. A sexta dá jeito a ambas as partes?",
+    "“Fico na loja até as cinco. Sexta é mais fácil.” As respostas chegam mais cedo. Sexta funciona para vocês dois?",
+    "« Je suis en boutique jusqu’à cinq heures. Le vendredi est plus simple. » Les réponses arrivent plus vite. Le vendredi vous convient-il à tous les deux ?",
+    "«Estoy en la tienda hasta las cinco. Los viernes es más fácil». Las respuestas llegan antes. ¿Os viene bien el viernes a los dos?"
+  ],
+  [
+    "“I’m on the floor until five. Fridays are easier.” Try a scheduled time and look for a pattern.",
+    "«Estou na loja até às cinco. À sexta é mais fácil.» Experimentem combinar uma hora e vejam se o ritmo muda.",
+    "“Fico na loja até as cinco. Sexta é mais fácil.” Experimentem marcar uma hora e observem se o ritmo muda.",
+    "« Je suis en boutique jusqu’à cinq heures. Le vendredi est plus simple. » Convenez d’une heure et observez le rythme des réponses.",
+    "«Estoy en la tienda hasta las cinco. Los viernes es más fácil». Probad a fijar una hora y observad si cambia el ritmo."
+  ]
+]

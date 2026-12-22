@@ -1,0 +1,1195 @@
+{
+  "labels": [
+    [
+      "Conversations",
+      "Conversas",
+      "Conversas",
+      "Conversations",
+      "Conversaciones"
+    ],
+    [
+      "What you sent",
+      "O que enviou",
+      "O que você mandou",
+      "Votre message",
+      "Tu mensaje"
+    ],
+    [
+      "Before you reply",
+      "Antes de responder",
+      "Antes de responder",
+      "Avant de répondre",
+      "Antes de responder"
+    ],
+    [
+      "Two things to weigh",
+      "Dois aspectos a ponderar",
+      "Dois pontos para considerar",
+      "Deux points à peser",
+      "Dos cosas que considerar"
+    ],
+    [
+      "Put it in your words",
+      "Diga-o à sua maneira",
+      "Diga com suas palavras",
+      "Avec vos propres mots",
+      "Dilo con tus palabras"
+    ],
+    [
+      "Choose the situation that fits first.",
+      "Escolha primeiro a situação que melhor se aplica.",
+      "Escolha primeiro a situação que combina com você.",
+      "Choisissez d’abord la situation qui vous correspond.",
+      "Elige primero la situación que encaje."
+    ],
+    [
+      "Edit this reply",
+      "Adaptar esta resposta",
+      "Editar esta resposta",
+      "Adapter cette réponse",
+      "Editar esta respuesta"
+    ],
+    [
+      "Copy reply",
+      "Copiar resposta",
+      "Copiar resposta",
+      "Copier la réponse",
+      "Copiar respuesta"
+    ],
+    [
+      "Personal drafts stay here until you leave. Nothing is sent.",
+      "Os rascunhos ficam nesta página até sair. Nada é enviado.",
+      "Os rascunhos ficam nesta página até você sair. Nada é enviado.",
+      "Les brouillons restent sur cette page jusqu’à votre départ. Rien n’est envoyé.",
+      "Tus borradores se quedan en esta página hasta que salgas. No se envía nada."
+    ],
+    [
+      "Artwork and credits",
+      "Obras e créditos",
+      "Obras e créditos",
+      "Œuvres et crédits",
+      "Obras y créditos"
+    ],
+    [
+      "The images are details of historical works and a photograph from Apollo 17. The sign medallions use details of the twelve portrait covers. Follow each link to the original source.",
+      "As imagens são pormenores de obras históricas e uma fotografia da Apollo 17. Os medalhões usam pormenores das doze capas dos retratos. Cada ligação conduz à fonte original.",
+      "As imagens são detalhes de obras históricas e uma fotografia da Apollo 17. Os medalhões usam detalhes das doze capas dos retratos. Cada link leva à fonte original.",
+      "Les images sont des détails d’œuvres historiques et une photographie d’Apollo 17. Les médaillons reprennent les couvertures des douze portraits. Chaque lien mène à la source originale.",
+      "Las imágenes son detalles de obras históricas y una fotografía del Apolo 17. Los medallones utilizan detalles de las doce portadas de los retratos. Cada enlace lleva a la fuente original."
+    ],
+    [
+      "Open the original image",
+      "Ver a imagem original",
+      "Ver a imagem original",
+      "Voir l’image originale",
+      "Ver la imagen original"
+    ],
+    [
+      "A closer look",
+      "Um olhar mais atento",
+      "Um olhar mais atento",
+      "De plus près",
+      "Una mirada más cercana"
+    ],
+    [
+      "What do you remember saying?",
+      "O que se lembra de ter dito?",
+      "O que você se lembra de ter dito?",
+      "Que vous souvenez-vous avoir dit ?",
+      "¿Qué recuerdas haber dicho?"
+    ],
+    [
+      "What did you hope they would understand?",
+      "O que queria que a outra pessoa compreendesse?",
+      "O que você queria que a outra pessoa entendesse?",
+      "Que vouliez-vous faire comprendre ?",
+      "¿Qué querías que entendiera la otra persona?"
+    ],
+    [
+      "Think of your last conversation as you read.",
+      "Pense na sua última conversa enquanto lê.",
+      "Ao ler, pense na sua última conversa.",
+      "En lisant, repensez à votre dernière conversation.",
+      "Mientras lees, piensa en tu última conversación."
+    ],
+    [
+      "Your own conversation",
+      "A sua conversa",
+      "Sua conversa",
+      "Votre conversation",
+      "Tu conversación"
+    ],
+    [
+      "Read the example",
+      "Ler o exemplo",
+      "Ler o exemplo",
+      "Lire l’exemple",
+      "Leer el ejemplo"
+    ],
+    [
+      "What did they actually say back?",
+      "O que lhe responderam exactamente?",
+      "O que a pessoa respondeu de fato?",
+      "Qu’a vraiment répondu l’autre personne ?",
+      "¿Qué respondió exactamente?"
+    ],
+    [
+      "What might you be guessing?",
+      "O que pode estar a presumir?",
+      "O que você pode estar presumindo?",
+      "Qu’est-ce que vous supposez ?",
+      "¿Qué podrías estar suponiendo?"
+    ],
+    [
+      "Keep this private",
+      "Guardar em privado",
+      "Manter em particular",
+      "Garder pour soi",
+      "Mantener en privado"
+    ],
+    [
+      "Try it with your own words",
+      "Experimente com as suas palavras",
+      "Experimente com suas palavras",
+      "Essayez avec vos propres mots",
+      "Pruébalo con tus palabras"
+    ],
+    [
+      "No reply needed",
+      "Não é preciso responder",
+      "Não precisa responder",
+      "Pas besoin de répondre",
+      "No hace falta responder"
+    ],
+    [
+      "Try the locker example",
+      "Experimentar o caso do cacifo",
+      "Testar o caso do armário",
+      "Essayer le cas du casier",
+      "Probar el caso de la taquilla"
+    ],
+    [
+      "Start with the part you want them to hear. The draft can reuse your words. Put anything just for you in the private note.",
+      "Começa pelo que queres que a pessoa saiba. O rascunho pode usar as tuas palavras. Guarda o resto na nota privada.",
+      "Comece pelo que quer que a pessoa saiba. O rascunho pode usar suas palavras. Guarde o resto na nota privada.",
+      "Commence par ce que tu veux faire comprendre. Le brouillon peut reprendre tes mots. Garde le reste dans la note privée.",
+      "Empieza por lo que quieres que entienda. El borrador puede usar tus palabras. Guarda lo demás en la nota privada."
+    ],
+    [
+      "What did you mean to say?",
+      "O que querias dizer?",
+      "O que você quis dizer?",
+      "Que voulais-tu dire ?",
+      "¿Qué querías decir?"
+    ],
+    [
+      "What feels hard to say out loud?",
+      "O que te custa dizer em voz alta?",
+      "O que é difícil dizer em voz alta?",
+      "Qu’as-tu du mal à dire à voix haute ?",
+      "¿Qué te cuesta decir en voz alta?"
+    ],
+    [
+      "Nothing is sent. Check the draft before copying it. Your text clears when you leave this page.",
+      "Nada é enviado. Revê o rascunho antes de o copiares. Ao saíres desta página, o texto é apagado.",
+      "Nada é enviado. Confira o rascunho antes de copiar. Seu texto é apagado ao sair desta página.",
+      "Rien ne part. Relis le brouillon avant de le copier. Ton texte s’efface quand tu quittes cette page.",
+      "No se envía nada. Revisa el borrador antes de copiarlo. Tu texto se borra al salir de esta página."
+    ],
+    [
+      "What if they already replied or went quiet?",
+      "E se já responderam ou ficaram em silêncio?",
+      "E se a pessoa respondeu ou ficou em silêncio?",
+      "Et si la personne a répondu ou garde le silence ?",
+      "¿Y si ya respondió o guardó silencio?"
+    ],
+    [
+      "Change anything that doesn’t sound like you. Copying won’t send it.",
+      "Altera o que não soa a ti. Copiar não envia a mensagem.",
+      "Mude o que não combina com você. Copiar não envia a mensagem.",
+      "Change ce qui ne te ressemble pas. Copier le texte ne l’envoie pas.",
+      "Cambia lo que no suene a ti. Copiar el mensaje no lo envía."
+    ],
+    [
+      "A pause leaves their feelings unknown. If nobody needs an answer to make a plan, it’s fine to wait.",
+      "Uma pausa não revela o que a pessoa sente. Se ninguém depende da resposta para se organizar, podes esperar.",
+      "Uma pausa não revela o que a pessoa sente. Se ninguém depende da resposta para se organizar, você pode esperar.",
+      "Une pause ne révèle pas les sentiments de l’autre. Si personne n’attend de réponse pour s’organiser, tu peux patienter.",
+      "Una pausa no revela lo que siente la otra persona. Si nadie necesita una respuesta para organizarse, puedes esperar."
+    ],
+    [
+      "You’ll see your first message beside your revision. You decide what changed. The journal can’t read your conversation.",
+      "Vais ver a mensagem inicial ao lado da nova versão. Tu decides o que mudou. O diário não tem acesso à conversa.",
+      "Você vai ver a mensagem inicial ao lado da nova versão. Você decide o que mudou. O diário não tem acesso à conversa.",
+      "Tu verras ton premier message à côté de la nouvelle version. À toi de juger ce qui change. Le journal n’a pas accès à ta conversation.",
+      "Verás tu primer mensaje junto a la nueva versión. Tú decides qué cambia. El diario no tiene acceso a tu conversación."
+    ],
+    [
+      "One answer may matter more. A firm limit on time, money or contact can rule out an option you’d otherwise prefer.",
+      "Uma resposta pode pesar mais. Um limite de tempo, dinheiro ou contacto pode excluir a opção que preferias.",
+      "Uma resposta pode pesar mais. Um limite de tempo, dinheiro ou contato pode excluir a opção que você preferia.",
+      "Une réponse peut peser davantage. Une limite de temps, de budget ou de contact peut écarter le choix que tu préférais.",
+      "Una respuesta puede pesar más. Un límite de tiempo, dinero o contacto puede descartar la opción que preferías."
+    ],
+    [
+      "What mattered to you that the message left out?",
+      "O que era importante para ti e ficou por dizer?",
+      "O que era importante para você e ficou de fora?",
+      "Qu’est-ce qui comptait pour toi et manque dans le message ?",
+      "¿Qué te importaba y quedó fuera del mensaje?"
+    ],
+    [
+      "What did they say in return, if anything?",
+      "Se houve resposta, o que disseram?",
+      "Se houve resposta, o que a pessoa disse?",
+      "Si tu as reçu une réponse, que disait-elle ?",
+      "Si hubo respuesta, ¿qué dijo?"
+    ],
+    [
+      "If they asked for space, respect that request. You can finish here with a private draft and no follow-up.",
+      "Se pediram espaço, respeita o pedido. Podes terminar aqui com um rascunho privado sem retomar o contacto.",
+      "Se a pessoa pediu espaço, respeite o pedido. Você pode terminar aqui com um rascunho privado sem retomar o contato.",
+      "Si la personne a demandé de la distance, respecte sa demande. Tu peux en rester à un brouillon privé sans la relancer.",
+      "Si te pidió espacio, respeta su petición. Puedes quedarte con un borrador privado sin volver a escribir."
+    ],
+    [
+      "Compare what I meant with what I wrote",
+      "Comparar o que queria dizer com o que escrevi",
+      "Comparar o que quis dizer com o que escrevi",
+      "Comparer mon intention et mon message",
+      "Comparar lo que quería decir con lo que escribí"
+    ],
+    [
+      "Context matters. If this only happens with someone who can change your hours or your pay, the power they hold deserves a place in the explanation.",
+      "O contexto conta. Se isto só acontece com quem pode alterar o teu horário ou salário, esse poder merece entrar na explicação.",
+      "O contexto importa. Se isso só acontece com quem pode mudar seu horário ou salário, esse poder merece entrar na explicação.",
+      "Le contexte compte. Si cela arrive seulement avec quelqu’un qui décide de tes horaires ou de ton salaire, son pouvoir fait partie de l’explication.",
+      "El contexto importa. Si solo ocurre con quien puede cambiar tu horario o tu sueldo, ese poder merece un lugar en la explicación."
+    ],
+    [
+      "A separate story to explore this pattern",
+      "Uma história para explorar este padrão",
+      "Uma história para explorar esse padrão",
+      "Une histoire pour explorer cette tendance",
+      "Una historia para explorar este patrón"
+    ],
+    [
+      "Optional story and practice",
+      "História e prática opcionais",
+      "História e prática opcionais",
+      "Récit et exercice facultatifs",
+      "Historia y práctica opcionales"
+    ],
+    [
+      "What happens next",
+      "O que acontece a seguir",
+      "O que acontece depois",
+      "La suite",
+      "Qué pasa después"
+    ],
+    [
+      "What could go unsaid",
+      "O que pode ficar por dizer",
+      "O que pode ficar sem ser dito",
+      "Ce qui risque de rester sous silence",
+      "Lo que puede quedar sin decir"
+    ],
+    [
+      "What might sound harsher than you meant",
+      "O que pode soar mais duro do que querias",
+      "O que pode soar mais duro do que você queria",
+      "Ce qui peut sembler plus dur que prévu",
+      "Lo que puede sonar más duro de lo que querías"
+    ],
+    [
+      "If you already know your answer, pick a situation for help saying it. If you’re torn, compare what each choice gives you and what it costs.",
+      "Se já sabes a resposta, escolhe uma situação para encontrares as palavras. Se tens dúvidas, compara o que ganhas e o que te custa cada opção.",
+      "Se já sabe a resposta, escolha uma situação para encontrar as palavras. Se está em dúvida, compare o que ganha e o que custa cada opção.",
+      "Si tu connais ta réponse, choisis une situation pour trouver les mots. Si tu hésites, compare ce que chaque choix t’apporte et ce qu’il te coûte.",
+      "Si ya sabes tu respuesta, elige una situación para encontrar las palabras. Si dudas, compara lo que aporta y lo que cuesta cada opción."
+    ],
+    [
+      "A and B are your options. If doing nothing for now is a real choice, leave B empty and we’ll include waiting.",
+      "A e B são as tuas opções. Se esperar for uma possibilidade, deixa B em branco para a incluir.",
+      "A e B são suas opções. Se esperar for uma possibilidade, deixe B em branco para incluir essa alternativa.",
+      "A et B sont tes options. Si attendre est une possibilité, laisse B vide pour inclure cette option.",
+      "A y B son tus opciones. Si esperar es una posibilidad, deja B en blanco para incluirla."
+    ],
+    [
+      "Your selections below determine the recommendation. The written notes are for you. If a detail changes your answer, update the selection too.",
+      "A recomendação depende das opções que seleccionares abaixo. As notas são para ti. Se um pormenor mudar a resposta, actualiza também a selecção.",
+      "A recomendação depende das opções que você selecionar abaixo. As notas são para você. Se um detalhe mudar sua resposta, atualize a seleção também.",
+      "Tes choix ci-dessous déterminent la recommandation. Les notes sont pour toi. Si un détail change ta réponse, modifie aussi ta sélection.",
+      "Tus elecciones determinan la recomendación. Las notas son para ti. Si un detalle cambia tu respuesta, actualiza también la selección."
+    ],
+    [
+      "What have you seen that supports this choice? (optional)",
+      "O que observaste que apoia esta escolha? (opcional)",
+      "O que você observou que apoia essa escolha? (opcional)",
+      "Qu’as-tu observé en faveur de ce choix ? (facultatif)",
+      "¿Qué has observado que respalde esta elección? (opcional)"
+    ],
+    [
+      "What would you have to give up or rearrange? (optional)",
+      "A que terias de renunciar ou o que terias de reorganizar? (opcional)",
+      "Do que teria de abrir mão ou o que teria de reorganizar? (opcional)",
+      "À quoi faudrait-il renoncer ou que faudrait-il réorganiser ? (facultatif)",
+      "¿A qué tendrías que renunciar o qué tendrías que reorganizar? (opcional)"
+    ],
+    [
+      "How will you know the choice worked for you? (optional)",
+      "Como saberás se a escolha resultou para ti? (opcional)",
+      "Como vai saber se a escolha deu certo para você? (opcional)",
+      "Comment sauras-tu si ce choix te convient ? (facultatif)",
+      "¿Cómo sabrás si la decisión te funcionó? (opcional)"
+    ],
+    [
+      "Only the reply goes on your clipboard. Your reasons stay in your notes.",
+      "Só a resposta é copiada. Os motivos ficam nas tuas notas.",
+      "Só a resposta é copiada. Os motivos ficam nas suas notas.",
+      "Seule la réponse est copiée. Tes raisons restent dans tes notes.",
+      "Solo se copia la respuesta. Tus motivos quedan en las notas."
+    ],
+    [
+      "A 30-second decision about sharing fairly",
+      "Uma decisão em 30 segundos sobre uma partilha justa",
+      "Uma decisão em 30 segundos sobre uma divisão justa",
+      "Une décision en 30 secondes sur le partage équitable",
+      "Una decisión en 30 segundos sobre un reparto justo"
+    ],
+    [
+      "Two teams each need a whole locker for their equipment. Only one is left. You have the key. What would make the arrangement fair to both teams?",
+      "Duas equipas precisam de um cacifo inteiro cada uma para o material. Só resta um e tens a chave. Que acordo seria justo para ambas?",
+      "Duas equipes precisam de um armário inteiro cada uma para o material. Só resta um e você tem a chave. Que acordo seria justo para as duas?",
+      "Deux équipes ont chacune besoin d’un casier entier pour leur matériel. Il n’en reste qu’un et tu as la clé. Quel accord serait juste pour les deux ?",
+      "Dos equipos necesitan una taquilla entera cada uno para su material. Solo queda una y tienes la llave. ¿Qué acuerdo sería justo para ambos?"
+    ],
+    [
+      "You can leave this blank and see how the new information changes the decision. Refreshing clears your answer.",
+      "Podes deixar em branco e ver como a nova informação muda a decisão. Actualizar a página apaga a resposta.",
+      "Você pode deixar em branco e ver como a informação muda a decisão. Atualizar a página apaga sua resposta.",
+      "Tu peux laisser ce champ vide et voir comment l’information change la décision. Actualiser la page efface ta réponse.",
+      "Puedes dejarlo en blanco y ver cómo cambia la decisión con el nuevo dato. Al actualizar se borra tu respuesta."
+    ],
+    [
+      "See why the schedule matters",
+      "Ver por que importa o horário",
+      "Ver por que os horários importam",
+      "Voir pourquoi les horaires comptent",
+      "Ver por qué importa el horario"
+    ],
+    [
+      "The same symbol follows a sign from its portrait to the conversation guide. Its place on the Astral IV wheel tells you which role it plays in that reading.",
+      "O mesmo símbolo acompanha o signo do retrato ao guia de conversa. A posição na roda de Astral IV indica o papel que desempenha nessa leitura.",
+      "O mesmo símbolo acompanha o signo do retrato ao guia de conversa. A posição na roda de Astral IV indica o papel que ele desempenha nessa leitura.",
+      "Le même symbole accompagne un signe du portrait au guide de conversation. Sa place sur la roue d’Astral IV indique son rôle dans cette lecture.",
+      "El mismo símbolo acompaña al signo desde su retrato hasta la guía de conversación. Su posición en la rueda de Astral IV indica su papel en esa lectura."
+    ],
+    [
+      "You can look up the article in the library or start a fresh draft. If you followed a saved link, the page may have moved.",
+      "Podes procurar o artigo na biblioteca ou começar um novo rascunho. Se usaste uma ligação guardada, a página pode ter mudado.",
+      "Você pode procurar o artigo na biblioteca ou começar um novo rascunho. Se usou um link salvo, a página pode ter mudado.",
+      "Tu peux chercher l’article dans la bibliothèque ou commencer un nouveau brouillon. Si tu as suivi un lien enregistré, la page a peut-être changé d’adresse.",
+      "Puedes buscar el artículo en la biblioteca o empezar un borrador nuevo. Si usaste un enlace guardado, quizá la página haya cambiado de dirección."
+    ],
+    [
+      "Together these questions form Balance. A direct answer from the person involved carries more weight than a guess about what they might want.",
+      "Estas perguntas formam o Equilíbrio. Uma resposta directa da pessoa envolvida pesa mais do que uma suposição sobre o que ela quer.",
+      "Essas perguntas formam o Equilíbrio. Uma resposta direta da pessoa envolvida pesa mais do que uma suposição sobre o que ela quer.",
+      "Ces questions forment l’Équilibre. Une réponse directe de la personne concernée pèse plus qu’une hypothèse sur ses envies.",
+      "Estas preguntas forman el Equilibrio. Una respuesta directa de la persona implicada pesa más que una suposición sobre lo que quiere."
+    ],
+    [
+      "A practical takeaway",
+      "Na prática",
+      "Na prática",
+      "En pratique",
+      "En la práctica"
+    ],
+    [
+      "Where the reading might fall short",
+      "Onde a leitura pode falhar",
+      "Onde a leitura pode falhar",
+      "Les limites de cette lecture",
+      "Dónde puede fallar esta lectura"
+    ],
+    [
+      "What do you want to protect? Add one way to do it. You can compare it with a second option or with waiting.",
+      "O que queres proteger? Indica uma forma de o fazer. Podes compará-la com outra opção ou com a possibilidade de esperar.",
+      "O que você quer proteger? Escreva uma forma de fazer isso. Dá para comparar com outra opção ou com a possibilidade de esperar.",
+      "Que veux-tu préserver ? Indique une façon d’y parvenir. Tu pourras la comparer à une autre option ou à la possibilité d’attendre.",
+      "¿Qué quieres proteger? Escribe una forma de hacerlo. Puedes compararla con otra opción o con la posibilidad de esperar."
+    ],
+    [
+      "Choose the reply that matches your decision. You can copy it straight away. A deadline or a backup plan stays in your private notes.",
+      "Escolhe a resposta que corresponde à tua decisão. Podes copiá-la já. Os prazos e as alternativas ficam nas notas privadas.",
+      "Escolha a resposta que combina com sua decisão. Pode copiar na hora. Os prazos e as alternativas ficam nas notas privadas.",
+      "Choisis la réponse qui correspond à ta décision. Tu peux la copier tout de suite. Les délais et les solutions de repli restent dans tes notes privées.",
+      "Elige la respuesta que encaje con tu decisión. Puedes copiarla ya. Los plazos y las alternativas se quedan en tus notas privadas."
+    ],
+    [
+      "Choose what applies to you. Your answers shape the draft, and you can change the wording before you copy it.",
+      "Escolhe o que se aplica ao teu caso. As respostas orientam o rascunho e podes alterar o texto antes de o copiares.",
+      "Escolha o que se aplica ao seu caso. As respostas orientam o rascunho e você pode mudar o texto antes de copiar.",
+      "Choisis ce qui correspond à ta situation. Tes réponses guident le brouillon. Tu peux le modifier avant de le copier.",
+      "Elige lo que se ajuste a tu situación. Tus respuestas orientan el borrador y puedes cambiar el texto antes de copiarlo."
+    ],
+    [
+      "Sometimes “I can help” turns into a whole evening of work. What did you actually offer, and does it need clearing up?",
+      "Às vezes, um «posso ajudar» acaba por te ocupar a noite inteira. O que te ofereceste para fazer? Vale a pena esclarecer?",
+      "Às vezes, um “posso ajudar” vira uma noite inteira de trabalho. O que você se ofereceu pra fazer? Vale a pena esclarecer?",
+      "Un « je peux t’aider » et voilà toute ta soirée prise. Qu’est-ce que tu avais proposé au juste ? Est-ce que ça vaut la peine de le préciser ?",
+      "A veces un «te puedo ayudar» acaba en toda una tarde de trabajo. ¿Qué te ofreciste a hacer exactamente? ¿Vale la pena aclararlo?"
+    ],
+    [
+      "Who keeps a friendship going after a move? Who fronts the money for a group gift? Sometimes the hardest part of a conversation is an arrangement nobody remembers making.",
+      "Quem mantém o contacto depois de uma mudança de casa? Quem adianta o dinheiro para uma prenda de grupo? Por vezes, o mais difícil é falar de um acordo que ninguém se lembra de ter feito.",
+      "Quem mantém a amizade depois de uma mudança? Quem adianta o dinheiro do presente da turma? Às vezes, o mais difícil é falar de um combinado que ninguém lembra de ter feito.",
+      "Qui prend des nouvelles après un déménagement ? Qui avance l’argent du cadeau commun ? Le plus délicat, parfois, c’est de parler d’un accord que personne ne se souvient d’avoir passé.",
+      "¿Quién sigue en contacto después de una mudanza? ¿Quién adelanta el dinero del regalo entre todos? A veces lo más difícil es hablar de un acuerdo que nadie recuerda haber hecho."
+    ],
+    [
+      "How it can sound in a message",
+      "Como pode soar por mensagem",
+      "Como isso pode soar por mensagem",
+      "Ce que ça peut donner par message",
+      "Cómo puede sonar por mensaje"
+    ],
+    [
+      "What happened next makes a difference. Sometimes the conversation is already over.",
+      "O que aconteceu a seguir faz diferença. Às vezes, a conversa já terminou.",
+      "O que aconteceu depois faz diferença. Às vezes a conversa já acabou.",
+      "La suite compte aussi. Parfois, la conversation est déjà terminée.",
+      "Lo que pasó después importa. A veces la conversación ya terminó."
+    ],
+    [
+      "Exterior is the part someone else can see or hear. Several people could say the same thing for quite different reasons.",
+      "O Exterior é aquilo que a outra pessoa vê ou ouve. Podemos dizer a mesma coisa por motivos bem diferentes.",
+      "O Exterior é o que a outra pessoa vê ou ouve. A gente pode dizer a mesma coisa por motivos bem diferentes.",
+      "L’Extérieur, c’est ce que l’autre voit ou entend. On peut dire exactement la même chose pour des raisons très différentes.",
+      "El Exterior es lo que la otra persona ve u oye. Podemos decir lo mismo por motivos muy distintos."
+    ]
+  ],
+  "articles": {
+    "the-open-chord": {
+      "type": "dating",
+      "fields": [
+        [
+          "Did my “maybe” sound like a no?",
+          "O meu «talvez» pareceu um não?",
+          "Meu “talvez” soou como um não?",
+          "Mon « peut-être » ressemblait à un refus ?",
+          "¿Mi «quizás» sonó a rechazo?"
+        ],
+        [
+          "A second date can feel like a yes, a no or a genuine maybe. Waiting for your shifts only answers the question of when.",
+          "Um segundo encontro pode ser um sim, um não ou uma dúvida real. Esperar pelo horário dos turnos só esclarece quando.",
+          "Um segundo encontro pode ser um sim, um não ou uma dúvida real. Esperar pela escala só esclarece quando.",
+          "Pour un deuxième rendez-vous, tu peux avoir envie, hésiter ou savoir que tu préfères en rester là. Ton planning ne répond qu’à la question de la date.",
+          "Para una segunda cita puedes tener ganas, dudas o la certeza de que prefieres dejarlo ahí. Tu horario de turnos solo aclara cuándo."
+        ],
+        [
+          "Maybe next week? I’ll see.",
+          "Talvez para a semana? Logo vejo.",
+          "Talvez semana que vem? Vou ver.",
+          "Peut-être la semaine prochaine ? Je verrai.",
+          "¿Quizá la semana que viene? Ya veré."
+        ],
+        [
+          "If you want to meet, you can say so before you know which Friday works. If you’re unsure about the person, promising to check your schedule can leave them waiting for an answer your calendar can’t give.",
+          "Se queres voltar a ver a pessoa, podes dizê-lo antes de saberes qual a sexta-feira livre. Se a dúvida é sobre a pessoa, prometer consultar a agenda pode deixá-la à espera de uma resposta que a agenda não dá.",
+          "Se quer ver a pessoa de novo, dá para dizer isso antes de saber qual sexta está livre. Se a dúvida é sobre a pessoa, prometer olhar a agenda pode deixar alguém esperando uma resposta que a agenda não dá.",
+          "Tu peux dire que tu as envie de vous revoir avant de connaître tes vendredis libres. Si tu hésites sur la personne, promettre de regarder ton agenda risque de la faire attendre une réponse que ton agenda ne donnera pas.",
+          "Puedes decir que quieres volver a ver a esa persona antes de saber qué viernes tienes libre. Si dudas sobre la persona, prometer mirar tu agenda puede dejarla esperando una respuesta que tu agenda no puede dar."
+        ],
+        [
+          "Do I want another date, or do I just hate disappointing someone?",
+          "Quero outro encontro ou custa-me desiludir alguém?",
+          "Quero outro encontro ou só não gosto de decepcionar alguém?",
+          "Ai-je envie de revoir cette personne ou ai-je simplement peur de la décevoir ?",
+          "¿Quiero otra cita o solo me cuesta decepcionar a alguien?"
+        ],
+        [
+          "When will I know my hours?",
+          "Quando saberei o meu horário?",
+          "Quando vou saber minha escala?",
+          "Quand aurai-je mes horaires ?",
+          "¿Cuándo sabré mi horario?"
+        ],
+        [
+          "Would they have to keep a night free for me?",
+          "A outra pessoa teria de reservar uma noite para mim?",
+          "A outra pessoa teria que guardar uma noite para mim?",
+          "L’autre personne doit-elle me réserver une soirée ?",
+          "¿Tendría que reservarme una noche?"
+        ],
+        [
+          "What are you sure of?",
+          "De que tem a certeza?",
+          "Do que você tem certeza?",
+          "De quoi avez-vous la certitude ?",
+          "¿Qué tienes claro?"
+        ],
+        [
+          "I want to see them",
+          "Quero repetir",
+          "Quero repetir",
+          "J’ai envie de la revoir",
+          "Quiero otra cita"
+        ],
+        [
+          "I’d love to see you again. Can I text you when I get my shifts so we can pick a day?",
+          "Adorava voltar a ver-te. Posso escrever-te quando souber os turnos para combinarmos um dia?",
+          "Adoraria te ver de novo. Posso te chamar quando sair minha escala pra gente combinar um dia?",
+          "J’aimerais te revoir. Je peux t’écrire quand j’aurai mes horaires pour qu’on choisisse un jour ?",
+          "Me encantaría volver a verte. ¿Te escribo cuando sepa mis turnos para elegir un día?"
+        ],
+        [
+          "I don’t want a second date",
+          "Não quero outro encontro",
+          "Não quero outro encontro",
+          "Je préfère en rester là",
+          "No quiero otra cita"
+        ],
+        [
+          "Thanks for the evening. I don’t want to plan another date, and I didn’t want to leave you guessing.",
+          "Obrigada pela noite. Prefiro não marcar outro encontro e não queria deixar-te na dúvida.",
+          "Obrigada pela noite. Prefiro não marcar outro encontro e não queria te deixar na dúvida.",
+          "Merci pour la soirée. Je préfère en rester là et je ne voulais pas te laisser dans le flou.",
+          "Gracias por la noche. Prefiero no tener otra cita y no quería dejarte con la duda."
+        ],
+        [
+          "If you already gave a day to follow up, let that day come. A quiet phone cannot tell you how someone feels.",
+          "Se já indicou um dia para retomar o assunto, espere até lá. O silêncio do telemóvel não revela sentimentos.",
+          "Se já disse quando vai voltar a falar, espere até lá. Um celular em silêncio não diz o que alguém sente.",
+          "Si vous avez déjà donné un jour pour reprendre contact, attendez ce jour-là. Le silence du téléphone ne révèle aucun sentiment.",
+          "Si ya dijiste cuándo escribirías, espera hasta entonces. El silencio del móvil no te dice lo que siente alguien."
+        ],
+        [
+          "If they knew you were excited, which part of “maybe” would still be true?",
+          "Se a outra pessoa soubesse que ficou entusiasmada, a que se aplicaria o «talvez»?",
+          "Se a pessoa soubesse que você adorou o encontro, o que ainda seria um «talvez»?",
+          "Si l’autre savait que vous aviez adoré ce rendez-vous, sur quoi porterait encore le « peut-être » ?",
+          "Si supiera que te encantó la cita, ¿qué parte seguiría siendo un «quizá»?"
+        ]
+      ],
+      "core": "Leo",
+      "another": [
+        [
+          "I’m genuinely unsure",
+          "Ainda não sei",
+          "Ainda não sei",
+          "J’hésite encore",
+          "Todavía no lo sé"
+        ],
+        [
+          "I enjoyed meeting you. I’m still figuring out how I feel. I don’t want to keep you waiting.",
+          "Gostei de te conhecer. Ainda estou a perceber o que sinto. Não quero deixar-te à espera.",
+          "Gostei de te conhecer. Ainda estou entendendo o que sinto. Não quero te deixar esperando.",
+          "J’ai aimé te rencontrer. Je ne sais pas encore ce que je ressens. Je ne veux pas te faire attendre.",
+          "Me gustó conocerte. Todavía estoy aclarando lo que siento. No quiero hacerte esperar."
+        ]
+      ]
+    },
+    "maras-ledger-and-idris-tape": {
+      "type": "money",
+      "fields": [
+        [
+          "The birthday dinner I can’t afford",
+          "O jantar de anos que não cabe no orçamento",
+          "O jantar de aniversário que não cabe no orçamento",
+          "Le dîner d’anniversaire hors budget",
+          "La cena de cumpleaños que se sale de mi presupuesto"
+        ],
+        [
+          "You said yes to a birthday dinner before you saw the prices. Now the group is collecting deposits and you’d rather keep your budget out of the chat.",
+          "Disseste que sim a um jantar de aniversário antes de ver os preços. Agora pedem o sinal e preferes guardar o teu orçamento para ti.",
+          "Você confirmou presença no jantar de aniversário antes de ver os preços. Agora o grupo está recolhendo o sinal e você prefere manter seu orçamento em particular.",
+          "Tu as accepté un dîner d’anniversaire avant de voir les prix. Maintenant le groupe collecte les acomptes et tu préfères garder ton budget pour toi.",
+          "Aceptaste ir a una cena de cumpleaños antes de ver los precios. Ahora el grupo pide una señal y prefieres mantener tu presupuesto en privado."
+        ],
+        [
+          "Whatever works for everyone!",
+          "Por mim, o que der jeito a todos!",
+          "Por mim, o que for melhor pra todo mundo!",
+          "Comme ça vous arrange !",
+          "¡Lo que les venga bien a todos!"
+        ],
+        [
+          "The organiser needs to know whether to reserve a seat. Your friend may also want to know if you still want to celebrate together. Those answers can go to different people.",
+          "Quem organiza precisa de saber se reserva um lugar. A pessoa que faz anos talvez queira saber se ainda queres festejar com ela. Podes responder a cada uma em separado.",
+          "Quem organiza precisa saber se reserva um lugar. Quem faz aniversário talvez queira saber se você ainda quer comemorar junto. Você pode responder a cada pessoa em separado.",
+          "La personne qui réserve a besoin de savoir si elle compte une place pour toi. Celle qui fête son anniversaire aimerait peut-être savoir si tu veux toujours le fêter avec elle. Tu peux répondre séparément.",
+          "Quien organiza necesita saber si reserva un sitio. Quien cumple años quizá quiera saber si aún quieres celebrarlo en su compañía. Puedes responder por separado."
+        ],
+        [
+          "How would I like to celebrate my friend?",
+          "Como quero celebrar com a minha amiga?",
+          "Como quero comemorar com minha amiga?",
+          "Comment ai-je envie de fêter son anniversaire ?",
+          "¿Cómo quiero celebrar con mi amiga?"
+        ],
+        [
+          "What can I spend, including the ride home?",
+          "Quanto posso gastar, contando com a viagem de regresso?",
+          "Quanto posso gastar, incluindo a volta pra casa?",
+          "Quel est mon budget, trajet retour compris ?",
+          "¿Cuánto puedo gastar contando la vuelta a casa?"
+        ],
+        [
+          "Has anyone paid for my seat yet?",
+          "Já pagaram o meu lugar?",
+          "Já pagaram a minha reserva?",
+          "Quelqu’un a-t-il déjà avancé ma part ?",
+          "¿Alguien ha pagado ya mi plaza?"
+        ],
+        [
+          "Has the deposit gone through?",
+          "O sinal já foi pago?",
+          "Já pagaram o sinal?",
+          "L’acompte est-il déjà versé ?",
+          "¿Ya pagaron el anticipo?"
+        ],
+        [
+          "No money has changed hands",
+          "Ainda ninguém pagou",
+          "Ninguém pagou ainda",
+          "Personne n’a encore payé",
+          "Aún no se ha pagado"
+        ],
+        [
+          "Please leave me off the dinner booking. It’s over my budget. I’d still love to celebrate with you another way.",
+          "Não contes comigo para o jantar. Fica fora do meu orçamento. Gostava de celebrar contigo de outra forma.",
+          "Pode me tirar da reserva. Passa do meu orçamento. Queria comemorar com você de outro jeito.",
+          "Ne me compte pas pour le dîner. Ça dépasse mon budget. J’aimerais quand même fêter ça autrement avec toi.",
+          "No me incluyas en la reserva. Se sale de mi presupuesto. Me encantaría celebrarlo contigo de otra forma."
+        ],
+        [
+          "Someone paid for me",
+          "Já pagaram por mim",
+          "Já pagaram por mim",
+          "Quelqu’un a avancé ma part",
+          "Ya pagaron por mí"
+        ],
+        [
+          "I should have checked the menu sooner. I can’t do dinner. Can we check whether my deposit is refundable or someone can take my place?",
+          "Devia ter visto a ementa mais cedo. Não consigo ir ao jantar. Podemos ver se devolvem o sinal ou se alguém pode ir no meu lugar?",
+          "Eu devia ter visto o cardápio antes. Não consigo ir ao jantar. Dá pra ver se devolvem o sinal ou se alguém pode ir no meu lugar?",
+          "J’aurais dû regarder le menu plus tôt. Je ne peux pas venir dîner. On peut vérifier si l’acompte est remboursable ou si quelqu’un peut me remplacer ?",
+          "Debí mirar el menú antes. No puedo ir a la cena. ¿Vemos si devuelven el anticipo o si alguien puede ocupar mi lugar?"
+        ],
+        [
+          "If there’s a cost left, agree privately who will cover it. You can decline dinner and still take responsibility for the booking.",
+          "Se ficar uma despesa, combinem em privado quem a paga. Pode recusar o jantar e assumir a sua parte na reserva.",
+          "Se sobrar algum custo, combinem em particular quem vai pagar. Dá para recusar o jantar e assumir sua parte na reserva.",
+          "S’il reste des frais, convenez en privé de leur répartition. Vous pouvez décliner le dîner tout en assumant votre part de la réservation.",
+          "Si queda algún gasto, acuerden en privado quién lo cubre. Puedes rechazar la cena y asumir tu parte de la reserva."
+        ],
+        [
+          "If nobody else saw the group chat, what would you tell the birthday girl you’d love to do together?",
+          "Se estivessem a sós, o que lhe proporia para festejarem o aniversário?",
+          "Se estivessem a sós, o que você adoraria fazer com a aniversariante?",
+          "En tête à tête, que lui proposeriez-vous pour fêter son anniversaire ?",
+          "Si estuvieran a solas, ¿qué te encantaría hacer con ella para celebrar su cumpleaños?"
+        ]
+      ],
+      "core": "Libra",
+      "another": [
+        [
+          "I’d rather keep the reason private",
+          "Prefiro não dizer porquê",
+          "Prefiro não dizer o motivo",
+          "Je préfère garder ma raison pour moi",
+          "Prefiero no contar el motivo"
+        ],
+        [
+          "I’m sitting this one out. Please leave me off the booking. I hope you have a lovely birthday!",
+          "Desta vez não vou. Não contes comigo para a reserva. Espero que tenhas um dia de anos óptimo!",
+          "Dessa vez não vou. Pode me tirar da reserva. Aproveita muito seu aniversário!",
+          "Je passe mon tour. Ne me compte pas pour la réservation. Passe un bel anniversaire !",
+          "Esta vez no voy. No me incluyas en la reserva. ¡Que tengas un cumpleaños precioso!"
+        ]
+      ]
+    },
+    "the-quietest-person-already-decided": {
+      "type": "friends",
+      "fields": [
+        [
+          "Left on read in the group chat",
+          "Leram a mensagem no grupo e ninguém respondeu",
+          "O grupo visualizou e ninguém respondeu",
+          "Tout le groupe a lu, personne ne répond",
+          "Todos leyeron el mensaje y nadie contestó"
+        ],
+        [
+          "The trip has plenty of interest and no confirmed dates. Every time the chat goes quiet, the work seems to come back to you.",
+          "Há entusiasmo pela viagem e nenhuma data confirmada. Sempre que o grupo fica em silêncio, o trabalho parece voltar para ti.",
+          "Todo mundo se anima com a viagem, mas ninguém confirma as datas. Quando o grupo fica quieto, o trabalho parece voltar para você.",
+          "Le voyage suscite de l’enthousiasme et aucune date ne se confirme. Dès que la discussion se tait, tout semble retomber sur toi.",
+          "Hay ganas de viajar y ninguna fecha confirmada. Cada vez que el grupo se queda en silencio, el trabajo parece volver a ti."
+        ],
+        [
+          "Forget it, I’ll just sort it out.",
+          "Esqueçam, eu trato disso.",
+          "Deixa, eu resolvo.",
+          "Laissez tomber, je m’en occupe.",
+          "Olvídenlo, ya me encargo."
+        ],
+        [
+          "Offering to take over solves the immediate silence. It also gives everyone a reason to think the booking is covered. If you need someone to take a turn, the task has to stay open long enough for them to accept it.",
+          "Assumir tudo resolve o silêncio por agora. Também dá a entender que a reserva está tratada. Se precisas que outra pessoa assuma a vez, a tarefa tem de ficar em aberto tempo suficiente para que aceite.",
+          "Assumir tudo resolve o silêncio por enquanto. Também dá a entender que a reserva está resolvida. Se você precisa que outra pessoa assuma a vez, a tarefa precisa ficar em aberto até alguém aceitar.",
+          "Tout prendre en charge met fin au silence. Cela laisse aussi penser que la réservation est réglée. Si tu as besoin de passer le relais, il faut laisser le temps à quelqu’un de l’accepter.",
+          "Encargarte de todo pone fin al silencio. También da a entender que la reserva está resuelta. Si necesitas que alguien tome el relevo, la tarea debe quedar abierta hasta que alguien la acepte."
+        ],
+        [
+          "Do I want an answer or a break from organising?",
+          "Quero uma resposta ou uma pausa na organização?",
+          "Quero uma resposta ou uma folga da organização?",
+          "Ai-je besoin d’une réponse ou de passer le relais ?",
+          "¿Quiero una respuesta o descansar de organizarlo todo?"
+        ],
+        [
+          "Is there a real booking deadline?",
+          "Há um prazo real para a reserva?",
+          "Existe um prazo real para reservar?",
+          "Y a-t-il une vraie date limite de réservation ?",
+          "¿Hay una fecha límite real para reservar?"
+        ],
+        [
+          "What can wait without costing anyone money?",
+          "O que pode esperar sem custos para ninguém?",
+          "O que pode esperar sem custo para ninguém?",
+          "Qu’est-ce qui peut attendre sans frais ?",
+          "¿Qué puede esperar sin que nadie pierda dinero?"
+        ],
+        [
+          "What would actually help today?",
+          "O que ajudaria hoje?",
+          "O que ajudaria hoje?",
+          "Qu’est-ce qui vous aiderait aujourd’hui ?",
+          "¿Qué te ayudaría hoy?"
+        ],
+        [
+          "A headcount",
+          "Saber quantos vão",
+          "Saber quem vai",
+          "Connaître le nombre de participants",
+          "Saber quién va"
+        ],
+        [
+          "Who’s definitely in? I’ll wait for a yes before booking.",
+          "Quem confirma que vai? Vou esperar por um sim antes de reservar.",
+          "Quem vai mesmo? Vou esperar a confirmação antes de reservar.",
+          "Qui vient pour de bon ? J’attends votre oui avant de réserver.",
+          "¿Quién viene seguro? Esperaré un sí antes de reservar."
+        ],
+        [
+          "Someone else taking a turn",
+          "Passar a vez",
+          "Dividir a organização",
+          "Passer le relais",
+          "Que alguien tome el relevo"
+        ],
+        [
+          "I found the dates. Can someone else handle the booking? If nobody can, let’s leave it for now.",
+          "Já encontrei as datas. Alguém pode tratar da reserva? Se ninguém puder, deixamos para outra altura.",
+          "Já achei as datas. Alguém pode cuidar da reserva? Se ninguém puder, a gente deixa pra outra hora.",
+          "J’ai trouvé les dates. Qui peut s’occuper de la réservation ? Si personne ne peut, on laisse ça de côté pour le moment.",
+          "Ya busqué las fechas. ¿Alguien puede hacer la reserva? Si nadie puede, lo dejamos por ahora."
+        ],
+        [
+          "If nobody volunteers, leave the booking open. A read receipt tells you the message was opened. It can’t tell you who cares.",
+          "Se ninguém se oferecer, deixe a reserva em aberto. A confirmação de leitura não diz quem se importa.",
+          "Se ninguém se oferecer, deixe a reserva em aberto. A confirmação de leitura não diz quem se importa.",
+          "Si personne ne se propose, laissez la réservation en suspens. Une confirmation de lecture ne mesure pas l’affection.",
+          "Si nadie se ofrece, deja la reserva pendiente. Un aviso de lectura no indica a quién le importas."
+        ],
+        [
+          "When was the last time you joined a trip without organising it? Who did the work you usually do?",
+          "Quando foi a última vez que viajou em grupo sem organizar a viagem? Quem tratou do que costuma fazer?",
+          "Quando foi a última vez que você viajou em grupo sem organizar a viagem? Quem fez a sua parte de sempre?",
+          "Quand êtes-vous partie en groupe pour la dernière fois sans organiser le voyage ? Qui a pris le relais ?",
+          "¿Cuándo fue la última vez que viajaste en grupo sin organizar el viaje? ¿Quién hizo lo que sueles hacer tú?"
+        ]
+      ],
+      "core": "Capricorn",
+      "another": [
+        [
+          "There’s a real deadline",
+          "Há um prazo real",
+          "Existe um prazo de verdade",
+          "Il y a une vraie échéance",
+          "Hay un plazo real"
+        ],
+        [
+          "I’ll send the booking deadline to the group. I’ll only count people who confirm before then.",
+          "Vou enviar ao grupo o prazo da reserva. Só conto com quem confirmar até lá.",
+          "Vou mandar o prazo da reserva no grupo. Só vou contar quem confirmar até lá.",
+          "Je vais envoyer la date limite au groupe. Je compterai seulement les personnes qui confirment à temps.",
+          "Voy a mandar al grupo la fecha límite. Solo contaré a quienes confirmen a tiempo."
+        ]
+      ]
+    },
+    "the-120-degree-shift": {
+      "type": "work",
+      "fields": [
+        [
+          "When “I can look” becomes “I’ll do it”",
+          "Quando «posso ver» passa a «eu faço»",
+          "Quando “posso olhar” vira “eu faço”",
+          "Quand « je peux regarder » devient « je m’en charge »",
+          "Cuando «puedo echarle un vistazo» se vuelve «yo lo hago»"
+        ],
+        [
+          "You offered feedback. Your name is now beside the final slides on the team’s task list. The sooner everyone knows who owns the edits, the less work needs redoing.",
+          "Ofereceste uma opinião. Agora és tu quem aparece na lista da equipa para entregar os diapositivos. Esclarecer cedo quem faz as alterações evita trabalho repetido.",
+          "Você se ofereceu para dar uma opinião. Agora seu nome aparece na lista da equipe para entregar os slides. Esclarecer logo quem faz os ajustes evita retrabalho.",
+          "Tu as proposé de donner ton avis. Ton nom figure maintenant à côté de la livraison des diapositives. Préciser tôt qui fera les modifications évite de refaire le travail.",
+          "Ofreciste tu opinión. Ahora tu nombre figura junto a la entrega de las diapositivas. Aclarar pronto quién hará los cambios evita repetir trabajo."
+        ],
+        [
+          "Sure, send them over.",
+          "Claro, envia.",
+          "Claro, pode mandar.",
+          "Oui, envoie-les-moi.",
+          "Claro, mándamelas."
+        ],
+        [
+          "A review ends when you return comments. A rewrite ends when the content changes. Sending the finished file is another job. Naming the point where you hand it back gives your colleague time to plan.",
+          "Uma revisão pode terminar com comentários. Uma reescrita implica alterar o conteúdo. Enviar o ficheiro final é outra tarefa. Dizer quando devolves o trabalho permite à outra pessoa organizar-se.",
+          "Uma revisão pode terminar nos comentários. Reescrever implica mudar o conteúdo. Enviar o arquivo final é outra tarefa. Dizer quando você devolve o trabalho permite que a outra pessoa se organize.",
+          "Une relecture peut s’arrêter aux commentaires. Une réécriture change le contenu. Envoyer le fichier final est encore une autre tâche. Dire quand tu passes le relais permet à ton collègue de s’organiser.",
+          "Una revisión puede acabar en los comentarios. Reescribir implica cambiar el contenido. Enviar el archivo final es otra tarea. Decir cuándo devuelves el trabajo permite que la otra persona se organice."
+        ],
+        [
+          "What did I actually offer to do?",
+          "O que me ofereci para fazer?",
+          "O que me ofereci para fazer?",
+          "Qu’ai-je proposé de faire exactement ?",
+          "¿Qué ofrecí hacer exactamente?"
+        ],
+        [
+          "What does the team think is covered?",
+          "O que julga a equipa estar assegurado?",
+          "O que a equipe acha que está garantido?",
+          "Que pense l’équipe avoir déjà réglé ?",
+          "¿Qué cree el equipo que ya está cubierto?"
+        ],
+        [
+          "How much time do I have before my own deadline?",
+          "Quanto tempo tenho antes do meu prazo?",
+          "Quanto tempo tenho até meu prazo?",
+          "Combien de temps me reste-t-il avant ma propre échéance ?",
+          "¿Cuánto tiempo tengo antes de mi propia entrega?"
+        ],
+        [
+          "Which verb belongs beside your name?",
+          "Que verbo deve acompanhar o seu nome?",
+          "Que verbo deve ficar ao lado do seu nome?",
+          "Quel verbe inscrire à côté de votre nom ?",
+          "¿Qué verbo va junto a tu nombre?"
+        ],
+        [
+          "Review",
+          "Rever",
+          "Revisar",
+          "Relire",
+          "Revisar"
+        ],
+        [
+          "I can flag confusing slides. You’ll still need to make the edits and send the deck.",
+          "Posso assinalar os diapositivos confusos. As alterações e o envio ficam contigo.",
+          "Posso apontar os slides confusos. Você fica com as alterações e o envio.",
+          "Je peux signaler les diapositives peu claires. Je te laisse les modifications et l’envoi.",
+          "Puedo señalar las diapositivas confusas. Te dejo los cambios y el envío."
+        ],
+        [
+          "Rewrite one part",
+          "Reescrever uma parte",
+          "Reescrever uma parte",
+          "Réécrire une partie",
+          "Reescribir una parte"
+        ],
+        [
+          "I can rewrite the opening. Can you take the rest and send the final version?",
+          "Posso reescrever a introdução. Tratas do resto e envias a versão final?",
+          "Posso reescrever a abertura. Você cuida do restante e envia a versão final?",
+          "Je peux réécrire l’introduction. Tu t’occupes du reste et de l’envoi ?",
+          "Puedo reescribir la introducción. ¿Te encargas del resto y del envío?"
+        ],
+        [
+          "If the team is relying on the wrong plan, update the shared task too. A private correction won’t change the name everyone sees.",
+          "Se a equipa conta com o plano errado, actualize também a tarefa partilhada. Uma correcção em privado não altera o nome que todos vêem.",
+          "Se a equipe conta com o plano errado, atualize a tarefa compartilhada também. Uma correção em particular não muda o nome que todos veem.",
+          "Si l’équipe compte sur le mauvais plan, corrigez aussi la tâche partagée. Un message privé ne change pas le nom affiché pour tous.",
+          "Si el equipo cuenta con el plan equivocado, actualiza también la tarea compartida. Una corrección privada no cambia el nombre que todos ven."
+        ],
+        [
+          "Read just your last message. Could your colleague tell what you were curious about and what you agreed to own?",
+          "Releia apenas a sua última mensagem. O seu colega consegue distinguir o que lhe despertou a curiosidade daquilo que aceitou fazer?",
+          "Leia só a sua última mensagem. Dá para separar o que chamou sua atenção do que você topou fazer?",
+          "Relisez votre dernier message. Votre collègue peut-il distinguer ce qui vous intrigue de ce que vous avez accepté de faire ?",
+          "Lee solo tu último mensaje. ¿Se distingue lo que te dio curiosidad de lo que aceptaste hacer?"
+        ]
+      ],
+      "core": "Gemini",
+      "another": [
+        [
+          "I can’t review it after all",
+          "Afinal não posso rever",
+          "Não vou conseguir revisar",
+          "Je ne peux finalement pas relire",
+          "Al final no puedo revisarlo"
+        ],
+        [
+          "I can’t review the slides after all. Please don’t wait for me to send comments.",
+          "Afinal não consigo rever os diapositivos. Não esperes pelos meus comentários.",
+          "Não vou conseguir revisar os slides. Não espere meus comentários.",
+          "Finalement je ne pourrai pas relire les diapositives. N’attends pas mes commentaires.",
+          "Al final no podré revisar las diapositivas. No esperes mis comentarios."
+        ]
+      ]
+    },
+    "how-to-take-an-l-with-dignity": {
+      "type": "repair",
+      "fields": [
+        [
+          "I made a joke and it hurt",
+          "Fiz uma piada que magoou",
+          "Minha piada magoou alguém",
+          "Ma blague a blessé quelqu’un",
+          "Mi broma hizo daño"
+        ],
+        [
+          "Hearing that you embarrassed a friend can make you want to explain yourself immediately. The part she may need to hear first is what you understand now.",
+          "Ao saberes que envergonhaste uma amiga, podes querer explicar-te logo. Talvez ela precise primeiro de ouvir o que percebeste agora.",
+          "Ao saber que constrangeu uma amiga, você pode querer se explicar na hora. Talvez ela precise ouvir primeiro o que você entendeu agora.",
+          "Apprendre que tu as mis une amie mal à l’aise peut te donner envie de t’expliquer tout de suite. Elle a peut-être besoin d’entendre d’abord ce que tu as compris.",
+          "Saber que avergonzaste a una amiga puede darte ganas de explicarte enseguida. Quizá necesite oír primero qué has entendido."
+        ],
+        [
+          "You know I didn’t mean it like that.",
+          "Sabes que não era essa a intenção.",
+          "Você sabe que não foi por mal.",
+          "Tu sais bien que je ne voulais pas dire ça.",
+          "Sabes que no lo dije con esa intención."
+        ],
+        [
+          "A joke about a friend’s ex can put her private life up for discussion. Explaining why you thought it was funny leaves her wondering whether she’ll have to protect that part of her life next time too.",
+          "Uma piada sobre o ex de uma amiga pode pôr a vida privada dela em discussão. Explicar a graça deixa por esclarecer se terá de se proteger de novo da próxima vez.",
+          "Uma piada sobre o ex de uma amiga pode colocar a vida privada dela em discussão. Explicar a graça deixa a dúvida se ela vai precisar se proteger de novo na próxima vez.",
+          "Une blague sur l’ex d’une amie peut livrer sa vie privée aux commentaires. Expliquer ce qui te faisait rire la laisse dans le doute sur ce qu’elle devra protéger la prochaine fois.",
+          "Una broma sobre el ex de una amiga puede poner su vida privada en boca de todos. Explicar la gracia la deja con la duda de si tendrá que protegerse la próxima vez."
+        ],
+        [
+          "Am I trying to repair trust or get relief from feeling guilty?",
+          "Quero reparar a confiança ou aliviar a culpa?",
+          "Quero recuperar a confiança ou aliviar a culpa?",
+          "Est-ce que je cherche à rétablir la confiance ou à soulager ma culpabilité ?",
+          "¿Quiero reparar la confianza o aliviar mi culpa?"
+        ],
+        [
+          "What did she ask me to stop doing?",
+          "O que me pediu que deixasse de fazer?",
+          "O que ela pediu que eu parasse de fazer?",
+          "Qu’a-t-elle demandé que j’arrête de faire ?",
+          "¿Qué me pidió que dejara de hacer?"
+        ],
+        [
+          "Would mentioning it in the group expose her again?",
+          "Falar disso no grupo voltaria a expô-la?",
+          "Falar disso no grupo exporia minha amiga de novo?",
+          "En parler au groupe risquerait-il de l’exposer à nouveau ?",
+          "¿Hablarlo en el grupo volvería a exponerla?"
+        ],
+        [
+          "What did she ask for?",
+          "O que lhe pediu?",
+          "O que ela pediu?",
+          "Qu’a-t-elle demandé ?",
+          "¿Qué te pidió?"
+        ],
+        [
+          "A private apology",
+          "Um pedido de desculpa em privado",
+          "Um pedido de desculpas em particular",
+          "Des excuses en privé",
+          "Una disculpa en privado"
+        ],
+        [
+          "I’m sorry I brought up your ex in front of everyone. That was yours to share. I won’t bring it up again.",
+          "Desculpa ter falado do teu ex à frente de todos. Cabia-te a ti contar. Não volto a tocar no assunto.",
+          "Desculpa por falar do seu ex na frente de todo mundo. Cabia a você contar. Não vou tocar mais no assunto.",
+          "Pardon d’avoir parlé de ton ex devant tout le monde. C’était à toi de décider si tu voulais en parler. Je n’en reparlerai plus.",
+          "Perdón por hablar de tu ex delante de todos. Te correspondía a ti decidir si querías contarlo. No volveré a sacar el tema."
+        ],
+        [
+          "Space, with no more messages",
+          "Espaço, sem mais mensagens",
+          "Espaço, sem mais mensagens",
+          "Du temps sans autre message",
+          "Espacio, sin más mensajes"
+        ],
+        [
+          "Leave the chat alone. If someone brings up her ex, change the subject without repeating what she told you.",
+          "Não envie mais mensagens. Se alguém falar do ex, mude de assunto sem repetir o que ela lhe disse.",
+          "Não mande outra mensagem. Se alguém falar do ex, mude de assunto sem repetir o que ela contou.",
+          "N’envoyez plus de message. Si quelqu’un évoque son ex, changez de sujet sans répéter ce qu’elle vous a confié.",
+          "No mandes más mensajes. Si alguien menciona a su ex, cambia de tema sin repetir lo que te contó."
+        ],
+        [
+          "The next dinner is a better test than a second apology. Can she be there without having to guard that story?",
+          "O próximo jantar diz mais do que um segundo pedido de desculpa. Ela poderá estar lá sem recear que volte a contar a história?",
+          "O próximo jantar diz mais que um segundo pedido de desculpas. Ela vai poder relaxar sem medo de que você conte a história?",
+          "Le prochain dîner en dira plus que de nouvelles excuses. Pourra-t-elle se détendre sans craindre que vous racontiez cette histoire ?",
+          "La próxima cena dirá más que otra disculpa. ¿Podrá relajarse sin miedo a que cuentes esa historia?"
+        ],
+        [
+          "If you knew she still liked you, what part of the apology would you leave out?",
+          "Se soubesse que ela continua a gostar de si, que parte do pedido de desculpa retiraria?",
+          "Se soubesse que ela ainda gosta de você, que parte do pedido de desculpas você tiraria?",
+          "Si vous saviez qu’elle tient toujours à vous, quelle partie de vos excuses laisseriez-vous de côté ?",
+          "Si supieras que te sigue teniendo cariño, ¿qué parte de la disculpa quitarías?"
+        ]
+      ],
+      "core": "Pisces",
+      "another": [
+        [
+          "She told me it hurt without asking for anything",
+          "Disse que a magoei sem pedir nada",
+          "Ela disse que doeu, sem pedir nada",
+          "Elle m’a dit que ça lui avait fait mal sans rien demander",
+          "Me dijo que le dolió sin pedir nada"
+        ],
+        [
+          "I’m sorry I made that joke. It wasn’t mine to share. I won’t repeat it.",
+          "Desculpa ter feito aquela piada. Não me cabia contar aquilo. Não volto a fazê-lo.",
+          "Desculpa pela piada. Não cabia a mim contar aquilo. Não vou repetir.",
+          "Pardon pour cette blague. Ce n’était pas à moi d’en parler. Je ne recommencerai pas.",
+          "Perdón por esa broma. No me correspondía contarlo. No volveré a hacerlo."
+        ]
+      ]
+    },
+    "turning-a-decision-into-a-chord": {
+      "type": "voice",
+      "fields": [
+        [
+          "My voice note sounded angry",
+          "A minha mensagem de voz soou agressiva",
+          "Meu áudio pareceu grosseiro",
+          "Mon message vocal avait l’air agressif",
+          "Mi audio sonó enfadado"
+        ],
+        [
+          "Hearing your own sigh on a voice note can make a perfectly genuine yes sound doubtful to you. The person listening may have paid more attention to the answer.",
+          "Ouvir o teu suspiro numa mensagem de voz pode fazer-te duvidar de um sim sincero. Quem ouviu talvez tenha prestado mais atenção à resposta.",
+          "Ouvir seu suspiro num áudio pode fazer você duvidar de um sim sincero. Quem ouviu talvez tenha prestado mais atenção à resposta.",
+          "Entendre ton soupir dans un vocal peut te faire douter d’un oui sincère. L’autre a peut-être surtout retenu ta réponse.",
+          "Oír tu suspiro en una nota de voz puede hacerte dudar de un sí sincero. Quizá la otra persona se fijó más en la respuesta."
+        ],
+        [
+          "Yeah. Fine. See you there.",
+          "Sim. Está bem. Até já.",
+          "Tá. Beleza. Até lá.",
+          "Oui. D’accord. À tout à l’heure.",
+          "Sí. Vale. Nos vemos allí."
+        ],
+        [
+          "A short breath between buses and a sigh of frustration can sound alike. The distinction worth making first is whether you still want to go. That answer changes the plan for both people.",
+          "O cansaço de correr para o autocarro e um suspiro de frustração podem soar de forma semelhante. Primeiro importa saber se ainda queres ir. Essa resposta muda o plano de ambos.",
+          "O cansaço de correr para pegar o ônibus pode soar como um suspiro de frustração. Primeiro importa saber se você ainda quer ir. Essa resposta muda o plano das duas pessoas.",
+          "Un souffle court entre deux bus peut ressembler à un soupir d’agacement. La première question est de savoir si tu veux toujours y aller. Cette réponse change le programme pour vous deux.",
+          "El cansancio de correr para alcanzar el autobús puede sonar como un suspiro de frustración. Lo primero es saber si aún quieres ir. Esa respuesta cambia el plan de ambos."
+        ],
+        [
+          "Did I mean yes, or was I too tired to say no?",
+          "Queria dizer sim ou faltou-me energia para dizer não?",
+          "Eu queria dizer sim ou estava sem energia pra dizer não?",
+          "Était-ce un vrai oui ou me manquait-il l’énergie de dire non ?",
+          "¿Quería decir que sí o me faltaban fuerzas para decir que no?"
+        ],
+        [
+          "Did anyone actually ask about my tone?",
+          "Alguém perguntou pelo meu tom de voz?",
+          "Alguém perguntou sobre meu tom de voz?",
+          "Quelqu’un m’a-t-il posé une question sur mon ton ?",
+          "¿Alguien preguntó por mi tono?"
+        ],
+        [
+          "Is a plan about to change because of my answer?",
+          "Há algum plano prestes a mudar por causa da minha resposta?",
+          "Algum plano vai mudar por causa da minha resposta?",
+          "Ma réponse va-t-elle modifier un projet concret ?",
+          "¿Hay algún plan a punto de cambiar por mi respuesta?"
+        ],
+        [
+          "What happened after the voice note?",
+          "O que aconteceu depois da mensagem de voz?",
+          "O que aconteceu depois do áudio?",
+          "Que s’est-il passé après le vocal ?",
+          "¿Qué pasó después del audio?"
+        ],
+        [
+          "She asked if I was upset",
+          "Perguntou se eu estava aborrecida",
+          "Ela perguntou se eu estava chateada",
+          "Elle m’a demandé si j’étais fâchée",
+          "Me preguntó si estaba molesta"
+        ],
+        [
+          "I was catching my breath at the bus stop. I’m happy we’re meeting!",
+          "Estava a recuperar o fôlego na paragem do autocarro. Estou contente por nos vermos!",
+          "Eu estava sem fôlego no ponto de ônibus. Estou feliz que a gente vai se ver!",
+          "Je reprenais mon souffle à l’arrêt de bus. Ça me fait plaisir qu’on se voie !",
+          "Estaba recuperando el aliento en la parada del bus. ¡Me alegra que nos veamos!"
+        ],
+        [
+          "She confirmed the time",
+          "Confirmou a hora",
+          "Ela confirmou o horário",
+          "Elle a confirmé l’heure",
+          "Confirmó la hora"
+        ],
+        [
+          "You both have the same plan. Close the chat and go. If something really is bothering you, talk about that when you meet.",
+          "O plano está claro para ambas. Feche a conversa e vá. Se algo a incomoda, falem disso quando se encontrarem.",
+          "O plano está claro para as duas. Feche a conversa e vá. Se algo incomoda você, conversem quando se encontrarem.",
+          "Vous êtes d’accord sur le rendez-vous. Fermez la conversation. Si quelque chose vous tracasse, parlez-en sur place.",
+          "Las dos tienen el mismo plan. Cierra el chat y ve. Si algo te molesta de verdad, háblalo cuando se vean."
+        ],
+        [
+          "If the yes was a mistake, correct the plan while there’s still time. Explaining the sigh can wait.",
+          "Se o sim foi um engano, corrija o plano enquanto há tempo. A explicação do suspiro pode esperar.",
+          "Se o sim foi um engano, avise enquanto dá tempo. A explicação do suspiro pode esperar.",
+          "Si vous avez dit oui par erreur, rectifiez le rendez-vous tant qu’il en est temps. Le soupir peut attendre.",
+          "Si dijiste que sí por error, corrige el plan mientras haya tiempo. Explicar el suspiro puede esperar."
+        ],
+        [
+          "Play back the last voice note you liked getting. Did you need every word to sound warm to feel welcome?",
+          "Volte a ouvir a última mensagem de voz que gostou de receber. Precisou de ouvir carinho em cada palavra para se sentir bem-vinda?",
+          "Ouça de novo o último áudio que gostou de receber. Precisou sentir carinho em cada palavra para se sentir bem-vinda?",
+          "Réécoutez le dernier vocal qui vous a fait plaisir. Aviez-vous besoin de tendresse dans chaque mot pour vous sentir la bienvenue ?",
+          "Vuelve a escuchar el último audio que te alegró el día. ¿Necesitabas oír cariño en cada palabra para sentirte bienvenida?"
+        ]
+      ],
+      "core": "Cancer",
+      "another": [
+        [
+          "I really was annoyed",
+          "Estava mesmo aborrecida",
+          "Eu estava mesmo chateada",
+          "J’étais vraiment agacée",
+          "Sí estaba molesta"
+        ],
+        [
+          "I was frustrated when I sent that. I’d like to talk about what happened when we have time.",
+          "Estava frustrada quando enviei o áudio. Gostava de falar do que aconteceu quando tivermos tempo.",
+          "Eu estava chateada quando mandei o áudio. Queria conversar sobre o que aconteceu quando der.",
+          "J’étais contrariée en envoyant ce vocal. J’aimerais qu’on parle de ce qui s’est passé quand on aura le temps.",
+          "Estaba molesta cuando mandé ese audio. Me gustaría hablar de lo que pasó cuando tengamos tiempo."
+        ]
+      ]
+    }
+  }
+}

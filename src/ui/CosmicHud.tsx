@@ -26,9 +26,7 @@ export function CosmicHud({
     : softwareDeferred ? 'Your device is using software graphics. Reading mode is ready.'
     : 'Loading the 3D scene…';
 
-  return (
-    <>
-      {(unavailable || sceneTimedOut || (!readingMode && !sceneReady)) && (
+  const sceneStatus = (unavailable || sceneTimedOut || (!readingMode && !sceneReady)) && (
         <div className={isInsidePlanet ? 'scene-status is-in-realm' : 'scene-status'}>
           <span role="status">{status}</span>
           {unavailable && !arrivalOpen && !compareOpen && (
@@ -41,8 +39,10 @@ export function CosmicHud({
             <button type="button" onClick={onUseReadingMode}>Use reading mode</button>
           )}
         </div>
-      )}
-      <StoryHud onOpenSettings={onOpenSettings} readingMode={readingMode} />
+  );
+  return (
+    <>
+      <StoryHud onOpenSettings={onOpenSettings} readingMode={readingMode} sceneStatus={sceneStatus} />
       {arrivalOpen && <ArrivalPortal onOpenSettings={onOpenSettings} />}
     </>
   );

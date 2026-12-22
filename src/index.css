@@ -576,9 +576,14 @@ button:focus-visible {
 
 .arrival-header {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column-reverse;
+  align-items: stretch;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
+}
+
+.arrival-card:not(.is-first-arrival) .arrival-header-actions {
+  align-self: flex-end;
 }
 
 .arrival-eyebrow,
@@ -665,14 +670,23 @@ button:focus-visible {
 
 .field-select {
   appearance: none;
+  -webkit-appearance: none;
   width: 100%;
-  padding: 10px 12px;
+  padding: 10px 34px 10px 12px;
   border-radius: 10px;
-  background: rgba(242, 251, 249, 0.07);
+  background: rgba(242, 251, 249, 0.07) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23d2dcee' d='M1.4 0L6 4.6 10.6 0 12 1.4 6 7.4 0 1.4z'/%3E%3C/svg%3E") no-repeat right 12px center / 11px 7px;
   border: 1px solid rgba(212, 241, 255, 0.18);
   color: var(--ink-primary);
   font-family: inherit;
   font-size: 0.88rem;
+}
+input.field-select {
+  background-image: none;
+  padding-right: 12px;
+}
+
+select.field-select::picker-icon {
+  display: none;
 }
 
 .field-select option {
@@ -3277,9 +3291,18 @@ button:focus-visible {
     font-size: var(--type-control);
   }
 
-  .utility-cluster .reading-extra-actions :is(#btn-avatar-studio, #btn-compare-someone) span,
-  .utility-cluster .reading-extra-actions button .mobile-action-label {
+  .utility-cluster .reading-extra-actions :is(#btn-avatar-studio, #btn-compare-someone, #btn-journal-link) span,
+  .utility-cluster .reading-extra-actions :is(#btn-change-birthday, #btn-toggle-audio) .mobile-action-label {
     display: inline;
+  }
+
+  .utility-cluster .reading-extra-actions a.hud-chip {
+    justify-content: flex-start;
+    min-height: 40px;
+    border-color: transparent;
+    padding-inline: 8px;
+    font-size: var(--type-control);
+    text-decoration: none;
   }
 
   .utility-cluster .reading-extra-actions .birthday-signs {
@@ -4386,17 +4409,19 @@ button:focus-visible {
     align-items: center;
     gap: 36px;
     width: min(780px, 100%);
-    padding: 42px 36px 38px;
+    padding: 64px 36px 38px;
   }
 
   .is-first-arrival .arrival-header-actions {
     position: absolute;
     top: 14px;
     right: 14px;
+    z-index: 2;
   }
 
   .is-first-arrival .arrival-form {
     padding-inline-start: 24px;
+    padding-top: 8px;
     border-inline-start: 1px solid var(--glass-border-strong);
   }
 

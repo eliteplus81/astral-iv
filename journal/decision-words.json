@@ -1,0 +1,289 @@
+[
+  [
+    "Do I need to reply?",
+    "Preciso de responder?",
+    "Preciso responder?",
+    "Est-ce que je dois répondre ?",
+    "¿Tengo que responder?"
+  ],
+  [
+    "What’s the cutoff?",
+    "Até quando precisas de resposta?",
+    "Até quando você precisa da resposta?",
+    "Jusqu’à quand peux-tu attendre ?",
+    "¿Hasta cuándo puedes esperar?"
+  ],
+  [
+    "Friday at 5 pm",
+    "sexta-feira às 17h",
+    "sexta às 17h",
+    "vendredi à 17 h",
+    "el viernes a las 17 h"
+  ],
+  [
+    "What will you do if there’s no answer?",
+    "O que farás se não houver resposta?",
+    "O que você vai fazer se não houver resposta?",
+    "Que feras-tu sans réponse ?",
+    "¿Qué harás si no hay respuesta?"
+  ],
+  [
+    "I’ll release the booking.",
+    "Vou cancelar a reserva.",
+    "Vou cancelar a reserva.",
+    "J’annulerai la réservation.",
+    "Cancelaré la reserva."
+  ],
+  [
+    "Could you let me know by {time}?",
+    "Podes dar-me uma resposta até {time}?",
+    "Pode me responder até {time}?",
+    "Tu peux me répondre au plus tard {time} ?",
+    "¿Podrías confirmármelo como muy tarde {time}?"
+  ],
+  [
+    "If I don’t hear back, {action}",
+    "Se não tiver resposta, {action}",
+    "Se eu não receber resposta, {action}",
+    "Sans réponse, {action}",
+    "Si no recibo respuesta, {action}"
+  ],
+  [
+    "Update my draft",
+    "Actualizar o rascunho",
+    "Atualizar meu rascunho",
+    "Actualiser mon brouillon",
+    "Actualizar mi borrador"
+  ],
+  [
+    "The details changed. Update your draft before copying.",
+    "Os dados mudaram. Actualiza o rascunho antes de copiares.",
+    "Os dados mudaram. Atualize o rascunho antes de copiar.",
+    "Les détails ont changé. Actualise ton brouillon avant de le copier.",
+    "Los datos cambiaron. Actualiza el borrador antes de copiarlo."
+  ],
+  [
+    "Replace your edits with a new draft?",
+    "Substituir as tuas alterações por um novo rascunho?",
+    "Substituir suas alterações por um novo rascunho?",
+    "Remplacer tes modifications par un nouveau brouillon ?",
+    "¿Sustituir tus cambios por un borrador nuevo?"
+  ],
+  [
+    "They asked for space. Keep this conversation private. You can still work on a different one.",
+    "Pediram-te espaço. Mantém esta conversa privada. Podes tratar de outra conversa.",
+    "Pediram espaço. Mantenha esta conversa em particular. Você pode cuidar de outra conversa.",
+    "On t’a demandé de laisser de l’espace. Garde cette conversation pour toi. Tu peux en commencer une autre.",
+    "Te han pedido espacio. Mantén esta conversación en privado. Puedes empezar otra."
+  ],
+  [
+    "Is someone waiting for an answer, or are you replaying how you sounded? Decide whether to reply, then find the words if you need them.",
+    "Alguém espera pela tua resposta ou estás a pensar no tom da tua mensagem? Decide se vale a pena responder e, se precisares, encontra as palavras.",
+    "Alguém espera sua resposta ou você está repassando o tom da mensagem? Veja se precisa responder e, se precisar, encontre as palavras.",
+    "Quelqu’un attend ta réponse ou tu repenses au ton de ton message ? Décide si tu veux répondre, puis trouve les mots si besoin.",
+    "¿Alguien espera tu respuesta o sigues pensando en cómo sonó tu mensaje? Decide si hace falta responder y encuentra las palabras si las necesitas."
+  ],
+  [
+    "The group chat went quiet",
+    "O grupo ficou em silêncio",
+    "O grupo ficou em silêncio",
+    "Silence dans le groupe",
+    "Silencio en el grupo"
+  ],
+  [
+    "You offered to book dinner. Three friends read the message. Nobody answered. Would you follow up?",
+    "Ofereceste-te para reservar uma mesa. Três amigas leram a mensagem. Ninguém respondeu. Voltavas a escrever?",
+    "Você se ofereceu para reservar uma mesa. Três amigas leram a mensagem. Ninguém respondeu. Você mandaria outra mensagem?",
+    "Tu as proposé de réserver une table. Trois amies ont lu ton message. Personne n’a répondu. Tu relances ?",
+    "Te ofreciste a reservar una mesa. Tres amigas leyeron el mensaje. Nadie respondió. ¿Volverías a escribir?"
+  ],
+  [
+    "I’d wait",
+    "Esperava",
+    "Eu esperaria",
+    "J’attendrais",
+    "Esperaría"
+  ],
+  [
+    "I’d ask again",
+    "Voltava a perguntar",
+    "Eu perguntaria de novo",
+    "Je relancerais",
+    "Volvería a preguntar"
+  ],
+  [
+    "Now the restaurant says it will release the table at six unless you confirm the headcount.",
+    "Entretanto, o restaurante avisa que liberta a mesa às seis se não confirmares o número de pessoas.",
+    "Agora o restaurante avisa que vai liberar a mesa às seis se você não confirmar o número de pessoas.",
+    "Le restaurant te prévient que la table sera libérée à six heures si tu ne confirmes pas le nombre de personnes.",
+    "Ahora el restaurante te avisa de que liberará la mesa a las seis si no confirmas cuántas personas van."
+  ],
+  [
+    "You had room to wait. Now a decision depends on the answer.",
+    "Podias esperar. Agora há uma decisão que depende da resposta.",
+    "Dava para esperar. Agora uma decisão depende da resposta.",
+    "Tu pouvais attendre. Maintenant, une décision dépend de la réponse.",
+    "Podías esperar. Ahora hay una decisión que depende de la respuesta."
+  ],
+  [
+    "You’d still ask, but now you can tell them why.",
+    "Voltavas a perguntar, mas agora podes explicar porquê.",
+    "Você ainda perguntaria, mas agora pode explicar o motivo.",
+    "Tu relancerais toujours, mais tu peux maintenant dire pourquoi.",
+    "Volverías a preguntar, pero ahora puedes explicar por qué."
+  ],
+  [
+    "“Can you let me know by 5:30? I’ll confirm the table at six for everyone who’s in.”",
+    "«Podem confirmar até às 17h30? Às seis, reservo a mesa para quem disser que vai.»",
+    "“Podem me avisar até as 17h30? Às seis, vou confirmar a mesa para quem disser que vai.”",
+    "« Vous pouvez me dire avant 17 h 30 ? À 18 h, je confirme la table pour celles qui viennent. »",
+    "«¿Me avisáis antes de las cinco y media? A las seis confirmo la mesa para quienes se apunten.»"
+  ],
+  [
+    "The read receipts haven’t changed. The cost of waiting has.",
+    "As confirmações de leitura são as mesmas. O que mudou foi o custo de esperar.",
+    "As confirmações de leitura continuam iguais. O que mudou foi o custo de esperar.",
+    "Les accusés de lecture n’ont pas changé. Les conséquences de l’attente, si.",
+    "Los avisos de lectura siguen igual. Lo que ha cambiado es el coste de esperar."
+  ],
+  [
+    "Try the group chat case",
+    "Explora o caso da conversa de grupo",
+    "Experimente o caso do grupo de mensagens",
+    "Essaie le cas de la discussion de groupe",
+    "Prueba el caso del chat de grupo"
+  ],
+  [
+    "Your wording is already clear.",
+    "O que escreveste já está claro.",
+    "O que você escreveu já está claro.",
+    "Ton message est déjà clair.",
+    "Tu mensaje ya es claro."
+  ],
+  [
+    "What can you commit to, if anything?",
+    "Com o que te podes comprometer, se for o caso?",
+    "Com o que você pode se comprometer, se for o caso?",
+    "À quoi peux-tu t’engager, si tu le souhaites ?",
+    "¿A qué puedes comprometerte, si es que puedes?"
+  ],
+  [
+    "Who should be responsible for this?",
+    "Quem deve ficar responsável por isto?",
+    "Quem deve ficar responsável por isso?",
+    "Qui devrait s’en charger ?",
+    "¿Quién debería encargarse?"
+  ],
+  [
+    "What do you want the other person to know?",
+    "O que queres que a outra pessoa saiba?",
+    "O que você quer que a outra pessoa saiba?",
+    "Qu’aimerais-tu que l’autre personne sache ?",
+    "¿Qué quieres que sepa la otra persona?"
+  ],
+  [
+    "Does your earlier offer still stand?",
+    "A tua oferta ainda está de pé?",
+    "Sua oferta ainda está de pé?",
+    "Ta proposition tient toujours ?",
+    "¿Sigue en pie tu oferta?"
+  ],
+  [
+    "Include my offer",
+    "Incluir a minha oferta",
+    "Incluir minha oferta",
+    "Inclure ma proposition",
+    "Incluir mi oferta"
+  ],
+  [
+    "Leave it out",
+    "Deixar de fora",
+    "Deixar de fora",
+    "Ne pas l’inclure",
+    "Dejarla fuera"
+  ],
+  [
+    "Check that the offer and the limit still fit.",
+    "Confirma se a oferta e o limite ainda fazem sentido.",
+    "Confira se a oferta e o limite ainda fazem sentido.",
+    "Vérifie que la proposition et la limite te conviennent toujours.",
+    "Comprueba que la oferta y el límite sigan teniendo sentido."
+  ],
+  [
+    "Who keeps track?",
+    "Quem acompanha a tarefa?",
+    "Quem acompanha a tarefa?",
+    "Qui assure le suivi ?",
+    "¿Quién lleva la cuenta?"
+  ],
+  [
+    "If you still have to remind everyone, the work isn’t fully shared. Compare what each option leaves you responsible for.",
+    "Se ainda tens de lembrar toda a gente, o trabalho continua mal dividido. Compara o que fica a teu cargo em cada opção.",
+    "Se você ainda precisa lembrar todo mundo, a divisão ficou incompleta. Compare o que sobra para você em cada opção.",
+    "Si tu dois encore le rappeler à tout le monde, le travail reste mal réparti. Compare ce qui reste à ta charge dans chaque cas.",
+    "Si todavía tienes que avisar a todo el mundo, el trabajo no está del todo repartido. Compara qué queda a tu cargo con cada opción."
+  ],
+  [
+    "Who notices what’s due and sets the schedule? (optional)",
+    "Quem vê o que é preciso fazer e organiza a escala? (opcional)",
+    "Quem vê o que precisa ser feito e monta a escala? (opcional)",
+    "Qui repère les tâches à faire et prépare le planning ? (facultatif)",
+    "¿Quién identifica lo que toca y organiza los turnos? (opcional)"
+  ],
+  [
+    "Who sends reminders and checks it happened? (optional)",
+    "Quem envia os lembretes e confirma se ficou feito? (opcional)",
+    "Quem manda os lembretes e confere se foi feito? (opcional)",
+    "Qui envoie les rappels et vérifie que c’est fait ? (facultatif)",
+    "¿Quién envía los recordatorios y comprueba que se hizo? (opcional)"
+  ],
+  [
+    "Schedule",
+    "Escala",
+    "Escala",
+    "Planning",
+    "Turnos"
+  ],
+  [
+    "Reminders and follow-up",
+    "Lembretes e acompanhamento",
+    "Lembretes e acompanhamento",
+    "Rappels et suivi",
+    "Recordatorios y seguimiento"
+  ],
+  [
+    "Three friends read your dinner invitation. Nobody answered. See what changes when the restaurant needs a headcount, then try The Last Locker.",
+    "Três amigas leram o convite para jantar. Ninguém respondeu. Vê o que muda quando o restaurante precisa de saber quantas pessoas vão e experimenta o caso do cacifo.",
+    "Três amigas leram o convite para jantar. Ninguém respondeu. Veja o que muda quando o restaurante precisa saber quantas pessoas vão e experimente o caso do armário.",
+    "Trois amies ont lu ton invitation à dîner. Personne n’a répondu. Vois ce qui change quand le restaurant attend le nombre de convives, puis essaie le cas du casier.",
+    "Tres amigas leyeron tu invitación a cenar. Nadie respondió. Descubre qué cambia cuando el restaurante necesita saber cuántas personas van y prueba el caso de la taquilla."
+  ],
+  [
+    "I meant to help. Would you like me to just listen?",
+    "A minha intenção era ajudar. Preferes que te ouça, sem dar conselhos?",
+    "Minha intenção era ajudar. Quer que eu só escute?",
+    "Je voulais t’aider. Tu préfères que je t’écoute, tout simplement ?",
+    "Quería ayudarte. ¿Prefieres que solo te escuche?"
+  ],
+  [
+    "Your reply",
+    "A tua resposta",
+    "Sua resposta",
+    "Ta réponse",
+    "Tu respuesta"
+  ],
+  [
+    "Check who’s responsible before copying.",
+    "Confirma quem fica responsável antes de copiares.",
+    "Confira quem fica responsável antes de copiar.",
+    "Vérifie qui s’en charge avant de copier.",
+    "Comprueba quién se encarga antes de copiar."
+  ],
+  [
+    "What would you like to say about that?",
+    "O que queres dizer sobre isso?",
+    "O que você quer dizer sobre isso?",
+    "Que voudrais-tu dire à ce sujet ?",
+    "¿Qué te gustaría decir al respecto?"
+  ]
+]

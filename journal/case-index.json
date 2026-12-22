@@ -1,0 +1,146 @@
+{
+  "heading": [
+    "More cases to try",
+    "Mais casos para experimentar",
+    "Mais casos para experimentar",
+    "D’autres cas à essayer",
+    "Más casos para probar"
+  ],
+  "back": [
+    "Back to the cases",
+    "Voltar aos casos",
+    "Voltar aos casos",
+    "Retour aux cas",
+    "Volver a los casos"
+  ],
+  "topics": {
+    "aries-exterior": [
+      "One more try in twenty minutes",
+      "Mais uma tentativa em vinte minutos",
+      "Mais uma tentativa em vinte minutos",
+      "Vingt minutes pour réessayer",
+      "Veinte minutos para volver a intentarlo"
+    ],
+    "taurus-exterior": [
+      "Who can print the next shipping label?",
+      "Quem consegue imprimir a próxima etiqueta de envio?",
+      "Quem consegue imprimir a próxima etiqueta de envio?",
+      "Qui saura imprimer la prochaine étiquette d’envoi ?",
+      "¿Quién sabrá imprimir la próxima etiqueta de envío?"
+    ],
+    "gemini-exterior": [
+      "A flat taxi fare or the meter?",
+      "Táxi com preço fixo ou taxímetro?",
+      "Táxi com preço fixo ou taxímetro?",
+      "Taxi au forfait ou au compteur ?",
+      "¿Taxi con tarifa fija o con taxímetro?"
+    ],
+    "cancer-exterior": [
+      "Would a bowl of soup help?",
+      "Uma sopa ajudaria?",
+      "Uma sopa ajudaria?",
+      "Une soupe ferait-elle du bien ?",
+      "¿Le vendría bien una sopa?"
+    ],
+    "leo-exterior": [
+      "Whose names belong on the first slide?",
+      "Que nomes devem aparecer no primeiro diapositivo?",
+      "Quais nomes devem aparecer no primeiro slide?",
+      "Quels noms mettre sur la première diapo ?",
+      "¿Qué nombres van en la primera diapositiva?"
+    ],
+    "virgo-exterior": [
+      "Why does the same percentage keep coming back?",
+      "Porque é que volta a aparecer a mesma percentagem?",
+      "Por que a mesma porcentagem volta a aparecer?",
+      "Pourquoi ce pourcentage revient-il chaque semaine ?",
+      "¿Por qué vuelve a aparecer el mismo porcentaje?"
+    ],
+    "libra-exterior": [
+      "Two people want Tuesday at six",
+      "Duas pessoas querem terça-feira às seis",
+      "Duas pessoas querem terça às seis",
+      "Deux personnes veulent le créneau du mardi à six heures",
+      "Dos personas quieren el martes a las seis"
+    ],
+    "scorpio-exterior": [
+      "Three late replies in a row",
+      "Três respostas tardias seguidas",
+      "Três respostas atrasadas seguidas",
+      "Trois réponses tardives de suite",
+      "Tres respuestas tardías seguidas"
+    ],
+    "sagittarius-exterior": [
+      "Lost at the first turn of a walking tour",
+      "Sem saber por onde seguir no primeiro cruzamento",
+      "Qual é o caminho na primeira esquina do passeio?",
+      "Quelle direction prendre au premier carrefour ?",
+      "¿Por dónde seguir en el primer cruce del paseo?"
+    ],
+    "capricorn-exterior": [
+      "Can the report be ready by Friday?",
+      "O relatório pode ficar pronto até sexta-feira?",
+      "Dá para terminar o relatório até sexta-feira?",
+      "Le rapport sera-t-il prêt pour vendredi ?",
+      "¿Estará listo el informe para el viernes?"
+    ],
+    "aquarius-exterior": [
+      "Who closes on Fridays?",
+      "Quem fecha à sexta-feira?",
+      "Quem fecha às sextas-feiras?",
+      "Qui fait la fermeture le vendredi ?",
+      "¿Quién cierra los viernes?"
+    ],
+    "pisces-exterior": [
+      "A game that makes you hesitate at the gate",
+      "Um jogo que te faz hesitar ao portão",
+      "Um jogo que faz você hesitar no portão",
+      "Un jeu qui fait hésiter devant le portail",
+      "Un juego que te hace dudar ante la verja"
+    ],
+    "learning-and-creative-work": [
+      "What can you recall before the exam?",
+      "De que te lembras antes do exame?",
+      "O que você lembra antes da prova?",
+      "Que reste-t-il en mémoire avant l’examen ?",
+      "¿Qué recuerdas antes del examen?"
+    ]
+  },
+  "terms": [
+    [
+      "Where the fares meet",
+      "Quando os preços coincidem",
+      "Quando os preços se igualam",
+      "Quand les deux tarifs sont égaux",
+      "Cuándo coinciden las tarifas"
+    ],
+    [
+      "Flat fare",
+      "Preço fixo",
+      "Tarifa fixa",
+      "Forfait",
+      "Tarifa fija"
+    ],
+    [
+      "flat fare",
+      "preço fixo",
+      "tarifa fixa",
+      "forfait",
+      "tarifa fija"
+    ],
+    [
+      "Three kilometres to the station. The meter comes to $5. The flat fare is $6.",
+      "São três quilómetros até à estação. Pelo taxímetro, pagas 5 dólares. O preço fixo é de 6 dólares.",
+      "São três quilômetros até a estação. Pelo taxímetro, você paga 5 dólares. A tarifa fixa é de 6 dólares.",
+      "La gare est à trois kilomètres. Au compteur, tu paies 5 $. Le forfait coûte 6 $.",
+      "Hay tres kilómetros hasta la estación. Con taxímetro pagas 5 dólares. La tarifa fija es de 6 dólares."
+    ],
+    [
+      "A study partner compares a $6 flat fare with $2 plus $1 per kilometre. Change only the distance. Find the point where the cheaper option switches.",
+      "A tua colega compara o preço fixo de 6 dólares com uma tarifa de 2 dólares mais 1 por quilómetro. Altera apenas a distância. A partir de que ponto compensa o preço fixo?",
+      "Sua colega compara a tarifa fixa de 6 dólares com uma corrida de 2 dólares mais 1 por quilômetro. Mude só a distância. A partir de que ponto a tarifa fixa sai mais barata?",
+      "La personne qui révise avec toi compare un forfait de 6 $ à un trajet à 2 $ plus 1 $ par kilomètre. Fais varier uniquement la distance. À partir de quand le forfait devient-il plus avantageux ?",
+      "Tu compañera compara una tarifa fija de 6 dólares con otra de 2 dólares más 1 por kilómetro. Cambia solo la distancia. ¿Cuándo empieza a convenir la tarifa fija?"
+    ]
+  ]
+}

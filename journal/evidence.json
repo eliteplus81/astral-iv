@@ -1,0 +1,959 @@
+{
+  "labels": {
+    "research": [
+      "What the research says",
+      "O que dizem os estudos",
+      "O que dizem os estudos",
+      "Ce que disent les études",
+      "Qué dicen los estudios"
+    ],
+    "journal": [
+      "Communication, explained",
+      "A comunicação explicada",
+      "Comunicação sem mistério",
+      "Comprendre la communication",
+      "Entender la comunicación"
+    ],
+    "link": [
+      "Read the research guide",
+      "Ler o guia de investigação",
+      "Ler o guia de pesquisas",
+      "Lire le guide des études",
+      "Leer la guía de estudios"
+    ],
+    "plain": [
+      "The key distinction",
+      "A diferença essencial",
+      "A diferença essencial",
+      "La distinction essentielle",
+      "La diferencia clave"
+    ],
+    "source": [
+      "View source",
+      "Ver fonte",
+      "Ver fonte",
+      "Voir la source",
+      "Ver fuente"
+    ],
+    "intro": [
+      "A study can tell you how a group of people read a message. It can’t tell you what your friend thought. Each finding below comes with its source and a separate explanation of how you might use it.",
+      "Um estudo pode mostrar como um grupo interpretou uma mensagem. Não revela o que pensou a pessoa que a recebeu de ti. Cada resultado vem acompanhado da fonte e de uma explicação separada da sua aplicação.",
+      "Um estudo pode mostrar como um grupo interpretou uma mensagem. Ele não revela o que a pessoa que recebeu sua mensagem pensou. Cada resultado vem com a fonte e uma explicação separada de como usar essa informação.",
+      "Une étude peut montrer comment un groupe a interprété un message. Elle ne révèle pas ce que ton amie a pensé. Chaque résultat est accompagné de sa source et d’une explication distincte de son utilité.",
+      "Un estudio puede mostrar cómo interpretó un mensaje un grupo de personas. No revela lo que pensó tu amiga. Cada resultado incluye su fuente y una explicación aparte de cómo puedes usarlo."
+    ],
+    "texts": [
+      "Tone and first impressions",
+      "Tom e primeiras impressões",
+      "Tom e primeiras impressões",
+      "Ton et premières impressions",
+      "Tono y primeras impresiones"
+    ],
+    "needs": [
+      "Requests and boundaries",
+      "Pedidos e limites",
+      "Pedidos e limites",
+      "Demandes et limites",
+      "Peticiones y límites"
+    ],
+    "listening": [
+      "Listening and trust",
+      "Escuta e confiança",
+      "Escuta e confiança",
+      "Écoute et confiance",
+      "Escucha y confianza"
+    ],
+    "action": [
+      "Decisions and follow-through",
+      "Decisões e concretização",
+      "Decisões e ação",
+      "Décisions et passage à l’action",
+      "Decisiones y acción"
+    ],
+    "limits": [
+      "Astrology and evidence",
+      "Astrologia e evidência",
+      "Astrologia e evidências",
+      "Astrologie et données scientifiques",
+      "Astrología y evidencia"
+    ],
+    "frame": [
+      "How Astral IV works",
+      "Como funciona o Astral IV",
+      "Como funciona o Astral IV",
+      "Le fonctionnement d’Astral IV",
+      "Cómo funciona Astral IV"
+    ],
+    "rule": [
+      "Astral IV uses twelve equally spaced signs. Each step represents 30°. The starting sign names the motive. The two signs three steps away, one in each direction, give two perspectives. Four steps forward, or 120°, gives the outward action. These are design rules of the framework. The studies here do not validate the sign pairings.",
+      "O Astral IV usa doze signos igualmente espaçados. Cada passo corresponde a 30°. O signo inicial representa o motivo. Os dois signos a três passos, um em cada sentido, dão duas perspectivas. Quatro passos em frente, ou 120°, indicam a acção exterior. São regras do método. Os estudos aqui apresentados não validam estas combinações.",
+      "O Astral IV usa doze signos igualmente espaçados. Cada passo vale 30°. O signo inicial representa o motivo. Os dois signos a três passos, um em cada direção, oferecem duas perspectivas. Quatro passos à frente, ou 120°, indicam a ação exterior. São regras do método. Estes estudos não validam essas combinações.",
+      "Astral IV utilise douze signes à intervalles réguliers de 30°. Le signe de départ désigne le motif. Les signes situés à trois pas dans chaque direction offrent deux points de vue. Quatre pas en avant, soit 120°, donnent l’action visible. Ces règles appartiennent à la méthode. Les études présentées ici ne valident pas ces associations.",
+      "Astral IV utiliza doce signos equidistantes. Cada paso representa 30°. El signo inicial designa el motivo. Los dos signos situados a tres pasos, uno en cada dirección, aportan dos perspectivas. Cuatro pasos adelante, o 120°, indican la acción visible. Son reglas del método. Los estudios de esta guía no validan esas combinaciones."
+    ],
+    "mot": [
+      "Motive",
+      "Motivo",
+      "Motivo",
+      "Motif",
+      "Motivo"
+    ],
+    "act": [
+      "Outward action",
+      "Ação exterior",
+      "Ação exterior",
+      "Action visible",
+      "Acción visible"
+    ],
+    "two": [
+      "Two perspectives",
+      "Duas perspectivas",
+      "Duas perspectivas",
+      "Deux perspectives",
+      "Dos perspectivas"
+    ],
+    "type": [
+      "Symbolic profile",
+      "Perfil simbólico",
+      "Perfil simbólico",
+      "Profil symbolique",
+      "Perfil simbólico"
+    ],
+    "scope": [
+      "This profile describes a role in Astral IV. A birth sign does not establish your personality.",
+      "Este perfil descreve um papel no Astral IV. O signo de nascimento não determina a personalidade.",
+      "Este perfil descreve um papel no Astral IV. O signo de nascimento não determina sua personalidade.",
+      "Ce profil décrit un rôle dans Astral IV. Le signe de naissance ne détermine pas votre personnalité.",
+      "Este perfil describe una función en Astral IV. El signo de nacimiento no determina tu personalidad."
+    ],
+    "method": [
+      "How the signs are assigned",
+      "Como se atribuem os signos",
+      "Como os signos são definidos",
+      "Comment les signes sont attribués",
+      "Cómo se asignan los signos"
+    ],
+    "read": [
+      "Read the explanation",
+      "Ler a explicação",
+      "Ler a explicação",
+      "Lire l’explication",
+      "Leer la explicación"
+    ],
+    "example": [
+      "Optional example",
+      "Exemplo facultativo",
+      "Exemplo opcional",
+      "Exemple facultatif",
+      "Ejemplo opcional"
+    ],
+    "library": [
+      "Each article opens with an explanation and a related study. The examples and exercises are optional.",
+      "Cada artigo começa com uma explicação e um estudo relacionado. Os exemplos e exercícios são facultativos.",
+      "Cada artigo começa com uma explicação e um estudo relacionado. Os exemplos e exercícios são opcionais.",
+      "Chaque article commence par une explication et une étude associée. Les exemples et exercices sont facultatifs.",
+      "Cada artículo comienza con una explicación y un estudio relacionado. Los ejemplos y ejercicios son opcionales."
+    ],
+    "related": [
+      "Related research",
+      "Estudo relacionado",
+      "Pesquisa relacionada",
+      "Étude associée",
+      "Estudio relacionado"
+    ],
+    "more": [
+      "More findings",
+      "Mais resultados",
+      "Mais resultados",
+      "Autres résultats",
+      "Más resultados"
+    ]
+  },
+  "entries": {
+    "tone": {
+      "title": [
+        "How much tone gets through?",
+        "Quanto do tom se percebe?",
+        "Quanto do tom dá pra perceber?",
+        "Le ton passe-t-il à l’écrit ?",
+        "¿Se entiende el tono por escrito?"
+      ],
+      "content": [
+        "In studies of everyday messages and emails, senders and readers generally agreed on how positive or negative a message felt. That measure captures overall tone. Two people can agree a message is warm and still disagree about what was promised.",
+        "Em estudos de mensagens e emails do dia a dia, quem escreveu e quem leu geralmente concordou sobre o tom positivo ou negativo. É uma medida global. Duas pessoas podem reconhecer a simpatia de uma mensagem e discordar sobre o que ficou combinado.",
+        "Em estudos de mensagens e e-mails do dia a dia, quem escreveu e quem leu em geral concordou sobre o tom positivo ou negativo. Essa medida é geral. Duas pessoas podem achar a mensagem carinhosa e discordar sobre o que ficou combinado.",
+        "Dans des études portant sur des messages et des courriels du quotidien, les deux parties s’accordaient généralement sur le caractère positif ou négatif du texte. Cette mesure est globale. On peut percevoir la même chaleur et comprendre deux engagements différents.",
+        "En estudios de mensajes y correos cotidianos, quien escribía y quien leía solían coincidir en el tono positivo o negativo. Esa medida es general. Dos personas pueden percibir la misma calidez y discrepar sobre lo prometido."
+      ],
+      "url": "https://www.sciencedirect.com/science/article/pii/S2451958825001046"
+    },
+    "email": {
+      "title": [
+        "Why irony gets lost",
+        "Por que se perde a ironia",
+        "Por que a ironia se perde",
+        "Pourquoi l’ironie se perd",
+        "Por qué se pierde la ironía"
+      ],
+      "content": [
+        "In five email experiments, writers tended to overestimate how clearly they conveyed tone. Writers could hear their intended emphasis in their heads. Readers had only the words. Recognising irony is a more specific task than rating a message as positive or negative.",
+        "Em cinco experiências com emails, os autores tenderam a sobrestimar a clareza do tom. Quem escreve imagina a entoação. Quem lê só tem o texto. Reconhecer a ironia é mais específico do que distinguir um tom positivo de um negativo.",
+        "Em cinco experimentos com e-mails, quem escrevia tendia a superestimar a clareza do tom. A pessoa imaginava a própria entonação. Quem lia só tinha o texto. Perceber ironia é mais específico do que reconhecer um tom positivo ou negativo.",
+        "Dans cinq expériences sur le courriel, les auteurs surestimaient souvent la clarté du ton. Ils imaginaient leur intonation. Les destinataires ne disposaient que du texte. Repérer l’ironie demande plus de précision que distinguer le positif du négatif.",
+        "En cinco experimentos con correos, quienes escribían solían sobreestimar la claridad del tono. Podían imaginar su entonación. Quien leía solo tenía el texto. Detectar ironía exige más precisión que distinguir un tono positivo de uno negativo."
+      ],
+      "url": "https://pubmed.ncbi.nlm.nih.gov/16393025/"
+    },
+    "period": {
+      "title": [
+        "What a full stop changes",
+        "O efeito do ponto final",
+        "O efeito do ponto final",
+        "L’effet du point final",
+        "El efecto del punto final"
+      ],
+      "content": [
+        "In an experiment, readers rated brief text replies ending in a period as less sincere than the same replies without one. The researchers measured readers’ impressions. A punctuation mark alone cannot establish the writer’s mood.",
+        "Numa experiência, os leitores acharam menos sinceras as respostas curtas que terminavam com ponto final do que as mesmas respostas sem ponto. Mediu-se a impressão dos leitores. Um sinal de pontuação não revela por si só o estado de espírito de quem escreveu.",
+        "Em um experimento, as pessoas acharam respostas curtas com ponto final menos sinceras do que as mesmas respostas sem ponto. O estudo mediu a impressão de quem leu. Um ponto sozinho não revela o humor de quem escreveu.",
+        "Dans une expérience, les lecteurs ont jugé des réponses brèves moins sincères avec un point final que sans ce point. L’étude mesurait une impression de lecture. La ponctuation seule ne révèle pas l’humeur de la personne qui écrit.",
+        "En un experimento, los lectores juzgaron menos sinceras las respuestas breves con punto final que las mismas respuestas sin él. Se midió la impresión de quien leía. Un signo de puntuación por sí solo no revela el ánimo de quien escribe."
+      ],
+      "url": "https://www.sciencedirect.com/science/article/pii/S0747563215302181"
+    },
+    "gap": {
+      "title": [
+        "The gap after a first conversation",
+        "Depois de uma primeira conversa",
+        "Depois da primeira conversa",
+        "Après une première conversation",
+        "Después de una primera conversación"
+      ],
+      "content": [
+        "When people met someone new, they often underestimated how much the other person liked them and enjoyed the conversation. Researchers compared guesses with the other person’s own ratings. This average pattern cannot settle how one particular meeting went.",
+        "Ao conhecerem alguém, as pessoas tenderam a subestimar quanto a outra pessoa gostou delas e da conversa. Os investigadores compararam as estimativas com as avaliações de cada interlocutor. Esta tendência média não determina como correu um encontro concreto.",
+        "Ao conhecer alguém, as pessoas tendiam a subestimar quanto a outra pessoa gostou delas e da conversa. Os pesquisadores compararam os palpites com as avaliações de quem participou. Essa média não revela como foi um encontro específico.",
+        "Lors d’une première rencontre, les participants sous-estimaient souvent à quel point l’autre les avait appréciés et avait aimé la conversation. Les chercheurs ont comparé ces estimations aux réponses des partenaires. Cette moyenne ne permet pas de juger une rencontre précise.",
+        "Al conocer a alguien, los participantes solían subestimar cuánto le habían gustado a la otra persona y cuánto había disfrutado de la charla. Se compararon sus estimaciones con las respuestas de sus interlocutores. Esa media no permite juzgar una conversación concreta."
+      ],
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30183512/"
+    },
+    "visibility": {
+      "title": [
+        "How visible are nerves?",
+        "Até que ponto se nota o nervosismo?",
+        "Quanto dá para perceber o nervosismo?",
+        "Le trac se voit-il ?",
+        "¿Se notan los nervios?"
+      ],
+      "content": [
+        "In a public speaking study, nervous speakers thought their anxiety was more obvious than listeners reported. Feeling something intensely is a poor measure of how visible it was. The study concerned speeches, so it cannot tell you how a voice note sounded.",
+        "Num estudo sobre falar em público, quem estava nervoso achou que isso se notava mais do que os ouvintes relataram. A intensidade de uma sensação diz pouco sobre a sua visibilidade. O estudo avaliou discursos e não permite julgar uma mensagem de voz.",
+        "Em um estudo sobre falar em público, quem estava nervoso achou que isso aparecia mais do que os ouvintes perceberam. Sentir algo com força diz pouco sobre o que os outros percebem. O estudo avaliou discursos e não permite avaliar um áudio específico.",
+        "Dans une étude sur la prise de parole en public, les orateurs nerveux pensaient que leur trac se voyait davantage que ne le rapportait le public. L’intensité d’une émotion renseigne peu sur sa visibilité. Ces résultats ne permettent pas de juger un message vocal.",
+        "En un estudio sobre hablar en público, quienes estaban nerviosos creían que se les notaba más de lo que percibió el público. La intensidad de una emoción dice poco sobre su visibilidad. El estudio trató sobre discursos y no permite juzgar una nota de voz."
+      ],
+      "url": "https://www.sciencedirect.com/science/article/pii/S0022103103000568"
+    },
+    "help": {
+      "title": [
+        "Why a yes can feel complicated",
+        "Por que um sim pode ser complicado",
+        "Por que um sim pode ser complicado",
+        "Ce que peut cacher un oui",
+        "Por qué un sí puede ser complicado"
+      ],
+      "content": [
+        "People asking for help often underestimated how many would agree. They also underestimated the social discomfort of saying no. Agreement tells you the answer someone gave. It gives much less information about how easy it was for them to give it.",
+        "Quem pedia ajuda tendia a subestimar quantas pessoas aceitariam e o desconforto social de recusar. Um sim indica a resposta dada. Diz muito menos sobre a facilidade com que foi dada.",
+        "Quem pedia ajuda costumava subestimar quantas pessoas aceitariam e o constrangimento de dizer não. Um sim revela a resposta dada. Diz bem menos sobre a facilidade de dar essa resposta.",
+        "Les personnes demandant de l’aide sous-estimaient souvent le nombre de réponses positives et la gêne sociale liée au refus. Un oui indique la réponse donnée. Il renseigne bien moins sur la facilité à la donner.",
+        "Quienes pedían ayuda solían subestimar cuántas personas aceptarían y lo incómodo que podía resultar negarse. Un sí indica la respuesta que dio alguien. Dice mucho menos sobre lo fácil que le resultó darla."
+      ],
+      "url": "https://pubmed.ncbi.nlm.nih.gov/18605856/"
+    },
+    "decline": {
+      "title": [
+        "How invitations feel from either side",
+        "Os dois lados de um convite",
+        "Os dois lados de um convite",
+        "Les deux côtés d’une invitation",
+        "Los dos lados de una invitación"
+      ],
+      "content": [
+        "In studies of social invitations, guests expected a refusal to upset the person inviting them more than it actually did. This finding concerns declining invitations. Cancelling after someone has already paid introduces a separate practical cost.",
+        "Em estudos de convites sociais, os convidados esperavam que a recusa incomodasse mais quem convidava do que aconteceu. Estes resultados referem-se à recusa de convites. Cancelar depois de alguém pagar envolve também um custo concreto.",
+        "Em estudos sobre convites, os convidados esperavam que a recusa incomodasse mais quem fez o convite do que incomodou de fato. Os estudos tratam de recusar um convite. Cancelar depois que alguém pagou envolve também um custo real.",
+        "Dans des études sur les invitations, les invités pensaient que leur refus contrarierait davantage la personne qui les invitait. Ces travaux portent sur le refus d’une invitation. Annuler après un paiement entraîne aussi un coût concret.",
+        "En estudios sobre invitaciones sociales, los invitados esperaban que su negativa molestara más a quien los invitó de lo que realmente ocurrió. Los estudios se refieren a rechazar una invitación. Cancelar después de un pago añade un coste concreto."
+      ],
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38079463/"
+    },
+    "advice": {
+      "title": [
+        "When advice helps",
+        "Quando um conselho ajuda",
+        "Quando um conselho ajuda",
+        "Quand un conseil aide",
+        "Cuándo ayuda un consejo"
+      ],
+      "content": [
+        "A study of advice found that people who were unreceptive judged unsolicited advice less useful and were less likely to act on it. The same disadvantage did not appear when people were receptive. Asking for advice and being open to advice are separate things.",
+        "Num estudo, quem estava pouco recetivo considerou os conselhos não solicitados menos úteis e seguiu-os menos. Essa diferença não surgiu entre as pessoas recetivas. Pedir conselhos e estar disponível para os ouvir são coisas distintas.",
+        "Em um estudo, quem estava pouco aberto a sugestões achou os conselhos não solicitados menos úteis e os seguiu menos. A diferença não apareceu entre as pessoas receptivas. Pedir conselho e estar a fim de ouvir são coisas diferentes.",
+        "Dans une étude, les personnes peu réceptives ont jugé les conseils non sollicités moins utiles et les ont moins suivis. Cet écart disparaissait chez les personnes réceptives. Demander un conseil et avoir envie de l’entendre sont deux choses distinctes.",
+        "En un estudio, las personas poco receptivas valoraron menos los consejos no solicitados y los siguieron menos. Esa diferencia no apareció entre las personas receptivas. Pedir consejo y estar dispuesto a escucharlo son cosas distintas."
+      ],
+      "url": "https://doi.org/10.1080/03637751.2019.1641729"
+    },
+    "good": {
+      "title": [
+        "Why the response to good news matters",
+        "O peso da reação a uma boa notícia",
+        "Por que a reação a uma boa notícia importa",
+        "La réaction à une bonne nouvelle",
+        "La reacción ante una buena noticia"
+      ],
+      "content": [
+        "In research on close relationships, people who described enthusiastic responses to their good news also reported greater relationship well-being. The link was an association. It does not mean every quiet response signals a problem.",
+        "Em estudos de relações próximas, quem descreveu reações entusiásticas às suas boas notícias também relatou maior bem-estar na relação. É uma associação. Uma reação discreta, por si só, não indica um problema.",
+        "Em estudos sobre relações próximas, quem descreveu reações entusiasmadas às suas boas notícias também relatou maior bem-estar na relação. É uma associação. Uma reação discreta, por si só, não indica um problema.",
+        "Dans des travaux sur les relations proches, les personnes qui décrivaient des réactions enthousiastes à leurs bonnes nouvelles signalaient aussi un meilleur bien-être relationnel. Il s’agit d’une association. Une réaction discrète ne signale pas à elle seule un problème.",
+        "En estudios de relaciones cercanas, quienes describían reacciones entusiastas a sus buenas noticias también indicaban mayor bienestar en la relación. Es una asociación. Una reacción discreta por sí sola no indica un problema."
+      ],
+      "url": "https://pubmed.ncbi.nlm.nih.gov/15301629/"
+    },
+    "follow": {
+      "title": [
+        "The value of a follow-up question",
+        "O valor de uma pergunta de seguimento",
+        "O valor de perguntar mais sobre o assunto",
+        "L’intérêt de rebondir sur une réponse",
+        "El valor de preguntar a partir de una respuesta"
+      ],
+      "content": [
+        "In studies of live conversations, people who asked more questions, particularly questions that followed up on an answer, tended to be better liked. A follow-up takes its subject from what the other person just said. A list of unrelated questions works differently.",
+        "Em estudos de conversas em directo, quem fazia mais perguntas, sobretudo a partir das respostas, tendia a ser mais apreciado. Uma pergunta de seguimento retoma algo que a outra pessoa acabou de dizer. Uma lista de perguntas soltas funciona de outra forma.",
+        "Em estudos de conversas ao vivo, quem fazia mais perguntas, especialmente sobre as respostas que recebia, costumava ser mais bem avaliado. A pergunta retoma o que a outra pessoa acabou de dizer. Uma lista de perguntas soltas funciona de outro jeito.",
+        "Dans des études de conversations en direct, les personnes qui posaient davantage de questions étaient souvent plus appréciées, surtout quand elles rebondissaient sur une réponse. Une relance reprend ce que l’autre vient de dire. Une série de questions sans lien fonctionne autrement.",
+        "En estudios de conversaciones en directo, quienes hacían más preguntas solían caer mejor, sobre todo al retomar una respuesta. Una pregunta de seguimiento parte de lo que acaba de decir la otra persona. Una lista de preguntas inconexas funciona de otra manera."
+      ],
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28447835/"
+    },
+    "turn": {
+      "title": [
+        "Pauses have a context",
+        "As pausas têm contexto",
+        "O contexto das pausas",
+        "Le contexte des silences",
+        "El contexto de las pausas"
+      ],
+      "content": [
+        "Researchers recorded everyday conversations in ten languages. People generally kept gaps and overlap between turns short, but average timing varied by language. These were spoken exchanges. The findings set no deadline for replying to a text.",
+        "Investigadores gravaram conversas do dia a dia em dez línguas. As pausas e sobreposições entre falas foram em geral breves, com diferenças nas médias entre línguas. Eram conversas orais. Os resultados não estabelecem um prazo para responder a mensagens.",
+        "Pesquisadores gravaram conversas cotidianas em dez línguas. Em geral, as pausas e sobreposições entre falas foram curtas, mas as médias variaram conforme a língua. Eram conversas faladas. Os resultados não definem um prazo para responder a mensagens.",
+        "Des chercheurs ont enregistré des conversations dans dix langues. Les pauses et les chevauchements étaient généralement brefs, mais leur durée moyenne variait selon la langue. Ces échanges oraux ne fixent aucun délai pour répondre à un message.",
+        "Se grabaron conversaciones cotidianas en diez idiomas. Las pausas y los solapamientos solían ser breves, aunque el tiempo medio variaba según el idioma. Eran intercambios orales. Los resultados no fijan un plazo para contestar mensajes."
+      ],
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19553212/"
+    },
+    "sorry": {
+      "title": [
+        "What makes an apology credible",
+        "O que dá credibilidade a um pedido de desculpa",
+        "O que torna um pedido de desculpas convincente",
+        "Ce qui rend des excuses crédibles",
+        "Qué hace creíble una disculpa"
+      ],
+      "content": [
+        "In two experiments, participants evaluated apologies for a workplace mistake. Accepting responsibility mattered most to their ratings, followed by an offer to repair the damage. The experiments measured how convincing the apology seemed. They did not measure whether trust returned over time.",
+        "Em duas experiências, os participantes avaliaram pedidos de desculpa por um erro profissional. Assumir a responsabilidade teve mais peso, seguido da proposta de reparar o dano. Avaliou-se a credibilidade das desculpas. A recuperação da confiança ao longo do tempo ficou por medir.",
+        "Em dois experimentos, os participantes avaliaram pedidos de desculpas por um erro no trabalho. Assumir a responsabilidade teve mais peso, seguido de oferecer uma reparação. Os estudos avaliaram a credibilidade das desculpas. A recuperação da confiança ao longo do tempo não foi medida.",
+        "Dans deux expériences, les participants ont évalué des excuses après une erreur professionnelle. Assumer sa responsabilité comptait le plus, puis proposer de réparer le tort. Les chercheurs ont mesuré la crédibilité des excuses. Le retour de la confiance au fil du temps reste une autre question.",
+        "En dos experimentos se evaluaron disculpas por un error laboral. Asumir la responsabilidad fue lo más valorado, seguido de ofrecer una reparación. Se midió lo convincente que resultó la disculpa. No se midió si con el tiempo se recuperó la confianza."
+      ],
+      "url": "https://news.osu.edu/the-6-elements-of-an-effective-apology-according-to-science"
+    },
+    "plan": {
+      "title": [
+        "Why a plan needs a trigger",
+        "O que põe um plano em marcha",
+        "O que faz um plano sair do papel",
+        "Ce qui déclenche une action",
+        "Qué pone en marcha un plan"
+      ],
+      "content": [
+        "A review of 642 tests found larger effects when plans linked a specific cue to a response in an if–then format. A deadline says when something is due. A cue identifies the moment to begin. Neither creates the time or resources a task requires.",
+        "Uma análise de 642 testes encontrou efeitos maiores nos planos que ligavam uma condição concreta a uma acção no formato «se… então». Um prazo indica até quando terminar. A condição indica quando começar. Nenhum dos dois cria tempo ou recursos.",
+        "Uma análise de 642 testes encontrou efeitos maiores quando o plano ligava uma condição específica a uma ação no formato “se… então”. O prazo indica até quando terminar. A condição indica quando começar. Nenhum dos dois cria tempo ou recursos.",
+        "Une synthèse de 642 tests a observé des effets plus marqués quand le plan associait un signal précis à une action sous la forme « si… alors ». L’échéance indique quand finir. Le signal indique quand commencer. Aucun ne crée de temps ni de moyens.",
+        "Una revisión de 642 pruebas encontró efectos mayores cuando los planes vinculaban una señal concreta a una acción con la fórmula «si… entonces». El plazo indica cuándo terminar. La señal indica cuándo empezar. Ninguno crea tiempo ni recursos."
+      ],
+      "url": "https://doi.org/10.1080/10463283.2024.2334563"
+    },
+    "sign": {
+      "title": [
+        "What a birth sign can tell you",
+        "O que o signo de nascimento revela",
+        "O que o signo de nascimento revela",
+        "Ce que révèle le signe de naissance",
+        "Qué revela el signo de nacimiento"
+      ],
+      "content": [
+        "In a study of 173,709 people, astrological sign did not predict personality scores. Astral IV uses signs as names for perspectives on a conversation. The four roles belong to this framework. Their positions on the wheel follow a rule, while their personal relevance is yours to judge.",
+        "Num estudo com 173 709 pessoas, o signo astrológico não previu os resultados dos testes de personalidade. O Astral IV usa os signos para dar nome a perspectivas sobre uma conversa. Os quatro papéis pertencem a este método. A posição na roda segue uma regra. Cabe a si avaliar se a leitura faz sentido.",
+        "Em um estudo com 173.709 pessoas, o signo não previu os resultados dos testes de personalidade. O Astral IV usa signos para dar nome a perspectivas sobre uma conversa. Os quatro papéis fazem parte deste método. A posição na roda segue uma regra. Você avalia se a leitura faz sentido.",
+        "Dans une étude portant sur 173 709 personnes, le signe astrologique ne permettait pas de prédire les scores de personnalité. Astral IV utilise les signes pour nommer des points de vue sur une conversation. Les quatre rôles appartiennent à cette méthode. Leur position suit une règle. À vous de juger de leur pertinence.",
+        "En un estudio con 173 709 personas, el signo astrológico no predijo las puntuaciones de personalidad. Astral IV usa los signos para nombrar perspectivas sobre una conversación. Los cuatro papeles pertenecen a este método. Su posición sigue una regla. Tú decides si la interpretación te resulta útil."
+      ],
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32191065/"
+    }
+  },
+  "briefs": {
+    "aries-exterior": {
+      "ref": "gap",
+      "content": [
+        "Initiating contact and choosing for both people are separate decisions. An invitation leaves the other person free to accept, decline or suggest another time.",
+        "Iniciar o contacto e decidir pelos dois são decisões diferentes. Um convite deixa a outra pessoa livre para aceitar, recusar ou sugerir outra hora.",
+        "Puxar assunto e decidir pelos dois são decisões diferentes. Um convite deixa a outra pessoa livre para aceitar, recusar ou sugerir outro horário.",
+        "Prendre contact et décider pour deux sont deux décisions distinctes. Une invitation laisse à l’autre la liberté d’accepter, de refuser ou de proposer un autre moment.",
+        "Iniciar el contacto y decidir por los dos son decisiones distintas. Una invitación permite aceptar, rechazar o sugerir otro momento."
+      ]
+    },
+    "taurus-exterior": {
+      "ref": "help",
+      "content": [
+        "A one-time favour covers one occasion. A recurring arrangement also needs a frequency, an end point and agreement about who takes the next turn.",
+        "Um favor pontual aplica-se a uma ocasião. Um compromisso regular exige também uma frequência, uma data de fim e um acordo sobre quem fica com a vez seguinte.",
+        "Um favor pontual vale para uma ocasião. Um acordo recorrente também precisa de frequência, de um limite e de uma definição de quem assume a próxima vez.",
+        "Un service ponctuel vaut pour une occasion. Un accord régulier suppose aussi une fréquence, une fin et une entente sur la personne qui prendra le relais.",
+        "Un favor puntual cubre una ocasión. Un acuerdo periódico también requiere frecuencia, un límite y acordar a quién le toca después."
+      ]
+    },
+    "gemini-exterior": {
+      "ref": "tone",
+      "content": [
+        "Liking a suggestion, approving the cost and authorising a booking are three different levels of agreement. Enthusiasm communicates only the first unless the other two were already settled.",
+        "Gostar de uma ideia, aceitar o custo e autorizar uma reserva são três níveis de acordo. O entusiasmo comunica o primeiro, salvo se os outros já ficaram combinados.",
+        "Gostar da ideia, aceitar o preço e autorizar a reserva são três níveis de acordo. O entusiasmo comunica o primeiro, a menos que os outros já estejam combinados.",
+        "Aimer une idée, accepter son prix et autoriser une réservation sont trois niveaux d’accord. L’enthousiasme exprime le premier, sauf si les deux autres sont déjà convenus.",
+        "Que te guste una idea, aceptar el precio y autorizar una reserva son tres niveles de acuerdo. El entusiasmo expresa el primero, salvo que los otros dos ya estén acordados."
+      ]
+    },
+    "cancer-exterior": {
+      "ref": "follow",
+      "content": [
+        "A check-in can offer support or request an update. A question asks the recipient to do some work. If they have asked for space, even a message that says no reply is needed is still contact.",
+        "Uma mensagem pode oferecer apoio ou pedir notícias. Uma pergunta pede algum esforço a quem a recebe. Se a pessoa pediu espaço, uma mensagem que dispensa resposta continua a ser contacto.",
+        "Uma mensagem pode oferecer apoio ou pedir notícias. Uma pergunta exige algum esforço de quem recebe. Se a pessoa pediu espaço, mandar uma mensagem sem exigir resposta ainda é contato.",
+        "Prendre des nouvelles peut offrir du soutien ou demander des informations. Une question sollicite l’autre. Si la personne a demandé de l’espace, même un message sans attente de réponse reste une prise de contact.",
+        "Un mensaje puede ofrecer apoyo o pedir noticias. Una pregunta exige cierto esfuerzo. Si alguien pidió espacio, un mensaje que no requiere respuesta sigue siendo contacto."
+      ]
+    },
+    "leo-exterior": {
+      "ref": "good",
+      "content": [
+        "Sharing a similar experience can express solidarity. It also changes who the conversation is about. Acknowledging the news first lets the speaker decide how much more to share.",
+        "Contar uma experiência semelhante pode transmitir solidariedade e mudar o foco da conversa. Reconhecer a notícia primeiro deixa a pessoa decidir quanto mais quer contar.",
+        "Contar uma experiência parecida pode mostrar solidariedade e mudar o foco da conversa. Reconhecer a notícia primeiro deixa a pessoa decidir quanto mais quer contar.",
+        "Raconter une expérience similaire peut exprimer de la solidarité et déplacer le centre de la conversation. Accueillir d’abord la nouvelle laisse la personne décider de la suite.",
+        "Contar una experiencia parecida puede expresar solidaridad y cambiar el foco de la conversación. Reconocer primero la noticia permite a la persona decidir cuánto más contar."
+      ]
+    },
+    "virgo-exterior": {
+      "ref": "advice",
+      "content": [
+        "A question about accuracy can carry an implied evaluation of someone’s competence. Naming what depends on the answer explains why the detail matters.",
+        "Uma pergunta sobre a exatidão pode sugerir um juízo sobre a competência de alguém. Dizer o que depende da resposta explica a importância do pormenor.",
+        "Uma pergunta sobre precisão pode soar como um julgamento sobre a competência de alguém. Dizer o que depende da resposta explica a importância do detalhe.",
+        "Une vérification peut laisser entendre un jugement sur les compétences de quelqu’un. Préciser ce qui dépend de la réponse explique l’importance du détail.",
+        "Una pregunta sobre la exactitud puede insinuar un juicio sobre la capacidad de alguien. Decir qué depende de la respuesta explica la importancia del detalle."
+      ]
+    },
+    "libra-exterior": {
+      "ref": "help",
+      "content": [
+        "Being willing to accept either option is compatible with preferring one of them. When only willingness is visible, the group has no information about that preference.",
+        "Aceitar qualquer das opções é compatível com preferir uma delas. Se só se vê a disponibilidade, o grupo desconhece a preferência.",
+        "Você pode aceitar qualquer uma das opções e ainda preferir uma. Se o grupo só sabe que você aceita, sua preferência fica de fora.",
+        "On peut accepter deux options tout en préférant l’une des deux. Si le groupe connaît seulement votre accord, il ignore votre préférence.",
+        "Puedes aceptar ambas opciones y preferir una. Si el grupo solo conoce tu disposición a aceptar, desconoce tu preferencia."
+      ]
+    },
+    "scorpio-exterior": {
+      "ref": "period",
+      "content": [
+        "A shorter reply is an observable change in length. Anger, distraction and fatigue are explanations. Message length alone cannot distinguish between them.",
+        "Uma resposta mais curta é uma mudança observável de extensão. Zanga, distração e cansaço são explicações. O tamanho da mensagem não permite distingui-las.",
+        "Uma resposta mais curta é uma mudança observável de tamanho. Raiva, distração e cansaço são explicações. O tamanho da mensagem não permite distinguir entre elas.",
+        "Une réponse plus courte est un changement observable de longueur. La colère, la distraction et la fatigue sont des explications. La longueur seule ne permet pas de les départager.",
+        "Una respuesta más corta es un cambio observable de longitud. El enfado, la distracción y el cansancio son explicaciones. La longitud por sí sola no permite distinguirlas."
+      ]
+    },
+    "sagittarius-exterior": {
+      "ref": "plan",
+      "content": [
+        "An intention describes what someone wants to happen. A plan adds an action and the conditions for taking it. An open invitation can be sincere even when no plan exists yet.",
+        "Uma intenção descreve o que alguém quer que aconteça. Um plano acrescenta uma acção e as condições para a realizar. Um convite em aberto pode ser sincero mesmo sem plano.",
+        "Uma intenção descreve o que alguém quer que aconteça. Um plano acrescenta uma ação e as condições pra realizá-la. Um convite em aberto pode ser sincero mesmo sem plano.",
+        "Une intention décrit ce que l’on souhaite. Un plan précise une action et ses conditions. Une invitation ouverte peut être sincère même sans plan défini.",
+        "Una intención describe lo que alguien desea. Un plan añade una acción y las condiciones para realizarla. Una invitación abierta puede ser sincera aunque aún no haya plan."
+      ]
+    },
+    "capricorn-exterior": {
+      "ref": "plan",
+      "content": [
+        "A deadline describes a time constraint. A reason explains whose plans depend on it. Without the reason, the recipient has to guess whether the timing is flexible.",
+        "Um prazo indica um limite de tempo. A razão explica de quem são os planos que dependem dele. Sem essa informação, a pessoa tem de adivinhar se há margem.",
+        "Um prazo indica um limite de tempo. O motivo explica quem depende dele. Sem essa informação, a pessoa precisa adivinhar se há flexibilidade.",
+        "Une échéance indique une contrainte de temps. Sa raison explique qui en dépend. Sans cette information, la personne doit deviner si le délai est flexible.",
+        "Un plazo indica un límite de tiempo. El motivo explica quién depende de él. Sin esa información, la persona tiene que adivinar si hay flexibilidad."
+      ]
+    },
+    "aquarius-exterior": {
+      "ref": "help",
+      "content": [
+        "Organising includes noticing what needs doing, making decisions and following up. Sharing the final task can still leave all three responsibilities with one person.",
+        "Organizar inclui identificar tarefas, tomar decisões e acompanhar o resultado. Dividir a tarefa final pode deixar as três responsabilidades com uma só pessoa.",
+        "Organizar inclui perceber o que falta, decidir e acompanhar. Dividir a tarefa final ainda pode deixar as três responsabilidades com uma pessoa só.",
+        "Organiser implique de repérer les tâches, de décider et d’assurer le suivi. Même si la tâche finale est partagée, une seule personne peut garder ces trois responsabilités.",
+        "Organizar incluye detectar tareas, decidir y hacer seguimiento. Aunque se reparta la tarea final, esas tres responsabilidades pueden seguir en manos de una persona."
+      ]
+    },
+    "pisces-exterior": {
+      "ref": "sorry",
+      "content": [
+        "Acknowledging an apology, forgiving someone and trusting them again are separate decisions. Thanking someone for apologising leaves the other two open.",
+        "Reconhecer um pedido de desculpa, perdoar e voltar a confiar são decisões diferentes. Agradecer o pedido de desculpa deixa as outras duas em aberto.",
+        "Reconhecer um pedido de desculpas, perdoar e voltar a confiar são decisões diferentes. Agradecer o pedido deixa as outras duas em aberto.",
+        "Accueillir des excuses, pardonner et refaire confiance sont trois décisions distinctes. Remercier la personne pour ses excuses laisse les deux autres ouvertes.",
+        "Reconocer una disculpa, perdonar y volver a confiar son decisiones distintas. Agradecer la disculpa deja abiertas las otras dos."
+      ]
+    },
+    "the-four-roles": {
+      "ref": "email",
+      "content": [
+        "Astral IV separates a private motive, two competing considerations and an outward action. Only the action is directly visible to the other person. The two considerations can carry different weight.",
+        "O Astral IV distingue um motivo privado, duas considerações em conflito e uma acção exterior. Só a acção é diretamente visível à outra pessoa. As duas considerações podem ter pesos diferentes.",
+        "O Astral IV separa um motivo pessoal, dois pontos em conflito e uma ação visível. A outra pessoa vê diretamente apenas a ação. Os dois pontos podem ter pesos diferentes.",
+        "Astral IV distingue un motif privé, deux considérations en tension et une action visible. Seule l’action est directement accessible à l’autre. Les deux considérations peuvent avoir un poids différent.",
+        "Astral IV distingue un motivo privado, dos consideraciones en tensión y una acción visible. La otra persona solo ve directamente la acción. Las dos consideraciones pueden tener distinto peso."
+      ]
+    },
+    "the-twelve-signs": {
+      "ref": "sign",
+      "content": [
+        "The twelve signs form a repeating sequence in Astral IV. Each sign can describe a motive or an action depending on where the reading starts. The role changes the question attached to the sign.",
+        "Os doze signos formam uma sequência cíclica no Astral IV. Cada signo pode representar um motivo ou uma acção conforme o ponto de partida. O papel muda a pergunta associada ao signo.",
+        "Os doze signos formam uma sequência que se repete no Astral IV. Cada signo pode representar um motivo ou uma ação conforme o ponto de partida. O papel muda a pergunta ligada ao signo.",
+        "Les douze signes forment un cycle dans Astral IV. Selon le point de départ, chaque signe peut décrire un motif ou une action. Le rôle change la question associée au signe.",
+        "Los doce signos forman un ciclo en Astral IV. Cada signo puede describir un motivo o una acción según el punto de partida. La función cambia la pregunta asociada al signo."
+      ]
+    },
+    "the-tempo-flip": {
+      "ref": "visibility",
+      "content": [
+        "A decision has two timelines. One begins when the person starts weighing it. The other begins when someone else hears about it. A decision can be gradual for one person and sudden for the other.",
+        "Uma decisão tem dois tempos. Um começa quando alguém a pondera. O outro começa quando a outra pessoa toma conhecimento dela. Pode ser gradual para uma e súbita para a outra.",
+        "Uma decisão tem dois tempos. Um começa quando alguém começa a pensar nela. O outro começa quando a outra pessoa fica sabendo. Pode ser gradual pra uma e repentina pra outra.",
+        "Une décision suit deux calendriers. Le premier commence avec la réflexion. Le second commence quand l’autre apprend la décision. Elle peut être progressive pour l’un et soudaine pour l’autre.",
+        "Una decisión tiene dos tiempos. Uno empieza cuando alguien la sopesa. El otro empieza cuando la otra persona se entera. Puede ser gradual para una y repentina para la otra."
+      ]
+    },
+    "connection-and-compatibility": {
+      "ref": "tone",
+      "content": [
+        "Frequency measures how often people communicate. Predictability describes whether each knows when to expect contact. A high message count can coexist with considerable uncertainty.",
+        "A frequência mede quantas vezes se comunica. A previsibilidade indica se cada pessoa sabe quando esperar contacto. Muitas mensagens podem coexistir com muita incerteza.",
+        "Frequência mede quantas vezes as pessoas se falam. Previsibilidade indica se cada uma sabe quando esperar contato. Muitas mensagens podem coexistir com muita incerteza.",
+        "La fréquence mesure le nombre d’échanges. La prévisibilité indique si chacun sait quand attendre des nouvelles. Beaucoup de messages peuvent aller de pair avec une grande incertitude.",
+        "La frecuencia mide cuántas veces se habla. La previsibilidad indica si cada persona sabe cuándo esperar contacto. Muchos mensajes pueden coexistir con mucha incertidumbre."
+      ]
+    },
+    "disagree-without-leaving-it-open": {
+      "ref": "decline",
+      "content": [
+        "A reason can describe an obstacle that the other person could remove. A refusal states the decision itself. Giving only the reason can leave the decision unclear.",
+        "Uma razão pode indicar um obstáculo que a outra pessoa consegue resolver. A recusa comunica a decisão. Dar só a razão pode deixar a decisão em aberto.",
+        "Um motivo pode indicar um obstáculo que a outra pessoa consegue resolver. A recusa comunica a decisão. Dar só o motivo pode deixar a decisão em aberto.",
+        "Une raison peut désigner un obstacle que l’autre pourrait lever. Un refus exprime la décision. Donner seulement la raison peut laisser la décision floue.",
+        "Un motivo puede describir un obstáculo que la otra persona podría resolver. Una negativa expresa la decisión. Dar solo el motivo puede dejar la decisión en el aire."
+      ]
+    },
+    "initiative-and-consistency": {
+      "ref": "gap",
+      "content": [
+        "Starting a conversation, making time and following through are different contributions to a friendship. Counting who texts first measures only one of them.",
+        "Iniciar a conversa, encontrar tempo e cumprir o combinado são contributos diferentes para uma amizade. Contar quem escreve primeiro mede apenas um.",
+        "Puxar assunto, arrumar tempo e cumprir o combinado são contribuições diferentes pra uma amizade. Contar quem manda mensagem primeiro mede só uma delas.",
+        "Engager la conversation, se rendre disponible et tenir parole sont des contributions différentes à une amitié. Compter qui écrit en premier n’en mesure qu’une.",
+        "Iniciar la conversación, sacar tiempo y cumplir lo acordado son aportes distintos a una amistad. Contar quién escribe primero solo mide uno."
+      ]
+    },
+    "learning-and-creative-work": {
+      "ref": "plan",
+      "content": [
+        "Preparing a response in advance separates two tasks that normally happen together under pressure. One is deciding what matters. The other is finding the words to say it.",
+        "Preparar uma resposta separa duas tarefas que costumam coincidir sob pressão. Uma é decidir o que importa. A outra é encontrar as palavras para o dizer.",
+        "Preparar uma resposta separa duas tarefas que costumam acontecer juntas sob pressão. Uma é decidir o que importa. A outra é encontrar as palavras pra dizer isso.",
+        "Préparer une réponse sépare deux tâches qui se superposent sous pression. La première est de décider ce qui compte. La seconde est de trouver les mots pour le dire.",
+        "Preparar una respuesta separa dos tareas que suelen coincidir bajo presión. Una es decidir qué importa. La otra es encontrar las palabras para decirlo."
+      ]
+    },
+    "the-next-person-in-the-chain": {
+      "ref": "plan",
+      "content": [
+        "A handoff has three parts. Someone owns the next action, knows what to do and knows when to do it. Two people can both be waiting in good faith if ownership is unclear.",
+        "Uma passagem de responsabilidade requer três coisas. Alguém assume a tarefa, sabe o que fazer e quando. Se não for claro quem avança, ambos podem estar à espera de boa-fé.",
+        "Uma passagem de responsabilidade tem três partes. Alguém assume a tarefa, sabe o que fazer e quando. Sem clareza sobre quem age, as duas pessoas podem estar esperando de boa-fé.",
+        "Un relais repose sur trois éléments. Une personne prend la suite, sait quoi faire et à quel moment. Si le rôle reste flou, chacun peut attendre de bonne foi.",
+        "Un relevo tiene tres partes. Alguien asume la tarea, sabe qué hacer y cuándo. Si no queda claro a quién le toca, ambos pueden estar esperando de buena fe."
+      ]
+    },
+    "the-value-people-can-use": {
+      "ref": "advice",
+      "content": [
+        "Emotional support recognises the experience someone is having. Practical support helps with a task. Advice supplies a possible solution. Someone can welcome one and decline the others.",
+        "O apoio emocional reconhece a experiência da pessoa. O apoio prático ajuda numa tarefa. Um conselho propõe uma solução. É possível querer um e dispensar os outros.",
+        "Apoio emocional reconhece a experiência de alguém. Apoio prático ajuda em uma tarefa. Um conselho oferece uma solução possível. Dá pra querer um e dispensar os outros.",
+        "Le soutien émotionnel reconnaît le vécu. L’aide pratique facilite une tâche. Un conseil propose une solution. On peut souhaiter l’un et décliner les autres.",
+        "El apoyo emocional reconoce lo vivido. La ayuda práctica facilita una tarea. Un consejo propone una solución. Se puede querer uno y rechazar los demás."
+      ]
+    },
+    "understanding-other-people": {
+      "ref": "period",
+      "content": [
+        "The wording of a message can be checked against the original. The sender’s motive is an inference unless they explained it. Confidence in a reading adds no new evidence.",
+        "É possível confirmar as palavras na mensagem original. O motivo de quem escreveu é uma inferência, salvo se o explicou. A confiança numa leitura não acrescenta provas.",
+        "Dá pra conferir as palavras na mensagem original. O motivo de quem escreveu é uma interpretação, a menos que a pessoa o tenha explicado. A certeza não acrescenta evidências.",
+        "On peut vérifier les mots dans le message d’origine. Le motif reste une déduction si la personne ne l’a pas expliqué. Une certitude personnelle n’apporte pas de preuve supplémentaire.",
+        "Puedes comprobar las palabras en el mensaje original. El motivo es una inferencia salvo que la persona lo haya explicado. La seguridad con que interpretas algo no añade pruebas."
+      ]
+    },
+    "weighing-two-perspectives": {
+      "ref": "help",
+      "content": [
+        "Warmth and firmness answer different questions. Warmth communicates care for the person. Firmness communicates whether the decision is open to negotiation. Both can be present in a single sentence.",
+        "O afeto comunica consideração pela pessoa. A firmeza indica se há margem para negociar a decisão. Uma única frase pode transmitir ambos.",
+        "O carinho comunica consideração pela pessoa. A firmeza indica se há espaço para negociar a decisão. Uma frase pode transmitir os dois.",
+        "La chaleur exprime l’attention portée à la personne. La fermeté précise si la décision reste négociable. Une seule phrase peut exprimer les deux.",
+        "La calidez comunica afecto por la persona. La firmeza indica si la decisión está abierta a negociación. Una sola frase puede transmitir ambas cosas."
+      ]
+    },
+    "when-refining-delays-the-decision": {
+      "ref": "gap",
+      "content": [
+        "A correction changes information the other person can act on. Reassurance seeks relief from doubt. A follow-up may serve either purpose, and feeling unsettled alone tells you little about what the reader understood.",
+        "Uma correção altera informação útil para agir. Procurar tranquilização visa aliviar uma dúvida. Uma nova mensagem pode ter qualquer destes fins. A inquietação, por si só, pouco diz sobre o que a pessoa entendeu.",
+        "Uma correção muda uma informação útil para agir. Buscar confirmação pode aliviar uma dúvida. Uma nova mensagem pode servir aos dois objetivos. A inquietação sozinha diz pouco sobre o que a outra pessoa entendeu.",
+        "Une correction modifie une information utile à l’autre. Chercher à se rassurer apaise un doute. Une relance peut servir les deux objectifs. L’inquiétude seule renseigne peu sur ce que l’autre a compris.",
+        "Una corrección cambia información que la otra persona puede usar. Buscar tranquilidad alivia una duda. Un segundo mensaje puede cumplir ambas funciones. Tu inquietud por sí sola dice poco sobre lo que se entendió."
+      ]
+    },
+    "whose-view-is-missing": {
+      "ref": "turn",
+      "content": [
+        "Overlap means two voices were heard at once. An interruption also involves a change in who holds the floor. A brief sign of agreement and taking over someone’s unfinished point can sound similar at first.",
+        "Sobreposição significa que duas vozes se ouviram ao mesmo tempo. Uma interrupção também muda quem tem a palavra. Um sinal breve de concordância e tomar a palavra cedo demais podem começar da mesma forma.",
+        "Sobreposição é quando duas vozes aparecem ao mesmo tempo. Uma interrupção também muda quem está com a palavra. Um sinal breve de concordância e tomar a fala de alguém podem começar do mesmo jeito.",
+        "Un chevauchement signifie que deux voix se sont fait entendre en même temps. Une interruption change aussi la personne qui a la parole. Une marque d’accord et une prise de parole prématurée peuvent commencer de la même façon.",
+        "Una superposición significa que dos voces sonaron a la vez. Una interrupción también cambia quién tiene la palabra. Una señal breve de acuerdo y adueñarse del turno pueden empezar igual."
+      ]
+    },
+    "the-open-chord": {
+      "ref": "tone",
+      "content": [
+        "Interest and availability are independent. A tentative answer about timing leaves the question of interest unanswered unless the speaker addresses both.",
+        "O interesse e a disponibilidade são independentes. Uma resposta incerta sobre datas deixa o interesse por esclarecer, salvo se a pessoa falar de ambos.",
+        "Interesse e disponibilidade são independentes. Uma resposta incerta sobre datas deixa o interesse em aberto, a menos que a pessoa fale dos dois.",
+        "L’intérêt et la disponibilité sont indépendants. Une réponse incertaine sur la date laisse la question de l’intérêt ouverte si les deux sujets ne sont pas abordés.",
+        "El interés y la disponibilidad son independientes. Una respuesta incierta sobre la fecha deja el interés en el aire si no se abordan ambos temas."
+      ]
+    },
+    "maras-ledger-and-idris-tape": {
+      "ref": "decline",
+      "content": [
+        "A guest count, a spending limit and the reason for that limit are different kinds of information. A host may need a confirmed number while the details of a guest’s finances remain private.",
+        "O número de convidados, o limite de gastos e a razão desse limite são informações distintas. Quem organiza pode precisar de um número confirmado sem conhecer a situação financeira de cada pessoa.",
+        "O número de convidados, o limite de gastos e o motivo desse limite são informações diferentes. Quem organiza pode precisar de um número confirmado sem saber da vida financeira de cada pessoa.",
+        "Le nombre de convives, le budget et les raisons de ce budget sont des informations distinctes. La personne qui réserve peut avoir besoin du nombre exact sans connaître les finances de chacun.",
+        "El número de invitados, el límite de gasto y el motivo de ese límite son datos distintos. Quien organiza puede necesitar una cifra confirmada sin conocer las finanzas de cada persona."
+      ]
+    },
+    "the-quietest-person-already-decided": {
+      "ref": "help",
+      "content": [
+        "A read receipt records an event in the app. It cannot establish who considered the options, who had time to reply or who accepted responsibility.",
+        "Uma confirmação de leitura regista um evento na aplicação. Não permite saber quem ponderou as opções, teve tempo para responder ou assumiu a responsabilidade.",
+        "A confirmação de leitura registra um evento no aplicativo. Ela não revela quem avaliou as opções, teve tempo de responder ou assumiu a responsabilidade.",
+        "Une confirmation de lecture enregistre un événement dans l’application. Elle ne dit pas qui a examiné les options, eu le temps de répondre ou accepté la responsabilité.",
+        "Una confirmación de lectura registra un evento en la aplicación. No indica quién evaluó las opciones, tuvo tiempo para responder o aceptó la responsabilidad."
+      ]
+    },
+    "the-120-degree-shift": {
+      "ref": "tone",
+      "content": [
+        "A commitment specifies both the task and its scope. Reviewing an existing file, changing it and delivering a finished version are separate responsibilities even when they concern the same document.",
+        "Um compromisso define a tarefa e o seu alcance. Rever um ficheiro, alterá-lo e entregar a versão final são responsabilidades distintas, mesmo quando se trata do mesmo documento.",
+        "Um compromisso define a tarefa e até onde ela vai. Revisar um arquivo, fazer alterações e entregar a versão final são responsabilidades diferentes mesmo quando o documento é o mesmo.",
+        "Un engagement précise une tâche et son étendue. Relire un fichier, le modifier et livrer la version finale sont des responsabilités distinctes même pour un seul document.",
+        "Un compromiso define la tarea y su alcance. Revisar un archivo, modificarlo y entregar la versión final son responsabilidades distintas aunque se trate del mismo documento."
+      ]
+    },
+    "how-to-take-an-l-with-dignity": {
+      "ref": "sorry",
+      "content": [
+        "Intent describes what the speaker wanted to do. Impact describes what the other person experienced. An explanation of intent alone leaves the reported impact unaddressed.",
+        "A intenção descreve o que a pessoa quis fazer. O impacto descreve o que a outra pessoa viveu. Explicar só a intenção deixa o impacto relatado sem resposta.",
+        "A intenção descreve o que a pessoa quis fazer. O impacto descreve o que a outra viveu. Explicar só a intenção deixa o impacto relatado sem resposta.",
+        "L’intention décrit ce que la personne voulait faire. L’effet décrit ce que l’autre a vécu. Expliquer uniquement son intention laisse cet effet sans réponse.",
+        "La intención describe lo que alguien quiso hacer. El impacto describe lo que vivió la otra persona. Explicar solo la intención deja sin respuesta el impacto que describió."
+      ]
+    },
+    "turning-a-decision-into-a-chord": {
+      "ref": "visibility",
+      "content": [
+        "Voice recordings carry pace, volume, pauses and emphasis alongside the words. A recording preserves a sigh. It does not preserve the reason for the sigh or the listener’s interpretation.",
+        "Uma gravação conserva o ritmo, o volume, as pausas e a entoação das palavras. Regista um suspiro, mas não a sua causa nem a interpretação de quem ouviu.",
+        "Um áudio registra ritmo, volume, pausas e entonação junto com as palavras. Ele registra um suspiro, mas não a causa nem a interpretação de quem ouviu.",
+        "Un enregistrement restitue le débit, le volume, les pauses et l’intonation. Il conserve un soupir, mais ni sa cause ni l’interprétation de la personne qui écoute.",
+        "Un audio registra el ritmo, el volumen, las pausas y la entonación junto a las palabras. Conserva un suspiro, pero no su causa ni la interpretación de quien escucha."
+      ]
+    }
+  },
+  "definitions": [
+    [
+      "Initiative. The Aries role turns hesitation into a first move. Its limit is the point where starting something becomes deciding on someone else’s behalf.",
+      "Iniciativa. O papel de Carneiro transforma a hesitação num primeiro passo. O limite surge quando começar passa a ser decidir por outra pessoa.",
+      "Iniciativa. O papel de Áries transforma a hesitação em um primeiro passo. O limite aparece quando começar vira decidir por outra pessoa.",
+      "Initiative. Le rôle du Bélier transforme l’hésitation en premier pas. La limite apparaît quand on commence à décider pour l’autre.",
+      "Iniciativa. El papel de Aries convierte la duda en un primer paso. El límite aparece cuando empezar se convierte en decidir por otra persona."
+    ],
+    [
+      "Continuity. Taurus represents what a person can sustain. The distinction is between doing something once and having the capacity to keep doing it.",
+      "Continuidade. Touro representa o que alguém consegue manter. Fazer algo uma vez e ter capacidade para continuar são coisas distintas.",
+      "Continuidade. Touro representa o que uma pessoa consegue manter. Fazer algo uma vez e ter condições de continuar são coisas diferentes.",
+      "Continuité. Le Taureau représente ce que l’on peut maintenir. Faire une chose une fois et pouvoir la répéter demandent des moyens différents.",
+      "Continuidad. Tauro representa lo que una persona puede sostener. Hacer algo una vez y tener capacidad para seguir haciéndolo son cosas distintas."
+    ],
+    [
+      "Curiosity. Gemini represents gathering information and keeping possibilities open. Exploring an idea can sound like agreement long before a decision has been made.",
+      "Curiosidade. Gémeos representa a recolha de informação e a abertura a possibilidades. Explorar uma ideia pode soar a acordo muito antes de haver uma decisão.",
+      "Curiosidade. Gêmeos representa a busca de informações e a abertura a possibilidades. Explorar uma ideia pode soar como um acordo muito antes da decisão.",
+      "Curiosité. Les Gémeaux représentent la recherche d’informations et l’ouverture à plusieurs possibilités. Explorer une idée peut sembler exprimer un accord bien avant la décision.",
+      "Curiosidad. Géminis representa la búsqueda de información y la apertura a varias posibilidades. Explorar una idea puede parecer un acuerdo mucho antes de tomar una decisión."
+    ],
+    [
+      "Belonging. Cancer represents the need to feel included. Its central tension is between maintaining a connection and taking responsibility for someone else’s feelings.",
+      "Pertença. Caranguejo representa a necessidade de inclusão. A tensão central está entre manter uma ligação e assumir a responsabilidade pelos sentimentos de outra pessoa.",
+      "Pertencimento. Câncer representa a necessidade de inclusão. A tensão central está entre manter um vínculo e assumir a responsabilidade pelos sentimentos de outra pessoa.",
+      "Appartenance. Le Cancer représente le besoin de se sentir inclus. La tension se situe entre préserver un lien et prendre en charge les émotions de l’autre.",
+      "Pertenencia. Cáncer representa la necesidad de inclusión. La tensión está entre mantener un vínculo y hacerse responsable de lo que siente otra persona."
+    ],
+    [
+      "Expression. Leo represents making a personal preference visible. The challenge is to be recognised while leaving room for another person’s experience.",
+      "Expressão. Leão representa tornar visível uma preferência pessoal. O desafio é ter reconhecimento e deixar espaço para a experiência de outra pessoa.",
+      "Expressão. Leão representa dar visibilidade a uma preferência pessoal. O desafio é ter reconhecimento e abrir espaço para a experiência de outra pessoa.",
+      "Expression. Le Lion représente l’affirmation d’une préférence. L’enjeu consiste à être reconnu tout en laissant de la place au vécu de l’autre.",
+      "Expresión. Leo representa hacer visible una preferencia personal. El reto es recibir reconocimiento y dejar espacio para la experiencia de la otra persona."
+    ],
+    [
+      "Precision. Virgo represents attention to details that change the outcome. A correction offered as care can reach the other person as a judgment of their ability.",
+      "Precisão. Virgem representa a atenção aos pormenores que alteram o resultado. Uma correção feita por cuidado pode soar a um juízo sobre a capacidade de alguém.",
+      "Precisão. Virgem representa a atenção aos detalhes que mudam o resultado. Uma correção feita por cuidado pode soar como julgamento da capacidade de alguém.",
+      "Précision. La Vierge représente l’attention aux détails qui changent le résultat. Une correction bienveillante peut sembler remettre en cause les capacités de l’autre.",
+      "Precisión. Virgo representa la atención a los detalles que cambian el resultado. Una corrección bienintencionada puede parecer un juicio sobre la capacidad de otra persona."
+    ],
+    [
+      "Fairness. Libra represents the terms of an agreement. A solution can look balanced while leaving out the preference of the person who made it possible.",
+      "Equidade. Balança representa as condições de um acordo. Uma solução pode parecer equilibrada e deixar de fora a preferência de quem a tornou possível.",
+      "Equidade. Libra representa os termos de um acordo. Uma solução pode parecer equilibrada e deixar de fora a preferência de quem a tornou possível.",
+      "Équité. La Balance représente les conditions d’un accord. Une solution peut sembler équilibrée et laisser de côté le souhait de la personne qui l’a rendue possible.",
+      "Equidad. Libra representa las condiciones de un acuerdo. Una solución puede parecer equilibrada y dejar fuera la preferencia de quien la hizo posible."
+    ],
+    [
+      "Depth. Scorpio represents attention to what remains unspoken. The key distinction is between noticing a change and knowing its cause.",
+      "Profundidade. Escorpião representa a atenção ao que fica por dizer. A distinção essencial está entre notar uma mudança e saber a sua causa.",
+      "Profundidade. Escorpião representa a atenção ao que fica nas entrelinhas. A diferença essencial está entre perceber uma mudança e conhecer a causa.",
+      "Profondeur. Le Scorpion représente l’attention aux non-dits. Remarquer un changement et en connaître la cause sont deux choses distinctes.",
+      "Profundidad. Escorpio representa la atención a lo que queda sin decir. La diferencia clave está entre notar un cambio y conocer su causa."
+    ],
+    [
+      "Possibility. Sagittarius represents looking beyond the current situation. Sharing a future that sounds exciting can create expectations before anyone commits to it.",
+      "Possibilidade. Sagitário representa olhar além do presente. Partilhar uma ideia entusiasmante para o futuro pode criar expectativas antes de haver um compromisso.",
+      "Possibilidade. Sagitário representa olhar além do presente. Compartilhar uma ideia empolgante para o futuro pode criar expectativas antes de existir um compromisso.",
+      "Possibilité. Le Sagittaire représente la capacité à envisager la suite. Décrire un avenir enthousiasmant peut créer des attentes avant tout engagement.",
+      "Posibilidad. Sagitario representa mirar más allá del presente. Compartir una idea ilusionante de futuro puede crear expectativas antes de que haya un compromiso."
+    ],
+    [
+      "Commitment. Capricorn represents the resources, timing and responsibility behind a promise. The practical arrangements may be more visible than the care behind them.",
+      "Compromisso. Capricórnio representa os recursos, o tempo e a responsabilidade por trás de uma promessa. A organização pode ser mais visível do que o cuidado que a motiva.",
+      "Compromisso. Capricórnio representa os recursos, o tempo e a responsabilidade por trás de uma promessa. A organização pode aparecer mais que o carinho que a motivou.",
+      "Engagement. Le Capricorne représente les moyens, le temps et la responsabilité liés à une promesse. L’organisation peut être plus visible que l’affection qui la motive.",
+      "Compromiso. Capricornio representa los recursos, los plazos y la responsabilidad que implica una promesa. La organización puede resultar más visible que el cariño que la motiva."
+    ],
+    [
+      "Patterns. Aquarius represents the rules people follow without discussing them. A disagreement about one task can expose a recurring imbalance in who takes responsibility.",
+      "Padrões. Aquário representa as regras que se seguem sem as discutir. Um desacordo sobre uma tarefa pode revelar um desequilíbrio recorrente na divisão de responsabilidades.",
+      "Padrões. Aquário representa regras que as pessoas seguem sem conversar sobre elas. Uma discussão sobre uma tarefa pode revelar um desequilíbrio recorrente na divisão de responsabilidades.",
+      "Habitudes. Le Verseau représente les règles suivies sans en discuter. Un désaccord sur une tâche peut révéler un déséquilibre récurrent dans le partage des responsabilités.",
+      "Patrones. Acuario representa las reglas que se siguen sin hablar de ellas. Un desacuerdo sobre una tarea puede revelar un desequilibrio recurrente en el reparto de responsabilidades."
+    ],
+    [
+      "Imagination. Pisces represents seeing a situation from another person’s perspective. Imagining what they might need and knowing what they actually want are separate steps.",
+      "Imaginação. Peixes representa ver uma situação pela perspectiva de outra pessoa. Imaginar o que pode precisar e saber o que deseja são etapas distintas.",
+      "Imaginação. Peixes representa ver a situação pela perspectiva de outra pessoa. Imaginar o que ela pode precisar e saber o que quer são etapas diferentes.",
+      "Imagination. Les Poissons représentent la capacité à adopter le point de vue de l’autre. Imaginer ses besoins et connaître ses souhaits sont deux étapes distinctes.",
+      "Imaginación. Piscis representa ver una situación desde la perspectiva de otra persona. Imaginar lo que puede necesitar y saber qué quiere son pasos distintos."
+    ]
+  ],
+  "terms": [
+    [
+      "Fire",
+      "Fogo",
+      "Fogo",
+      "Feu",
+      "Fuego"
+    ],
+    [
+      "Earth",
+      "Terra",
+      "Terra",
+      "Terre",
+      "Tierra"
+    ],
+    [
+      "Air",
+      "Ar",
+      "Ar",
+      "Air",
+      "Aire"
+    ],
+    [
+      "Water",
+      "Água",
+      "Água",
+      "Eau",
+      "Agua"
+    ],
+    [
+      "Cardinal",
+      "Cardinal",
+      "Cardinal",
+      "Cardinal",
+      "Cardinal"
+    ],
+    [
+      "Fixed",
+      "Fixo",
+      "Fixo",
+      "Fixe",
+      "Fijo"
+    ],
+    [
+      "Mutable",
+      "Mutável",
+      "Mutável",
+      "Mutable",
+      "Mutable"
+    ],
+    [
+      "The twelve signs in Astral IV",
+      "Os doze signos no Astral IV",
+      "Os doze signos no Astral IV",
+      "Les douze signes dans Astral IV",
+      "Los doce signos en Astral IV"
+    ],
+    [
+      "The element groups signs by theme. The mode describes a style of action. Cardinal starts, fixed sustains and mutable adapts. The angle marks where each sign begins on the symbolic wheel.",
+      "O elemento agrupa os signos por tema. A modalidade descreve uma forma de agir. Cardinal inicia, fixo mantém e mutável adapta. O ângulo indica onde começa cada signo na roda simbólica.",
+      "O elemento agrupa os signos por tema. A modalidade descreve um jeito de agir. Cardinal inicia, fixo mantém e mutável adapta. O ângulo indica onde cada signo começa na roda simbólica.",
+      "L’élément regroupe les signes par thème. Le mode décrit une manière d’agir. Le cardinal initie, le fixe maintient et le mutable adapte. L’angle indique où commence chaque signe sur la roue symbolique.",
+      "El elemento agrupa los signos por tema. La modalidad describe una forma de actuar. El cardinal inicia, el fijo mantiene y el mutable adapta. El ángulo indica dónde empieza cada signo en la rueda simbólica."
+    ],
+    [
+      "Initiative",
+      "Iniciativa",
+      "Iniciativa",
+      "Initiative",
+      "Iniciativa"
+    ],
+    [
+      "Continuity",
+      "Continuidade",
+      "Continuidade",
+      "Continuité",
+      "Continuidad"
+    ],
+    [
+      "Curiosity",
+      "Curiosidade",
+      "Curiosidade",
+      "Curiosité",
+      "Curiosidad"
+    ],
+    [
+      "Belonging",
+      "Pertença",
+      "Pertencimento",
+      "Appartenance",
+      "Pertenencia"
+    ],
+    [
+      "Expression",
+      "Expressão",
+      "Expressão",
+      "Expression",
+      "Expresión"
+    ],
+    [
+      "Precision",
+      "Precisão",
+      "Precisão",
+      "Précision",
+      "Precisión"
+    ],
+    [
+      "Fairness",
+      "Equidade",
+      "Equidade",
+      "Équité",
+      "Equidad"
+    ],
+    [
+      "Depth",
+      "Profundidade",
+      "Profundidade",
+      "Profondeur",
+      "Profundidad"
+    ],
+    [
+      "Possibility",
+      "Possibilidade",
+      "Possibilidade",
+      "Possibilité",
+      "Posibilidad"
+    ],
+    [
+      "Commitment",
+      "Compromisso",
+      "Compromisso",
+      "Engagement",
+      "Compromiso"
+    ],
+    [
+      "Patterns",
+      "Padrões",
+      "Padrões",
+      "Habitudes",
+      "Patrones"
+    ],
+    [
+      "Imagination",
+      "Imaginação",
+      "Imaginação",
+      "Imagination",
+      "Imaginación"
+    ]
+  ]
+}

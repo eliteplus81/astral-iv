@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { t } from '../locale';
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Calendar,
   Camera,
   Compass,
@@ -24,7 +26,7 @@ import {
   Wind,
   X,
 } from 'lucide-react';
-import { APP_CONFIG } from '../config/app';
+import { APP_CONFIG, JOURNAL_URL } from '../config/app';
 import { analyzeDualConstellation } from '../circle/circleEngine';
 import type { AvatarEmoteId } from '../avatar/humanKinematics';
 import { BIRTH_MONTHS, COMPARE_NAME_MAX_LENGTH } from '../framework/birthDate';
@@ -85,7 +87,17 @@ const CAMERA_PRESETS: readonly { id: CameraPresetId; label: string }[] = [
 /**
  * Unified Reading, Free-Flight, Human Expression & 12-Consensus-Planet Exploration HUD
  */
-export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettings: () => void; readingMode?: boolean }) {
+function subscribeLanguage(update: () => void) {
+  window.addEventListener('astral-language', update);
+  return () => window.removeEventListener('astral-language', update);
+}
+
+export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
+  onOpenSettings: () => void;
+  readingMode?: boolean;
+  sceneStatus?: React.ReactNode;
+}) {
+  const practiceOnly = useUniverseStore((s) => s.practiceOnly);
   const storyStep = useUniverseStore((s) => s.storyStep);
   const openChord = useUniverseStore((s) => s.openChord);
   const arrivalOpen = useUniverseStore((s) => s.arrivalOpen);
@@ -155,7 +167,7 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
   const [cmpDay, setCmpDay] = useState(5);
   const [expandedChapter, setExpandedChapter] = useState<StoryStep | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [practiceArea, setPracticeArea] = useState(() => readPracticeArea(window.location.search)?.id ?? 'decisions');
+  const [practiceArea, setPracticeArea] = useState(() => readPracticeArea(window.location.search)?.id ?? 'relationships');
   const [atlasExerciseIndex, setAtlasExerciseIndex] = useState<number | null>(null);
   const hudToggleRef = useRef<HTMLButtonElement>(null);
   const atlasBackRef = useRef<HTMLButtonElement>(null);
@@ -163,7 +175,7 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
     setWorldsOpen(false);
     setAtlasExerciseIndex(null);
   }, [setWorldsOpen]);
-  const compareDialogRef = useModalFocus<HTMLElement>(compareOpen, closeCompare, '#btn-compare-someone');
+  const compareDialogRef = useModalFocus<HTMLElement>(compareOpen, closeCompare, '#btn-more-actions, #btn-compare-someone');
   const worldsDialogRef = useModalFocus<HTMLElement>(worldsOpen, closeWorlds, '#btn-worlds-atlas');
 
   useEffect(() => {
@@ -197,10 +209,11 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
   const extMod = MODALITY_PLAIN[arch.exterior.modality];
   const coreMod = MODALITY_PLAIN[arch.core.modality];
 
+  const language = useSyncExternalStore(subscribeLanguage, () => document.documentElement.lang);
   const dualAnalysis = useMemo(() => {
     if (!comparePerson) return null;
-    return analyzeDualConstellation(selfCoreIndex, comparePerson.coreIndex, comparePerson.name);
-  }, [selfCoreIndex, comparePerson]);
+    return analyzeDualConstellation(selfCoreIndex, comparePerson.coreIndex, comparePerson.name, language === 'en' ? undefined : t);
+  }, [selfCoreIndex, comparePerson, language]);
 
   useEffect(() => {
     document.documentElement.style.setProperty('--accent-primary', arch.exterior.visual.secondaryColor);
@@ -348,7 +361,11 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
     setStoryStep(1);
   }, [exitPlanetToOrbit, isInsidePlanet, resetOpenChord, setStoryStep]);
 
+  const showPractice = showStoryChrome && !isInsidePlanet && !compareOpen && !atelierOpen &&
+    !worldsOpen && !isFullscreenCinematic && storyStep === 5;
   return (
+    <>
+    {!showPractice && sceneStatus}
     <div className={`hud-layer ${canClearView ? 'has-view-toggle' : ''} ${hideHud ? 'is-clear-view' : ''} ${readingMode ? 'is-reading-mode' : ''} ${isFullscreenCinematic ? 'is-cinematic-active' : ''}`}>
       {canRun3DCinematics && <CinematicOverlay />}
       {canClearView && !isFullscreenCinematic && !activeNpcDialogue && (
@@ -458,6 +475,7 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
                 </select>
               </label>
             )}
+            {!readingMode && (
             <button
               type="button"
               id="btn-avatar-studio"
@@ -472,6 +490,17 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
               <User size={14} />
               <span>Avatar</span>
             </button>
+            )}
+            <a
+              className="hud-chip"
+              id="btn-journal-link"
+              href={JOURNAL_URL}
+              aria-label="Venus in Drafts"
+              title="Venus in Drafts"
+            >
+              <BookOpen size={14} aria-hidden="true" />
+              <span>Journal</span>
+            </a>
 
             <button
               type="button"
@@ -479,6 +508,7 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
               aria-label="Compare"
               className={`hud-chip ${compareOpen ? 'is-active' : ''}`}
               onClick={() => {
+                setMobileMenuOpen(false);
                 setWorldsOpen(false);
                 if (compareOpen) closeCompare();
                 else openCompare();
@@ -740,13 +770,14 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
             </button>
           </div>
           <div id="chapter-text" className="chapter-text">
+            {readingMode && <div className={`chapter-illustration scene-${storyStep}`} aria-hidden="true" />}
           {sceneReady && destination?.kind === 'planet' && (
             <p className="story-travel-status">Approaching {ZODIAC_SIGNS[destination.index].rulingPlanet} · {ZODIAC_SIGNS[destination.index].name}</p>
           )}
           {storyStep === 1 && (
             <>
               <div className="chord-voice-header">
-                <span>{originSpec.startClock} · {originSpec.title.toUpperCase()}</span>
+                <span>{originSpec.startClock} · {originSpec.title.toUpperCase()}</span>{' '}
                 <span>{OPEN_CHORD_CHAPTER_1.statusLine}</span>
               </div>
               <h2 className="story-title">Inner drive</h2>
@@ -754,6 +785,7 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
                 <span aria-hidden="true">{arch.core.glyph}{'\uFE0E'}</span> {arch.core.name} · {arch.core.rulingPlanet}
               </p>
               <div className="origin-badge-strip">
+                <p className="story-copy">Your next words</p>
                 <p className="story-copy">{originSpec.openingBeat}</p>
                 {openChord.originArtifactRecovered ? (
                   <p className="origin-artifact-status is-recovered">
@@ -823,10 +855,11 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
           {storyStep === 2 && (
             <>
               <div className="chord-voice-header">
-                <span>11:45 PM · +120° SIGNAL SHIFT</span>
+                <span>11:45 PM · +120° SIGNAL SHIFT</span>{' '}
                 <span>{arch.exterior.name.toUpperCase()} OFFER</span>
               </div>
               <h2 className="story-title">Outward style</h2>
+              <div data-replay={arch.core.index} />
               <p className="story-signature">
                 <span aria-hidden="true">{arch.exterior.glyph}{'\uFE0E'}</span> {arch.exterior.name} · {arch.exterior.rulingPlanet}
               </p>
@@ -875,7 +908,7 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
           {storyStep === 3 && (
             <>
               <div className="chord-voice-header">
-                <span>{OPEN_CHORD_CHAPTER_3.timestamp}</span>
+                <span>{OPEN_CHORD_CHAPTER_3.timestamp}</span>{' '}
                 <span>±90° EVIDENCE</span>
               </div>
               <h2 className="story-title">Balance</h2>
@@ -976,8 +1009,8 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
                   {openChord.chapter4Call === 'temptation'
                     ? '11:58 PM · TWO MINUTES LEFT'
                     : OPEN_CHORD_CHAPTER_4_SHARED.timestamp}
-                </span>
-                <span>◆ MARA · ◎ IDRIS</span>
+                </span>{' '}
+                <span>◆ Mara · ◎ Idris</span>
               </div>
               <h2 className="story-title">Your whole map</h2>
 
@@ -1046,8 +1079,8 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
 
               <blockquote className="story-directive">“{manual.governingDirective}”</blockquote>
               <p className="story-copy chord-lens-note">
-                Your outward pace is <strong>{extMod.plainName}</strong>; your private pace is{' '}
-                <strong>{coreMod.plainName}</strong>. Mara’s Starter front hides an Adapter’s 4 AM ledger; Idris’s Anchor stillness hides a Starter’s fallback plan.
+                <span>Your outward pace is</span> <strong>{extMod.plainName}</strong>; <span>your private pace is</span>{' '}
+                <strong>{coreMod.plainName}</strong>. <span>Mara’s Starter front hides an Adapter’s 4 AM ledger; Idris’s Anchor stillness hides a Starter’s fallback plan.</span>
               </p>
               <div className="story-blueprint-row">
                 <div>
@@ -1277,6 +1310,7 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
                 return (
                   <div key={s.name} className={`world-atlas-card ${isHere ? 'is-current' : ''}`}>
                     <div className="world-atlas-head">
+                      <span className="atlas-globe" aria-hidden="true" style={{ backgroundPosition: `${(s.index % 4) * 100 / 3}% ${Math.floor(s.index / 4) * 50}%` }} />
                       <span className="world-atlas-symbol" aria-hidden="true" style={{ color: s.visual.secondaryColor }}>
                         {s.glyph}{'\uFE0E'}
                       </span>
@@ -1315,12 +1349,12 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
       )}
 
       {/* AVATAR STUDIO SHEET */}
-      <AvatarAtelierSheet />
+      <AvatarAtelierSheet readingMode={readingMode} />
 
       {/* CHAPTER 5: Scrollable Personal Reading Sheet */}
-      {showStoryChrome && !isInsidePlanet && !compareOpen && !atelierOpen && !worldsOpen && !isFullscreenCinematic && storyStep === 5 && (
+      {showPractice && (
         <aside
-          className="story-reading-sheet practice-sheet hud-interactive"
+          className={`story-reading-sheet practice-sheet hud-interactive ${practiceOnly ? 'guide-entry' : ''}`}
           hidden={hideHud}
           role="region"
           aria-labelledby="practice-title"
@@ -1328,14 +1362,25 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
           <div className="drawer-head">
             <div>
               <h2 className="drawer-title" id="practice-title">In practice</h2>
-              <p className="drawer-subline">{isSampleReading ? 'Browse everyday uses with a sample reading.' : 'Work through a real situation using your four signs.'}</p>
+              <p className="drawer-subline">
+                {isSampleReading ? (
+                  <>
+                    <span>Using sample reading</span> ({arch.core.name} → {arch.exterior.name}).{' '}
+                    <button type="button" className="inline-sign-switch" onClick={openArrival}>
+                      Use your birthday
+                    </button>
+                  </>
+                ) : (
+                  'Work through a real situation using your four signs.'
+                )}
+              </p>
             </div>
             <button
               type="button"
               className="drawer-close-btn"
               onClick={() => setStoryStep(4)}
-              aria-label="Back to whole map"
-              title="Back to Chapter 4"
+              aria-label={practiceOnly ? 'Open 4-sign story' : 'Back to whole map'}
+              title={practiceOnly ? 'Open The Open Chord story' : 'Back to Chapter 4'}
             >
               <ArrowLeft size={16} />
             </button>
@@ -1343,14 +1388,23 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
 
           <div className="drawer-scroll">
             <div className="drawer-section-stack">
-              <RelayReply
+              {sceneStatus}
+              {!practiceOnly && <RelayReply
                 onPracticeChange={setPracticeArea}
                 onOpenCompare={openCompare}
                 onReplayStory={replayOpenChord}
                 readingMode={readingMode}
-              />
+              />}
               <PracticeWorkspace manual={manual} exercise={personalExercise} areaId={practiceArea}
-                onAreaChange={setPracticeArea} isSample={isSampleReading} />
+                onAreaChange={(id) => {
+                  setPracticeArea(id);
+                  document.querySelector('.practice-workspace')?.scrollIntoView({ block: 'start' });
+                  if (practiceOnly) {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('practice', id);
+                    window.history.replaceState(window.history.state, '', url);
+                  }
+                }} isSample={isSampleReading} />
 
               <details className="reading-disclosure">
                 <summary>How your four signs work together</summary>
@@ -1401,7 +1455,7 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
 
               <button type="button" className="lens-btn" onClick={replayOpenChord}>
                 <RotateCw size={14} aria-hidden="true" />
-                Replay reading
+                {practiceOnly ? 'Start The Open Chord' : 'Replay reading'}
               </button>
             </div>
           </div>
@@ -1515,7 +1569,7 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
                       </div>
                       <span className="compare-pair-amp">↔</span>
                       <div>
-                        <span className="story-hl-label">{comparePerson.name}</span>
+                        <span className="story-hl-label" data-personal>{comparePerson.name}</span>
                         <strong>
                           {dualAnalysis.other.exterior.glyph}{'\uFE0E'}{' '}
                           {dualAnalysis.other.exterior.name}
@@ -1527,8 +1581,18 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
 
                   <section className="manual-block">
                     <h3 className="block-label">How you approach things</h3>
-                    <p className="block-copy">
+                    <p className="block-copy" translate="no">
                       {dualAnalysis.modalityNote}
+                    </p>
+                  </section>
+
+                  <section className="manual-block compare-wires-note">
+                    <h3 className="block-label">Where your texts can cross wires</h3>
+                    <p className="block-copy">
+                      {dualAnalysis.textCrossWires.summary}
+                    </p>
+                    <p className="block-copy compare-wires-tip">
+                      {dualAnalysis.textCrossWires.bridgePrompt}
                     </p>
                   </section>
 
@@ -1537,7 +1601,7 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
                       <h3 className="block-label">Where your signs overlap</h3>
                       <ul className="counterweight-list">
                         {dualAnalysis.exactCrossEchoes.map((echo) => (
-                          <li key={echo}>{echo}</li>
+                          <li key={echo} translate="no">{echo}</li>
                         ))}
                       </ul>
                     </section>
@@ -1547,11 +1611,11 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
                     <h3 className="block-label">Try this together</h3>
                     <div className="protocol-step" style={{ marginBottom: 8 }}>
                       <span className="protocol-tag">Use each other’s strengths</span>
-                      <p>{dualAnalysis.protocol.leverage}</p>
+                      <p translate="no">{dualAnalysis.protocol.leverage}</p>
                     </div>
                     <div className="protocol-step is-boundary" style={{ marginBottom: 8 }}>
                       <span className="protocol-tag">Notice where you get stuck</span>
-                      <p>{dualAnalysis.protocol.watchpoint}</p>
+                      <p translate="no">{dualAnalysis.protocol.watchpoint}</p>
                     </div>
                     <div className="protocol-step is-close">
                       <span className="protocol-tag">Agree who does what</span>
@@ -1592,7 +1656,7 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
                 id={`chapter-step-${ch.step}`}
                 aria-current={isCurrent ? 'step' : undefined}
                 className={`story-step-pill ${isCurrent ? 'is-active' : ''} ${isDone ? 'is-done' : ''}`}
-                onClick={() => setStoryStep(ch.step)}
+                onClick={() => { if (!isCurrent) setStoryStep(ch.step); }}
               >
                 {ch.short}
               </button>
@@ -1601,5 +1665,6 @@ export function StoryHud({ onOpenSettings, readingMode = false }: { onOpenSettin
         </nav>
       )}
     </div>
+    </>
   );
 }

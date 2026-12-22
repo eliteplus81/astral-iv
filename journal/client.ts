@@ -1,0 +1,1139 @@
+import { formatFourSignTakeaway, initLocale, t } from '../src/locale';
+import '../src/locale.css';
+import './venus.css';
+import { BIRTH_MONTHS } from '../src/framework/birthDate';
+import { resolveBirthDateToCore, ZODIAC_SIGNS } from '../src/framework/zodiac';
+
+import './browse';
+import { installConversation } from './conversation';
+
+// Lesson headings must exist before building the table of contents.
+export function startJournal(installRecall?: () => void) {
+  const sharedLanguage = document.documentElement.dataset.sharedLanguage;
+  const previewTitle = document.querySelector('title')?.dataset.source;
+  const caseTitle = document.querySelector('.case-heading h1')?.textContent;
+  const sourceTitle = previewTitle || caseTitle;
+  if (sourceTitle) window.addEventListener('astral-language', () => {
+    document.title = t(sourceTitle) + ' | Venus in Drafts';
+  });
+  if (sharedLanguage) {
+    const canonical = new URL(location.href);
+    canonical.pathname = canonical.pathname.replace('/share/' + sharedLanguage + '/', '/');
+    canonical.searchParams.set('lang', sharedLanguage);
+    history.replaceState(history.state, '', canonical);
+  }
+  if (location.hash === '#case-study' && document.querySelector('.separate-case')) {
+    location.replace('/casebook' + location.pathname + location.search);
+  }
+  function normalize(text: string) {
+    return text
+      .normalize('NFKD')
+      .replace(/\p{Diacritic}/gu, '')
+      .toLowerCase()
+      .replace(/[^\p{Letter}\p{Number}]+/gu, ' ')
+      .trim();
+  }
+
+  const article = document.querySelector<HTMLElement>('.post');
+  const articleBody = article?.querySelector('.post-body');
+  const headings = Array.from(articleBody?.querySelectorAll<HTMLHeadingElement>('h2:not(.worked h2, .personal-option h2)') ?? []);
+
+  if (article && articleBody && headings.length) {
+    const contents = document.createElement('details');
+    contents.className = 'article-contents';
+    const wideLayout = matchMedia('(min-width: 840px)');
+    contents.open = false;
+    wideLayout.addEventListener('change', () => {
+      contents.open = false;
+    });
+    const summary = document.createElement('summary');
+    summary.textContent = 'On this page';
+    const navigation = document.createElement('nav');
+    navigation.setAttribute('aria-label', 'On this page');
+    const list = document.createElement('ol');
+
+    const targets = headings.map((heading, index) => {
+      const target = heading.id ? heading : (heading.closest<HTMLElement>('section[id], .path-reading[id], .own-reading') ?? heading);
+      if (!target.id) {
+        const base =
+          normalize(heading.textContent ?? '').replaceAll(' ', '-') || `section-${index + 1}`;
+        let id = base;
+        let suffix = 2;
+        while (document.getElementById(id)) id = `${base}-${suffix++}`;
+        target.id = id;
+      }
+
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = `#${encodeURIComponent(target.id)}`;
+      link.textContent = heading.textContent;
+      target.tabIndex = -1;
+      link.addEventListener('click', () => {
+        contents.open = false;
+        document.querySelector<HTMLDetailsElement>('.article-actions')!.open = false;
+        target.focus({ preventScroll: true });
+      });
+      item.append(link);
+      list.append(item);
+      return { heading, link };
+    });
+
+    navigation.append(list);
+    contents.append(summary, navigation);
+    const host = document.querySelector('.article-actions')!;
+    host.append(contents);
+    document.addEventListener('click', (e) => {
+      if (!wideLayout.matches && !contents.contains(e.target as Node)) contents.open = false;
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!wideLayout.matches && e.key === 'Escape' && contents.open) {
+        contents.open = false;
+        summary.focus();
+      }
+    });
+    summary.textContent = 'Contents';
+
+
+    const progress = document.createElement('div');
+    progress.className = 'reading-progress';
+    progress.setAttribute('aria-hidden', 'true');
+    (document.querySelector('.masthead') ?? document.body).append(progress);
+
+    let pending = false;
+    const readingArticle = article;
+    function updateReadingPosition() {
+      pending = false;
+      const articleBounds = readingArticle.getBoundingClientRect();
+      const travel = Math.max(1, articleBounds.height - window.innerHeight);
+      progress.style.setProperty(
+        '--completed',
+        String(Math.min(1, Math.max(0, -articleBounds.top / travel))),
+      );
+      const active = targets.findLastIndex(
+        ({ heading }) => heading.getBoundingClientRect().top <= 136,
+      );
+      targets.forEach(({ link }, index) => {
+        if (index === active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    }
+
+    function scheduleReadingUpdate() {
+      if (document.hidden) {
+        updateReadingPosition();
+        return;
+      }
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(updateReadingPosition);
+    }
+
+    window.addEventListener('scroll', scheduleReadingUpdate, { passive: true });
+    window.addEventListener('resize', scheduleReadingUpdate);
+    window.addEventListener('pageshow', updateReadingPosition);
+    updateReadingPosition();
+
+    // The page can be opened directly at a chapter generated by this module.
+    const fragment = window.location.hash.slice(1);
+    if (fragment && targets.some(({ link }) => link.hash.slice(1) === fragment)) {
+      document.getElementById(decodeURIComponent(fragment))?.scrollIntoView();
+    }
+  }
+
+  const birthday = document.querySelector<HTMLFormElement>('#portrait-birth');
+  if (birthday) {
+    const month = birthday.querySelector<HTMLSelectElement>('#birth-month')!;
+    const day = birthday.querySelector<HTMLSelectElement>('#birth-day')!;
+    const output = document.querySelector<HTMLElement>('.birth-answer')!;
+    const entries = document.querySelectorAll<HTMLAnchorElement>('.sign-shelf a');
+    birthday.closest('details')!.hidden = false;
+    for (const item of BIRTH_MONTHS) month.add(new Option(item.label, String(item.value)));
+    month.onchange = () => {
+      output.replaceChildren();
+      const count = BIRTH_MONTHS[Number(month.value) - 1]?.days || 0;
+      day.replaceChildren(new Option('Day', ''));
+      day.disabled = !count;
+      for (let i = 1; i <= count; i++) day.add(new Option(String(i), String(i)));
+    };
+    day.onchange = () => output.replaceChildren();
+    birthday.onsubmit = (event) => {
+      event.preventDefault();
+      if (!month.value || !day.value) return;
+      const { coreIndex, cuspAlternateCoreIndex } = resolveBirthDateToCore(
+        Number(month.value),
+        Number(day.value),
+      );
+      const link = (index: number, exterior = false) => {
+        const a = document.createElement('a');
+        const name = ZODIAC_SIGNS[index].name;
+        a.href = exterior ? '/' + name.toLowerCase() + '-exterior/' : entries[index].href;
+        a.textContent = exterior ? 'Explore ' + name + ' Exterior →' : 'Read ' + name + ' Core →';
+        return a;
+      };
+      const pair = (i: number) => {
+        const span = document.createElement('span');
+        span.append(link(i), link((i + 4) % entries.length, true));
+        return span;
+      };
+      output.replaceChildren(pair(coreIndex));
+      if (cuspAlternateCoreIndex !== null)
+        output.append('Near a sign boundary? Compare this reading.', pair(cuspAlternateCoreIndex));
+    };
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.copy-portrait-mirror').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const idx = Number(btn.dataset.coreIndex);
+      if (!Number.isInteger(idx)) return;
+      const status = btn.parentElement?.querySelector<HTMLElement>('.portrait-copy-status');
+      const block = btn.closest('.portrait-text-section');
+      const labels = Array.from(block?.querySelectorAll('dl > div') ?? [], row =>
+        [row.querySelector('dt')?.textContent, row.querySelector('dd')?.textContent].join(' — '));
+      const summary = [...formatFourSignTakeaway(idx, t).split('\n').slice(0, 5), ...labels].join('\n');
+      try {
+        await navigator.clipboard.writeText(summary);
+        if (status) {
+          status.textContent = 'Copied 4-sign takeaway — none of your private notes were included.';
+        }
+      } catch {
+        if (status) status.textContent = 'Use Copy on your device';
+      }
+    });
+  });
+
+  const portraitSign = document.querySelector<HTMLElement>('[data-portrait-sign]')?.dataset.portraitSign;
+  if (portraitSign) {
+    try { sessionStorage.setItem('astral.map.core',portraitSign); } catch { /* local only */ }
+  }
+  const lookup = document.querySelector<HTMLFormElement>('#lookup');
+  const core = document.querySelector<HTMLSelectElement>('#core');
+  if (lookup && core) {
+    const readings = document.querySelectorAll<HTMLElement>('[data-core]');
+    const nodes = document.querySelectorAll<HTMLButtonElement>('.orbit-node');
+    const chart = document.querySelector<HTMLElement>('.astrolabe')!;
+    try {
+      const previous = sessionStorage.getItem('astral.map.core');
+      if (previous && Array.from(core.options).some((option) => option.value === previous))
+        core.value = previous;
+    } catch {
+      /* Use the default reading. */
+    }
+    let angle = 60;
+    const stepCount = document.getElementById('map-step-count');
+    const mapPrev = document.getElementById('map-prev') as HTMLButtonElement | null;
+    const mapNext = document.getElementById('map-next') as HTMLButtonElement | null;
+    const mapPlay = document.getElementById('map-play') as HTMLButtonElement | null;
+    let mapTimer = 0;
+    const stopMapAuto = () => {
+      if (mapTimer) {
+        window.clearInterval(mapTimer);
+        mapTimer = 0;
+      }
+      if (mapPlay) {
+        mapPlay.setAttribute('aria-pressed', 'false');
+        mapPlay.textContent = '▶';
+        mapPlay.setAttribute('aria-label', t('Play slideshow'));
+      }
+    };
+    const stepMap = (delta: number, fromAuto = false) => {
+      if (!fromAuto) stopMapAuto();
+      core.selectedIndex = (core.selectedIndex + delta + core.options.length) % core.options.length;
+      rememberMap(false);
+    };
+    mapPrev?.addEventListener('click', () => stepMap(-1));
+    mapNext?.addEventListener('click', () => stepMap(1));
+    mapPlay?.addEventListener('click', () => {
+      if (mapTimer) {
+        stopMapAuto();
+      } else {
+        mapPlay.setAttribute('aria-pressed', 'true');
+        mapPlay.textContent = '❚❚';
+        mapPlay.setAttribute('aria-label', t('Pause slideshow'));
+        mapTimer = window.setInterval(() => {
+          if (document.hidden || document.getElementById('map')?.hidden) return;
+          stepMap(1, true);
+        }, 3800);
+      }
+    });
+    window.addEventListener('astral-language', () => {
+      if (mapPlay) mapPlay.setAttribute('aria-label', t(mapTimer ? 'Pause slideshow' : 'Play slideshow'));
+    });
+    nodes.forEach((button, index) => {
+      button.disabled = false;
+      button.onclick = () => {
+        stopMapAuto();
+        core.selectedIndex = index;
+        core.dispatchEvent(new Event('change'));
+      };
+    });
+    const update = () => {
+      const index = core.selectedIndex;
+      if (stepCount) stepCount.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(core.options.length);
+      const portrait = document.querySelector<HTMLAnchorElement>('#my-portrait')!;
+      portrait.href = '/signs/' + core.value.toLowerCase() + '/';
+      portrait.textContent = 'Read my ' + core.value + ' portrait →';
+      document.getElementById('map-question')!.textContent = document.querySelectorAll('.sign-focus')[index].textContent;
+      core.dispatchEvent(new Event('readingchange'));
+      try {
+        sessionStorage.setItem('astral.map.core', core.value);
+      } catch {
+        /* Selection still works. */
+      }
+      angle += ((index * 30 - (angle % 360) + 540) % 360) - 180;
+      chart.style.setProperty('--angle', angle + 'deg');
+      nodes.forEach((button, position) => {
+        const offset = (position - index + 12) % 12;
+        const roles: Record<number, string> = {
+          0: 'core',
+          3: 'balance',
+          4: 'exterior',
+          9: 'balance',
+        };
+        button.dataset.role = roles[offset] ?? '';
+        button.setAttribute('aria-pressed', String(offset === 0));
+      });
+      for (const reading of readings) reading.hidden = reading.dataset.core !== core.value;
+    };
+    const loadMap = () => {
+      const [section, params] = location.hash.slice(1).split('?');
+      if (!['reading', 'map'].includes(section)) return;
+      const chosen = new URLSearchParams(params).get('core');
+      let remembered: string|null = null;
+      try { remembered = sessionStorage.getItem('astral.map.core'); } catch { /* local only */ }
+      if (!chosen && remembered && Array.from(core.options).some(o=>o.value===remembered)) core.value = remembered;
+      if (chosen && Array.from(core.options).some((option) => option.value === chosen))
+        core.value = chosen;
+      update();
+      if (section === 'reading') document.getElementById('reading')?.scrollIntoView();
+    };
+    const rememberMap = (push = false) => {
+      if (/^#(map|reading)([?]|$)/.test(location.hash)) {
+        document.getElementById('reading')!.hidden = true;
+        const nextHash = '#map?core=' + core.value;
+        if (push && location.hash !== nextHash) history.pushState(history.state, '', nextHash);
+        else history.replaceState(history.state, '', nextHash);
+      }
+      update();
+    };
+    lookup.hidden = false;
+    const month = lookup.querySelector<HTMLSelectElement>('#month')!;
+    const day = lookup.querySelector<HTMLSelectElement>('#day')!;
+    const result = lookup.querySelector<HTMLElement>('#date-result')!;
+    for (const item of BIRTH_MONTHS) month.add(new Option(item.label, String(item.value)));
+    const fillDays = () => {
+      const previous = day.value;
+      day.replaceChildren();
+      const count = BIRTH_MONTHS[month.selectedIndex].days;
+      for (let i = 1; i <= count; i++) day.add(new Option(String(i), String(i)));
+      if (previous && Number(previous) <= count) day.value = previous;
+      else if (previous) day.selectedIndex = -1;
+      result.textContent = '';
+    };
+    fillDays();
+    month.addEventListener('change', fillDays);
+    day.addEventListener('change', () => {
+      result.textContent = '';
+    });
+    core.addEventListener('change', () => {
+      result.textContent = '';
+      rememberMap(true);
+    });
+    lookup.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const { coreIndex, cuspAlternateCoreIndex } = resolveBirthDateToCore(
+        Number(month.value),
+        Number(day.value),
+      );
+      core.selectedIndex = coreIndex;
+      rememberMap();
+      const link = document.createElement('a');
+      link.href = '/signs/' + core.value.toLowerCase() + '/';
+      link.textContent = 'Read your ' + core.value + ' portrait →';
+      result.replaceChildren(link);
+      if (cuspAlternateCoreIndex !== null) {
+        const alternate = core.options[cuspAlternateCoreIndex].value;
+        result.textContent +=
+          ' This date is near a boundary. You can also select ' + alternate + ' above to compare.';
+      }
+    });
+    window.addEventListener('pageshow', loadMap);
+    window.addEventListener('hashchange', loadMap);
+    update();
+    loadMap();
+  }
+
+  const answer = document.getElementById('answer');
+  if (answer) {
+    answer.hidden = false;
+    const draft = answer.querySelector<HTMLTextAreaElement>('#draft')!;
+    const copy = answer.querySelector<HTMLButtonElement>('#copy-draft')!;
+    const unlock = document.querySelector<HTMLButtonElement>('#unlock')!;
+    const fact = document.getElementById('locker-fact')!;
+    const solution = document.querySelector<HTMLDetailsElement>('.solution')!;
+    const review = document.getElementById('locker-review')!;
+    const afterLocker = document.getElementById('after-locker')!;
+    const choices = Array.from(answer.querySelectorAll<HTMLInputElement>('input[name=allocation]'));
+    const [before, after] = review.querySelectorAll('p');
+    const answers = choices.map((c) => c.parentElement!.textContent!);
+    const feedback = document.getElementById('locker-feedback')!;
+    const reveal = answer.querySelector<HTMLButtonElement>('#locker-compare')!;
+    const selected = () => choices.findIndex((item) => item.checked);
+    solution.hidden = true;
+    unlock.disabled = selected() < 0;
+    choices.forEach(
+      (item) =>
+        (item.onchange = () => {
+          unlock.disabled = false;
+          afterLocker.hidden = review.hidden = solution.hidden = fact.hidden = true;
+          solution.open = false;
+          unlock.hidden = false;
+        }),
+    );
+    unlock.onclick = () => {
+      unlock.hidden = true;
+      fact.hidden = false;
+      fact.querySelector<HTMLElement>('.locker-schedule')!.focus();
+    };
+    reveal.onclick = () => {
+      const index = selected();
+      if (index < 0) return;
+      before.textContent = answers[index];
+      after.toggleAttribute('data-personal', !!draft.value.trim());
+      after.textContent = draft.value.trim() || 'Answered aloud or left blank';
+      feedback.textContent = [
+        'Both teams need the entire locker, but on different days. What could you divide besides space?',
+        'Arrival order would shut out a team even when the locker is empty. What does the timetable let you offer?',
+        'You asked about timing first. Now check who returns the key and when.',
+      ][index];
+      afterLocker.hidden = review.hidden = solution.hidden = false;
+      solution.open = true;
+      review.querySelector('h2')!.focus();
+    };
+    copy.disabled = true;
+    draft.addEventListener('input', () => {
+      copy.disabled = !draft.value.trim();
+      if (!review.hidden) after.toggleAttribute('data-personal', !!draft.value.trim());
+      after.textContent = draft.value.trim() || 'Answered aloud or left blank';
+      copy.textContent = 'Copy my reply';
+    });
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(draft.value);
+        copy.textContent = 'Reply copied';
+      } catch {
+        draft.select();
+        copy.textContent = 'Select Copy on your device';
+      }
+    };
+  }
+
+  const share = document.querySelector<HTMLButtonElement>('#share');
+  if (share && navigator.clipboard) {
+    share.hidden = false;
+    share.onclick = async () => {
+      try {
+        const shared = new URL(location.pathname, location.origin);
+        const language = document.documentElement.lang;
+        if (language === 'en') shared.searchParams.set('lang', language);
+        else shared.pathname = '/share/' + language + shared.pathname;
+        shared.hash = location.hash;
+        await navigator.clipboard.writeText(shared.href);
+        share.textContent = 'Link copied';
+      } catch {
+        share.textContent = 'Copy the URL from your browser';
+      }
+    };
+  }
+
+  const save = document.querySelector<HTMLButtonElement>('#save');
+
+  const prefix = 'astral.journal.saved.';
+  const articleKey = prefix + location.pathname.replace(/\/$/, '') + '/';
+  if (save) {
+    try {
+      const refresh = () => {
+        if (save) {
+          const active = localStorage.getItem(articleKey) === '1';
+          save.hidden = false;
+          save.textContent = active ? 'Remove from saved' : 'Save article';
+          save.setAttribute('aria-pressed', String(active));
+        }
+      };
+      refresh();
+      window.addEventListener('pageshow', refresh);
+      window.addEventListener('storage', refresh);
+      if (save)
+        save.onclick = () => {
+          try {
+            if (localStorage.getItem(articleKey)) localStorage.removeItem(articleKey);
+            else localStorage.setItem(articleKey, '1');
+            refresh();
+          } catch {
+            save.textContent = 'Storage unavailable';
+          }
+        };
+    } catch {
+      if (save) save.hidden = true;
+    }
+  }
+
+  // A reply belongs only to its own branch. Private outcomes have no editor or copy action.
+  const branches = document.querySelectorAll<HTMLDetailsElement>('.reply-path');
+  for (const branch of branches) {
+    branch.addEventListener('toggle', () => {
+      if (branch.open) for (const other of branches) if (other !== branch) other.open = false;
+    });
+  }
+  for (const editor of document.querySelectorAll<HTMLElement>('.reply-editor')) {
+    const branch = editor.closest('details')!;
+    const field = editor.querySelector('textarea')!;
+    const copy = editor.querySelector('button')!;
+    const status = editor.querySelector('small')!;
+    const original = branch.querySelector('p')!.textContent!;
+    let edited = false;
+    function syncReply() {
+      if (!edited) field.value = t(original);
+      copy.disabled = !branch.open || !field.value.trim();
+      status.textContent = '';
+    }
+    field.oninput = () => { edited = true; syncReply(); };
+    branch.addEventListener('toggle', syncReply);
+    window.addEventListener('astral-language', syncReply);
+    copy.onclick = async () => {
+      if (!branch.open || !field.value.trim()) return;
+      try {
+        await navigator.clipboard.writeText(field.value);
+        status.textContent = 'Reply copied';
+      } catch {
+        field.select();
+        status.textContent = 'Use Copy on your device';
+      }
+    };
+    syncReply();
+    editor.hidden = false;
+  }
+  const plan = document.querySelector<HTMLElement>('.takeaway');
+  if (plan) {
+    const field = plan.querySelector<HTMLTextAreaElement>('textarea')!;
+    const copy = plan.querySelector<HTMLButtonElement>('[data-copy]')!;
+    const example = plan.querySelector<HTMLButtonElement>('[data-example]')!;
+    const getSample = () =>
+      t(plan.dataset.exampleText || plan.querySelector('template')!.content.textContent!);
+    let inserted = '';
+    // Synchronize only a pristine generated draft. User edits always take priority.
+    plan.addEventListener('examplechange', () => {
+      if (inserted && field.value === inserted) field.value = inserted = getSample();
+      updatePlan();
+    });
+    plan.addEventListener('useplan', () => {
+      if (!field.value.trim()) field.value = inserted = getSample();
+      updatePlan();
+    });
+    plan.querySelector<HTMLElement>('.plan-tools')!.hidden = false;
+    const updatePlan = () => {
+      copy.disabled = !field.value.trim();
+      copy.textContent = 'Copy my plan';
+      example.disabled = field.value.includes(getSample());
+      example.textContent = example.disabled
+        ? 'Draft added'
+        : field.value.trim()
+          ? 'Add example'
+          : 'Use an example';
+    };
+    field.oninput = () => {
+      inserted = '';
+      updatePlan();
+    };
+    example.onclick = () => {
+      const sample = getSample();
+      const value = field.value.trim();
+      if (value.length + sample.length + 2 > field.maxLength) {
+        example.textContent = 'Example needs more space';
+        return;
+      }
+      inserted = value ? '' : sample;
+      field.value = value ? value + '\n' + sample : sample;
+      updatePlan();
+      field.focus();
+      field.setSelectionRange(field.value.length, field.value.length);
+    };
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(field.value);
+        copy.textContent = 'Plan copied';
+      } catch {
+        field.select();
+        copy.textContent = 'Use Copy on your device';
+      }
+    };
+    updatePlan();
+    window.addEventListener('pageshow', updatePlan);
+  }
+
+  installRecall?.();
+
+  const scene = document.querySelector<HTMLElement>('.scene-choice');
+  if (scene) {
+    const part = (id: string) => scene.querySelector<HTMLElement>('#scene-' + id)!;
+    const reset = part('reset');
+    const options = part('options');
+    const change = part('change');
+    const result = part('result');
+    const showStart = () => {
+      change.hidden = result.hidden = reset.hidden = true;
+      options.hidden = false;
+    };
+    showStart();
+    scene.hidden = false;
+    reset.onclick = () => {
+      showStart();
+      scene.querySelector<HTMLElement>('#choice-prompt')!.focus();
+    };
+    for (const button of options.querySelectorAll('button')) {
+      const original = button.textContent;
+      button.onclick = () => {
+        if (change.hidden) {
+          part('first').textContent = 'First choice — ' + original;
+          change.hidden = reset.hidden = false;
+          part('fact').focus();
+        } else {
+          part('after').textContent = 'After the new fact — ' + original;
+          part('feedback').textContent = button.dataset.response!;
+          options.hidden = true;
+          result.hidden = false;
+          part('after').focus();
+        }
+      };
+    }
+  }
+
+  const masthead = document.querySelector<HTMLElement>('.masthead');
+  if (masthead) {
+    const syncMastheadHeight = () => {
+      const h = Math.ceil(masthead.getBoundingClientRect().height);
+      if (h > 0) document.documentElement.style.setProperty('--masthead-h', `${h}px`);
+    };
+    syncMastheadHeight();
+    window.addEventListener('resize', syncMastheadHeight);
+    window.addEventListener('astral-language', () => requestAnimationFrame(syncMastheadHeight));
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncMastheadHeight).observe(masthead);
+  }
+
+  for (const panel of document.querySelectorAll<HTMLElement>('.own-reading')) {
+    const fields = panel.querySelectorAll('textarea');
+    const before = panel.querySelector<HTMLTextAreaElement>('[data-part=before]')!;
+    const after = panel.querySelector<HTMLTextAreaElement>('[data-part=after]')!;
+    const compare = panel.querySelector<HTMLElement>('.compare-words')!;
+    const lines = compare.querySelectorAll('p[data-personal]');
+    const privacy = panel.querySelector('input')!;
+    const copy = panel.querySelector<HTMLButtonElement>('.copy-line')!;
+    const status = panel.querySelector<HTMLElement>('[role=status]')!;
+    const update = () => {
+      if (privacy.disabled) privacy.checked = true;
+      const value = after.value.trim();
+      compare.hidden = !value;
+      lines[0].textContent = before.value;
+      lines[1].textContent = after.value;
+      for (const line of panel.querySelectorAll<HTMLElement>('[data-reference]')) {
+        const field = panel.querySelector<HTMLTextAreaElement>('[data-part="'+line.dataset.reference+'"]')!;
+        line.textContent = field.value;
+        line.parentElement!.hidden = !field.value.trim();
+      }
+      copy.disabled = privacy.checked || !value;
+      status.textContent = '';
+    };
+    panel.addEventListener('input', event => {
+      if (event.target !== privacy) {
+        if (event.target !== after) privacy.checked = true;
+        panel.querySelector<HTMLElement>('.finished')!.hidden = true;
+      }
+      update();
+    });
+    panel.querySelector<HTMLButtonElement>('.leave-here')!.onclick = () => {
+      privacy.checked = true;
+      update();
+      panel.querySelector<HTMLElement>('.finished')!.hidden = false;
+    };
+    panel.querySelector<HTMLElement>('.write-actions')!.hidden = false;
+    panel.querySelector<HTMLButtonElement>('.erase')!.onclick = () => {
+      for (const field of fields) field.value = '';
+      panel.querySelector<HTMLElement>('.finished')!.hidden = true;
+      privacy.checked = true;
+      update();
+      before.focus();
+    };
+    copy.onclick = async () => {
+      if (privacy.disabled || privacy.checked || !after.value.trim()) return;
+      try {
+        await navigator.clipboard.writeText(after.value);
+        status.textContent = t('Reply copied');
+      } catch {
+        after.select();
+        status.textContent = t('Use Copy on your device');
+      }
+    };
+    update();
+  }
+
+  function revealExample() {
+    const target = document.getElementById(location.hash.slice(1));
+    const example = target?.closest<HTMLDetailsElement>('details.worked, .personal-option, .your-conversation');
+    const separate = document.querySelector<HTMLDetailsElement>('.separate-case');
+    if (separate) {
+      separate.hidden = example !== separate;
+      if (separate.hidden) separate.open = false;
+      else requestAnimationFrame(() => target?.scrollIntoView());
+    }
+    if (example && !example.open) {
+      example.open = true;
+      target?.scrollIntoView();
+    }
+  }
+  window.addEventListener('hashchange', revealExample);
+  revealExample();
+
+  // Count the reading path after translation. Hidden exercises and tools are optional.
+  function updateReadingTime() {
+    const time = article?.querySelector<HTMLElement>('.reading-time');
+    if (!article || !time) return;
+    const prose = article.querySelectorAll<HTMLElement>('.opening > p, .post-body :is(p,h2,h3,blockquote,.essay-note)');
+    let words = 0;
+    for (const node of prose) {
+      if (node.closest('details,template,form,[hidden],[data-replay],.reading-tools') ||
+          !node.getClientRects().length || node.parentElement?.closest('blockquote,.essay-note')) continue;
+      words += node.innerText.trim().match(/\S+/g)?.length ?? 0;
+    }
+    const minutes = Math.max(1, Math.ceil(words / 220));
+    time.textContent = t('{n} min read').replace('{n}', String(minutes));
+    time.hidden = !words;
+  }
+  window.addEventListener('astral-language', () => requestAnimationFrame(updateReadingTime));
+  initLocale(navigator.language);
+  requestAnimationFrame(updateReadingTime);
+  installConversation();
+  for (const host of document.querySelectorAll('[data-own-first]')) {
+    host.querySelector<HTMLButtonElement>('.moment-options button:last-child')?.click();
+  }
+  const group = document.querySelector<HTMLElement>('.group-case');
+  if (group) {
+    const buttons = group.querySelectorAll('button');
+    const reveal = group.querySelector<HTMLElement>('.group-reveal')!;
+    buttons.forEach((button,i)=> button.onclick=()=>{
+      buttons.forEach((other,j)=>other.setAttribute('aria-pressed',String(i===j)));
+      const points = reveal.querySelectorAll('p');
+      points[1].hidden=i!==0;
+      points[2].hidden=i!==1;
+      reveal.hidden=false;
+      reveal.focus({preventScroll:true});
+      reveal.scrollIntoView({block:'nearest'});
+    });
+  }
+  const deadlineForm = document.querySelector<HTMLFormElement>('.deadline-editor form');
+  if (deadlineForm) {
+    const cutoff = deadlineForm.elements.namedItem('cutoff') as HTMLInputElement;
+    const fallback = deadlineForm.elements.namedItem('fallback') as HTMLInputElement;
+    const answer = deadlineForm.querySelector<HTMLElement>('.deadline-answer')!;
+    const line = answer.querySelector('textarea')!;
+    const copy = answer.querySelector('button')!;
+    const generate = deadlineForm.querySelector('button')!;
+    const status = deadlineForm.querySelector<HTMLElement>('[role=status]')!;
+    const signature = () => JSON.stringify([cutoff.value.trim(),fallback.value.trim()]);
+    let basis = '', original = '';
+    const protectedEntry = () => history.state?.journalSpace || document.documentElement.classList.contains('keeping-space');
+    const sync = () => {
+      const stale = !!basis && signature()!==basis;
+      copy.disabled = !basis || protectedEntry() || stale || !line.value.trim();
+      status.textContent = stale ? t('The details changed. Update your draft before copying.') : '';
+      generate.textContent = t(basis ? 'Update my draft' : 'Draft my reply');
+      generate.hidden = !!basis && !stale;
+    };
+    deadlineForm.oninput = sync;
+    window.addEventListener('astral-language',sync);
+    deadlineForm.onsubmit = event => {
+      event.preventDefault();
+      if (protectedEntry()) return;
+      const time = cutoff.value.trim().replace(/[?!]+$/u,'').replace(/^(?:by|até)\s+/iu,'');
+      const action = fallback.value.trim();
+      if (!time || !action) { (!time?cutoff:fallback).focus();return; }
+      if (line.value && line.value!==original && !confirm(t('Replace your edits with a new draft?'))) return;
+      const language = document.documentElement.lang;
+      const natural = (source:string) => source.replace(/^\p{Lu}/u, letter=>letter.toLowerCase());
+      // Bare action verbs describe what the sender will do, not an instruction
+      // to the recipient. Never turn a tentative statement into a commitment.
+      let clause = action.replace(/^(?:(?:Vou|Eu|Je|Yo|Cancelaré)(?=\s|$)|J['’])/u, word=>word.toLowerCase());
+      if (language==='en' && /^(?:release|cancel|book|confirm|reserve|go|order|pay|send|leave|skip|assume|wait|make|keep|take|give|move|let|drop|pass|buy)\s/iu.test(action))
+        clause='I’ll '+natural(action);
+      if (language.startsWith('pt') && /^(?:cancelar|reservar|confirmar|libertar|liberar|comprar|enviar|ficar|manter|deixar)\s/iu.test(action))
+        clause='vou '+natural(action);
+      if (language==='fr' && /^(?:annuler|réserver|confirmer|libérer|envoyer|laisser|garder|acheter)\s/iu.test(action))
+        clause='je vais '+natural(action);
+      if (language==='es' && /^(?:cancelar|reservar|confirmar|liberar|comprar|enviar|dejar|mantener)\s/iu.test(action))
+        clause='voy a '+natural(action);
+      const question = t('Could you let me know by {time}?').replace('{time}',()=>time);
+      const next = t('If I don’t hear back, {action}').replace('{action}',()=>clause);
+      original = question+' '+next+(/[.!?…]$/u.test(next)?'':'.');
+      line.value=original;
+      basis=signature();
+      answer.hidden=false;
+      sync();
+      line.focus();
+    };
+    copy.onclick = async () => {
+      sync();
+      if (copy.disabled) return;
+      const text=line.value;
+      try {
+        await navigator.clipboard.writeText(text);
+        if (!copy.disabled && text===line.value) status.textContent=t('Reply copied');
+      } catch { line.focus();line.select();status.textContent=t('Reply selected. Use Copy on your device.'); }
+    };
+  }
+  const replyCheck = document.querySelector<HTMLDetailsElement>('.reply-check');
+  if (replyCheck) {
+    const panel = document.querySelector<HTMLDetailsElement>('.library-intro .replay-panel')!;
+    const results = replyCheck.querySelectorAll<HTMLElement>('.check-result');
+    const options = replyCheck.querySelectorAll<HTMLButtonElement>('.check-choice');
+    options.forEach((button,i) => button.onclick = () => {
+      options.forEach((item,j)=>item.setAttribute('aria-pressed',String(i===j)));
+      results.forEach((result,j)=>result.hidden = i!==j);
+      results[i].focus({preventScroll:true});
+      results[i].scrollIntoView({block:'nearest'});
+    });
+    const openEditor = () => {
+      replyCheck.open = false;
+      panel.open = true;
+      panel.querySelector('summary')!.focus({preventScroll:true});
+      panel.scrollIntoView({block:'start'});
+    };
+    replyCheck.querySelectorAll<HTMLButtonElement>('.check-write').forEach(button=>button.onclick=openEditor);
+    replyCheck.querySelector<HTMLButtonElement>('.check-space')!.onclick = () => {
+      openEditor();
+      panel.querySelector<HTMLButtonElement>('.space-first')!.click();
+    };
+    replyCheck.querySelectorAll<HTMLButtonElement>('.check-finish').forEach(button=>button.onclick=()=>{
+      replyCheck.open=false;
+      replyCheck.querySelector('summary')!.focus();
+    });
+    panel.addEventListener('toggle',()=>{ if(panel.open) replyCheck.open=false; });
+    replyCheck.addEventListener('toggle',()=>{
+      if(replyCheck.open) {
+        panel.open=false;
+        replyCheck.scrollIntoView({block:'start'});
+      } else {
+        results.forEach(result=>result.hidden=true);
+        options.forEach(button=>button.setAttribute('aria-pressed','false'));
+      }
+    });
+  }
+  function openReplay() {
+    const panel = document.querySelector<HTMLDetailsElement>('.library-intro .replay-panel, #replay .replay-panel');
+    if (!panel || !['#replay','#friendship','#space'].includes(location.hash)) return;
+    panel.open = true;
+    if (location.hash === '#replay') {
+      requestAnimationFrame(() => panel.scrollIntoView({block:'start'}));
+      return;
+    }
+    panel.querySelector<HTMLButtonElement>(location.hash === '#friendship' ? '.moment-options button:nth-child(2)' : '.moment-options button:last-child')?.click();
+    if (location.hash === '#space') panel.querySelector<HTMLButtonElement>('.next-options button:nth-child(3)')?.click();
+    requestAnimationFrame(() => panel.scrollIntoView({block:'start'}));
+  }
+  window.addEventListener('hashchange', openReplay);
+  openReplay();
+
+  // Keep navigation out of the task. Same-page links must also close the menu.
+  const menu = document.querySelector<HTMLDetailsElement>('.site-menu');
+  if (menu) {
+    const trigger = menu.querySelector('summary')!;
+    menu.querySelector('.start-message')?.addEventListener('click', () => {
+      if (location.pathname === '/' && location.hash === '#replay') openReplay();
+    });
+    document.addEventListener('click', e => {
+      if (menu.open && e.target instanceof Element && (!menu.contains(e.target) || e.target.closest('a'))) menu.open = false;
+    });
+    document.addEventListener('keydown', e => {
+      if (menu.open && e.key === 'Escape') { menu.open = false; trigger.focus(); }
+    });
+    menu.addEventListener('focusout', e => {
+      if (e.relatedTarget instanceof Node && !menu.contains(e.relatedTarget)) menu.open = false;
+    });
+    const brand = document.querySelector<HTMLAnchorElement>('.wordmark')!;
+    if (location.pathname === '/') brand.onclick = e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (location.hash) location.hash = '';
+      if (replyCheck) replyCheck.open = false;
+      document.querySelector<HTMLDetailsElement>('.library-intro .replay-panel')!.open = false;
+      window.scrollTo(0,0);
+    };
+  }
+  const fold = (title:string, ...nodes:HTMLElement[]) => {
+    const details = document.createElement('details');
+    details.className = 'optional-section';
+    const titleNode = document.createElement('summary');
+    titleNode.textContent = title;
+    nodes[0].before(details);
+    details.append(titleNode,...nodes);
+    return details;
+  };
+  const strip = document.querySelector<HTMLElement>('.sign-strip');
+  if (strip) fold('How the four signs fit together',strip);
+  const followUp = document.querySelector<HTMLElement>('.after-note .actual-text');
+  if (followUp) fold('Other ways to use this example',followUp,...Array.from(followUp.parentElement!.querySelectorAll<HTMLElement>(':scope > a')));
+  const revealDestination = () => {
+    const node = document.getElementById(location.hash.slice(1).split('?')[0]);
+    if (!node) return;
+    let parent = node.parentElement?.closest('details');
+    while (parent) {
+      parent.open = true;
+      parent = parent.parentElement?.closest('details');
+    }
+    if (node.id === 'cases') requestAnimationFrame(() => node.scrollIntoView());
+    if (node.matches('.photo-sources li')) requestAnimationFrame(() => node.scrollIntoView({block:'center'}));
+  };
+  window.addEventListener('hashchange',revealDestination);
+  revealDestination();
+  const planner = document.querySelector<HTMLElement>('.planner');
+  if (planner) {
+    const byId = (id:string) => document.getElementById(id)!;
+    const field = (id:string) => byId(id) as HTMLInputElement;
+    const wrap = byId('workshop');
+    const personal = planner.querySelector<HTMLElement>('.personal-option')!;
+    wrap.after(personal);
+    const study = planner.querySelector<HTMLElement>('.plan-study')!;
+    study.append(planner.querySelector('.sample-link')!);
+    const goal = field('goal'), first = field('first');
+    const track = document.createElement('ol');
+    track.className = 'task-track';
+    track.innerHTML = '<li>Options</li><li>Checks</li><li>Plan</li>';
+    wrap.prepend(track);
+    const optionsList = document.createElement('dl');
+    optionsList.className = 'plan-recap';
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'compare-options';
+    next.textContent = 'Compare my options';
+    byId('own-core').append(next);
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'change-options';
+    back.textContent = 'Back to my options';
+    byId('own-checks').prepend(optionsList,back);
+    const advanced = fold('More details for your plan',byId('method').closest('label')!,byId('reply-box'),byId('capacity-box'),byId('measure').closest('label')!);
+    const recap = () => {
+      optionsList.replaceChildren();
+      for (const [letter,text] of [['A',first.value],['B',field('second').value.trim()||t('Wait for now')]]) {
+        const key = document.createElement('dt');
+        key.textContent=letter;
+        const value = document.createElement('dd');
+        value.dataset.personal='';
+        value.translate=false;
+        value.textContent=text;
+        optionsList.append(key,value);
+      }
+    };
+    for (const id of ['benefit','limit']) {
+      const label = byId(id).closest('label')!;
+      label.parentElement!.append(fold('Add private notes',label));
+    }
+    const timing = fold('Add a deadline or next step',byId('timing'));
+    const extras = fold('Add private notes',byId('request').closest('label')!);
+    extras.previousElementSibling?.remove();
+    const descriptions = ['Choice A','Choice B (optional)'];
+    planner.querySelectorAll('.options label').forEach((el,i)=>{ if(descriptions[i]) el.firstChild!.textContent = descriptions[i]; });
+    const step = (part:string) => {
+      wrap.dataset.part = part;
+      track.hidden = part==='preset';
+      if(part==='checks') recap();
+    };
+    const change = document.createElement('button');
+    change.className = 'change-options';
+    change.type = 'button';
+    change.textContent = 'Change my answers';
+    byId('result').prepend(change);
+    change.onclick = () => {
+      wrap.classList.remove('reviewing');
+      byId('situation').focus();
+      wrap.scrollIntoView({block:'start'});
+    };
+
+    const ready = () => goal.value.trim() && first.value.trim();
+    const update = () => {
+      const own = field('situation').value === 'own';
+      if (own && !ready()) step('options');
+      wrap.classList.toggle('can-review',own ? !!(field('prefer').value && field('feasible').value) :
+        !planner.querySelector('#decision-fields:not([hidden]) select:invalid'));
+      timing.hidden = byId('timing').hidden;
+    };
+    const start = () => {
+      wrap.classList.remove('reviewing');
+      // Completing the first two inputs doesn't mean the reader has finished
+      // choosing options. Resume a comparison only if they already began one.
+      const situation = field('situation').value;
+      document.querySelectorAll<HTMLElement>('.print-supplement').forEach(item=>{
+        item.hidden = item.classList.contains('household') ? situation !== 'chores' :
+          !['own','capacity','decline'].includes(situation);
+      });
+      const startedChecks = ready() && (field('prefer').value || field('feasible').value);
+      step(field('situation').value !== 'own' ? 'preset' : startedChecks ? 'checks' : 'options');
+      if(wrap.dataset.fromMessage && field('situation').value==='own' && !first.value) {
+        const trip = /(?:viagem|viaje|voyage|trip)/iu.test(goal.value);
+        first.placeholder = t(trip ? 'Find places to stay' : 'Describe one action you could take');
+        field('second').placeholder = t(trip ? 'Collect everyone’s dates' : 'Describe another, or leave blank to wait');
+        byId('planner-title').nextElementSibling!.textContent = t('First, describe the two things you could do. You can edit the goal from your message.');
+      }
+      advanced.open = field('method').value!=='trial' || !!field('measure').value;
+      timing.open = ['step','deadline','fallback','when'].some(id=>!!field(id).value);
+      update();
+    };
+    next.onclick = () => {
+      for(const el of [goal,first]){
+        if (!el.value.trim()) {
+          el.setCustomValidity(t(el===goal?'What do you want to protect or achieve?':'Choice A'));
+          el.reportValidity();
+          el.addEventListener('input',()=>el.setCustomValidity(''),{once:true});
+          return;
+        }
+      }
+      step('checks');
+      update();
+      back.focus();
+      wrap.scrollIntoView({block:'start'});
+    };
+    back.onclick = () => {step('options');goal.focus();wrap.scrollIntoView({block:'start'});};
+    planner.addEventListener('input',update);
+    planner.addEventListener('change',update);
+    // Planner emits plan-ready after restoring history and switching situations.
+    // A late initial pageshow must not change the active step.
+    planner.addEventListener('plan-ready',start);
+    start();
+  }
+
+  // Interactive editorial slideshows (hero cover plates, draft slips, folio spreads, sign carousel)
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  for (const host of document.querySelectorAll<HTMLElement>('[data-slideshow]')) {
+    const slides = Array.from(host.querySelectorAll<HTMLElement>('[data-slide]'));
+    if (slides.length < 2) continue;
+    const metas = Array.from(host.querySelectorAll<HTMLElement>('[data-slide-meta]'));
+    const dots = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-slide-to]'));
+    const prevBtn = host.querySelector<HTMLButtonElement>('[data-slide-prev]');
+    const nextBtn = host.querySelector<HTMLButtonElement>('[data-slide-next]');
+    const toggleBtn = host.querySelector<HTMLButtonElement>('[data-slide-toggle]');
+    const figure = host.querySelector<HTMLElement>('.venus-cover');
+    const intervalMs = Math.max(3500, Number(host.dataset.interval) || 6800);
+    host.style.setProperty('--slide-ms', `${intervalMs}ms`);
+    let current = 0;
+    let paused = reduceMotion.matches;
+    let hovering = false;
+    let focused = false;
+    let timer = 0;
+
+    const syncToggle = () => {
+      host.classList.toggle('is-paused', paused || hovering || focused);
+      if (!toggleBtn) return;
+      toggleBtn.setAttribute('aria-pressed', String(paused));
+      toggleBtn.textContent = paused ? '▶' : '❚❚';
+      toggleBtn.setAttribute('aria-label', t(paused ? 'Play slideshow' : 'Pause slideshow'));
+    };
+    const show = (nextIndex: number) => {
+      current = (nextIndex + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        const active = i === current;
+        slide.hidden = !active;
+        slide.toggleAttribute('data-active', active);
+      });
+      metas.forEach((meta) => {
+        meta.hidden = Number(meta.dataset.slideMeta) !== current;
+      });
+      dots.forEach((dot) => {
+        const active = Number(dot.dataset.slideTo) === current;
+        dot.setAttribute('aria-selected', String(active));
+        dot.classList.remove('is-ticking');
+        if (active && !paused && !hovering && !focused) {
+          void dot.offsetWidth;
+          dot.classList.add('is-ticking');
+        }
+      });
+      const plate = slides[current].dataset.plate;
+      if (plate && figure) {
+        figure.dataset.plate = plate;
+        figure.style.setProperty('--plate-angle', `${current * 36}deg`);
+      }
+      if (plate && host.classList.contains('folio-stage')) {
+        host.dataset.print = plate;
+      }
+    };
+    const clearTimer = () => {
+      if (timer) {
+        window.clearInterval(timer);
+        timer = 0;
+      }
+    };
+    const editorOpen = () =>
+      Boolean(document.querySelector('.library-intro .replay-panel[open], .library-intro .reply-check[open]'));
+    const startTimer = () => {
+      clearTimer();
+      syncToggle();
+      if (paused || hovering || focused) return;
+      timer = window.setInterval(() => {
+        if (document.hidden || editorOpen() || host.closest('[hidden]')) return;
+        show(current + 1);
+      }, intervalMs);
+    };
+    prevBtn?.addEventListener('click', () => { show(current - 1); startTimer(); });
+    nextBtn?.addEventListener('click', () => { show(current + 1); startTimer(); });
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        show(Number(dot.dataset.slideTo) || 0);
+        startTimer();
+      });
+    });
+    toggleBtn?.addEventListener('click', () => {
+      paused = !paused;
+      show(current);
+      startTimer();
+    });
+    host.addEventListener('pointerenter', () => { hovering = true; clearTimer(); syncToggle(); });
+    host.addEventListener('pointerleave', () => { hovering = false; show(current); startTimer(); });
+    host.addEventListener('focusin', () => { focused = true; clearTimer(); syncToggle(); });
+    host.addEventListener('focusout', (e) => {
+      if (!(e.relatedTarget instanceof Node) || !host.contains(e.relatedTarget)) {
+        focused = false;
+        show(current);
+        startTimer();
+      }
+    });
+    host.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(current - 1); startTimer(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); show(current + 1); startTimer(); }
+    });
+    reduceMotion.addEventListener('change', (e) => {
+      paused = e.matches;
+      show(current);
+      startTimer();
+    });
+    window.addEventListener('astral-language', syncToggle);
+    show(0);
+    startTimer();
+  }
+
+  for (const band of document.querySelectorAll<HTMLElement>('.sign-carousel-band')) {
+    const track = band.querySelector<HTMLElement>('.sign-carousel-track');
+    const prevBtn = band.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+    const nextBtn = band.querySelector<HTMLButtonElement>('[data-carousel-next]');
+    if (!track) continue;
+    const stepScroll = (dir: number) => {
+      const card = track.querySelector<HTMLElement>('.sign-plate-card');
+      const delta = (card ? card.getBoundingClientRect().width + 16 : 300) * 2;
+      const behavior: ScrollBehavior = reduceMotion.matches ? 'auto' : 'smooth';
+      if (dir > 0 && track.scrollLeft + track.clientWidth >= track.scrollWidth - 8) {
+        track.scrollTo({ left: 0, behavior });
+      } else if (dir < 0 && track.scrollLeft <= 8) {
+        track.scrollTo({ left: track.scrollWidth, behavior });
+      } else {
+        track.scrollBy({ left: dir * delta, behavior });
+      }
+    };
+    prevBtn?.addEventListener('click', () => stepScroll(-1));
+    nextBtn?.addEventListener('click', () => stepScroll(1));
+  }
+}

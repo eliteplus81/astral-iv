@@ -1,0 +1,198 @@
+[
+  [
+    "Do I need to reply?",
+    "Preciso de responder?",
+    "Preciso responder?",
+    "Est-ce que je dois répondre ?",
+    "¿Tengo que responder?"
+  ],
+  [
+    "What’s still open?",
+    "O que ficou por resolver?",
+    "O que ficou em aberto?",
+    "Qu’est-ce qui reste en suspens ?",
+    "¿Qué queda pendiente?"
+  ],
+  [
+    "They’re waiting for my answer",
+    "Estão à espera da minha resposta",
+    "Estão esperando minha resposta",
+    "On attend ma réponse",
+    "Esperan mi respuesta"
+  ],
+  [
+    "There’s a deadline",
+    "Há um prazo",
+    "Tem um prazo",
+    "Il y a une échéance",
+    "Hay un plazo"
+  ],
+  [
+    "They went quiet",
+    "Deixaram de responder",
+    "Pararam de responder",
+    "Je n’ai plus de nouvelles",
+    "Dejaron de responder"
+  ],
+  [
+    "They understood me",
+    "Perceberam o que eu quis dizer",
+    "Entenderam o que eu quis dizer",
+    "On m’a comprise",
+    "Me entendieron"
+  ],
+  [
+    "Answer the part they need.",
+    "Responde ao que precisam de saber.",
+    "Responda ao que precisam saber.",
+    "Réponds à la question en attente.",
+    "Responde a lo que necesitan saber."
+  ],
+  [
+    "If someone is waiting to buy a ticket, your yes or no matters more than explaining your tone. If you’re unsure, say what they can count on for now.",
+    "Se alguém espera pela tua resposta para comprar um bilhete, o teu sim ou não importa mais do que explicar o tom da mensagem. Se ainda não sabes, diz com o que podem contar por agora.",
+    "Se alguém espera sua resposta para comprar um ingresso, seu sim ou não importa mais do que explicar o tom da mensagem. Na dúvida, diga com o que podem contar por enquanto.",
+    "Si quelqu’un attend ta réponse pour acheter un billet, ton oui ou ton non compte plus qu’une explication sur ton ton. Si tu hésites, précise ce que la personne peut prévoir pour l’instant.",
+    "Si alguien espera tu respuesta para comprar una entrada, tu sí o tu no importa más que explicar el tono del mensaje. Si tienes dudas, di con qué pueden contar por ahora."
+  ],
+  [
+    "Check what changes when time runs out.",
+    "Vê o que muda quando o prazo termina.",
+    "Veja o que muda quando o prazo acaba.",
+    "Que se passe-t-il une fois le délai passé ?",
+    "¿Qué cambia cuando se acaba el plazo?"
+  ],
+  [
+    "If a booking expires, give the cutoff and say what you’ll do without an answer. If nothing changes except how awkward you feel, it can wait.",
+    "Se uma reserva vai caducar, indica a hora limite e o que farás sem resposta. Se só muda o teu desconforto, podes esperar.",
+    "Se a reserva vai vencer, diga até quando precisa da resposta e o que vai fazer se ela não vier. Se só muda o seu desconforto, dá para esperar.",
+    "Si une réservation expire, précise l’heure limite et ce que tu feras sans réponse. Si seul ton malaise change, tu peux attendre.",
+    "Si caduca una reserva, indica la hora límite y qué harás si no recibes respuesta. Si solo cambia tu incomodidad, puedes esperar."
+  ],
+  [
+    "You can leave it here.",
+    "Podes ficar por aqui.",
+    "Pode deixar assim.",
+    "Tu peux en rester là.",
+    "Puedes dejarlo así."
+  ],
+  [
+    "A read receipt won’t tell you how they feel. Unless someone needs an answer or a plan will change, you can put the phone down.",
+    "A indicação de leitura não te diz o que a outra pessoa sente. Se ninguém precisa de resposta e os planos se mantêm, podes pousar o telemóvel.",
+    "A confirmação de leitura não diz o que a pessoa sente. Se ninguém precisa de uma resposta e os planos continuam os mesmos, pode deixar o celular de lado.",
+    "Une notification de lecture ne dit rien des sentiments de l’autre. Si personne n’attend de réponse et que rien ne change, tu peux poser ton téléphone.",
+    "El aviso de lectura no te dice cómo se siente la otra persona. Si nadie necesita una respuesta y los planes siguen igual, puedes dejar el móvil."
+  ],
+  [
+    "If they understood and nothing needs deciding, you’re done. Feeling awkward afterwards doesn’t mean you owe another explanation.",
+    "Se perceberam e não há nada a decidir, podes parar. Sentires-te pouco à vontade não te obriga a dar outra explicação.",
+    "Se entenderam e não há nada a decidir, pronto. Sentir vergonha depois não significa que você deva outra explicação.",
+    "Si la personne a compris et qu’il n’y a plus rien à décider, c’est fini. Ton malaise ne t’oblige pas à te justifier à nouveau.",
+    "Si te entendieron y no queda nada por decidir, ya está. Sentir incomodidad después no significa que debas otra explicación."
+  ],
+  [
+    "About the chores",
+    "Sobre as tarefas de casa",
+    "Sobre as tarefas de casa",
+    "À propos des tâches ménagères",
+    "Sobre las tareas de casa"
+  ],
+  [
+    "I’d like us to get this done on time.",
+    "Gostava que conseguíssemos fazer isto a tempo.",
+    "Queria que a gente conseguisse fazer isso a tempo.",
+    "J’aimerais qu’on arrive à le faire à temps.",
+    "Me gustaría que pudiéramos hacerlo a tiempo."
+  ],
+  [
+    "I’d like us to talk this through without arguing.",
+    "Gostava que falássemos disto sem discutir.",
+    "Queria que a gente conversasse sobre isso sem brigar.",
+    "J’aimerais qu’on en parle sans se disputer.",
+    "Me gustaría que habláramos de esto sin discutir."
+  ],
+  [
+    "When would be a good time to talk it over?",
+    "Quando te dá jeito falarmos disto?",
+    "Quando seria uma boa hora pra conversar?",
+    "Quand est-ce qu’on pourrait en parler ?",
+    "¿Cuándo te vendría bien hablarlo?"
+  ],
+  [
+    "Could one of us take this on and the other handle a different chore?",
+    "Pode um de nós ficar com esta tarefa e o outro com uma diferente?",
+    "Que tal cada um assumir uma tarefa diferente?",
+    "Est-ce que l’un de nous pourrait s’en charger et l’autre prendre une autre tâche ?",
+    "¿Podemos encargarnos de una tarea distinta cada uno?"
+  ],
+  [
+    "Can we agree on who will do it and when?",
+    "Podemos combinar quem faz isto e quando?",
+    "Podemos combinar quem vai fazer isso e quando?",
+    "On se met d’accord sur qui s’en charge et quand ?",
+    "¿Podemos acordar quién lo hará y cuándo?"
+  ],
+  [
+    "Who remembers it’s time?",
+    "Quem se lembra de que está na altura?",
+    "Quem lembra que está na hora?",
+    "Qui pense à le faire à temps ?",
+    "¿Quién se acuerda de que ya toca?"
+  ],
+  [
+    "Taking out the recycling takes a few minutes. Checking the collection day, noticing the bag is full and reminding someone every week are work too.",
+    "Levar a reciclagem demora poucos minutos. Confirmar o dia da recolha, reparar que o saco está cheio e lembrar outra pessoa todas as semanas também dá trabalho.",
+    "Levar o lixo reciclável leva poucos minutos. Conferir o dia da coleta, perceber que o saco encheu e avisar outra pessoa toda semana também dá trabalho.",
+    "Sortir le tri prend quelques minutes. Vérifier le jour de collecte, voir que le sac est plein et le rappeler à quelqu’un chaque semaine, c’est aussi du travail.",
+    "Sacar el reciclaje lleva unos minutos. Comprobar el día de recogida, ver que la bolsa está llena y avisar a alguien cada semana también es trabajo."
+  ],
+  [
+    "If you still have to ask every time, you’ve shared the lifting. You’re still keeping track.",
+    "Se tens de pedir sempre, já partilharam o esforço de levar o saco. A responsabilidade de te lembrares continua a ser tua.",
+    "Se você precisa pedir toda vez, o esforço de carregar a sacola foi dividido. A responsabilidade de lembrar continua com você.",
+    "Si tu dois le demander à chaque fois, vous partagez le transport du sac. C’est encore toi qui dois y penser.",
+    "Si tienes que pedirlo cada vez, ya compartís el esfuerzo de llevar la bolsa. Aún te toca a ti acordarte."
+  ],
+  [
+    "What counts as done?",
+    "Quando é que a tarefa está concluída?",
+    "Quando a tarefa está concluída?",
+    "Quand la tâche est-elle terminée ?",
+    "¿Cuándo se da la tarea por terminada?"
+  ],
+  [
+    "Agree on the finish line together. Does the person who empties the bin also put a fresh bag in? A small detail can explain why two people remember the same agreement differently.",
+    "Combinem até onde vai a tarefa. Quem esvazia o caixote também põe um saco novo? Um pormenor pode explicar por que razão duas pessoas se lembram do mesmo acordo de maneira diferente.",
+    "Combinem até onde vai a tarefa. Quem esvazia a lixeira também coloca um saco novo? Um detalhe pode explicar por que duas pessoas se lembram do mesmo acordo de formas diferentes.",
+    "Précisez ensemble ce qui est compris. La personne qui vide la poubelle remet-elle aussi un sac ? Ce détail peut expliquer deux souvenirs différents du même accord.",
+    "Acordad qué incluye la tarea. ¿Quien vacía el cubo también pone una bolsa nueva? Un detalle puede explicar por qué dos personas recuerdan el mismo acuerdo de forma distinta."
+  ],
+  [
+    "We’ve tried one way and it’s been hard to keep up.",
+    "Já experimentámos uma forma de fazer isto, mas não tem sido fácil mantê-la.",
+    "A gente já tentou de um jeito, mas tem sido difícil manter o combinado.",
+    "On a essayé de s’organiser, mais on a du mal à tenir le rythme.",
+    "Ya probamos una forma de organizarnos, pero nos cuesta mantenerla."
+  ],
+  [
+    "We haven’t decided who does what yet.",
+    "Ainda não combinámos quem faz o quê.",
+    "Ainda não combinamos quem faz o quê.",
+    "On n’a pas encore décidé qui fait quoi.",
+    "Aún no hemos decidido quién hace qué."
+  ],
+  [
+    "Check the wording before copying. You can edit it here.",
+    "Confirma se é isto que queres dizer antes de copiares. Podes alterar o texto aqui.",
+    "Confira se é isso que quer dizer antes de copiar. Você pode editar aqui.",
+    "Relis avant de copier. Tu peux modifier le texte ici.",
+    "Revisa el texto antes de copiarlo. Puedes editarlo aquí."
+  ],
+  [
+    "Does this keep the right days and times? Check who you’re writing to before copying.",
+    "Os dias e as horas estão certos? Confirma a quem te diriges antes de copiares.",
+    "Os dias e horários estão certos? Confira para quem vai a mensagem antes de copiar.",
+    "Les jours et les horaires sont bons ? Vérifie à qui tu t’adresses avant de copier.",
+    "¿Son correctos los días y las horas? Comprueba a quién te diriges antes de copiar."
+  ]
+]

@@ -1,0 +1,548 @@
+[
+  [
+    "Proposed closing shifts (Mon, Wed, Fri)",
+    "Proposta de fechos (seg., qua., sex.)",
+    "Sugestão de turnos de fechamento (seg., qua., sex.)",
+    "Proposition de fermetures (lun., mer., ven.)",
+    "Propuesta de cierres (lun., mié., vie.)"
+  ],
+  [
+    "Week 1",
+    "Semana 1",
+    "Semana 1",
+    "Semaine 1",
+    "Semana 1"
+  ],
+  [
+    "Week 2",
+    "Semana 2",
+    "Semana 2",
+    "Semaine 2",
+    "Semana 2"
+  ],
+  [
+    "Could {light} take one closing shift from {heavy}?",
+    "Será que {light} pode assumir um fecho de {heavy}?",
+    "Será que {light} pode pegar um fechamento de {heavy}?",
+    "Est-ce que {light} peut reprendre une fermeture de {heavy} ?",
+    "¿Podría {light} cubrir un cierre de {heavy}?"
+  ],
+  [
+    "Everyone has two shifts.",
+    "Cada pessoa tem dois turnos.",
+    "Cada pessoa tem dois turnos.",
+    "Chacun a deux services.",
+    "Cada persona tiene dos turnos."
+  ],
+  [
+    "{person} has both Fridays. Could we swap one for another night?",
+    "{person} ficou com as duas sextas. Podemos trocar uma por outra noite?",
+    "{person} ficou com as duas sextas. Dá para trocar uma por outra noite?",
+    "{person} a les deux vendredis. On peut en échanger un contre un autre soir ?",
+    "A {person} le tocan los dos viernes. ¿Podemos cambiar uno por otra noche?"
+  ],
+  [
+    "Does this split of Fridays work for everyone?",
+    "Esta divisão das sextas dá jeito a todos?",
+    "Essa divisão das sextas funciona para todos?",
+    "Cette répartition des vendredis convient à tout le monde ?",
+    "¿Os viene bien este reparto de los viernes?"
+  ],
+  [
+    "Friday test · {used} min used, {left} min left.",
+    "Teste de sexta · {used} min usados, faltam {left} min.",
+    "Teste de sexta · {used} min usados, restam {left} min.",
+    "Essai de vendredi · {used} min écoulées, il reste {left} min.",
+    "Prueba del viernes · {used} min usados, quedan {left} min."
+  ],
+  [
+    "Can you try that step again in the remaining {left} min? We’ll note what changes and stop at twenty minutes.",
+    "Podes repetir esse passo nos {left} min que restam? Anotamos o que muda e paramos aos vinte minutos.",
+    "Pode repetir esse passo nos {left} min que restam? Vamos anotar o que muda e parar aos vinte minutos.",
+    "Tu peux refaire cette étape dans les {left} min qui restent ? On note ce qui change et on s’arrête au bout de vingt minutes.",
+    "¿Puedes repetir ese paso en los {left} min que quedan? Anotamos los cambios y paramos a los veinte minutos."
+  ],
+  [
+    "At {km} km the meter costs ${cost}. The fixed fare is $6.",
+    "Em {km} km o taxímetro marca ${cost}. O preço fixo é $6.",
+    "Em {km} km o taxímetro marca ${cost}. O preço fixo é $6.",
+    "Pour {km} km, le compteur indique {cost} $. Le forfait est de 6 $.",
+    "Para {km} km el taxímetro marca {cost} $. La tarifa fija es de 6 $."
+  ],
+  [
+    "I’d use the meter and save ${saved}.",
+    "Escolheria o taxímetro para poupar ${saved}.",
+    "Eu escolheria o taxímetro para economizar ${saved}.",
+    "Je choisirais le compteur pour économiser {saved} $.",
+    "Elegiría el taxímetro para ahorrar {saved} $."
+  ],
+  [
+    "I’d take the fixed fare and save ${saved}.",
+    "Escolheria o preço fixo para poupar ${saved}.",
+    "Eu escolheria o preço fixo para economizar ${saved}.",
+    "Je choisirais le forfait pour économiser {saved} $.",
+    "Elegiría la tarifa fija para ahorrar {saved} $."
+  ],
+  [
+    "Both fares are equal at 4 km.",
+    "Aos 4 km os preços são iguais.",
+    "Aos 4 km os preços são iguais.",
+    "À 4 km, les deux tarifs sont identiques.",
+    "A los 4 km las tarifas son iguales."
+  ],
+  [
+    "Same price. I’d take the first available car.",
+    "O preço é igual. Escolheria o primeiro carro disponível.",
+    "O preço é igual. Eu pegaria o primeiro carro disponível.",
+    "Même prix. Je prendrais la première voiture disponible.",
+    "Cuestan igual. Tomaría el primer coche disponible."
+  ],
+  [
+    "Introducing the team",
+    "Apresentação da equipa",
+    "Apresentação da equipe",
+    "Présentation de l’équipe",
+    "Presentación del equipo"
+  ],
+  [
+    "Explaining the model",
+    "Explicação do modelo",
+    "Explicação do modelo",
+    "Explication du modèle",
+    "Explicación del modelo"
+  ],
+  [
+    "Presenting the results",
+    "Apresentação dos resultados",
+    "Apresentação dos resultados",
+    "Présentation des résultats",
+    "Presentación de los resultados"
+  ],
+  [
+    "Me (presenter)",
+    "Eu",
+    "Eu",
+    "Moi",
+    "Yo"
+  ],
+  [
+    "Credit Jo for the model on the slide.",
+    "Indicar no diapositivo que o modelo é de Jo.",
+    "Indicar no slide que o modelo é de Jo.",
+    "Créditer Jo pour le modèle sur la diapositive.",
+    "Reconocer la autoría de Jo en la diapositiva del modelo."
+  ],
+  [
+    "Keep Jo’s name on the model slide.",
+    "Manter o nome de Jo no diapositivo do modelo.",
+    "Manter o nome de Jo no slide do modelo.",
+    "Garder le nom de Jo sur la diapositive du modèle.",
+    "Mantener el nombre de Jo en la diapositiva del modelo."
+  ],
+  [
+    "Check with Jo before confirming a speaking part.",
+    "Falar com Jo antes de confirmar a participação oral.",
+    "Falar com Jo antes de confirmar a participação oral.",
+    "Demander à Jo avant de confirmer une prise de parole.",
+    "Consultar a Jo antes de confirmar su intervención."
+  ],
+  [
+    "Ren asked to present the results. Offer Ren that part.",
+    "Ren pediu para apresentar os resultados. Propor essa parte a Ren.",
+    "Ren pediu para apresentar os resultados. Oferecer essa parte a Ren.",
+    "Ren a demandé à présenter les résultats. Lui proposer cette partie.",
+    "Ren pidió presentar los resultados. Ofrecerle esa parte."
+  ],
+  [
+    "Confirm the results section with Ren.",
+    "Confirmar a apresentação dos resultados com Ren.",
+    "Confirmar a apresentação dos resultados com Ren.",
+    "Confirmer la présentation des résultats avec Ren.",
+    "Confirmar la presentación de resultados con Ren."
+  ],
+  [
+    "I’ll compare the midnight scene at {level}% darkness with the dusk version.",
+    "Vou comparar a cena da meia-noite com {level}% de escuridão com a versão ao anoitecer.",
+    "Vou comparar a cena da meia-noite com {level}% de escuridão com a versão ao anoitecer.",
+    "Je comparerai la scène de minuit à {level} % d’obscurité à celle du crépuscule.",
+    "Compararé la escena de medianoche con un {level} % de oscuridad con la del atardecer."
+  ],
+  [
+    "I’ll compare the dusk scene at {level}% darkness with the midnight version.",
+    "Vou comparar a cena ao anoitecer com {level}% de escuridão com a versão da meia-noite.",
+    "Vou comparar a cena ao anoitecer com {level}% de escuridão com a versão da meia-noite.",
+    "Je comparerai la scène du crépuscule à {level} % d’obscurité à celle de minuit.",
+    "Compararé la escena del atardecer con un {level} % de oscuridad con la de medianoche."
+  ],
+  [
+    "Before explaining, I’ll ask which door they’d approach and what they expect inside.",
+    "Antes de explicar, vou perguntar de que porta se aproximariam e o que esperam encontrar.",
+    "Antes de explicar, vou perguntar de qual porta se aproximariam e o que esperam encontrar.",
+    "Avant toute explication, je demanderai quelle porte attire la personne et ce qu’elle imagine derrière.",
+    "Antes de explicar, preguntaré a qué puerta se acercarían y qué esperan encontrar dentro."
+  ],
+  [
+    "Time planned · {hours} h. Time available · 4 h.",
+    "Tempo previsto · {hours} h. Tempo disponível · 4 h.",
+    "Tempo previsto · {hours} h. Tempo disponível · 4 h.",
+    "Temps prévu · {hours} h. Temps disponible · 4 h.",
+    "Tiempo previsto · {hours} h. Tiempo disponible · 4 h."
+  ],
+  [
+    "Before the handover",
+    "Antes de passar a tarefa",
+    "Antes de passar a tarefa",
+    "Avant de passer le relais",
+    "Antes de pasar el relevo"
+  ],
+  [
+    "Give access to the printer.",
+    "Dar acesso à impressora.",
+    "Dar acesso à impressora.",
+    "Donner accès à l’imprimante.",
+    "Dar acceso a la impresora."
+  ],
+  [
+    "Show how to write 7 as 007.",
+    "Mostrar como escrever 7 como 007.",
+    "Mostrar como escrever 7 como 007.",
+    "Montrer comment écrire 7 sous la forme 007.",
+    "Mostrar cómo escribir 7 como 007."
+  ],
+  [
+    "Show how to abbreviate June as JUN.",
+    "Mostrar como abreviar junho para JUN.",
+    "Mostrar como abreviar junho para JUN.",
+    "Montrer comment le système code juin en JUN.",
+    "Mostrar cómo abreviar junio como JUN."
+  ],
+  [
+    "Could you print order 12 for July and flag anything unclear? The label should read JUL–012.",
+    "Podes imprimir a encomenda 12 de julho e assinalar dúvidas? A etiqueta deve indicar JUL–012.",
+    "Pode imprimir o pedido 12 de julho e apontar dúvidas? A etiqueta deve mostrar JUL–012.",
+    "Tu peux imprimer la commande numéro 12 de juillet et signaler ce qui manque de clarté ? L’étiquette doit indiquer JUL–012.",
+    "¿Puedes imprimir el pedido número 12 de julio y señalar cualquier duda? La etiqueta debe indicar JUL–012."
+  ],
+  [
+    "Let me suggest something else.",
+    "Deixa-me sugerir outra coisa.",
+    "Deixa eu sugerir outra coisa.",
+    "Je te propose autre chose.",
+    "Déjame proponerte otra cosa."
+  ],
+  [
+    "Before I share the draft",
+    "Antes de partilhar o rascunho",
+    "Antes de compartilhar o rascunho",
+    "Avant de partager le brouillon",
+    "Antes de compartir el borrador"
+  ],
+  [
+    "Check that the first step is safe.",
+    "Verificar se o primeiro passo é seguro.",
+    "Verificar se o primeiro passo é seguro.",
+    "Vérifier que la première étape est sans danger.",
+    "Comprobar que el primer paso sea seguro."
+  ],
+  [
+    "Check the main claim against its source.",
+    "Conferir a afirmação principal na fonte.",
+    "Conferir a afirmação principal na fonte.",
+    "Vérifier l’affirmation principale dans la source.",
+    "Contrastar la afirmación principal con la fuente."
+  ],
+  [
+    "Check that the draft covers what we agreed.",
+    "Verificar se o rascunho cobre o que combinámos.",
+    "Conferir se o rascunho cobre o que combinamos.",
+    "Vérifier que le brouillon couvre ce qui était convenu.",
+    "Comprobar que el borrador cubra lo acordado."
+  ],
+  [
+    "The cover lettering can wait.",
+    "As letras da capa podem esperar.",
+    "As letras da capa podem esperar.",
+    "La typographie de la couverture peut attendre.",
+    "Las letras de la portada pueden esperar."
+  ],
+  [
+    "I’ll test it for twenty minutes, then stop.",
+    "Vou testar durante vinte minutos e parar.",
+    "Vou testar por vinte minutos e parar.",
+    "Je ferai un essai de vingt minutes, puis je m’arrêterai.",
+    "Haré una prueba de veinte minutos y pararé."
+  ],
+  [
+    "Do you need a draft to discuss or a report ready for approval?",
+    "Precisas de um rascunho para discutir ou de um relatório pronto para aprovação?",
+    "Precisa de um rascunho para discutir ou de um relatório pronto para aprovação?",
+    "Tu as besoin d’un brouillon pour en discuter ou d’un rapport prêt à valider ?",
+    "¿Necesitas un borrador para comentar o un informe listo para aprobar?"
+  ],
+  [
+    "I can send a checked sample on Friday.",
+    "Posso enviar uma amostra revista na sexta.",
+    "Posso enviar uma amostra revisada na sexta.",
+    "Je peux envoyer un aperçu vérifié vendredi.",
+    "Puedo enviar una muestra revisada el viernes."
+  ],
+  [
+    "If Sam sends the figures by {start} evening, I can deliver the report on {end} after one workday of review.",
+    "Se Sam enviar os dados até ao fim do dia de {start}, posso entregar o relatório na {end} após um dia útil de revisão.",
+    "Se Sam enviar os dados até o fim do dia de {start}, posso entregar o relatório na {end} após um dia útil de revisão.",
+    "Si Sam envoie les chiffres d’ici {start} soir, je peux livrer le rapport {end} après un jour ouvré de vérification.",
+    "Si Sam envía los datos el {start} por la tarde como máximo, puedo entregar el informe el {end} tras un día laborable de revisión."
+  ],
+  [
+    "If Sam sends the figures by {start} evening, I can deliver the report on {end} after two workdays of review.",
+    "Se Sam enviar os dados até ao fim do dia de {start}, posso entregar o relatório na {end} após dois dias úteis de revisão.",
+    "Se Sam enviar os dados até o fim do dia de {start}, posso entregar o relatório na {end} após dois dias úteis de revisão.",
+    "Si Sam envoie les chiffres d’ici {start} soir, je peux livrer le rapport {end} après deux jours ouvrés de vérification.",
+    "Si Sam envía los datos el {start} por la tarde como máximo, puedo entregar el informe el {end} tras dos días laborables de revisión."
+  ],
+  [
+    "If the figures arrive late, I’ll confirm the new date the following morning.",
+    "Se os dados se atrasarem, confirmo a nova data na manhã seguinte.",
+    "Se os dados atrasarem, confirmo a nova data na manhã seguinte.",
+    "Si les chiffres arrivent en retard, je confirmerai la nouvelle date le lendemain matin.",
+    "Si los datos se retrasan, confirmaré la nueva fecha a la mañana siguiente."
+  ],
+  [
+    "To finish by Friday, I need the figures by {limit} evening.",
+    "Para terminar até sexta, preciso dos dados até ao fim do dia de {limit}.",
+    "Para terminar até sexta, preciso dos dados até o fim do dia de {limit}.",
+    "Pour finir vendredi, il me faut les chiffres au plus tard {limit} soir.",
+    "Para terminar el viernes necesito los datos como muy tarde el {limit} por la tarde."
+  ],
+  [
+    "Delivery with this schedule · {end}.",
+    "Entrega com este calendário · {end}.",
+    "Entrega com este cronograma · {end}.",
+    "Livraison selon ce calendrier · {end}.",
+    "Entrega con este calendario · {end}."
+  ],
+  [
+    "monday",
+    "segunda-feira",
+    "segunda-feira",
+    "lundi",
+    "lunes"
+  ],
+  [
+    "tuesday",
+    "terça-feira",
+    "terça-feira",
+    "mardi",
+    "martes"
+  ],
+  [
+    "wednesday",
+    "quarta-feira",
+    "quarta-feira",
+    "mercredi",
+    "miércoles"
+  ],
+  [
+    "thursday",
+    "quinta-feira",
+    "quinta-feira",
+    "jeudi",
+    "jueves"
+  ],
+  [
+    "friday",
+    "sexta-feira",
+    "sexta-feira",
+    "vendredi",
+    "viernes"
+  ],
+  [
+    "next monday",
+    "próxima segunda-feira",
+    "próxima segunda-feira",
+    "lundi prochain",
+    "lunes siguiente"
+  ],
+  [
+    "next tuesday",
+    "próxima terça-feira",
+    "próxima terça-feira",
+    "mardi prochain",
+    "martes siguiente"
+  ],
+  [
+    "I’m already booked Tuesday at six.",
+    "Terça às seis já tenho um compromisso.",
+    "Já tenho compromisso na terça às seis.",
+    "J’ai déjà quelque chose mardi à six heures.",
+    "Ya tengo un compromiso el martes a las seis."
+  ],
+  [
+    "Please make other arrangements for that hour.",
+    "Por favor, procura outra solução para essa hora.",
+    "Por favor, procure outra solução para esse horário.",
+    "Il faudra trouver une autre solution pour cette heure-là.",
+    "Por favor, busca otra solución para esa hora."
+  ],
+  [
+    "We ended at 3:25. Did anyone leave without the go-ahead they needed?",
+    "Terminámos às 3h25. Alguém ficou sem a autorização de que precisava?",
+    "Terminamos às 3h25. Alguém ficou sem a autorização de que precisava?",
+    "On a terminé à 3 h 25. Est-ce que quelqu’un attend encore un feu vert pour avancer ?",
+    "Terminamos a las 3:25. ¿Alguien se quedó sin la autorización que necesitaba?"
+  ],
+  [
+    "I’ll rerun the report.",
+    "Vou voltar a gerar o relatório.",
+    "Vou gerar o relatório de novo.",
+    "Je vais relancer le calcul du rapport.",
+    "Volveré a generar el informe."
+  ],
+  [
+    "I’ll wait for approval on the familiar project or ask the new client for a half-afternoon trial before committing.",
+    "Antes de aceitar, vou esperar pela aprovação do projecto habitual ou propor ao novo cliente um teste de meia tarde.",
+    "Antes de aceitar, vou esperar a aprovação do projeto habitual ou propor ao novo cliente um teste de metade de uma tarde.",
+    "Avant de m’engager, j’attendrai la validation du projet habituel ou je proposerai au nouveau client un essai sur la moitié d’un après-midi.",
+    "Antes de comprometerme, esperaré la aprobación del proyecto habitual o propondré al cliente nuevo una prueba de media tarde."
+  ],
+  [
+    "I offered dinner Wednesday.",
+    "Propus levar o jantar na quarta-feira.",
+    "Ofereci levar o jantar na quarta-feira.",
+    "J’ai proposé d’apporter le dîner mercredi.",
+    "Me ofrecí a llevar la cena el miércoles."
+  ],
+  [
+    "I suggested a quiet walk.",
+    "Sugeri um passeio tranquilo.",
+    "Sugeri uma caminhada tranquila.",
+    "J’ai proposé une balade au calme.",
+    "Propuse un paseo tranquilo."
+  ],
+  [
+    "I offered a call tonight.",
+    "Propus telefonar hoje à noite.",
+    "Ofereci ligar hoje à noite.",
+    "J’ai proposé de téléphoner ce soir.",
+    "Propuse llamar esta noche."
+  ],
+  [
+    "I’ll wait for a yes and give them space in the meantime.",
+    "Vou esperar por um sim. Até lá, vou dar espaço à pessoa.",
+    "Vou esperar um sim. Até lá, vou dar espaço para a pessoa.",
+    "Je vais attendre un oui et laisser de l’espace à la personne en attendant.",
+    "Esperaré un sí y mientras tanto le daré espacio."
+  ],
+  [
+    "I’ll give them the quiet week they asked for and leave the next move to them.",
+    "Vou respeitar a semana de sossego que a pessoa pediu e deixar que retome o contacto quando quiser.",
+    "Vou respeitar a semana de sossego que a pessoa pediu e deixar que retome o contato quando quiser.",
+    "Je vais respecter sa demande de tranquillité cette semaine et lui laisser le choix de reprendre contact.",
+    "Respetaré la semana de tranquilidad que pidió y dejaré que retome el contacto cuando quiera."
+  ],
+  [
+    "I’ll send an editable copy and check your access.",
+    "Vou enviar uma cópia editável e confirmar que tens acesso.",
+    "Vou enviar uma cópia editável e conferir se você tem acesso.",
+    "Je vais t’envoyer une copie modifiable et vérifier que tu y as accès.",
+    "Te enviaré una copia editable y comprobaré que tienes acceso."
+  ],
+  [
+    "You have the editable copy.",
+    "Já tens a cópia editável.",
+    "Você já tem a cópia editável.",
+    "Tu as la version modifiable.",
+    "Ya tienes la copia editable."
+  ],
+  [
+    "I’ll attach the current figures before you update the chart.",
+    "Antes de actualizares o gráfico, vou anexar os dados recentes.",
+    "Antes de você atualizar o gráfico, vou anexar os dados recentes.",
+    "Je vais joindre les derniers chiffres avant que tu mettes le graphique à jour.",
+    "Adjuntaré los últimos datos antes de que actualices el gráfico."
+  ],
+  [
+    "The current figures are included.",
+    "Os dados já estão actualizados.",
+    "Os dados já estão atualizados.",
+    "Les derniers chiffres sont inclus.",
+    "Se incluyen los últimos datos."
+  ],
+  [
+    "I still need to mark the claim that needs a source.",
+    "Ainda me falta assinalar a afirmação que precisa de fonte.",
+    "Ainda preciso marcar a afirmação que precisa de fonte.",
+    "Je dois encore signaler le passage auquel il manque une source.",
+    "Aún tengo que señalar la afirmación que necesita una fuente."
+  ],
+  [
+    "I’ve marked the claim that needs a source.",
+    "Assinalei a afirmação que precisa de fonte.",
+    "Marquei a afirmação que precisa de fonte.",
+    "J’ai signalé le passage auquel il manque une source.",
+    "He señalado la afirmación que necesita una fuente."
+  ],
+  [
+    "Can you try the first edit now?",
+    "Podes experimentar fazer a primeira alteração agora?",
+    "Pode tentar fazer a primeira alteração agora?",
+    "Tu peux essayer la première modification maintenant ?",
+    "¿Puedes probar el primer cambio ahora?"
+  ],
+  [
+    "Please wait for my update before editing.",
+    "Espera pela minha confirmação antes de fazeres alterações.",
+    "Espere minha confirmação antes de fazer mudanças.",
+    "Attends ma confirmation avant de modifier le document.",
+    "Espera mi confirmación antes de editar."
+  ],
+  [
+    "Would an introduction to a drummer who co-writes help? I’ll ask both of you before connecting you.",
+    "Dava-te jeito conhecer alguém que toca bateria e também compõe? Só faço a apresentação se ambos quiserem.",
+    "Ajudaria conhecer alguém que toca bateria e também compõe? Só apresento vocês se os dois quiserem.",
+    "Ça t’aiderait de rencontrer quelqu’un qui joue de la batterie et compose aussi ? Je vous demanderai votre accord avant de vous mettre en contact.",
+    "¿Te serviría conocer a alguien que toca la batería y también compone? Os pediré permiso antes de poneros en contacto."
+  ],
+  [
+    "I can’t share the draft.",
+    "Não posso partilhar o rascunho.",
+    "Não posso compartilhar o rascunho.",
+    "Je ne peux pas partager le brouillon.",
+    "No puedo compartir el borrador."
+  ],
+  [
+    "I can’t share the draft before Friday’s review.",
+    "Não posso partilhar o rascunho antes da revisão de sexta.",
+    "Não posso compartilhar o rascunho antes da revisão de sexta.",
+    "Je ne peux pas partager le brouillon avant la relecture de vendredi.",
+    "No puedo compartir el borrador antes de la revisión del viernes."
+  ],
+  [
+    "I’ll draw one junction.",
+    "Vou desenhar um cruzamento.",
+    "Vou desenhar um cruzamento.",
+    "Je vais dessiner un carrefour.",
+    "Dibujaré un cruce."
+  ],
+  [
+    "I’ll invite two walkers for Friday.",
+    "Vou convidar duas pessoas para a caminhada de sexta.",
+    "Vou convidar duas pessoas para a caminhada de sexta.",
+    "Je vais inviter deux personnes à marcher vendredi.",
+    "Invitaré a dos personas a caminar el viernes."
+  ],
+  [
+    "I still need to set aside an hour to watch their first turn.",
+    "Ainda preciso de reservar uma hora para observar a primeira mudança de direcção.",
+    "Ainda preciso reservar uma hora para observar a primeira mudança de direção.",
+    "Il me reste à prévoir une heure pour observer la direction qu’elles prennent au premier croisement.",
+    "Aún tengo que reservar una hora para observar por dónde giran en el primer cruce."
+  ],
+  [
+    "If both miss it, I’ll change the cue before investing more.",
+    "Se ambas se enganarem, mudo a indicação antes de investir mais.",
+    "Se as duas errarem, mudo a indicação antes de investir mais.",
+    "Si les deux se trompent, je modifierai le repère avant d’investir davantage.",
+    "Si las dos se equivocan, cambiaré la señal antes de invertir más."
+  ]
+]

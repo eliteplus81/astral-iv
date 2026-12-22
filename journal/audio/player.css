@@ -1,0 +1,26 @@
+.voice-edition{--voice:#401c47;box-sizing:border-box;width:min(92%,42rem);margin:1.2rem auto;color:#291836;font:500 1rem/1.45 var(--ui);text-align:left;position:relative;isolation:isolate}
+body .voice-edition>summary{display:flex;align-items:center;justify-content:start;gap:.7rem;background:var(--velvet,#401c47);color:#fff9ef;border-radius:1rem;min-height:3.5rem;padding:.55rem 1rem;cursor:pointer;text-decoration:none;list-style:none;flex-wrap:wrap}
+body .voice-edition>summary::-webkit-details-marker{display:none}
+body .voice-edition>summary strong{color:inherit;font:630 1rem/1.25 var(--ui)}
+body .voice-edition>summary span:last-child{margin-left:auto;color:var(--foil,#ffe697);font:500 .88rem/1.4 var(--ui)}
+body .voice-edition>summary:after{content:'+';font-size:1.3rem}
+body .voice-edition[open]>summary{border-radius:1rem 1rem 0 0}
+body .voice-edition[open]>summary:after{content:'−'}
+.voice-record{display:grid;place-items:center;flex:0 0 2.4rem;width:2.4rem;height:2.4rem;border-radius:50%;background:repeating-radial-gradient(circle,var(--petal) 0 2px,transparent 2.5px 4px);border:1px solid var(--foil);transform:rotate(-14deg)}
+.voice-record:before{content:"";width:72%;height:72%;background:var(--foil);clip-path:polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%)}
+body .voice-panel{background:var(--blush,#ffe4db);padding:1rem;border-radius:0 0 1rem 1rem;color:var(--ink,#291836)}
+.voice-panel audio{width:100%;height:54px;display:block}
+.voice-panel [role=status]:empty{display:none}
+body .voice-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(7rem,auto);gap:.6rem;margin:.8rem 0}
+body .voice-fields label{display:block;min-width:0;font:600 .9rem/1.4 var(--ui);color:inherit}
+body .voice-fields select{display:block;margin-top:.25rem;width:100%;min-width:0;height:46px;text-overflow:ellipsis;padding:0 .45rem;border:1px solid var(--accent);border-radius:.55rem;background:var(--paper);color:var(--ink);font:500 1rem var(--ui)}
+body .voice-panel details{margin:0;padding:0;border:0;background:none;color:inherit}
+body .voice-panel summary{cursor:pointer;padding:.75rem 0;color:inherit;text-decoration:underline}
+body .voice-panel details div{padding:1rem 0;border-top:1px solid var(--accent);overflow-wrap:anywhere}
+body .voice-panel details :is(strong,p){display:block;color:inherit;max-width:none;margin:.4rem 0;font:1.1rem/1.55 Radley,Georgia,serif}
+body .voice-panel details strong{font:650 1.05rem/1.4 var(--ui)}
+body .voice-edition :focus-visible{outline:3px solid #8b4467;outline-offset:3px}
+@media(max-width:460px){body .voice-edition>summary{padding:.65rem .8rem;display:grid;grid-template-columns:auto 1fr auto;gap:.12rem .65rem}.voice-record{grid-row:1/3}body .voice-edition>summary span:last-child{margin:0;grid-column:2}body .voice-edition>summary:after{grid-column:3;grid-row:1/3}body .voice-fields{grid-template-columns:minmax(0,1fr)}}
+@media print{.voice-edition{display:none}}
+
+body .voice-edition [hidden]{display:none!important}
