@@ -17,10 +17,12 @@ import {
   Maximize,
   MessageSquare,
   Minimize,
+  Moon,
   Orbit,
   RotateCw,
   Settings,
   Sparkles,
+  Sun,
   User,
   Users,
   Volume2,
@@ -176,6 +178,25 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
   const [hoveredChapter, setHoveredChapter] = useState<StoryStep | null>(null);
   const [storyDragX, setStoryDragX] = useState(0);
   const [atlasDragX, setAtlasDragX] = useState(0);
+  const [theme, setTheme] = useState<'dark' | 'light'>(() =>
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
+  );
+  useEffect(() => {
+    const sync = () => {
+      setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+    };
+    window.addEventListener('astral-theme', sync);
+    return () => window.removeEventListener('astral-theme', sync);
+  }, []);
+  const toggleTheme = () => {
+    const next = theme === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('astral.theme', next); } catch { /* ignore */ }
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta) meta.content = next === 'light' ? '#ebe7f5' : '#060914';
+    setTheme(next);
+    window.dispatchEvent(new Event('astral-theme'));
+  };
   const storyGestureRef = useRef<{ id: number; x: number; y: number; t: number; locked: 'x' | 'y' | null } | null>(null);
   const atlasGestureRef = useRef<{ id: number; x: number; y: number; t: number; locked: 'x' | 'y' | null } | null>(null);
   const sheetDismissRef = useRef<{ id: number; y: number } | null>(null);
@@ -541,11 +562,24 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
           }}
           aria-label="Astral IV, open the whole map"
         >
+          <img className="brand-orb-mark" src="/favicon.svg" alt="" width={28} height={28} />
           <h1 className="brand-title">{APP_CONFIG.wordmark[0]} <span className="brand-edition">{APP_CONFIG.wordmark[1]}</span></h1>
         </button>
 
         {showStoryChrome && (
           <nav className={`utility-cluster hud-interactive ${mobileMenuOpen ? 'is-menu-open' : ''}`} aria-label="Reading actions">
+            <button
+              type="button"
+              id="btn-theme-toggle"
+              className="hud-chip theme-chip"
+              onClick={toggleTheme}
+              aria-pressed={theme === 'light'}
+              aria-label={theme === 'light' ? 'Dark mode' : 'Light mode'}
+              title={theme === 'light' ? 'Dark mode' : 'Light mode'}
+            >
+              {theme === 'light' ? <Moon size={14} aria-hidden="true" /> : <Sun size={14} aria-hidden="true" />}
+              <span>{theme === 'light' ? 'Dark mode' : 'Light mode'}</span>
+            </button>
             <button type="button" className="hud-chip settings-chip" onClick={onOpenSettings} aria-label="Settings">
               <Settings size={14} />
               <span>Settings</span>
@@ -868,7 +902,7 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
         <article
           className={`story-card hud-interactive ${chapterExpanded ? 'is-text-open' : ''} ${storyDragX !== 0 ? 'is-swiping' : ''}`}
           aria-live="polite"
-          style={storyDragX !== 0 ? { transform: `translate3d(${storyDragX}px, 0, 0)` } : undefined}
+          style={storyDragX !== 0 ? { transform: `perspective(1200px) translate3d(${storyDragX}px, 0, 14px) rotateY(${(storyDragX * 0.045).toFixed(2)}deg)` } : undefined}
           onDragStart={(e) => e.preventDefault()}
           onPointerDown={onStoryPointerDown}
           onPointerMove={onStoryPointerMove}
@@ -1450,7 +1484,7 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
                     aria-label="Planet quick preview"
                     style={{
                       background: `radial-gradient(ellipse 85% 90% at 88% 18%, ${previewRealm.skyHorizon}52 0%, ${previewRealm.skyZenith}cc 55%, rgba(8, 12, 26, 0.96) 100%)`,
-                      transform: atlasDragX !== 0 ? `translate3d(${atlasDragX}px, 0, 0)` : undefined,
+                      transform: atlasDragX !== 0 ? `perspective(1100px) translate3d(${atlasDragX}px, 0, 14px) rotateY(${(atlasDragX * 0.055).toFixed(2)}deg)` : undefined,
                     }}
                     onDragStart={(e) => e.preventDefault()}
                     onPointerDown={onAtlasPointerDown}

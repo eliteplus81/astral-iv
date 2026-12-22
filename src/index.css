@@ -6017,3 +6017,411 @@ select.field-select::picker-icon {
     transition: none;
   }
 }
+
+/* Phase 3: Spatial Glass Specular Lighting & 3D Depth Chrome */
+.arrival-card,
+.story-card,
+.story-reading-sheet {
+  background: linear-gradient(160deg, rgba(16, 22, 44, 0.84), rgba(8, 12, 28, 0.92));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 30px 72px -16px rgba(2, 5, 18, 0.78),
+    0 8px 22px rgba(2, 5, 18, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.hud-chip,
+.story-progress-bar {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 12px 28px -8px rgba(2, 5, 18, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.lens-btn.is-primary {
+  box-shadow:
+    0 12px 28px -8px rgba(240, 198, 116, 0.44),
+    inset 0 1px 1px rgba(255, 255, 255, 0.58),
+    inset 0 -2px 4px rgba(68, 42, 8, 0.28);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.lens-btn.is-primary:hover {
+  transform: translateY(-1.5px);
+  filter: brightness(1.05);
+}
+
+.atlas-preview-stage {
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 24px 52px -12px rgba(2, 5, 18, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.world-atlas-card {
+  background: linear-gradient(155deg, rgba(24, 32, 60, 0.72), rgba(11, 16, 34, 0.82));
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 14px 30px -10px rgba(2, 5, 18, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.24s ease;
+}
+
+.world-atlas-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 224, 152, 0.46);
+  box-shadow:
+    0 20px 40px -10px rgba(2, 5, 18, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.chapter-preview-popover {
+  background: linear-gradient(155deg, rgba(18, 24, 50, 0.92), rgba(9, 13, 28, 0.95));
+  box-shadow:
+    0 24px 52px -10px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+/* Sculpted 3D Brand Emblem Capsule in HUD Top Bar */
+.brand-block {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 999px;
+  background: linear-gradient(155deg, rgba(22, 30, 60, 0.72), rgba(10, 14, 32, 0.84));
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 14px 32px -10px rgba(2, 5, 18, 0.64),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.24s ease;
+}
+
+.hud-layer .story-card {
+  max-height: calc(100dvh - 172px);
+}
+
+.brand-block:hover {
+  transform: translateY(-1.5px);
+  border-color: rgba(255, 224, 152, 0.48);
+  box-shadow:
+    0 18px 36px -10px rgba(2, 5, 18, 0.78),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.brand-orb-mark {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  flex-shrink: 0;
+  box-shadow:
+    0 6px 16px -3px rgba(232, 188, 102, 0.42),
+    0 2px 6px rgba(0, 0, 0, 0.45);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.brand-block:hover .brand-orb-mark {
+  transform: perspective(400px) rotateY(14deg) rotateZ(-6deg) scale(1.06);
+}
+
+/* ==========================================================================
+   Astral IV Light Mode — Sunlit Frosted Crystal-Quartz Spatial HUD
+   Guaranteed high contrast across Story Card, World Atlas, Guides & Compare
+   ========================================================================== */
+html[data-theme='light'] {
+  color-scheme: light;
+  --ink-primary: #1a1030;
+  --ink-secondary: #342652;
+  --ink-muted: #564775;
+  --accent-primary: #7c1846;
+  --accent-secondary: #432494;
+  --glass-border: rgba(42, 24, 82, 0.16);
+}
+
+html[data-theme='light'] .brand-block {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.90), rgba(242, 237, 255, 0.80));
+  border-color: rgba(255, 255, 255, 0.96);
+  color: #1a1030;
+  box-shadow:
+    0 14px 32px -10px rgba(28, 14, 62, 0.28),
+    inset 0 1px 0 #ffffff;
+}
+
+html[data-theme='light'] .brand-title,
+html[data-theme='light'] .brand-edition {
+  color: #1a1030;
+  text-shadow: none;
+}
+
+html[data-theme='light'] .arrival-card,
+html[data-theme='light'] .story-card,
+html[data-theme='light'] .story-reading-sheet {
+  background: linear-gradient(160deg, rgba(252, 250, 255, 0.94), rgba(240, 235, 252, 0.91));
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  color: #1a1030;
+  box-shadow:
+    0 30px 72px -14px rgba(20, 10, 46, 0.36),
+    0 8px 22px rgba(20, 10, 46, 0.14),
+    inset 0 1px 0 #ffffff;
+}
+
+html[data-theme='light'] .story-reading-sheet .drawer-head,
+html[data-theme='light'] .story-reading-sheet.atelier-sheet .drawer-head {
+  background: linear-gradient(180deg, rgba(252, 250, 255, 0.96), rgba(244, 239, 255, 0.90));
+  border-bottom: 1px solid rgba(46, 26, 88, 0.14);
+  color: #1a1030;
+}
+
+html[data-theme='light'] .drawer-subline {
+  color: #4b3d68;
+}
+
+html[data-theme='light'] .atlas-back {
+  background: rgba(107, 21, 64, 0.09);
+  border-color: rgba(107, 21, 64, 0.22);
+  color: #6b1540;
+}
+
+html[data-theme='light'] .hud-chip,
+html[data-theme='light'] .story-progress-bar,
+html[data-theme='light'] .drawer-close-btn,
+html[data-theme='light'] .dock-chip,
+html[data-theme='light'] .lens-btn:not(.is-primary) {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.92), rgba(240, 235, 252, 0.82));
+  border-color: rgba(46, 26, 88, 0.18);
+  color: #1c1033;
+  box-shadow:
+    0 10px 24px -8px rgba(24, 12, 54, 0.24),
+    inset 0 1px 0 #ffffff;
+}
+
+html[data-theme='light'] .hud-chip.is-active,
+html[data-theme='light'] .dock-chip.is-active,
+html[data-theme='light'] .story-step-btn.is-active,
+html[data-theme='light'] .practice-desktop-picker button[aria-pressed='true'] {
+  background: linear-gradient(155deg, #472894, #281459);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #fffaf2;
+}
+
+html[data-theme='light'] .lens-btn.is-primary {
+  background: linear-gradient(155deg, #b8205a, #7d113c);
+  color: #fffaf2;
+  border-color: rgba(255, 255, 255, 0.32);
+  box-shadow:
+    0 14px 28px -8px rgba(140, 20, 70, 0.48),
+    inset 0 1px 1px rgba(255, 255, 255, 0.42);
+}
+
+html[data-theme='light'] .field-select,
+html[data-theme='light'] .replay-textarea,
+html[data-theme='light'] .practice-note textarea {
+  background: #ffffff;
+  color: #1a1030;
+  border-color: rgba(46, 26, 88, 0.24);
+}
+
+/* Story Card full Light Mode prose, origin artifact, choices, and evidence contrast */
+html[data-theme='light'] .story-title,
+html[data-theme='light'] .drawer-title,
+html[data-theme='light'] .arrival-title,
+html[data-theme='light'] .sign-exercise-title,
+html[data-theme='light'] .story-card .chord-dialogue strong,
+html[data-theme='light'] .origin-artifact-status strong,
+html[data-theme='light'] .story-card strong {
+  color: #1a1030;
+}
+
+html[data-theme='light'] .story-card .story-copy,
+html[data-theme='light'] .story-card .chord-dialogue,
+html[data-theme='light'] .story-card .chord-context-note,
+html[data-theme='light'] .story-card .chord-lens-note,
+html[data-theme='light'] .story-card .chord-mirror-line,
+html[data-theme='light'] .story-card .chord-secondary-ping,
+html[data-theme='light'] .story-card .origin-artifact-status,
+html[data-theme='light'] .story-card .chord-evidence-card .story-copy,
+html[data-theme='light'] .story-card .chord-evidence-foot,
+html[data-theme='light'] .story-card .chord-audio-caption,
+html[data-theme='light'] .story-card .chord-geometry-legend,
+html[data-theme='light'] .story-card .chord-reflection-list li,
+html[data-theme='light'] .story-travel-status,
+html[data-theme='light'] .arrival-lead {
+  color: #291c44;
+}
+
+html[data-theme='light'] .story-card .chord-voice-header,
+html[data-theme='light'] .story-card .chord-voice-header span:first-child,
+html[data-theme='light'] .story-card .chord-voice-header span:last-child,
+html[data-theme='light'] .story-signature,
+html[data-theme='light'] .story-eyebrow,
+html[data-theme='light'] .story-eyebrow.is-core,
+html[data-theme='light'] .story-eyebrow.is-ext,
+html[data-theme='light'] .story-eyebrow.is-int,
+html[data-theme='light'] .chord-evidence-eyebrow,
+html[data-theme='light'] .story-swipe-cue {
+  color: #6b1540;
+}
+
+html[data-theme='light'] .origin-badge-strip,
+html[data-theme='light'] .chord-outcome-block,
+html[data-theme='light'] .chord-evidence-card,
+html[data-theme='light'] .chord-geometry-figure {
+  background: rgba(71, 40, 148, 0.07);
+  border-color: rgba(71, 40, 148, 0.18);
+  color: #1c1033;
+}
+
+html[data-theme='light'] .chord-evidence-card summary,
+html[data-theme='light'] .chord-evidence-card summary small,
+html[data-theme='light'] .chord-reflection-links a,
+html[data-theme='light'] .inline-sign-switch {
+  color: #432494;
+}
+
+html[data-theme='light'] .chord-choice-btn {
+  background: rgba(255, 255, 255, 0.90);
+  border-color: rgba(46, 26, 88, 0.22);
+  color: #1a1030;
+}
+
+html[data-theme='light'] .chord-choice-btn span {
+  color: #534472;
+}
+
+html[data-theme='light'] .chord-choice-btn[aria-pressed='true'] {
+  background: linear-gradient(155deg, #472894, #281459);
+  border-color: #361d75;
+  color: #fffaf2;
+}
+
+html[data-theme='light'] .chord-choice-btn[aria-pressed='true'] span {
+  color: #ffe29b;
+}
+
+html[data-theme='light'] .origin-artifact-status.is-recovered {
+  color: #095c48;
+}
+
+html[data-theme='light'] .story-swipe-peek {
+  background: rgba(252, 250, 255, 0.96);
+  border-color: rgba(124, 24, 70, 0.36);
+  color: #6b1540;
+}
+
+html[data-theme='light'] .sheet-grab-handle span {
+  background: rgba(42, 24, 82, 0.28);
+}
+
+/* World Atlas, Sign Guides, Practice Workspace & Compare Sheet in Light Mode */
+html[data-theme='light'] .world-atlas-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.94), rgba(242, 237, 255, 0.86));
+  border-color: rgba(46, 26, 88, 0.16);
+  color: #1a1030;
+  box-shadow:
+    0 14px 30px -10px rgba(24, 12, 54, 0.18),
+    inset 0 1px 0 #ffffff;
+}
+
+html[data-theme='light'] .world-atlas-card strong,
+html[data-theme='light'] .world-atlas-desc,
+html[data-theme='light'] .world-atlas-civ {
+  color: #1a1030;
+}
+
+html[data-theme='light'] .world-atlas-card small {
+  color: #554673;
+}
+
+html[data-theme='light'] .world-atlas-card .world-atlas-symbol {
+  color: #432494 !important;
+}
+
+html[data-theme='light'] .world-atlas-head .world-atlas-role,
+html[data-theme='light'] .world-atlas-role {
+  background: rgba(71, 40, 148, 0.12);
+  border-color: rgba(71, 40, 148, 0.24);
+  color: #3a1d7a;
+}
+
+html[data-theme='light'] .atlas-preview-stage {
+  color: #fffaf2;
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+html[data-theme='light'] .atlas-preview-stage .dock-chip:not(.is-active) {
+  background: rgba(12, 16, 36, 0.72);
+  border-color: rgba(255, 255, 255, 0.30);
+  color: #fffaf2;
+}
+
+html[data-theme='light'] .sign-exercise,
+html[data-theme='light'] .sign-exercise-steps,
+html[data-theme='light'] .sign-exercise-steps dd,
+html[data-theme='light'] .sign-exercise-steps li,
+html[data-theme='light'] .practice-guide,
+html[data-theme='light'] .practice-guide :is(p, li, dd, small, label),
+html[data-theme='light'] .reading-disclosure :is(p, li, dd, .seq-copy),
+html[data-theme='light'] .manual-block,
+html[data-theme='light'] .block-copy,
+html[data-theme='light'] .counterweight-list li,
+html[data-theme='light'] .compare-pair-banner {
+  color: #24173d;
+}
+
+html[data-theme='light'] .sign-exercise-steps > div,
+html[data-theme='light'] .practice-action,
+html[data-theme='light'] .practice-reflection section,
+html[data-theme='light'] .practice-review,
+html[data-theme='light'] .practice-note,
+html[data-theme='light'] .reading-disclosure,
+html[data-theme='light'] .compare-pair-banner,
+html[data-theme='light'] .practice-desktop-picker button:not([aria-pressed='true']) {
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(46, 26, 88, 0.14);
+  color: #1c1033;
+}
+
+html[data-theme='light'] .sign-exercise-steps dt,
+html[data-theme='light'] .practice-perspectives dt,
+html[data-theme='light'] .reading-steps dt,
+html[data-theme='light'] .practice-guide :is(h3, h4, summary),
+html[data-theme='light'] .reading-disclosure summary,
+html[data-theme='light'] .reading-subtitle,
+html[data-theme='light'] .sign-exercise-source a,
+html[data-theme='light'] .practice-further-reading > a,
+html[data-theme='light'] .guide-journal-link {
+  color: #5b1846;
+}
+
+html[data-theme='light'] .chapter-preview-popover {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(242, 237, 255, 0.94));
+  border-color: rgba(71, 40, 148, 0.24);
+  color: #1a1030;
+  box-shadow: 0 22px 46px -10px rgba(24, 12, 54, 0.28), inset 0 1px 0 #ffffff;
+}
+
+html[data-theme='light'] .chapter-preview-popover strong {
+  color: #1a1030;
+}
+
+html[data-theme='light'] .chapter-preview-popover small {
+  color: #6b1540;
+}
+
+html[data-theme='light'] .chapter-preview-popover p {
+  color: #3d2f58;
+}
+
+html[data-theme='light'] .chapter-preview-icon {
+  background: rgba(107, 21, 64, 0.12);
+  color: #6b1540;
+}
+
+html[data-theme='light'] .display-settings {
+  background: rgba(252, 250, 255, 0.96);
+  color: #1a1030;
+  border-color: rgba(46, 26, 88, 0.2);
+}

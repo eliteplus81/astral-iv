@@ -1,29 +1,96 @@
-// Original print ornaments. All photographic layers use the credited local archive.
+// Original dimensional ornaments. All photographic layers use the credited local archive.
 const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
 const spark=(x,y,size,fill)=>`<path transform="translate(${x} ${y}) scale(${size/50})" fill="${fill}" d="M0-50Q2-4 37 0Q2 4 0 50Q-2 4-37 0Q-2-4 0-50Z"/>`;
-const petal=(x,y,r,n,color,angle=0)=>`<g transform="translate(${x} ${y}) rotate(${angle}) scale(${r/100})" fill="${color}">${repeat(n,i=>`<ellipse cy="-48" rx="${152/n}" ry="52" transform="rotate(${i*360/n})"/>`)}</g>`;
-const rose=(x,y,r,color)=>`<g transform="translate(${x} ${y}) scale(${r/100})" fill="none" stroke="${color}" stroke-width="1.8">${repeat(5,i=>repeat(5,j=>`<ellipse cy="-42" rx="${25+j*2.6}" ry="${50+j*1.8}" transform="rotate(${72*i+j*3})"/>`))}</g>`;
-const stars=(n,w,h)=>repeat(n,i=>`<circle cx="${(i*117.3+61)%w}" cy="${(i*71.2+23)%h}" r="${1+i%4*.45}" fill="#fff1b9"/>`);
+const petal=(x,y,r,n,color,angle=0)=>`<g transform="translate(${x} ${y}) rotate(${angle}) scale(${r/100})" fill="${color}" stroke="rgba(255,244,214,.42)" stroke-width="1.3">${repeat(n,i=>`<ellipse cy="-48" rx="${152/n}" ry="52" transform="rotate(${i*360/n})"/>`)}</g>`;
+const rose=(x,y,r,color)=>`<g transform="translate(${x} ${y}) scale(${r/100})" fill="none" stroke="${color}" stroke-width="1.7" opacity=".88">${repeat(5,i=>repeat(5,j=>`<ellipse cy="-42" rx="${25+j*2.6}" ry="${50+j*1.8}" transform="rotate(${72*i+j*3})"/>`))}</g>`;
+const stars=(n,w,h)=>repeat(n,i=>`<circle cx="${(i*117.3+61)%w}" cy="${(i*71.2+23)%h}" r="${1.1+i%4*.55}" fill="#fff4c9" opacity="${(.55+(i%4)*.12).toFixed(2)}"/>`);
 const figure='M0 488Q53 435 126 407L135 397L156 398L167 382L197 382Q220 366 250 366L258 373Q301 353 351 346Q344 325 356 308Q361 293 352 277Q334 252 369 230Q366 196 407 185Q432 163 459 168Q498 157 530 198Q553 189 580 180Q616 175 641 177Q673 179 692 209Q723 225 716 265Q747 293 715 322Q722 341 704 382Q761 404 820 445L829 439L867 464L889 471L905 477L908 493Q1085 595 1019 638Q976 674 724 608Q700 600 670 644L664 702Q512 650 360 702L354 615Q336 558 306 562Q0 580 0 506Z M274 429Q326 402 352 420Q398 445 443 447L466 442L451 460L420 467Q373 441 276 455Z M598 465L628 475L644 486Q735 495 778 518L787 499Q734 445 700 466L671 478L619 469L610 456Z';
 const playPauseIcons = '<span class="icon-play" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" focusable="false"><path d="M4.5 3.2L12.8 8L4.5 12.8Z" fill="currentColor"/></svg></span><span class="icon-pause" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" focusable="false"><rect x="3.5" y="3" width="3.2" height="10" rx="1" fill="currentColor"/><rect x="9.3" y="3" width="3.2" height="10" rx="1" fill="currentColor"/></svg></span>';
 export const cover = `<div class="venus-cover-stage" data-slideshow="cover" data-interval="6800" role="region" aria-roledescription="carousel" aria-label="Cover plates">
 <figure class="print-photo venus-cover" data-plate="vermillion" style="--plate-angle:0deg">
 <svg aria-hidden="true" focusable="false" class="paper-sky" viewBox="0 0 1080 960">
  <defs><clipPath id="paper-cut" clipPathUnits="objectBoundingBox"><path transform="scale(.000952381 .001426534)" clip-rule="evenodd" d="${figure}"/></clipPath>
- <pattern id="stipple" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><circle r="1.65" fill="#651342"/></pattern></defs>
- <circle class="sky-halo" cx="531" cy="478" r="432" fill="#ec789a"/>
- <circle class="sky-ring" cx="526" cy="460" r="411" fill="#4938a4"/>
- <circle cx="526" cy="460" r="411" fill="url(#stipple)" opacity=".6"/>
- <g class="sky-dial" transform="translate(530 467)" stroke="#ffe6a4" fill="none"><g class="sky-dial-spin"><circle r="381" stroke-width="2"/><circle r="393" stroke-dasharray="1 8" stroke-width="4"/>
- ${repeat(60,i=>`<path d="M0 -380v${i%5?10:28}" transform="rotate(${i*6})" stroke-width="${i%5?1:3}"/>`)}</g></g>
- <circle class="sky-sun-outer" cx="530" cy="470" r="308" fill="#ffb62f"/><circle cx="530" cy="470" r="282" fill="url(#stipple)" opacity=".48"/>
- <circle class="sky-sun-inner" cx="530" cy="470" r="250" fill="#ff764f"/>
- <ellipse class="sky-orbit" cx="524" cy="519" rx="550" ry="185" transform="rotate(-31 524 519)" stroke="#b51e50" stroke-width="6" fill="none"/>
- ${petal(175,282,132,11,'#ff5942',14)}${rose(175,282,89,'#fff0b1')}
- ${spark(881,154,104,'#a21e55')}${spark(972,287,39,'#462884')}${spark(303,176,50,'#fff7c0')}
+ <radialGradient id="halo-glass" cx="34%" cy="26%" r="72%">
+  <stop offset="0%" stop-color="#ffd9eb" stop-opacity=".75"/>
+  <stop offset="42%" stop-color="#d9679a" stop-opacity=".42"/>
+  <stop offset="82%" stop-color="#5a2678" stop-opacity=".55"/>
+  <stop offset="100%" stop-color="#1c0d36" stop-opacity=".85"/>
+ </radialGradient>
+ <radialGradient id="sphere-vermillion" cx="33%" cy="26%" r="72%">
+  <stop offset="0%" stop-color="#7c56d9"/>
+  <stop offset="38%" stop-color="#452b96"/>
+  <stop offset="76%" stop-color="#22134f"/>
+  <stop offset="100%" stop-color="#11082a"/>
+ </radialGradient>
+ <radialGradient id="sphere-iris" cx="33%" cy="26%" r="72%">
+  <stop offset="0%" stop-color="#9674f5"/>
+  <stop offset="42%" stop-color="#4b2ea8"/>
+  <stop offset="80%" stop-color="#1e114a"/>
+  <stop offset="100%" stop-color="#0d0724"/>
+ </radialGradient>
+ <radialGradient id="sphere-garden" cx="33%" cy="26%" r="72%">
+  <stop offset="0%" stop-color="#2ac7a8"/>
+  <stop offset="44%" stop-color="#0f6b64"/>
+  <stop offset="80%" stop-color="#073136"/>
+  <stop offset="100%" stop-color="#03181e"/>
+ </radialGradient>
+ <radialGradient id="sun-outer-3d" cx="35%" cy="28%" r="70%">
+  <stop offset="0%" stop-color="#fff4c4"/>
+  <stop offset="38%" stop-color="#ffbe47"/>
+  <stop offset="78%" stop-color="#e36d35"/>
+  <stop offset="100%" stop-color="#8f2544"/>
+ </radialGradient>
+ <radialGradient id="sun-inner-3d" cx="36%" cy="30%" r="68%">
+  <stop offset="0%" stop-color="#ffdc9c"/>
+  <stop offset="42%" stop-color="#ff7a52"/>
+  <stop offset="82%" stop-color="#ba2456"/>
+  <stop offset="100%" stop-color="#5d1136"/>
+ </radialGradient>
+ <linearGradient id="gold-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+  <stop offset="0%" stop-color="#fff7d6"/>
+  <stop offset="34%" stop-color="#f7ca65"/>
+  <stop offset="68%" stop-color="#b67928"/>
+  <stop offset="100%" stop-color="#ffebb0"/>
+ </linearGradient>
+ <linearGradient id="dome-sheen" x1="18%" y1="8%" x2="72%" y2="66%">
+  <stop offset="0%" stop-color="#ffffff" stop-opacity=".46"/>
+  <stop offset="38%" stop-color="#ffffff" stop-opacity=".12"/>
+  <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+ </linearGradient>
+ <radialGradient id="petal-glow" cx="35%" cy="28%" r="75%">
+  <stop offset="0%" stop-color="#ffc278" stop-opacity=".95"/>
+  <stop offset="55%" stop-color="#f04e5e" stop-opacity=".86"/>
+  <stop offset="100%" stop-color="#7c1545" stop-opacity=".92"/>
+ </radialGradient>
+ <linearGradient id="leaf-teal" x1="0%" y1="0%" x2="100%" y2="100%">
+  <stop offset="0%" stop-color="#4be0c3" stop-opacity=".92"/>
+  <stop offset="55%" stop-color="#0f7c72" stop-opacity=".88"/>
+  <stop offset="100%" stop-color="#062e34" stop-opacity=".95"/>
+ </linearGradient>
+ <linearGradient id="leaf-rose" x1="0%" y1="0%" x2="100%" y2="100%">
+  <stop offset="0%" stop-color="#ff9ab8" stop-opacity=".92"/>
+  <stop offset="55%" stop-color="#d43568" stop-opacity=".88"/>
+  <stop offset="100%" stop-color="#551033" stop-opacity=".95"/>
+ </linearGradient>
+ <radialGradient id="orb-pearl" cx="32%" cy="28%" r="68%">
+  <stop offset="0%" stop-color="#ffffff"/>
+  <stop offset="45%" stop-color="#ffe29c"/>
+  <stop offset="100%" stop-color="#c96b2b"/>
+ </radialGradient>
+ </defs>
+ <circle class="sky-halo" cx="531" cy="472" r="434" fill="url(#halo-glass)" stroke="url(#gold-metal)" stroke-width="2.2" stroke-opacity=".55"/>
+ <circle class="sky-ring" cx="528" cy="466" r="408" fill="url(#sphere-vermillion)" stroke="rgba(255,255,255,.22)" stroke-width="2"/>
+ <g class="sky-dial" transform="translate(530 467)" stroke="url(#gold-metal)" fill="none"><g class="sky-dial-spin"><circle r="381" stroke-width="2.4" opacity=".92"/><circle r="393" stroke-dasharray="1 8" stroke-width="4.2" opacity=".78"/>
+ ${repeat(60,i=>`<path d="M0 -380v${i%5?10:28}" transform="rotate(${i*6})" stroke-width="${i%5?1.2:3.2}"/>`)}</g></g>
+ <circle class="sky-sun-outer" cx="530" cy="470" r="306" fill="url(#sun-outer-3d)" stroke="rgba(255,244,205,.38)" stroke-width="2"/>
+ <circle class="sky-sun-inner" cx="530" cy="470" r="248" fill="url(#sun-inner-3d)"/>
+ <ellipse cx="472" cy="312" rx="238" ry="136" transform="rotate(-18 472 312)" fill="url(#dome-sheen)"/>
+ <ellipse class="sky-orbit" cx="524" cy="519" rx="542" ry="182" transform="rotate(-31 524 519)" stroke="url(#gold-metal)" stroke-width="4.5" stroke-opacity=".82" fill="none"/>
+ ${petal(175,282,130,11,'url(#petal-glow)',14)}${rose(175,282,89,'#fff2bd')}
+ ${spark(881,154,104,'url(#gold-metal)')}${spark(972,287,39,'#c8a8ff')}${spark(303,176,50,'#fff7d2')}
  <g transform="translate(347 119)">${stars(13,409,174)}</g>
- <path d="M666 859Q889 818 1047 542Q998 712 898 779Q978 749 1062 763Q976 853 856 844Q922 860 968 916Q795 935 666 859Z" fill="#0f7166"/>
- <path d="M454 856Q246 866 84 570Q121 738 230 797Q135 758 25 792Q127 872 244 848Q170 874 149 933Q351 940 454 856Z" fill="#eb5475"/>
+ <path d="M666 859Q889 818 1047 542Q998 712 898 779Q978 749 1062 763Q976 853 856 844Q922 860 968 916Q795 935 666 859Z" fill="url(#leaf-teal)" stroke="rgba(165,255,235,.32)" stroke-width="1.5"/>
+ <path d="M454 856Q246 866 84 570Q121 738 230 797Q135 758 25 792Q127 872 244 848Q170 874 149 933Q351 940 454 856Z" fill="url(#leaf-rose)" stroke="rgba(255,212,230,.32)" stroke-width="1.5"/>
 </svg>
 <div class="cover-plates">
  <div class="cover-slide" data-slide="0" data-plate="vermillion" data-active="true">
@@ -37,10 +104,30 @@ export const cover = `<div class="venus-cover-stage" data-slideshow="cover" data
  </div>
 </div>
 <svg aria-hidden="true" focusable="false" class="paper-ink" viewBox="0 0 1080 960">
- <path d="M104 677Q58 955 622 790Q997 673 1020 438" fill="none" stroke="#ffe7a2" stroke-width="5"/>
- ${petal(306,809,126,9,'#ffc746',-10)}${petal(306,809,85,9,'#ff6d46',10)}${spark(306,809,64,'#481d59')}
- ${spark(854,691,111,'#fff2a3')}${spark(923,635,40,'#ffd2eb')}${spark(199,536,57,'#fff7d8')}
- <circle cx="760" cy="793" r="19" fill="#ffc831"/><circle cx="734" cy="843" r="9" fill="#fff1cf"/>
+ <defs>
+  <linearGradient id="rim-gold" x1="0%" y1="0%" x2="100%" y2="0%">
+   <stop offset="0%" stop-color="#ffeab0" stop-opacity=".18"/>
+   <stop offset="32%" stop-color="#fff4cc" stop-opacity=".95"/>
+   <stop offset="72%" stop-color="#f5be5b" stop-opacity=".92"/>
+   <stop offset="100%" stop-color="#ffeab0" stop-opacity=".2"/>
+  </linearGradient>
+  <radialGradient id="bead-gold" cx="30%" cy="26%" r="70%">
+   <stop offset="0%" stop-color="#ffffff"/>
+   <stop offset="40%" stop-color="#ffe08c"/>
+   <stop offset="100%" stop-color="#b55d28"/>
+  </radialGradient>
+  <radialGradient id="bead-rose" cx="30%" cy="26%" r="70%">
+   <stop offset="0%" stop-color="#fff2f8"/>
+   <stop offset="42%" stop-color="#ff8ab3"/>
+   <stop offset="100%" stop-color="#7c1646"/>
+  </radialGradient>
+ </defs>
+ <path d="M104 677Q58 955 622 790Q997 673 1020 438" fill="none" stroke="url(#rim-gold)" stroke-width="5.5" stroke-linecap="round"/>
+ ${petal(306,809,122,9,'url(#bead-gold)',-10)}${petal(306,809,82,9,'url(#bead-rose)',10)}${spark(306,809,62,'#261042')}
+ ${spark(854,691,108,'#fff5c4')}${spark(923,635,40,'#ffd6ee')}${spark(199,536,56,'#fff9de')}
+ <circle cx="760" cy="793" r="22" fill="url(#bead-gold)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>
+ <circle cx="732" cy="844" r="11" fill="url(#bead-rose)" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>
+ <circle cx="238" cy="402" r="10" fill="url(#bead-gold)" opacity=".85"/>
 </svg>
 <figcaption class="cover-credits">
  <a class="cover-credit-item" data-slide-meta="0" translate="no" href="/artwork/#print-stage">Pexels · 2018</a>
@@ -55,9 +142,9 @@ export const cover = `<div class="venus-cover-stage" data-slideshow="cover" data
 <div class="cover-plate-bar">
  <div class="cover-plate-captions">
   <span class="gesture-cue">Swipe or drag</span>
-  <a class="cover-plate-link" data-slide-meta="0" href="/#archive"><strong>What we mean</strong> · <em>between the lines</em></a>
-  <a class="cover-plate-link" data-slide-meta="1" href="/family-on-call/" hidden><strong>Who gets to be the guest?</strong> · <span>Read the essay</span></a>
-  <a class="cover-plate-link" data-slide-meta="2" href="/signs/" hidden><strong>A closer look at your sign</strong> · <span>Read the twelve portraits</span></a>
+  <a class="cover-plate-link" data-slide-meta="0" href="/#archive"><strong>What we mean</strong> <em>between the lines</em></a>
+  <a class="cover-plate-link" data-slide-meta="1" href="/family-on-call/" hidden><strong>Who gets to be the guest?</strong> <span>Read the essay</span></a>
+  <a class="cover-plate-link" data-slide-meta="2" href="/signs/" hidden><strong>A closer look at your sign</strong> <span>Read the twelve portraits</span></a>
  </div>
  <div class="slide-controls">
   <button type="button" class="slide-btn" data-slide-prev aria-label="Previous slide">←</button>

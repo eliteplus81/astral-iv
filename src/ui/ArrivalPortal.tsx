@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ArrowRight, Settings, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, Moon, Settings, Sun, X } from 'lucide-react';
 import { JOURNAL_URL } from '../config/app';
 import { BIRTH_MONTHS } from '../framework/birthDate';
 
@@ -27,6 +27,23 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
   const [birthMonth, setBirthMonth] = useState(committedMonth);
   const [birthDay, setBirthDay] = useState(committedDay);
   const [cuspChoice, setCuspChoice] = useState(userCoreIndex);
+  const [theme, setTheme] = useState<'dark' | 'light'>(() =>
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
+  );
+  useEffect(() => {
+    const sync = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+    window.addEventListener('astral-theme', sync);
+    return () => window.removeEventListener('astral-theme', sync);
+  }, []);
+  const toggleTheme = () => {
+    const next = theme === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('astral.theme', next); } catch { /* ignore */ }
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta) meta.content = next === 'light' ? '#ebe7f5' : '#060914';
+    setTheme(next);
+    window.dispatchEvent(new Event('astral-theme'));
+  };
   const dialogRef = useModalFocus<HTMLDivElement>(
     true, userCoreIndex === null ? undefined : closeArrival, '#btn-change-birthday',
   );
@@ -53,6 +70,16 @@ export function ArrivalPortal({ onOpenSettings }: { onOpenSettings: () => void }
             {userCoreIndex === null ? '“That’s not how I meant to come across.”' : 'Change your birthday'}
           </h2>
           <div className="arrival-header-actions">
+            <button
+              type="button"
+              className="drawer-close-btn"
+              onClick={toggleTheme}
+              aria-pressed={theme === 'light'}
+              aria-label={theme === 'light' ? 'Dark mode' : 'Light mode'}
+              title={theme === 'light' ? 'Dark mode' : 'Light mode'}
+            >
+              {theme === 'light' ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}
+            </button>
             <button type="button" className="drawer-close-btn" onClick={onOpenSettings} aria-label="Settings" title="Settings">
               <Settings size={16} />
             </button>

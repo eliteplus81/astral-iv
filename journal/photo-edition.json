@@ -502,6 +502,27 @@
       "Próxima prévia",
       "Aperçu suivant",
       "Siguiente vista previa"
+    ],
+    [
+      "Light mode",
+      "Modo claro",
+      "Modo claro",
+      "Mode clair",
+      "Modo claro"
+    ],
+    [
+      "Dark mode",
+      "Modo escuro",
+      "Modo escuro",
+      "Mode sombre",
+      "Modo oscuro"
+    ],
+    [
+      "Switch colour theme",
+      "Mudar o tema",
+      "Mudar o tema",
+      "Changer de thème",
+      "Cambiar tema"
     ]
   ]
 }

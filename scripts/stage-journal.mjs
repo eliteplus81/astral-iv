@@ -133,7 +133,7 @@ try {
       .replace(/\s*↗(?=<\/a>)/g, ' ' + extArrowSvg)
       .replace('<meta name="viewport" content="width=device-width, initial-scale=1">', '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">')
       .replace('<meta name="viewport" content="width=device-width,initial-scale=1">', '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">')
-      .replace('</head>', '<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#fffaf2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Venus in Drafts"><meta property="og:site_name" content="Venus in Drafts"></head>');
+      .replace('</head>', '<script>try{var t=localStorage.getItem("venus.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch{}</script><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#120a22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Venus in Drafts"><meta property="og:site_name" content="Venus in Drafts"></head>');
     if (entry.name === 'index.html') {
       const pageTitle = (branded.match(/<title>([^<]*)<\/title>/)?.[1] || 'Venus in Drafts').replaceAll('&amp;', '&');
       const pageDesc = (branded.match(/<meta name="description" content="([^"]*)"/)?.[1] || '').replaceAll('&amp;', '&').replaceAll('&quot;', '"');

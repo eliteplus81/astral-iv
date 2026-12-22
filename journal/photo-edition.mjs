@@ -75,7 +75,7 @@ const folioStage = `<div class="folio-stage" data-slideshow="folio" data-interva
           <button type="button" class="preview-pill is-light" data-preview-trigger data-preview-group="folio">${slideText(16)}</button>
         </div>
         <button type="button" class="folio-peek" data-slide-jump="${(i + 1) % folioSpreads.length}">
-          <img src="/art/print-${next.id}.webp" width="56" height="40" alt="" loading="lazy" decoding="async">
+          <img src="/art/print-${next.id}.webp" width="56" height="40" alt="" decoding="async">
           <span><small>${slideText(25)}</small><strong>${next.title}</strong></span>
         </button>
       </div>
@@ -85,7 +85,7 @@ const folioStage = `<div class="folio-stage" data-slideshow="folio" data-interva
   <div class="folio-rail">
     <div class="folio-tabs" role="tablist" aria-label="${slideText(5)}">
       ${folioSpreads.map((s, i) => `<button type="button" class="folio-tab" data-slide-to="${i}" data-plate="${s.print}" aria-selected="${i === 0 ? 'true' : 'false'}">
-        <img class="folio-tab-thumb" src="/art/print-${s.id}.webp" width="76" height="52" alt="" loading="lazy" decoding="async">
+        <img class="folio-tab-thumb" src="/art/print-${s.id}.webp" width="76" height="52" alt="" decoding="async">
         <span class="folio-tab-copy"><span class="folio-tab-num" translate="no">${s.num}</span><strong>${s.title}</strong></span>
         <i class="folio-progress" aria-hidden="true"></i>
       </button>`).join('')}

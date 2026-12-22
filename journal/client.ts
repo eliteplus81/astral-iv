@@ -1467,4 +1467,78 @@ export function startJournal(installRecall?: () => void) {
     window.addEventListener('hashchange', syncDock);
     syncDock();
   }
+
+  // Real-time 3D pointer parallax & specular sheen across dimensional surfaces
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  if (finePointer.matches && !reduceMotion.matches) {
+    const attachTilt = (el: HTMLElement, maxRot: number, parallaxPx = 0) => {
+      let raf = 0;
+      let lastEv: PointerEvent | null = null;
+      const apply = () => {
+        raf = 0;
+        if (!lastEv || el.classList.contains('is-dragging') || el.classList.contains('is-spinning')) return;
+        const rect = el.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = Math.max(-1, Math.min(1, ((lastEv.clientX - rect.left) / rect.width) * 2 - 1));
+        const ny = Math.max(-1, Math.min(1, ((lastEv.clientY - rect.top) / rect.height) * 2 - 1));
+        el.style.setProperty('--rx', `${(-ny * maxRot).toFixed(2)}deg`);
+        el.style.setProperty('--ry', `${(nx * maxRot).toFixed(2)}deg`);
+        el.style.setProperty('--gx', `${(nx * 50 + 50).toFixed(1)}%`);
+        el.style.setProperty('--gy', `${(ny * 50 + 50).toFixed(1)}%`);
+        if (parallaxPx) {
+          el.style.setProperty('--px', `${(nx * parallaxPx).toFixed(1)}px`);
+          el.style.setProperty('--py', `${(ny * parallaxPx * 0.78).toFixed(1)}px`);
+        }
+      };
+      el.addEventListener('pointerenter', () => el.classList.add('is-tilting'));
+      el.addEventListener('pointermove', (ev) => {
+        lastEv = ev;
+        if (!raf) raf = requestAnimationFrame(apply);
+      }, { passive: true });
+      el.addEventListener('pointerleave', () => {
+        lastEv = null;
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        el.classList.remove('is-tilting');
+        el.style.removeProperty('--rx');
+        el.style.removeProperty('--ry');
+        el.style.removeProperty('--px');
+        el.style.removeProperty('--py');
+        el.style.removeProperty('--gx');
+        el.style.removeProperty('--gy');
+      });
+    };
+
+    document.querySelectorAll<HTMLElement>('.venus-cover').forEach((el) => attachTilt(el, 6.5, 14));
+    document.querySelectorAll<HTMLElement>('.draft-slip-deck').forEach((el) => attachTilt(el, 3.6, 0));
+    document.querySelectorAll<HTMLElement>('.folio-slide .print-photo').forEach((el) => attachTilt(el, 5.2, 0));
+    document.querySelectorAll<HTMLElement>('.sign-plate-card, .desk-tile, .portraits .sign-shelf a').forEach((el) => attachTilt(el, 5.5, 0));
+    document.querySelectorAll<HTMLElement>('#map .astrolabe').forEach((el) => attachTilt(el, 6, 0));
+  }
+
+  // Persisted Light / Dark spatial theme toggle (no flash, 5-language aware)
+  const themeToggle = document.getElementById('theme-toggle') as HTMLButtonElement | null;
+  if (themeToggle) {
+    const themeLabel = themeToggle.querySelector<HTMLElement>('.theme-toggle-label');
+    const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const getTheme = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+    const syncThemeUi = () => {
+      const mode = getTheme();
+      const nextLabel = mode === 'light' ? t('Dark mode') : t('Light mode');
+      themeToggle.setAttribute('aria-pressed', String(mode === 'light'));
+      themeToggle.setAttribute('aria-label', `${t('Switch colour theme')}: ${nextLabel}`);
+      if (themeLabel) themeLabel.textContent = nextLabel;
+      if (themeMeta) themeMeta.content = mode === 'light' ? '#ebe7f5' : '#120a22';
+    };
+    if (!document.documentElement.dataset.theme) {
+      document.documentElement.dataset.theme = 'dark';
+    }
+    themeToggle.addEventListener('click', () => {
+      const next = getTheme() === 'light' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('venus.theme', next); } catch { /* private mode */ }
+      syncThemeUi();
+    });
+    window.addEventListener('astral-language', syncThemeUi);
+    syncThemeUi();
+  }
 }
