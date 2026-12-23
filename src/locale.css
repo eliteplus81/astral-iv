@@ -115,10 +115,11 @@ html:not(:lang(en)) :is(button, .ed-nav a, .arrival-title, h1, h2, h3) {
   padding: 0 1rem 1.1rem;
 }
 .replay-panel [data-role] {
-  padding: 0.75rem;
-  background: #ffffff0e;
-  border-left: 2px solid #e6bc87;
-  margin: 0.4rem 0 1rem;
+  padding: 0.8rem 0.9rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(230, 188, 135, 0.34);
+  border-radius: 0.65rem;
+  margin: 0.45rem 0 1rem;
 }
 .replay-panel b,
 .replay-panel strong {
