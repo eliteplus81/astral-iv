@@ -6,4 +6,4 @@ export const caseIndex = `<details class="book-more case-index"><summary>${headi
   `<a href="/casebook/${slug}/">${title[0]}</a>`).join('')}</nav></details>`;
 export const practiceHeader = key => topics[key]
   ? `<details class="worked separate-case" id="case-study" hidden><summary>${topics[key][0]}</summary><a href="/casebook/#cases">${back[0]}</a>`
-  : '<details class="worked"><summary>Optional story and practice</summary>';
+  : '<details class="worked"><summary>Try this pattern in a different scenario</summary>';

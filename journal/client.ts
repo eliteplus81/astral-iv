@@ -1840,7 +1840,7 @@ export function startJournal(installRecall?: () => void) {
     const syncThemeUi = () => {
       const mode = getTheme();
       const nextLabel = mode === 'light' ? t('Dark mode') : t('Light mode');
-      const fullLabel = `${t('Switch colour theme')}: ${nextLabel}`;
+      const fullLabel = `${t('Switch color theme')}: ${nextLabel}`;
       themeToggle.setAttribute('aria-checked', String(mode === 'light'));
       themeToggle.setAttribute('aria-label', fullLabel);
       themeToggle.title = nextLabel;

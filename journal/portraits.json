@@ -1,7 +1,7 @@
 [
   {
     "name": "Aries",
-    "title": "When being first becomes personal",
+    "title": "Taking the lead without deciding for everyone",
     "opening": "At the first rehearsal everyone waits for someone else to sing. You know the opening line, although it sits just outside your range. You sing it anyway. Later the director thanks you for being confident. What you remember is how unbearable it felt to watch a song you loved almost disappear into the silence.",
     "core": "The pleasure may be in choosing a beginning for yourself. You can spend months quietly wanting a thing and still feel the sharp difference between being assigned it and saying, “I’ll take it.” Even a small act feels personal when it carries your name. That can make a lukewarm response sting in a way the size of the task hardly seems to justify.",
     "forward": "Cancer asks who will feel safe enough to join. A shaky first note might be precisely the invitation a nervous singer needs. If someone has asked to try the opening alone, care looks like leaving that silence to them.",
@@ -56,7 +56,7 @@
         "Invite a new singer",
         "Wait for the director"
       ],
-      "fact": "The new singer practised the opening all week and wants a chance to sing it.",
+      "fact": "The new singer practiced the opening all week and wants a chance to sing it.",
       "feedback": [
         "Your voice can give the group a cue. Ask whether the singer wants you to join them.",
         "You can start the song by giving someone else the first line.",
@@ -66,7 +66,7 @@
   },
   {
     "name": "Taurus",
-    "title": "The comfort of something that works",
+    "title": "Being reliable without absorbing unspoken favors",
     "opening": "A friend moves into a bare apartment. You bring a lamp, sit in the chair where they read and move the lamp twice. They remember that you came with a gift. You remember the exact moment the shadow stopped falling across the book.",
     "core": "There can be a private satisfaction in getting an ordinary thing to work so well that nobody has to think about it again. That may explain why an apparently small disruption matters. You spent time finding a rhythm you could trust. When someone suggests changing it, you may need to know which part of that hard-won ease will survive.",
     "forward": "Leo notices the person who will live with the result. A lamp that gives perfect light can still feel wrong in a room that finally belongs to your friend. Their delight in a battered old shade deserves some weight.",
@@ -79,7 +79,7 @@
     "words": "Do you want me to fix the light, or would you rather I sit here with you?",
     "alternative": "Ask your friend to read a page before making another adjustment. If they’re comfortable and you still want to keep tinkering, you may simply be enjoying the craft.",
     "quietTitle": "What makes a place yours",
-    "quiet": "When you return to a favourite café, the waiter may already know your order. The pleasure could be the taste, the recognition, or the fact that for half an hour you know exactly what to expect. Those are different needs. If you feel just as settled on an unfamiliar bench with your own flask, the thread running through both places might be the small routine you get to carry with you.",
+    "quiet": "When you return to a favorite café, the waiter may already know your order. The pleasure could be the taste, the recognition, or the fact that for half an hour you know exactly what to expect. Those are different needs. If you feel just as settled on an unfamiliar bench with your own flask, the thread running through both places might be the small routine you get to carry with you.",
     "echo": "A Capricorn friend might show affection by delivering the shelf they promised to build. Their Taurus expression gives you a finished object. Your Taurus motive may be the pleasure of knowing where to find the books every morning.",
     "friend": "“I notice how much easier you’ve made my mornings. Will you show me how you did it?” That gives your care a witness and offers to share the upkeep.",
     "turn": "What would you miss about the old café?",
@@ -261,7 +261,7 @@
   },
   {
     "name": "Leo",
-    "title": "The part you want to leave in",
+    "title": "Sharing your enthusiasm without crowding out the room",
     "opening": "A friend reads your draft and suggests cutting the strange little paragraph about a blue bicycle. It would make the story shorter. You agree with almost every other edit. That paragraph is the first sentence you’ve written in months that sounds like you.",
     "core": "The wish to be recognized can be very specific. A room full of compliments might leave you cold if nobody noticed the one choice you took a risk on. One reader who understands why the bicycle matters can make a quiet afternoon feel like an opening night. You may want the same kind of precise recognition for the people you love.",
     "forward": "Scorpio asks why this detail carries such weight. Perhaps the bicycle is the only trace of a real loss in an otherwise cheerful piece. Or perhaps you’re protecting it because it took a week to write. Those are different reasons to fight for a line.",
@@ -274,7 +274,7 @@
     "words": "I want the bicycle to stay. I’m open to changing everything around it.",
     "alternative": "If the paragraph matters because it clarifies the ending, the issue may simply be how the story works. It’s worth asking a reader what disappeared when you cut it.",
     "quietTitle": "An audience of one",
-    "quiet": "You choose an unusual colour for the inside of a coat. Most people will never see it. The choice still changes how it feels to put the coat on. This is one reason visibility alone can be a poor explanation of what you value. Sometimes you want to recognize yourself in the things you make, even when you’re the only witness. Picture a tailor who gladly changes the cut of a coat but insists on that particular lining. Would it matter as much if someone else had chosen the colour? The answer may tell you whether you care most about beauty or about having a hand in the choice.",
+    "quiet": "You choose an unusual color for the inside of a coat. Most people will never see it. The choice still changes how it feels to put the coat on. This is one reason visibility alone can be a poor explanation of what you value. Sometimes you want to recognize yourself in the things you make, even when you’re the only witness. Picture a tailor who gladly changes the cut of a coat but insists on that particular lining. Would it matter as much if someone else had chosen the color? The answer may tell you whether you care most about beauty or about having a hand in the choice.",
     "echo": "An Aries friend might introduce you by naming the very thing you brought to a project. Their Leo expression makes another person visible. Your Leo motive may be the wish to feel that your contribution is unmistakably yours.",
     "friend": "“I noticed the way you described the ride home. I could tell it was yours.” Recognition can feel especially intimate when someone can name what they recognized.",
     "turn": "What if another writer had chosen the bicycle?",
@@ -326,10 +326,10 @@
   },
   {
     "name": "Virgo",
-    "title": "Why a small mistake can stay with you",
+    "title": "Spotting what’s wrong without sounding critical",
     "opening": "The invitation says the event starts at seven. You remember someone promising an earlier opening for volunteers. Everyone else is discussing music. You’re thinking about a stranger standing outside a locked door with two trays of food.",
     "core": "You may experience accuracy as a form of consideration. A mistake has a face attached to it, even when the person who will inherit it is still a stranger. That can make “close enough” feel like a decision about whose inconvenience counts. It can also leave you carrying responsibilities nobody realized you had taken on.",
-    "forward": "Sagittarius asks what the gathering is meant to make possible. If the aim is to welcome people who rarely come, leaving space for informal arrivals may serve it better than a perfectly synchronized programme.",
+    "forward": "Sagittarius asks what the gathering is meant to make possible. If the aim is to welcome people who rarely come, leaving space for informal arrivals may serve it better than a perfectly synchronized program.",
     "back": "Gemini compares the actual messages. The volunteer email says six, the public invitation says seven, and the person with the key has seen neither. One conversation with that person may settle what a dozen edits cannot.",
     "outside": "Capricorn makes your care visible as a sequence other people can rely on. Someone collects the key, someone opens the door and the volunteers know whom to call. People may see a firm organizer where you remember being the one willing to revise the plan.",
     "close": "When a friend describes a bad day, you might spot the missed connection that would have saved them an hour. Offering that insight too soon can sound like a verdict on how they handled it. Letting them finish may reveal that the real hurt was being left to solve it alone.",
@@ -339,13 +339,13 @@
     "words": "I’ll check that the hall is open. After that, the welcome is yours to run.",
     "alternative": "If you only scrutinize work that bears your name, concern about being judged might be carrying more weight than the inconvenience to others. That’s a different conversation about ownership.",
     "quietTitle": "The satisfaction of hearing the difference",
-    "quiet": "You replay a difficult bar of music until a tiny pause falls exactly where you want it. Nobody else has heard you practise. Precision can be a source of delight, especially when you’re free to choose the detail that deserves your attention. If you feel drained at work and absorbed at home, the difference might be who gets to decide what good enough sounds like.",
+    "quiet": "You replay a difficult bar of music until a tiny pause falls exactly where you want it. Nobody else has heard you practice. Precision can be a source of delight, especially when you’re free to choose the detail that deserves your attention. If you feel drained at work and absorbed at home, the difference might be who gets to decide what good enough sounds like.",
     "echo": "A Taurus friend might return a bicycle with the brakes perfectly adjusted. Their Virgo expression offers skill. Your Virgo motive may be the need to understand why the brakes slipped in the first place.",
     "friend": "“I’ve checked the time and I have the key. You can come as a guest.” Someone taking full responsibility may offer more relief than a general offer to help.",
     "turn": "Would you fix it if the work were anonymous?",
     "test": "Imagine the same error in a report that will never carry your name. If you still want to correct it because someone will use the wrong figure, the effect on the next person matters. If the urgency fades, the pressure of being judged may be doing more of the work.",
     "factA": "The event welcomes drop-ins",
-    "resultA": "Sagittarius brings the point of the evening back into view. Newcomers can arrive whenever they’re ready. Capricorn can set a broad welcome window and arrange a host throughout it, leaving the rest of the programme flexible.",
+    "resultA": "Sagittarius brings the point of the evening back into view. Newcomers can arrive whenever they’re ready. Capricorn can set a broad welcome window and arrange a host throughout it, leaving the rest of the program flexible.",
     "factB": "A volunteer has to deliver food at six",
     "resultB": "Gemini puts the two messages together. The invitation says seven and the delivery is fixed for six. Capricorn turns that discrepancy into one named responsibility. Arrange for the keyholder to meet the volunteer at six.",
     "rhythm": "The certainty in the message you send can hide how ready you were to rethink the schedule. Once the person with the key confirms, the uncertainty has served its purpose. Someone else can run the evening.",
@@ -381,7 +381,7 @@
         "Leave it at seven",
         "Check with the keyholder"
       ],
-      "fact": "The food arrives at six. The public programme starts at seven, and the hall is locked until someone opens it.",
+      "fact": "The food arrives at six. The public program starts at seven, and the hall is locked until someone opens it.",
       "feedback": [
         "A six o’clock invitation could bring guests into setup. Who will actually open the door?",
         "Seven works for guests. The volunteer still needs a named person to meet them at six.",
@@ -391,7 +391,7 @@
   },
   {
     "name": "Libra",
-    "title": "The moment a fair arrangement stops feeling fair",
+    "title": "Keeping the peace without hiding your own preference",
     "opening": "Everyone at dinner agrees to split the bill evenly. You notice the person who ordered soup folding the receipt very slowly. You can afford your share. What bothers you is how easy it was for the room to agree without finding out what agreement would cost them.",
     "core": "You may think about yourself through the agreements you enter. What can I ask of someone while still respecting their freedom to say no? Wanting a fair exchange can lead you into an awkward conversation before anyone else sees a problem. A peaceful table may be a poor measure of how well the evening went.",
     "forward": "Capricorn looks past tonight. A group that meets every month needs an arrangement people can afford to repeat. Separate bills could save someone from explaining a private constraint twelve times a year.",
@@ -428,7 +428,7 @@
       },
       "creative_block": {
         "question": "Could you choose the arrangement you like before asking others?",
-        "example": "Choose the pictures for your own wall first. If you find yourself preparing a defence of the arrangement in an empty room, notice whose objection you’re imagining."
+        "example": "Choose the pictures for your own wall first. If you find yourself preparing a defense of the arrangement in an empty room, notice whose objection you’re imagining."
       },
       "relationship": {
         "question": "What do you want before you start negotiating?",
@@ -456,7 +456,7 @@
   },
   {
     "name": "Scorpio",
-    "title": "When the real question takes time to surface",
+    "title": "Checking a gut feeling before silence becomes a story",
     "opening": "A collaborator returns your photographs with every empty chair cropped out. The new compositions are cleaner. You feel oddly protective of those chairs. It takes you until the next morning to realize that the whole series was about who used to sit there.",
     "core": "You might recognize the intensity of a feeling long before you recognize its subject. Going back over the same moment can be a way of finding the question underneath the first one. It takes courage to let the answer be ordinary, especially after spending a long time looking for something hidden.",
     "forward": "Aquarius steps back to look at the pattern. Every rejected image breaks the same layout rule. The designer may have followed a template without knowing what the empty space meant. Change the format and the apparent disagreement could disappear.",
@@ -521,7 +521,7 @@
   },
   {
     "name": "Sagittarius",
-    "title": "The day a possibility needs a first step",
+    "title": "Pitching an exciting idea without overpromising",
     "opening": "You hear that the old cinema might reopen. Before dinner you’ve written to ask whether anyone has thought about a film club. By morning three people have volunteered you to run it. You’re thrilled by the idea of the room filling up and startled to discover you’re now in charge.",
     "core": "There’s a particular pleasure in seeing a future where someone else sees a closed door. You might explore several versions of that future in a single afternoon. The common thread can be a longing for a wider life, a place where you and the people around you could try something you haven’t done before.",
     "forward": "Pisces imagines the evening from a newcomer’s seat. Would someone arriving alone know where to go? If the people you hope to reach feel out of place, the kind of welcome you offer could matter more than the film.",
@@ -558,7 +558,7 @@
       },
       "creative_block": {
         "question": "Can the room hold a first audience yet?",
-        "example": "Invite a handful of people to see a short film. Watch where they hesitate on arrival. Their first five minutes can tell you more about the entrance than another week planning the programme."
+        "example": "Invite a handful of people to see a short film. Watch where they hesitate on arrival. Their first five minutes can tell you more about the entrance than another week planning the program."
       },
       "relationship": {
         "question": "What were the last words you both agreed on?",
@@ -586,7 +586,7 @@
   },
   {
     "name": "Capricorn",
-    "title": "What a reliable person may be starting in private",
+    "title": "Protecting a commitment without sounding all-business",
     "opening": "At the family gathering, someone mentions how nice it is that the old table has always been there. You remember the borrowed van, the search for a carpenter and the evenings you spent finding a room big enough for everyone. A tradition can look effortless once it works.",
     "core": "You may be drawn to outcomes that take long enough to become part of ordinary life. The private satisfaction starts early, in the moment a distant aim becomes a sequence you can actually follow. Other people may meet the dependable version of you years after you made a bold decision to build something from scratch.",
     "forward": "Aries asks which first move is yours to make. When everyone agrees in principle but nobody wants to commit, measuring the room or making the first call can get the project out of conversation.",
@@ -651,8 +651,8 @@
   },
   {
     "name": "Aquarius",
-    "title": "The private conviction behind a hundred questions",
-    "opening": "You’ve explained the same form to four neighbours this month. Each person apologizes for being bad at paperwork. You start asking when the form changed. What looked like four unrelated favours begins to look like one problem with an address.",
+    "title": "Questioning unfair rules without sounding detached",
+    "opening": "You’ve explained the same form to four neighbours this month. Each person apologizes for being bad at paperwork. You start asking when the form changed. What looked like four unrelated favors begins to look like one problem with an address.",
     "core": "A question that follows you from room to room may be a clue to what you care about. You might change your explanation a dozen times while holding firmly to one conviction about how things should work. Someone who hears the changing explanations can miss how long you’ve stayed with the same concern.",
     "forward": "Taurus looks for something a person can actually use. A neighbour with a deadline today needs the right page and a working phone number. A short guide can be valuable even if the larger problem takes months to fix.",
     "back": "Scorpio asks what keeps the difficulty hidden. Perhaps the office counts completed forms and never hears from the people who gave up. Before assuming anyone intended that result, ask how unsuccessful attempts are recorded.",
@@ -683,7 +683,7 @@
         "example": "Give the neighbour the working phone number first. If they want the history of the form, you can explain it after they’ve submitted their copy."
       },
       "leadership": {
-        "question": "What evidence would make you abandon your favourite explanation?",
+        "question": "What evidence would make you abandon your favorite explanation?",
         "example": "If the old form has the same instructions, say so. A quick look at how the page displays on a phone might send the investigation in a more useful direction."
       },
       "creative_block": {
@@ -716,7 +716,7 @@
   },
   {
     "name": "Pisces",
-    "title": "The moment you make room for someone",
+    "title": "Saying what you actually want instead of “it’s fine”",
     "opening": "Before a friend visits your new home, you take the bright bulb out of the spare-room lamp. They once mentioned hating the white light in hotels. You imagine the first five minutes after a long journey and leave a softer light on beside the bed.",
     "core": "You may find yourself entering a possible experience before it exists. A place, a melody or a sentence can suggest an entire mood. That imagination can be a source of personal pleasure as well as care for others. Sometimes you need time alone simply because you enjoy following an image wherever it leads.",
     "forward": "Gemini listens for the actual words. Your friend disliked the light in one hotel. They also said they’d be reading late. A question about what they’d like by the bed might change the whole arrangement.",

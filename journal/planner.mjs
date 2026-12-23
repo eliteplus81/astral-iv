@@ -34,12 +34,12 @@ export const planner = `<!doctype html>
 <a href="/plan/#own">Still deciding? Compare two options →</a>
 <h2>Private notes <i>Optional</i></h2>
 <label>What are you declining? <input id="request" maxlength="120" placeholder="Covering the Friday shift"></label>
-</div><div id="decision-fields"><h2>What matters? <i>Core</i></h2><div id="motive"></div><div id="own-core" hidden>
+</div><div id="decision-fields"><h2>Step 1 · What matters most</h2><div id="motive"></div><div id="own-core" hidden>
 <label>What do you want to protect or achieve?<textarea id="goal" rows="2" maxlength="160" placeholder="A weekly routine I can keep"></textarea></label>
 <p class="hint">A and B are your options. If doing nothing for now is a real choice, leave B empty and we’ll include waiting.</p>
 <div class="options"><label>A<input id="first" maxlength="80" placeholder="Join a weekly class"></label><label>B<input id="second" maxlength="80" placeholder="Wait for now"></label></div>
 </div>
-<h2>Two checks <i>Balance</i></h2><div id="weigh"></div><div id="own-checks" hidden>
+<h2>Step 2 · Weigh the tradeoffs</h2><div id="weigh"></div><div id="own-checks" hidden>
 <p class="hint">Your selections below determine the recommendation. The written notes are for you. If a detail changes your answer, update the selection too.</p>
 <p class="hint decision-context">${note("limit")}</p><fieldset id="ownership" hidden><legend>Who keeps track?</legend>
 <p>If you still have to remind everyone, the work isn’t fully shared. Compare what each option leaves you responsible for.</p>
@@ -49,7 +49,7 @@ export const planner = `<!doctype html>
 <fieldset><legend>Benefit · What serves your goal?</legend>
 <label>What have you seen that supports this choice? (optional)<textarea rows="2" maxlength="260" id="benefit" placeholder="The same people meet every week."></textarea></label>
 <label for="prefer">Which option helps more?<select id="prefer">
-<option value="">Choose a judgment</option><option value="a">A helps more</option><option value="b">B helps more</option><option value="both">Either would help</option><option value="none">Neither helps</option><option value="unknown">I’m unsure</option></select></label></fieldset>
+<option value="">Pick which helps more</option><option value="a">A helps more</option><option value="b">B helps more</option><option value="both">Either would help</option><option value="none">Neither helps</option><option value="unknown">I’m unsure</option></select></label></fieldset>
 <fieldset><legend>Limit · What is possible?</legend>
 <label for="limit">What would you have to give up or rearrange? (optional)<textarea rows="2" maxlength="260" id="limit" placeholder="My shifts change each week."></textarea></label>
 <label for="feasible">Which can you do within that limit?<select id="feasible">
@@ -61,13 +61,13 @@ export const planner = `<!doctype html>
 <select id="stance"><option value="">No reply · private plan only</option><option value="yes">Accept</option><option value="no">Decline</option><option value="later">Ask for time</option><option value="own">Write my own reply</option></select></label>
 <div id="wording" hidden><label for="reply">Reply to send</label><textarea id="reply" maxlength="350" rows="3" placeholder="Only your message goes here."></textarea></div>
 <small id="stance-note"></small><p id="mismatch" hidden role="alert"></p></div>
-<label id="capacity-box" hidden>How much room do you have?<input id="capacity" maxlength="70" placeholder="Six places on one shelf"></label>
+<label id="capacity-box" hidden>How much room do you have?<input id="capacity" maxlength="70" placeholder="e.g., 3 free hours this week"></label>
 <label>How will you know the choice worked for you? (optional)<input id="measure" maxlength="140" placeholder="I talk to the same person twice"></label>
 </div></div><div id="timing"><p class="hint timing-context">${note("timing")}</p>
 <label id="step-box">What exactly will you do next? (optional)<input id="step" maxlength="220" placeholder="Text Sam to confirm one shift"></label>
 <label>Reply or act by <input id="deadline" maxlength="100" placeholder="Optional · Friday at 4 pm"></label><label>Fallback if plans change <input id="fallback" maxlength="160" placeholder="Optional · for your plan only"></label><label>When will you check the result?<input id="when" maxlength="80" placeholder="Optional follow-up"></label></div><button type="button" id="view-result">Review my next step ↓</button>
 </section>
-<section id="result" tabindex="-1"><h2>What to say or do <i>Exterior</i></h2>
+<section id="result" tabindex="-1"><h2>Step 3 · What to say or do</h2>
 <h3 id="outcome" hidden></h3><p id="reason" aria-live="polite"></p>
 <div id="tradeoff" hidden><label for="accept" id="minimum"></label><select id="accept"><option value="">I need to compare</option><option value="yes">Yes, it meets my minimum</option><option value="no">No, I need another way</option></select></div>
 <section id="note-review" hidden aria-labelledby="note-title">
@@ -91,7 +91,7 @@ ${['step','fallback'].map((key,i)=>`<div id="review-${key}" hidden>
 <button type="button" id="keep" hidden>Keep my version</button>
 <button type="button" id="undo" hidden>Undo replacement</button></div>
 <div id="revision" hidden><p></p><button type="button">Replace my draft</button></div>
-<small role="status" id="plan-status">This browser history entry keeps your draft for Back. Nothing is sent.</small><button id="reset-plan" type="button">Clear this draft</button>
+<small role="status" id="plan-status">Saved privately in this tab if you go back. Nothing is sent.</small><button id="reset-plan" type="button">Clear this draft</button>
 <p id="follow"></p><a id="further" href="/the-four-roles/">Read a worked example →</a></section>
-</div><details class="plan-study"><summary>Practise the framework</summary><a href="/research/#plan">Why a plan needs a trigger</a><p class="role-caption">Your goal is the Core. Your two Balance checks weigh benefit and feasibility. Your next action is the Exterior. When a fact changes, revisit the check it affects. <a href="/the-four-roles/#decision">See all four roles in one example</a>.</p>
+</div><details class="plan-study"><summary>How the four-sign method maps here</summary><a href="/research/#plan">Why a plan needs a trigger</a><p class="role-caption">Your goal is the Core. Your two Balance checks weigh benefit and feasibility. Your next action is the Exterior. When a fact changes, revisit the check it affects. <a href="/the-four-roles/#decision">See all four roles in one example</a>.</p>
 </details><a class="sample-link" href="/casebook/">Try the group chat case</a></div></main></body></html>`;

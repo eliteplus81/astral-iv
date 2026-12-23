@@ -14,7 +14,7 @@ function offerDraft(container: HTMLElement, goal: HTMLTextAreaElement, line: HTM
     <button type="button" class="question-toggle" aria-pressed="false">End with a question</button>
     <button type="button" class="use-version">Edit this version</button></div>
     <details><summary>What are the tradeoffs?</summary>
-    <p>Only your goal goes into the planner. It stays in this tab’s history. Leaving clears this page’s drafts.</p>
+    <p>Only your goal moves into the Planner—kept privately in this tab until you leave.</p>
     <p role="alert" hidden></p><button type="button">Work through a decision</button></details>`;
   container.append(box);
   const proposal = box.querySelector<HTMLElement>('.proposal')!;
@@ -29,7 +29,7 @@ function offerDraft(container: HTMLElement, goal: HTMLTextAreaElement, line: HTM
   transferText.translate = false;
   if (replay) {
     decide.querySelector('summary')!.textContent = 'Compare choices';
-    decide.querySelector('p')!.textContent = 'Only the draft below will become your starting goal. You’ll choose the options. It stays in this tab’s history.';
+    decide.querySelector('p')!.textContent = 'Only the draft below becomes your starting goal. You’ll choose the options—kept privately in this tab.';
     warning.before(transferText);
     plan.textContent = 'Use the draft as a starting point';
   }
@@ -136,15 +136,15 @@ function setupArticleReplay(panel: HTMLElement, ownButton: HTMLButtonElement, ow
   };
   const edit = document.querySelector<HTMLElement>('.scene-example .word-edit');
   if (edit && !location.pathname.includes('when-refining-delays-the-decision')) {
-    add(edit, 'Replay this example', () => use(edit.querySelector('p')!.innerText,
+    add(edit, 'Try this rewrite', () => use(edit.querySelector('p')!.innerText,
       edit.querySelector('.edit-after p')!.textContent!));
   }
   for (const editor of document.querySelectorAll<HTMLElement>('.reply-editor')) {
-    add(editor, 'Use this in Replay', () => use(document.querySelector('.thread blockquote')!.textContent!,
+    add(editor, 'Edit in Message Drafter', () => use(document.querySelector('.thread blockquote')!.textContent!,
       editor.querySelector('textarea')!.value));
   }
   const fields = reading.querySelectorAll('textarea');
-  const transfer = add(reading, 'Use my Replay notes', () => {
+  const transfer = add(reading, 'Copy my notes from above', () => {
     if (locked()) return;
     // Neither speculation nor a private note is a factual response from someone else.
     const values = [before.value, /weighing-two-perspectives|understanding-other-people/.test(location.pathname) ? '' : goal.value, '', draft.value];
@@ -489,7 +489,7 @@ export function installConversation() {
     const options = panel.querySelector<HTMLElement>('.next-options')!;
     options.insertAdjacentHTML('afterend', `<div class="more-outcomes">
       <button type="button">They told me it hurt</button><button type="button">They understood. I’m still replaying it.</button>
-      <button type="button">Practise a new version</button></div><p class="outcome-note" role="status" hidden></p>`);
+      <button type="button">Practice a new version</button></div><p class="outcome-note" role="status" hidden></p>`);
     const note = check.querySelector<HTMLElement>('.outcome-note')!;
     const more = check.querySelectorAll<HTMLButtonElement>('.more-outcomes button');
     const quick = document.createElement('button');
@@ -837,9 +837,9 @@ export function installConversation() {
     }, true);
     panel.querySelectorAll('.next-options button,.moment-options button,.intent-options button,.confirm button').forEach(b => b.addEventListener('click', reset));
     const replies = [
-      'You can apologise for your tone and still keep your limit.',
+      'You can apologize for your tone and still keep your limit.',
       'No reply needed. They understood you.',
-      'Practise the sentence aloud. Would you still mean it tomorrow?',
+      'Practice the sentence aloud. Would you still mean it tomorrow?',
     ];
     more.forEach((button,index) => button.onclick = () => {
       if (locked) { notice.scrollIntoView(); return; }

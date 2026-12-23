@@ -160,7 +160,7 @@ const practice = {
 };
 const bridge = {
   'aquarius-exterior':
-    'If you want a fair rota, compare total shifts with the nights people find hardest. Propose one swap and check with both people.',
+    'If you want a fair shift schedule, compare total shifts with the nights people find hardest. Propose one swap and check with both people.',
   'aries-exterior':
     'Choose one failed step from your own project. Weigh the time left against who can test it. Set a stopping point before you restart.',
   'cancer-exterior':
@@ -216,7 +216,7 @@ const bridge = {
   'when-refining-delays-the-decision':
     'Choose what your reader must be able to do. Separate a missing requirement from a cosmetic change before you send the draft.',
   'learning-and-creative-work':
-    'Pick one thing you want to do on the exam (Core). Compare your closed-notes attempt with the worked answer (Balance). Practise the first missing step on a fresh question tonight (Exterior).',
+    'Pick one thing you want to do on the exam (Core). Compare your closed-notes attempt with the worked answer (Balance). Practice the first missing step on a fresh question tonight (Exterior).',
   'understanding-other-people':
     'Name what you need (Core). Weigh the two cancellations against what your friend actually says (Balance). Ask once and give them room to answer (Exterior).',
   'capricorn-exterior':
@@ -338,6 +338,6 @@ export function primer(key) {
  <p>Astral IV uses zodiac signs as prompts for thinking through a choice. You can try any example without knowing your sign.</p>
  <dl><div><dt>Core</dt><dd>What do I want, and why?</dd></div><div><dt>Check 1</dt><dd>What would get me closer to that goal?</dd></div><div><dt>Check 2</dt><dd>What limits or other people’s needs could change my choice?</dd></div><div><dt>Exterior</dt><dd>What will I actually do or say?</dd></div></dl>
  <p>The two checks together are called <b>Balance</b>. Give more weight to the stronger evidence. On the <a href="/#map">sign map</a>, start at the Core. Count three places in either direction for the checks and four forward for the Exterior.</p>
- <p>The <b>Tempo Flip</b> is the difference between the pace of your private thinking and the pace others see. A sign can suggest a question. It can’t predict someone’s behaviour.</p>
+ <p>The <b>Tempo Flip</b> is the difference between the pace of your private thinking and the pace others see. A sign can suggest a question. It can’t predict someone’s behavior.</p>
  ${key === 'the-four-roles' ? '' : '<a href="/the-four-roles/">See a worked example →</a>'}</details>`;
 }

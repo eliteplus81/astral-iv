@@ -56,15 +56,15 @@ const deskIcons = {
 const folioSpreads = [
   { id: 'breakfast', cutout: 'folio-1', print: 'vermillion', num: '01', title: f(5), copy: f(6), path: '/family-on-call/', cta: f(10) },
   { id: 'confidence', cutout: 'folio-2', print: 'iris', num: '02', title: f(7), copy: f(8), path: '/signs/', cta: f(9) },
-  { id: 'sharing-costs', cutout: 'folio-3', print: 'lagoon', num: '03', title: esc(word(12)), copy: esc(word(13)), path: '/casebook/', cta: slideText(13) },
-  { id: 'plan', cutout: 'folio-4', print: 'garden', num: '04', title: f(11), copy: f(12), path: '/plan/', cta: slideText(14) },
+  { id: 'sharing-costs', cutout: 'folio-3', print: 'lagoon', num: '03', title: esc(word(12)), copy: esc(word(13)), path: '/casebook/', cta: slideText(30) },
+  { id: 'plan', cutout: 'folio-4', print: 'garden', num: '04', title: slideText(31), copy: slideText(32), path: '/plan/', cta: slideText(14) },
 ];
 const folioStage = `<div class="folio-stage" data-slideshow="folio" data-interval="7500" data-print="vermillion" role="region" aria-roledescription="carousel" aria-label="${slideText(5)}">
   <div class="folio-viewport">
     ${folioSpreads.map((s, i) => `<article class="cover-feature folio-slide" data-slide="${i}" data-plate="${s.print}" data-preview-img="/art/print-${s.cutout}.webp"${i === 0 ? ' data-active="true"' : ' hidden'}>
       ${cutoutPortal({ id: `folio-${i}`, src: `/art/print-${s.cutout}.webp`, alt: s.title, plate: s.print, variant: 'folio', lead: i === 0 })}
       <div class="folio-copy">
-        <div class="folio-kicker"><span class="folio-index" translate="no">${s.num} / 04</span><span>${slideText(7)}</span><span class="gesture-cue">${slideText(15)}</span></div>
+        <div class="folio-kicker"><span class="folio-index" translate="no">${s.num} / 04</span><span>${slideText(26)}</span><span class="gesture-cue">${slideText(15)}</span></div>
         <h3>${s.title}</h3>
         <p>${s.copy}</p>
         <div class="folio-actions">
@@ -89,10 +89,9 @@ const folioStage = `<div class="folio-stage" data-slideshow="folio" data-interva
     </div>
   </div>
 </div>`;
-const draftSlipDeck = `<aside class="draft-slip-deck" data-slideshow="slip" data-interval="5800" role="region" aria-roledescription="carousel" aria-label="${slideText(7)}">
+const draftSlipDeck = `<aside class="draft-slip-deck" data-slideshow="slip" data-interval="5800" role="region" aria-roledescription="carousel" aria-label="${slideText(27)}">
   <div class="draft-slip-head">
-    <span class="draft-slip-badge">${slideText(7)}</span>
-    <span class="gesture-cue">${slideText(15)}</span>
+    <span class="draft-slip-badge">${slideText(27)}</span>
     <div class="slide-controls">
       <button type="button" class="slide-btn" data-slide-prev aria-label="${slideText(0)}">←</button>
       <button type="button" class="slide-btn" data-slide-next aria-label="${slideText(1)}">→</button>
@@ -103,20 +102,20 @@ const draftSlipDeck = `<aside class="draft-slip-deck" data-slideshow="slip" data
     <a class="draft-slip-card" draggable="false" data-slide="0" data-plate="lagoon" data-active="true" href="/casebook/">
       <strong>${esc(word(12))}</strong>
       <p>${esc(word(13))}</p>
-      <span>${slideText(13)} →</span>
+      <span>${slideText(30)} →</span>
     </a>
     <a class="draft-slip-card" draggable="false" data-slide="1" data-plate="garden" href="/plan/" hidden>
-      <strong>${f(16)}</strong>
-      <p>${f(11)}</p>
+      <strong>${slideText(33)}</strong>
+      <p>${slideText(34)}</p>
       <span>${slideText(14)} →</span>
     </a>
     <a class="draft-slip-card" draggable="false" data-slide="2" data-plate="iris" href="/research/" hidden>
-      <strong>${label(10)}</strong>
-      <p>${f(8)}</p>
+      <strong>${slideText(35)}</strong>
+      <p>${slideText(36)}</p>
       <span>What the research says →</span>
     </a>
   </div>
-  <div class="slide-dots" role="tablist" aria-label="${slideText(7)}">
+  <div class="slide-dots" role="tablist" aria-label="${slideText(27)}">
     <button type="button" class="slide-dot" data-slide-to="0" aria-selected="true" aria-label="01"><i></i></button>
     <button type="button" class="slide-dot" data-slide-to="1" aria-selected="false" aria-label="02"><i></i></button>
     <button type="button" class="slide-dot" data-slide-to="2" aria-selected="false" aria-label="03"><i></i></button>
@@ -124,7 +123,7 @@ const draftSlipDeck = `<aside class="draft-slip-deck" data-slideshow="slip" data
 </aside>`;
 const replyCompanion = `<aside class="reply-companion" aria-label="${slideText(8)}">
   ${ornament(2)}
-  <span class="companion-kicker">${slideText(7)}</span>
+  <span class="companion-kicker">${slideText(28)}</span>
   <h3>${slideText(8)}</h3>
   <p>${slideText(9)}</p>
   <nav class="companion-links" aria-label="${slideText(12)}">
@@ -136,7 +135,7 @@ const replyCompanion = `<aside class="reply-companion" aria-label="${slideText(8
 const signCarousel = `<section class="sign-carousel-band" aria-labelledby="carousel-signs-title">
   <header class="sign-carousel-head">
     <div>
-      <small>${slideText(7)} · ${slideText(15)}</small>
+      <small>${slideText(29)}</small>
       <h2 id="carousel-signs-title">${slideText(6)}</h2>
     </div>
     <div class="sign-carousel-actions">
@@ -152,6 +151,7 @@ const signCarousel = `<section class="sign-carousel-band" aria-labelledby="carou
       <a class="sign-plate-main" draggable="false" href="/signs/${s.name.toLowerCase()}/">
         <div class="sign-plate-top">${seal(i)}<span class="sign-cutout-cameo" data-print="${swatches[i % 4]}" aria-hidden="true"><img draggable="false" src="/art/print-portrait-${s.name.toLowerCase()}.webp" width="120" height="106" alt="" loading="lazy" decoding="async"></span><span class="sign-plate-num" translate="no">${String(i + 1).padStart(2, '0')}</span></div>
         <strong>${s.name}</strong>
+        <span class="sign-pattern-tag">${slideText(42 + i)}</span>
         <p>${esc(fieldworkData.portraits[i][0])}</p>
       </a>
       <div class="sign-plate-foot">
@@ -162,10 +162,10 @@ const signCarousel = `<section class="sign-carousel-band" aria-labelledby="carou
   </div>
 </section>`;
 const editionDesks = `<section class="edition-desks" aria-label="${slideText(12)}">
-  <a class="desk-tile" data-print="vermillion" href="/#archive"><span class="desk-mark" aria-hidden="true">${deskIcons.library}</span><strong>Browse the library</strong><p>${f(4)}</p></a>
-  <a class="desk-tile" data-print="iris" href="/#map"><span class="desk-mark" aria-hidden="true">${deskIcons.map}</span><strong>Explore your sign map</strong><p>${f(7)}</p></a>
-  <a class="desk-tile" data-print="garden" href="/plan/"><span class="desk-mark" aria-hidden="true">${deskIcons.plan}</span><strong>Work through a decision</strong><p>${f(16)}</p></a>
-  <a class="desk-tile" data-print="lagoon" href="/research/"><span class="desk-mark" aria-hidden="true">${deskIcons.research}</span><strong>What the research says</strong><p>${label(10)}</p></a>
+  <a class="desk-tile" data-print="vermillion" href="/#archive"><span class="desk-mark" aria-hidden="true">${deskIcons.library}</span><strong>Browse the library</strong><p>${slideText(37)}</p></a>
+  <a class="desk-tile" data-print="iris" href="/#map"><span class="desk-mark" aria-hidden="true">${deskIcons.map}</span><strong>Explore your sign map</strong><p>${slideText(38)}</p></a>
+  <a class="desk-tile" data-print="garden" href="/plan/"><span class="desk-mark" aria-hidden="true">${deskIcons.plan}</span><strong>Work through a decision</strong><p>${slideText(39)}</p></a>
+  <a class="desk-tile" data-print="lagoon" href="/research/"><span class="desk-mark" aria-hidden="true">${deskIcons.research}</span><strong>What the research says</strong><p>${slideText(40)}</p></a>
 </section>`;
 export const coverIntro = `<div class="library-intro"><div>
   <h1><span>${f(0)}</span> <em>${f(1)}</em></h1>${cover}
@@ -216,8 +216,15 @@ export function addPhotography(page,route) {
       `<details class="photo-sources"${idx++ === 0 ? ' open' : ''}><summary><span>${name}</span> · ${rows.length}</summary><ul>${rows.join('')}</ul></details>`).join('');
   });
   if(slug==='research'){
+    const researchAlts = {
+      texts: 'Tone and first impressions',
+      needs: 'Requests and boundaries',
+      listening: 'Listening and trust',
+      action: 'Decisions and follow-through',
+      limits: 'Astrology and evidence',
+    };
     for (const [id,pic] of Object.entries({texts:'research',needs:'second',listening:'research-listening',action:'practice',limits:'street'})){
-      page=page.replace('<section id="'+id+'">',m=>m+photo(pic, false, label(2)));
+      page=page.replace('<section id="'+id+'">',m=>m+photo(pic, false, researchAlts[id]));
     }
     return page;
   }
@@ -237,12 +244,15 @@ export function addPhotography(page,route) {
   }
   if(extras[slug]){
     const [first,last]=extras[slug];
-    return page.replace('<aside class="essay-note">',photo(first, false, label(2))+'<aside class="essay-note">')
-      .replace('<section id="after"',photo(last, false, label(2))+'<section id="after"');
+    const firstAlt = credits['print-' + first]?.title || label(2);
+    const lastAlt = credits['print-' + last]?.title || label(2);
+    return page.replace('<aside class="essay-note">',photo(first, false, firstAlt)+'<aside class="essay-note">')
+      .replace('<section id="after"',photo(last, false, lastAlt)+'<section id="after"');
   }
   if(page.includes('id="explanation"')){
     const entry = contexts[slug];
-    const image = photo(slug, false, entry ? entry[0][0] : label(2));
+    const fallbackAlt = credits['print-' + slug]?.title || page.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1]?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() || label(2);
+    const image = photo(slug, false, entry ? entry[0][0] : fallbackAlt);
     const passage = entry
       ? `<section class="photo-context" id="closer-look">${image}<h2>${esc(entry[0][0])}</h2><p>${esc(entry[1][0])}</p></section>`
       : image;

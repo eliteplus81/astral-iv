@@ -241,7 +241,7 @@ const garden: [string, string, string][] = [
   [
     'I want a watering system that works for every shift.',
     'What rule keeps leaving the weekend uncovered?',
-    'Replace the weekday-only rota with a shared seven-day schedule.',
+    'Replace the weekday-only shift schedule with a shared seven-day schedule.',
   ],
   [
     'I want visitors to imagine the garden in full bloom.',

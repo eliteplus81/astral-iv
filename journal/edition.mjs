@@ -38,6 +38,7 @@ export const casebook = `<!doctype html><html lang="en"><head>
 <body><a class="skip" href="#content">Skip to content</a>
 <header class="masthead"><a class="wordmark" href="/field-notes/">Astral IV Journal</a><a class="app-link" href="/">Open Astral IV</a></header>
 <main id="content" class="case-page">
+<header class="casebook-banner"><small>The Decision Casebook · 14 interactive scenarios</small><p>See how one new fact changes what you should say—starting with a quiet group chat, then The Last Locker and 12 everyday work and friendship cases below.</p></header>
 ${groupCase}
 <section id="sample">
 <header class="locker-intro"><span>A 30-second decision about sharing fairly</span><h2>The Last Locker</h2>
@@ -64,12 +65,12 @@ ${groupCase}
 <h3>How the four roles helped</h3><p><b>Libra</b> asks what terms both teams can accept. <b>Capricorn</b> checks timing. <b>Cancer</b> checks whether anyone’s gear would be left without a home. Since both teams take it home, timing carries more weight. <b>Aquarius</b> changes the booking rule.</p>
 <p>If either team needs overnight storage, reopen the arrangement before the next booking.</p></details>
 <div id="after-locker" hidden><a href="/plan/" class="locker-next">Work through my own decision →</a></div>
-</section>${caseIndex}<details class="book-more"><summary>More about the workbook</summary><section class="book-intro"><div class="book-cover"><img src="/art/open-chord.webp" width="1536" height="1024" alt=""><span>Astral IV Journal</span><strong>The Decision<br>Casebook</strong></div>
+</section>${caseIndex}<details class="book-more"><summary>More about the workbook</summary><section class="book-intro"><div class="book-cover"><img src="/art/open-chord.webp" width="1536" height="1024" alt=""><span>Venus in Drafts</span><strong>The Decision<br>Casebook</strong></div>
 <div><h2>The Decision Casebook</h2>
 <p>The separate workbook covers twelve everyday dilemmas, from sharing credit to setting a deadline. Each one gives you a decision, the cost of making it and words you can use.</p>
 <p>A 17-page fillable PDF with a four-sign reference, one case for each outward action and two reusable worksheets. Print it or type directly into the file.</p>
 
-${checkout ? `<a class="purchase" href="${escape(checkout)}">View price and buy the PDF <svg class="inline-ext-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M4.5 11.5L11.5 4.5M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : '<p class="availability">The workbook is not on sale yet. The interactive case above is free.</p>'}</div></section></details>
+${checkout ? `<a class="purchase" href="${escape(checkout)}">View price and buy the PDF <svg class="inline-ext-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M4.5 11.5L11.5 4.5M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : '<p class="availability">All 14 interactive cases here are free to try in your browser. No account or purchase is needed—a printable PDF edition is planned for later.</p>'}</div></section></details>
 </main>
 <footer class="footer"><a href="/field-notes/">Journal index</a><a href="/">Astral IV</a></footer></body></html>`;
 
@@ -88,7 +89,7 @@ export function publish(html, route, origin, _mirrors) {
   const moonGlyph = '<path d="M12.6 9.8A5.2 5.2 0 0 1 6.2 3.4a5.2 5.2 0 1 0 6.4 6.4Z"/>';
   const sunGlyph = '<circle cx="8" cy="8" r="2.6"/><path d="M8 2.2v1.3M8 12.5v1.3M2.2 8h1.3M12.5 8h1.3M3.9 3.9l.95.95M11.15 11.15l.95.95M12.1 3.9l-.95.95M4.85 11.15l-.95.95"/>';
   const themeBtn =
-    `<button type="button" class="theme-toggle theme-orb-switch" id="theme-toggle" role="switch" aria-checked="false" aria-label="Switch colour theme">` +
+    `<button type="button" class="theme-toggle theme-orb-switch" id="theme-toggle" role="switch" aria-checked="false" aria-label="Switch color theme">` +
     `<span class="orb-track" aria-hidden="true">` +
     `<svg class="track-glyph glyph-moon" viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" focusable="false">${moonGlyph}</svg>` +
     `<svg class="track-glyph glyph-sun" viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" focusable="false">${sunGlyph}</svg>` +
@@ -142,8 +143,10 @@ export function publish(html, route, origin, _mirrors) {
       <a class="primary-link" href="/#archive">Browse the library</a> <a href="/#replay">Write a clearer message</a></main></body>`,
     );
   }
-  if (page.includes('id="explanation"')) {
-    page = page.replace(/(<div class="reading-tools"><a )href="[^"]*">[^<]+<\/a>/, '$1href="#explanation">Read the explanation</a>');
+  if (page.includes('id="decision"')) {
+    page = page.replace(/(<div class="reading-tools"><a )href="[^"]*">[^<]+<\/a>/, '$1href="#decision">Jump to the rewrite example ↓</a>');
+  } else if (page.includes('id="replay"')) {
+    page = page.replace(/(<div class="reading-tools"><a )href="[^"]*">[^<]+<\/a>/, '$1href="#replay">Try it on your own message ↓</a>');
   }
   page = artDirection(addPhotography(currentLinks(page),route),route);
   const quickPreviewDialog = route === '/'
@@ -207,7 +210,7 @@ function cover(route, index) {
         const label = names[id] + ' · ' + ['Exterior', 'Core', 'Balance', 'Balance'][i];
         return `<a href="#role-${[2, 0, 1, 1][i]}" aria-label="${label}" title="${label}">${world(id)}</a>`;
       })
-      .join('')}<span class="orbit-key">The centre shows the action. Tap a symbol to see the intention or one of the two checks behind it.</span></div>`;
+      .join('')}<span class="orbit-key">The center shows the action. Tap a symbol to see the intention or one of the two checks behind it.</span></div>`;
 }
 
 function thumb(url) {
@@ -239,7 +242,7 @@ function articleEdition(page, route, index) {
         'Exam tomorrow? Try a question with your notes closed tonight. Recognizing a solution on the page can hide the step you can’t recall.',
       )
       .replace(/<a class="back-link"[^]*?<\/a>/, '')
-      .replace(' Exterior · ', ' Exterior<em>');
+      .replace(' Exterior · ', ' Exterior · <em>');
     return `<header class="post-header${index >= 0 ? ' constellation' : ''}">${cover(route, index)}
       <div class="opening">${index >= 0 ? copy.replace('</h1>', '</em></h1>') : copy}${index >= 0 ? '<div class="open-invite">Anyone can try this. ' + names[index] + ' describes the action in this example. <a href="/signs/' + names[index].toLowerCase() + '/">Born under ' + names[index] + '?</a></div>' : ''}${tools}</div></header>
       ${index >= 0 ? readingMap(index) : ''}`;

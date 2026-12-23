@@ -15,25 +15,25 @@
   ],
   "topics": {
     "aries-exterior": [
-      "One more try in twenty minutes",
-      "Mais uma tentativa em vinte minutos",
-      "Mais uma tentativa em vinte minutos",
-      "Vingt minutes pour réessayer",
-      "Veinte minutos para volver a intentarlo"
+      "Restarting a stalled idea in twenty minutes",
+      "Retomar uma ideia parada em vinte minutos",
+      "Retomar uma ideia parada em vinte minutos",
+      "Relancer une idée bloquée en vingt minutes",
+      "Retomar una idea atascada en veinte minutos"
     ],
     "taurus-exterior": [
-      "Who can print the next shipping label?",
-      "Quem consegue imprimir a próxima etiqueta de envio?",
-      "Quem consegue imprimir a próxima etiqueta de envio?",
-      "Qui saura imprimer la prochaine étiquette d’envoi ?",
-      "¿Quién sabrá imprimir la próxima etiqueta de envío?"
+      "Handing off a task so it works without you",
+      "Passar uma tarefa para que funcione sem ti",
+      "Passar uma tarefa para que funcione sem você",
+      "Transmettre une tâche pour qu’elle tourne sans toi",
+      "Delegar una tarea para que funcione sin ti"
     ],
     "gemini-exterior": [
-      "A flat taxi fare or the meter?",
-      "Táxi com preço fixo ou taxímetro?",
-      "Táxi com preço fixo ou taxímetro?",
-      "Taxi au forfait ou au compteur ?",
-      "¿Taxi con tarifa fija o con taxímetro?"
+      "Comparing two options clearly (flat fare vs. meter)",
+      "Comparar duas opções com clareza (preço fixo vs. taxímetro)",
+      "Comparar duas opções com clareza (tarifa fixa vs. taxímetro)",
+      "Comparer deux options clairement (forfait ou compteur)",
+      "Comparar dos opciones con claridad (tarifa fija o taxímetro)"
     ],
     "cancer-exterior": [
       "Would a bowl of soup help?",
@@ -50,11 +50,11 @@
       "¿Qué nombres van en la primera diapositiva?"
     ],
     "virgo-exterior": [
-      "Why does the same percentage keep coming back?",
-      "Porque é que volta a aparecer a mesma percentagem?",
-      "Por que a mesma porcentagem volta a aparecer?",
-      "Pourquoi ce pourcentage revient-il chaque semaine ?",
-      "¿Por qué vuelve a aparecer el mismo porcentaje?"
+      "Fixing a recurring report error at its source",
+      "Corrigir na origem um erro que volta todas as semanas",
+      "Corrigir na origem um erro que volta toda semana",
+      "Corriger à la source une erreur qui revient chaque semaine",
+      "Corregir de raíz un error que se repite cada semana"
     ],
     "libra-exterior": [
       "Two people want Tuesday at six",
@@ -71,11 +71,11 @@
       "Tres respuestas tardías seguidas"
     ],
     "sagittarius-exterior": [
-      "Lost at the first turn of a walking tour",
-      "Sem saber por onde seguir no primeiro cruzamento",
-      "Qual é o caminho na primeira esquina do passeio?",
-      "Quelle direction prendre au premier carrefour ?",
-      "¿Por dónde seguir en el primer cruce del paseo?"
+      "Testing a big pitch with a small walking tour",
+      "Testar uma grande ideia num pequeno passeio a pé",
+      "Testar uma grande ideia em um pequeno passeio a pé",
+      "Tester une grande idée sur une courte balade",
+      "Probar una gran idea con un breve paseo guiado"
     ],
     "capricorn-exterior": [
       "Can the report be ready by Friday?",
@@ -85,18 +85,18 @@
       "¿Estará listo el informe para el viernes?"
     ],
     "aquarius-exterior": [
-      "Who closes on Fridays?",
-      "Quem fecha à sexta-feira?",
-      "Quem fecha às sextas-feiras?",
-      "Qui fait la fermeture le vendredi ?",
-      "¿Quién cierra los viernes?"
+      "Fair shift schedules: who closes on Fridays?",
+      "Escalas justas: quem fecha à sexta-feira?",
+      "Escalas justas: quem fecha às sextas-feiras?",
+      "Plannings équitables : qui ferme le vendredi ?",
+      "Turnos justos: ¿quién cierra los viernes?"
     ],
     "pisces-exterior": [
-      "A game that makes you hesitate at the gate",
-      "Um jogo que te faz hesitar ao portão",
-      "Um jogo que faz você hesitar no portão",
-      "Un jeu qui fait hésiter devant le portail",
-      "Un juego que te hace dudar ante la verja"
+      "Showing a creative mood instead of explaining it",
+      "Mostrar um ambiente criativo em vez de o explicar",
+      "Mostrar o clima de uma cena em vez de explicar",
+      "Montrer une ambiance créative au lieu de l’expliquer",
+      "Mostrar un ambiente creativo en lugar de explicarlo"
     ],
     "learning-and-creative-work": [
       "What can you recall before the exam?",

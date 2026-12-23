@@ -35,9 +35,14 @@ function page(title, description, body) {
 <main id="content" class="portraits">${body}</main></body></html>`;
 }
 const guide = `<details class="portrait-method"><summary>How to read a portrait</summary>
-<p>Astral IV uses your birth sign as the Core of a symbolic portrait. The stories are original interpretations of the framework. A birth date can select a page here. It can’t establish your personality, predict a relationship or tell you what someone secretly thinks.</p>
+<p>Venus in Drafts uses your birth sign as the Core of a symbolic portrait, built on the Astral IV four-sign method. A birth date can select a page here, but it can’t define your personality, predict a relationship, or tell you what someone secretly thinks.</p>
 <p>Look for a pattern that recurs across different parts of your life. Give the exceptions equal attention. Being drawn to someone’s qualities, a piece of music or a particular place doesn’t change the four signs in your reading.</p>
 <p>The four signs describe one person. Core is the private motive. The two Balance perspectives bring different concerns into view, with no fixed priority. Exterior is the genuine way your motive can become visible to someone else.</p></details>`;
+const patternTags = [
+  'Initiating first', 'Unspoken favors', 'Thinking aloud', 'Silent caretaking',
+  'Taking the floor', 'Helpful critique', 'Hidden preferences', 'Reading silence',
+  'Big promises', 'Firm timelines', 'Unfair rules', 'Saying “it’s fine”',
+];
 export function portraitPages(
   { ZODIAC_SIGNS: signs, getArchetypeByCore },
   { getOperatingManualByExterior, SITUATIONS },
@@ -51,12 +56,12 @@ export function portraitPages(
       'Understand my sign',
       'Explore all twelve Core signs through private motivations, relationships, work and life under pressure.',
       `
-<header class="portrait-index"><small>Astral IV · The twelve portraits</small><h1>Understand my sign</h1>
+<header class="portrait-index"><small>Venus in Drafts · The twelve portraits</small><h1>Understand my sign</h1>
 <p>${note("portrait")}</p>
-<p class="birth-explainer">This uses your birth sign as the starting Core for a symbolic reading. Your Exterior describes how you express it.</p>
+<p class="birth-explainer">We use zodiac signs as plain-language reflection prompts—not horoscopes—to compare what you meant privately (Core), what you weigh first (Balance), and how your words sound to others (Exterior).</p>
 <details class="birth-link" hidden><summary>Find my sign by birthday</summary><form id="portrait-birth"><label>Month<select id="birth-month" required><option value="">Month</option></select></label><label>Day<select id="birth-day" required disabled><option value="">Day</option></select></label><button>Find my portrait</button></form><p class="birth-answer" role="status">Only month and day are used, on this device.</p></details>
 <details class="exterior-picker"><summary>I already know my Exterior</summary><nav aria-label="Choose your Exterior">${signs.map((s) => `<a href="/${s.name.toLowerCase()}-exterior/">${s.name}</a>`).join('')}</nav></details></header>
-<nav class="sign-shelf" aria-label="Choose your birth sign">${signs.map((s) => `<a href="${pathFor(s.name)}">${world(s)}<span><strong>${s.name}</strong>${fieldwork.portraits[s.index][0]}</span></a>`).join('')}</nav>
+<nav class="sign-shelf" aria-label="Choose your birth sign">${signs.map((s) => `<a href="${pathFor(s.name)}">${world(s)}<span><strong>${s.name}</strong><em class="sign-pattern-tag">${patternTags[s.index]}</em>${fieldwork.portraits[s.index][0]}</span></a>`).join('')}</nav>
 <div class="portrait-copy">${guide}</div>`,
     ),
   );
@@ -89,7 +94,7 @@ export function portraitPages(
       ? `<section id="text-pattern" class="portrait-text-section"><small><span>Polite ambiguity</span> · <span>${core.name}</span> → <span>${e.name}</span></small><h2>How your texts can be misread</h2><blockquote class="mirror-quote">${esc(mirror.politeLine)}</blockquote><dl class="portrait-text-mirror"><div><dt>${readingLabel(0)}</dt><dd>${esc(mirror.privateMeaning)}</dd></div><div><dt>${readingLabel(4)}</dt><dd>${esc(mirror.outsideReading)}</dd></div><div class="mirror-rewrite"><dt>${readingLabel(3)}</dt><dd>${esc(mirror.cleanRewrite)}</dd></div></dl><div class="portrait-mirror-actions"><button type="button" class="copy-portrait-mirror" data-core-index="${i}">Copy my 4-sign mirror</button><small class="portrait-copy-status" role="status"></small></div></section>`
       : '';
     const read = `<header class="portrait-banner" data-portrait-sign="${core.name}"><img src="${art(t.name)}" alt="${esc(t.name)}" fetchpriority="high"><div>
-<a href="/signs/">← All twelve portraits</a><h1>${t.name} <em>Core</em></h1><p>${i===5 ? 'Why a detail can feel like care' : t.title}</p></div></header>
+<a href="/signs/">← All twelve portraits</a><h1>${t.name} <em>Core</em></h1><p>${t.title}</p></div></header>
 <details class="role-legend"><summary>How the four signs fit together</summary><p>The signs are symbolic prompts. They can’t tell you what someone thinks or predict how they’ll respond. Check the reading against what was actually said.</p><p class="portrait-key"><b>Core</b> is what drives you. <b>Balance</b> gives you two perspectives to weigh. <b>Exterior</b> is what others see you do.</p>
 <nav class="portrait-orbit" aria-label="Your four signs">${line(core, 'Core', 'inner')}${line(a, 'Balance', 'balance')}${line(b, 'Balance', 'second-view')}${line(e, 'Exterior', 'outer')}</nav></details>
 <div class="portrait-copy">
@@ -97,7 +102,7 @@ export function portraitPages(
 ${profile(core,a,b,e)}
 <details class="chapters"><summary>Jump to a chapter</summary><nav class="portrait-skips" aria-label="Skip to a chapter"><a href="#two-paths">One sign, two different starting points</a><a href="#contrast">Where the reading might fall short</a>${mirror ? '<a href="#text-pattern">Text blind spot</a>' : ''}<a href="#quiet">Personal tastes</a><a href="#close">Relationships</a><a href="#work">Work</a><a href="#pressure">Under pressure</a><a href="#situations">More situations</a></nav></details>
 ${dualReading(i)}
-<aside class="another-motive"><small>Similar behaviour, different motives</small><h3>${t.name} and ${t.neighbor}</h3><p>${nearbyReading(i) ?? t.distinction}</p><a href="${pathFor(t.neighbor)}#inner">Read the ${t.neighbor} perspective →</a></aside>
+<aside class="another-motive"><small>Similar behavior, different motives</small><h3>${t.name} and ${t.neighbor}</h3><p>${nearbyReading(i) ?? t.distinction}</p><a href="${pathFor(t.neighbor)}#inner">Read the ${t.neighbor} perspective →</a></aside>
 <section id="inner">${world(core)}<small>${core.name} · Core</small><h2>${questions[i]}</h2><p>${i===5 ? moments.labels.find(row=>row[0].startsWith('When you spot a problem'))[0] : i===4 ? readingLabel(6) : t.core}</p>
 <aside id="contrast"><h3>Where the reading might fall short</h3><p>${reflections[i]}</p></aside></section>
 <section id="balance"><small>Balance · Two private perspectives</small><h2>${a.name} and ${b.name}</h2>
@@ -123,13 +128,13 @@ ${SITUATIONS.map(({ id, label }) => {
 <h3>Behind this reading</h3>
 <details><summary>Why these four signs?</summary><p>Start at ${t.name} on the wheel. Three places forward gives ${a.name}. Three back gives ${b.name}. They sit opposite each other and share ${t.name}’s ${core.modality.toLowerCase()} rhythm. Here, cardinal means starting something, fixed means sustaining it and mutable means adapting it. Both perspectives share your inner rhythm. Your ${e.name} Exterior has a ${e.modality.toLowerCase()} rhythm.</p><p>Move four places forward from ${t.name}, a turn of 120°, and you reach ${e.name}. Both belong to ${core.element}. Astral IV uses that shared element to link your private motive with its outward expression.</p><a href="/#map?core=${t.name}">See ${t.name} on the sign map →</a></details>
 <details><summary>When someone else shows ${t.name} outwardly</summary>
-<p>For you, ${t.name} describes a private question. For a person with ${other} ${pair.name} Core, ${t.name} is the Exterior. What you may wonder about inwardly, they may offer openly through ${core.sells.toLowerCase()}.</p>
+<p>For you, ${t.name} describes a private question. For a person with ${other} ${pair.name} Core, ${t.name} is the Exterior. What stays a private question for you often shows up openly in how they approach ${core.sells.toLowerCase()}.</p>
 <p>${t.echo}</p><p>Recognizing something familiar in another person can start a conversation. How they treat you over time tells you more about a relationship than a shared sign.</p><a href="${pathFor(pair.name)}">Read the ${pair.name} portrait →</a></details>
-<details><summary>What does ${e.name} offer others?</summary><p>Astral IV calls this “${esc(e.sells)}”. In plain language, “${esc(e.proposition)}”</p><p>${esc(moments.actions[i][0])}</p></details>
+<details><summary>What does ${e.name} offer others?</summary><p>In this framework, this is called “${esc(e.sells)}”. In plain language: “${esc(e.proposition)}”</p><p>${esc(moments.actions[i][0])}</p></details>
 ${guide}</section>
 <aside class="daily-move" style="--sign-art:url('${art(t.name)}')"><small>A practical takeaway</small><p>${esc(moments.actions[i][0])}</p></aside>
 <div id="replay" data-replay="${i}" data-own-first></div>
-<details class="your-conversation"><summary>Compare what I meant with what I wrote</summary>${writer(i,exteriorKey(i),false,undefined,true)}</details>
+<details class="your-conversation"><summary>Deep dive: map your message through the 4 signs</summary>${writer(i,exteriorKey(i),false,undefined,true)}</details>
 <details class="worked portrait-story"><summary>A separate story to explore this pattern</summary>
 <p class="portrait-opening">${t.opening}</p>
 <aside class="scene-choice" hidden aria-labelledby="choice-prompt">
@@ -144,7 +149,7 @@ ${guide}</section>
 <p id="example-balance">${t.forward}</p><p>${t.back}</p><div class="turning-point"><h3>What changes the answer?</h3><p>Compare two versions of this moment. Either perspective can carry more weight.</p>
 <details><summary>${t.factA}</summary><p>${t.resultA}</p></details>
 <details><summary>${t.factB}</summary><p>${t.resultB}</p></details></div><blockquote>“${t.words}”</blockquote>
-<p>${t.outside}</p>${[1,2,3,5,8,10].includes(i) ? '' : `<aside class="another-motive"><small>Similar behaviour, different motives</small><h3>${t.name} and ${t.neighbor}</h3><p>${t.distinction}</p><a href="${pathFor(t.neighbor)}#inner">Read the ${t.neighbor} perspective →</a></aside>`}<h3>${pace[core.modality]} inside, ${pace[e.modality].toLowerCase()} outside</h3><p>${t.rhythm}</p><h3>${t.risk}</h3><p>${t.pressure}</p><h3>Another way to read the moment</h3><p>${t.alternative}</p>
+<p>${t.outside}</p>${[1,2,3,5,8,10].includes(i) ? '' : `<aside class="another-motive"><small>Similar behavior, different motives</small><h3>${t.name} and ${t.neighbor}</h3><p>${t.distinction}</p><a href="${pathFor(t.neighbor)}#inner">Read the ${t.neighbor} perspective →</a></aside>`}<h3>${pace[core.modality]} inside, ${pace[e.modality].toLowerCase()} outside</h3><p>${t.rhythm}</p><h3>${t.risk}</h3><p>${t.pressure}</p><h3>Another way to read the moment</h3><p>${t.alternative}</p>
 </details>
 <footer><a href="/signs/">All twelve Core signs</a><a href="/${e.name.toLowerCase()}-exterior/">Explore your ${e.name} Exterior →</a></footer></div>`;
     pages.set(

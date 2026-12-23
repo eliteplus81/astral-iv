@@ -114,7 +114,7 @@ export function readerEdition(page, key) {
       ${primer}<div id="apply">${directory ? '' : `<div id="decision" class="scene-example">${editPair(key)}
       <details class="revision other-way"><summary>What if the facts change?</summary><p>${topicLines(key)[1]}</p></details></div>
       <div id="replay" data-replay="${i}" data-own-first></div>
-      <details class="personal-option"><summary>Compare what I meant with what I wrote</summary>${writer(i,key,true)}</details>`}</div>
+      <details class="personal-option"><summary>Deep dive: map your message through the 4 signs</summary>${writer(i,key,true)}</details>`}</div>
       ${sign ? '<a class="return-library" href="/signs/'+signs[i].toLowerCase()+'/"><span>'+signs[i]+'</span> <span>Core</span> →</a>' : ''}
       ${practiceHeader(key)}${background}`)
     .replace(/<\/div>\s*<details class="app-extra">/, '</details></div><details class="app-extra">');

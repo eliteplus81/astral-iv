@@ -67,7 +67,7 @@ export function conversationPage(page, slug, tools, signs) {
     <p>What happened next makes a difference. Sometimes the conversation is already over.</p><div class="moves">${option(a,answerA)}${option(b,answerB,privateSecond)}${option(...another.map(row => esc(row[0])))}</div>
     <small>Personal drafts stay here until you leave. Nothing is sent.</small></section>
     <div id="replay" data-replay="${index}" data-own-first></div>
-    <details class="personal-option"><summary>Compare what I meant with what I wrote</summary>${writer(index, undefined, false, { motive, questions: [first, second], reflection: reflect })}</details>
+    <details class="personal-option"><summary>Deep dive: map your message through the 4 signs</summary>${writer(index, undefined, false, { motive, questions: [first, second], reflection: reflect })}</details>
     <section class="after-note" id="apply"><h2>What happens next</h2><p>${end}</p>
     <aside class="actual-text"><small><span>${core}</span> · <span>Core</span> → <span>${exterior}</span> · <span>Exterior</span></small>
     ${type === 'work' ? '<p>The 120° shift in Astral IV connects Core to Exterior, four signs ahead. Gemini may want to understand the problem. Libra may sound ready to agree. The missing word here is the verb that defines your part.</p>' : ''}<p>${reflect}</p><a href="/signs/${core.toLowerCase()}/#text-pattern">How your texts can be misread</a></aside>
@@ -94,11 +94,11 @@ export function creditFor(key) {
   return `<a href="/artwork/#${key}" translate="no">${esc(work.credit === 'CC BY 4.0' ? work.artist+' · CC BY 4.0' : work.credit)}</a>`;
 }
 export const gallery = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Artwork and credits | Astral IV Journal</title><link rel="stylesheet" href="/field-notes/journal.css"></head><body>
+  <title>Artwork and credits | Astral IV Journal</title><meta name="description" content="Full photography and illustration credits, licenses, and original source links for every image in Venus in Drafts."><link rel="stylesheet" href="/field-notes/journal.css"></head><body>
   <header class="masthead"><a class="wordmark" href="/field-notes/">Astral IV Journal</a><a class="app-link" href="/">Open Astral IV</a></header>
   <main id="content" class="gallery"><h1>Artwork and credits</h1>
-  <p>Every photograph and space illustration used across Venus in Drafts is listed and credited here in one place so reading pages stay calm and uncluttered. Each work carries its photographer or creator, license, and original source link below. No endorsement is implied.</p>
-  <p>The same symbol follows a sign from its portrait to the conversation guide. Its place on the Astral IV wheel tells you which role it plays in that reading.</p><ul>${Object.entries(art).map(([id,a]) => {
+  <p>Every photograph and illustration used across Venus in Drafts is listed and credited here in one place so reading pages stay calm and uncluttered. Each entry links to its original creator and license below; no endorsement is implied.</p>
+  <p>The same symbol follows a sign from its portrait to the conversation guide. Its place on the four-sign wheel shows which role it plays in that reading.</p><ul>${Object.entries(art).map(([id,a]) => {
     const heading = a.title && !/^(Unsplash|Pexels) · /.test(a.title) ? a.title : [a.artist, a.date].filter(Boolean).join(' · ');
     const subline = a.artist ? [a.artist, a.date].filter(Boolean).join(' · ') : (a.id || '');
     return `<li id="${id}"><img src="/art/${id}.webp" loading="lazy" alt="">

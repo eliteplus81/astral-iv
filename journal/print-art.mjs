@@ -93,13 +93,13 @@ export const cover = `<div class="venus-cover-stage" data-slideshow="cover" data
 </svg>
 <div class="cover-plates">
  <div class="cover-slide" data-slide="0" data-plate="vermillion" data-active="true">
-  <img class="cover-cutout" draggable="false" src="/art/print-stage.webp" fetchpriority="high" width="1080" height="960" alt="What we mean between the lines">
+  <img class="cover-cutout" draggable="false" src="/art/print-stage.webp" fetchpriority="high" width="1080" height="960" alt="Say what you actually meant">
  </div>
  <div class="cover-slide" data-slide="1" data-plate="iris" hidden>
-  <img class="cover-cutout" draggable="false" src="/art/print-cover-guest.webp" loading="lazy" decoding="async" width="1080" height="960" alt="Who gets to be the guest?">
+  <img class="cover-cutout" draggable="false" src="/art/print-cover-guest.webp" loading="lazy" decoding="async" width="1080" height="960" alt="Always the one holding everything together?">
  </div>
  <div class="cover-slide" data-slide="2" data-plate="garden" hidden>
-  <img class="cover-cutout" draggable="false" src="/art/print-cover-signs.webp" loading="lazy" decoding="async" width="1080" height="960" alt="A closer look at your sign">
+  <img class="cover-cutout" draggable="false" src="/art/print-cover-signs.webp" loading="lazy" decoding="async" width="1080" height="960" alt="How your sign lens shapes how you sound">
  </div>
 </div>
 <svg aria-hidden="true" focusable="false" class="paper-ink" viewBox="0 0 1080 960">
@@ -132,9 +132,9 @@ export const cover = `<div class="venus-cover-stage" data-slideshow="cover" data
 <div class="cover-plate-bar">
  <div class="cover-plate-captions">
   <span class="gesture-cue">Swipe or drag</span>
-  <a class="cover-plate-link" data-slide-meta="0" href="/#archive"><strong>What we mean</strong> <em>between the lines</em></a>
-  <a class="cover-plate-link" data-slide-meta="1" href="/family-on-call/" hidden><strong>Who gets to be the guest?</strong> <span>Read the essay</span></a>
-  <a class="cover-plate-link" data-slide-meta="2" href="/signs/" hidden><strong>A closer look at your sign</strong> <span>Read the twelve portraits</span></a>
+  <a class="cover-plate-link" data-slide-meta="0" href="/#archive"><strong>Say what you actually meant</strong> <span>Browse all 35 guides</span></a>
+  <a class="cover-plate-link" data-slide-meta="1" href="/family-on-call/" hidden><strong>Always the one holding everything together?</strong> <span>Read the essay</span></a>
+  <a class="cover-plate-link" data-slide-meta="2" href="/signs/" hidden><strong>How your sign lens shapes how you sound</strong> <span>Read the twelve portraits</span></a>
  </div>
  <div class="slide-controls">
   <button type="button" class="slide-btn" data-slide-prev aria-label="Previous slide">←</button>

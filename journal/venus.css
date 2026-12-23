@@ -3013,3 +3013,38 @@ body :is(.portrait-index,.planner>header,.research-guide>header)>.cutout-portal.
   .folio-stage .folio-slide .cutout-portal.portal-folio{max-width:min(86%,20rem);margin:0 auto}
   .casebook-portal-wrap .cutout-portal.portal-casebook{max-width:min(84%,18.5rem)}
 }
+
+/* Sign pattern tags (Home Carousel & /signs/) + Casebook clarity intro banner */
+.sign-pattern-tag{
+  display:inline-flex;align-items:center;align-self:flex-start;
+  font-style:normal;font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  line-height:1.25;padding:.24rem .62rem;border-radius:999px;margin:.28rem 0 .42rem;
+  color:var(--velvet,#30206a);
+  background:color-mix(in srgb,var(--velvet,#30206a) 11%,rgba(255,255,255,.88));
+  border:1px solid color-mix(in srgb,var(--velvet,#30206a) 22%,transparent);
+}
+.portraits .sign-shelf a span{display:flex;flex-direction:column;align-items:flex-start}
+.portraits .sign-shelf a span .sign-pattern-tag{display:inline-flex;width:auto;margin:.22rem 0 .4rem}
+.casebook-banner{
+  max-width:44rem;margin:0 auto 1.35rem;padding:1.05rem 1.35rem;border-radius:1.15rem;
+  background:linear-gradient(150deg,rgba(255,255,255,.94),rgba(232,246,248,.88));
+  border:1px solid rgba(11,57,90,.16);
+  box-shadow:0 12px 28px -14px rgba(11,37,61,.18),inset 0 1px 0 rgba(255,255,255,.9);
+}
+.casebook-banner small{
+  display:block;font-size:.74rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;
+  color:#0e5563;margin-bottom:.35rem;
+}
+.casebook-banner p{margin:0;font-size:.98rem;line-height:1.55;color:#1b2c3b}
+:root[data-theme="dark"] .sign-pattern-tag{
+  color:#ffebb0;
+  background:rgba(255,235,176,.13);
+  border-color:rgba(255,235,176,.28);
+}
+:root[data-theme="dark"] .casebook-banner{
+  background:linear-gradient(150deg,rgba(17,45,70,.84),rgba(11,28,48,.88));
+  border-color:rgba(172,238,219,.24);
+  box-shadow:0 14px 32px -14px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.08);
+}
+:root[data-theme="dark"] .casebook-banner small{color:#8ae6d4}
+:root[data-theme="dark"] .casebook-banner p{color:#e6eef7}
