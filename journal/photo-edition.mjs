@@ -194,7 +194,7 @@ const extras = {
   'sharing-costs':['sharing-costs','dinner'],
   'invisible-work':['invisible-work','room'],
 };
-const work = ['project','shift','chat','teamwork','stage','record','plans','listen','change','idea','field','practice'];
+const work = ['project','shift','chat','teamwork','stage','cover-guest','cover-signs','record','plans','listen','change','idea','field','practice'];
 const signs = read('./portraits.json').map(s=>s.name.toLowerCase());
 function supplement(slug) {
   const isPlan=slug==='plan';

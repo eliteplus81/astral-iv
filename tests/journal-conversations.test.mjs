@@ -30,7 +30,7 @@ test('Journal art has distinct, credited sources and matches the shipped crops',
   const works = Object.values(credits);
   const photos = works.filter(w=>w.download);
   assert.equal(works.length-photos.length,38);
-  assert.equal(photos.length,76);
+  assert.equal(photos.length,78);
   assert.equal(new Set(works.map(w=>w.original)).size,works.length);
   assert.equal(new Set(photos.map(w=>w.source)).size,photos.length);
   for(const photo of photos) {

@@ -1340,17 +1340,16 @@
     "original": "96a98257a3b0dc8fffbf4ecf9c25a5207c1386629ee2e924a0cd7a24e4860f1e"
   },
   "print-stage": {
-    "title": "What we mean between the lines — Quiet reflection over tea in warm light",
-    "artist": "Keenan Constance",
+    "title": "What we mean between the lines",
+    "artist": "Godisable Jacob (Pexels)",
     "collection": "Photography",
-    "date": "2017",
-    "record": "https://unsplash.com/photos/woman-in-gray-top-sitting-beside-gray-tea-pot-and-cup-on-brown-wooden-table-nfmoJh9n4PM",
-    "source": "https://images.unsplash.com/photo-1504279664890-136a82299d1b",
-    "credit": "Unsplash License",
-    "sha256": "676a9e532b92bd2c8c125585c27850d4b039cc4578159778af9082380c625cd1",
-    "id": "nfmoJh9n4PM",
-    "download": "https://images.unsplash.com/photo-1504279664890-136a82299d1b?w=1050&h=680&fit=crop&crop=faces,entropy&q=84&fm=webp",
-    "original": "676a9e532b92bd2c8c125585c27850d4b039cc4578159778af9082380c625cd1"
+    "date": "2018",
+    "record": "https://www.pexels.com/license/",
+    "source": "https://images.pexels.com/photos/935985/pexels-photo-935985.jpeg",
+    "credit": "Pexels License",
+    "sha256": "8fa68934e3708e8e58d5ddff6516bc1739b4b99f912b71c20d8f3a0b60d9a3b8",
+    "original": "https://images.pexels.com/photos/935985/pexels-photo-935985.jpeg",
+    "download": "https://images.pexels.com/photos/935985/pexels-photo-935985.jpeg?auto=compress&cs=tinysrgb&w=1050"
   },
   "print-reflection": {
     "title": "Unsplash · 1518837695005-2083093ee35b",
@@ -1442,5 +1441,29 @@
     "id": "1521737604893-d14cc237f11d",
     "download": "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=1050&q=80&fm=webp",
     "original": "5e7a3561321cb9ac07f88db8b65c6a0145bb3bbc50ab87500262416a0874c341"
+  },
+  "print-cover-guest": {
+    "title": "Who gets to be the guest? (Cover portrait)",
+    "artist": "Omar Lopez",
+    "collection": "Photography",
+    "date": "2018",
+    "record": "https://unsplash.com/photos/woman-hugging-other-woman-while-smiling-at-beach-0-uzdU3gUYw",
+    "source": "https://images.unsplash.com/photo-1530047139082-5435ca3c4614",
+    "credit": "Unsplash License",
+    "sha256": "9450de0519fee14cedda064981db3df4eb0650bcebfd4364f9a5ab8344bf2569",
+    "original": "https://images.unsplash.com/photo-1530047139082-5435ca3c4614",
+    "download": "https://images.unsplash.com/photo-1530047139082-5435ca3c4614?auto=format&fit=max&w=1400&q=88"
+  },
+  "print-cover-signs": {
+    "title": "A closer look at your sign (Cover portrait)",
+    "artist": "daria",
+    "collection": "Photography",
+    "date": "2024",
+    "record": "https://unsplash.com/photos/a-man-wearing-glasses-standing-in-front-of-trees-gjbM3snE1zo",
+    "source": "https://images.unsplash.com/photo-1707454464101-b39888037cb3",
+    "credit": "Unsplash License",
+    "sha256": "b88d6993c38a0ca841e50ffb4965c4a55e984ddd728ca0f9b1d46a7f019d2bac",
+    "original": "https://images.unsplash.com/photo-1707454464101-b39888037cb3",
+    "download": "https://images.unsplash.com/photo-1707454464101-b39888037cb3?auto=format&fit=max&w=1400&q=88"
   }
 }

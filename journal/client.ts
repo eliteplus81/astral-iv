@@ -1326,7 +1326,6 @@ export function startJournal(installRecall?: () => void) {
     const metas = Array.from(host.querySelectorAll<HTMLElement>('[data-slide-meta]'));
     const dots = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-slide-to]'));
     const jumps = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-slide-jump]'));
-    const coverPeek = host.querySelector<HTMLButtonElement>('[data-cover-peek]');
     const prevBtn = host.querySelector<HTMLButtonElement>('[data-slide-prev]');
     const nextBtn = host.querySelector<HTMLButtonElement>('[data-slide-next]');
     const toggleBtn = host.querySelector<HTMLButtonElement>('[data-slide-toggle]');
@@ -1399,12 +1398,6 @@ export function startJournal(installRecall?: () => void) {
       if (plate && host.classList.contains('folio-stage')) {
         host.dataset.print = plate;
       }
-      if (coverPeek) {
-        const upcoming = slides[(current + 1) % slides.length];
-        const nextImg = upcoming.querySelector('img')?.getAttribute('src');
-        const peekImg = coverPeek.querySelector('img');
-        if (nextImg && peekImg && peekImg.getAttribute('src') !== nextImg) peekImg.src = nextImg;
-      }
     };
     const clearTimer = () => {
       if (timer) {
@@ -1446,7 +1439,6 @@ export function startJournal(installRecall?: () => void) {
     });
     prevBtn?.addEventListener('click', () => { show(current - 1, -1); startTimer(); });
     nextBtn?.addEventListener('click', () => { show(current + 1, 1); startTimer(); });
-    coverPeek?.addEventListener('click', () => { show(current + 1, 1); startTimer(); });
     dots.forEach((dot) => {
       dot.addEventListener('click', () => {
         const targetIdx = Number(dot.dataset.slideTo) || 0;
@@ -1470,7 +1462,7 @@ export function startJournal(installRecall?: () => void) {
       (delta) => { show(current + delta, delta < 0 ? -1 : 1); startTimer(); },
       {
         dragTarget,
-        ignoreSelector: 'button, input, textarea, select, summary, .slide-controls, .cover-next-peek',
+        ignoreSelector: 'button, input, textarea, select, summary, .slide-controls',
         onDragChange: (isDrag) => {
           dragging = isDrag;
           if (isDrag) { clearTimer(); syncToggle(); }

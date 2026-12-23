@@ -4,12 +4,11 @@ const spark=(x,y,size,fill)=>`<path transform="translate(${x} ${y}) scale(${size
 const petal=(x,y,r,n,color,angle=0)=>`<g transform="translate(${x} ${y}) rotate(${angle}) scale(${r/100})" fill="${color}" stroke="rgba(255,244,214,.42)" stroke-width="1.3">${repeat(n,i=>`<ellipse cy="-48" rx="${152/n}" ry="52" transform="rotate(${i*360/n})"/>`)}</g>`;
 const rose=(x,y,r,color)=>`<g transform="translate(${x} ${y}) scale(${r/100})" fill="none" stroke="${color}" stroke-width="1.7" opacity=".88">${repeat(5,i=>repeat(5,j=>`<ellipse cy="-42" rx="${25+j*2.6}" ry="${50+j*1.8}" transform="rotate(${72*i+j*3})"/>`))}</g>`;
 const stars=(n,w,h)=>repeat(n,i=>`<circle cx="${(i*117.3+61)%w}" cy="${(i*71.2+23)%h}" r="${1.1+i%4*.55}" fill="#fff4c9" opacity="${(.55+(i%4)*.12).toFixed(2)}"/>`);
-const figure='M0 488Q53 435 126 407L135 397L156 398L167 382L197 382Q220 366 250 366L258 373Q301 353 351 346Q344 325 356 308Q361 293 352 277Q334 252 369 230Q366 196 407 185Q432 163 459 168Q498 157 530 198Q553 189 580 180Q616 175 641 177Q673 179 692 209Q723 225 716 265Q747 293 715 322Q722 341 704 382Q761 404 820 445L829 439L867 464L889 471L905 477L908 493Q1085 595 1019 638Q976 674 724 608Q700 600 670 644L664 702Q512 650 360 702L354 615Q336 558 306 562Q0 580 0 506Z M274 429Q326 402 352 420Q398 445 443 447L466 442L451 460L420 467Q373 441 276 455Z M598 465L628 475L644 486Q735 495 778 518L787 499Q734 445 700 466L671 478L619 469L610 456Z';
 const playPauseIcons = '<span class="icon-play" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" focusable="false"><path d="M4.5 3.2L12.8 8L4.5 12.8Z" fill="currentColor"/></svg></span><span class="icon-pause" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" focusable="false"><rect x="3.5" y="3" width="3.2" height="10" rx="1" fill="currentColor"/><rect x="9.3" y="3" width="3.2" height="10" rx="1" fill="currentColor"/></svg></span>';
 export const cover = `<div class="venus-cover-stage" data-slideshow="cover" data-interval="6800" role="region" aria-roledescription="carousel" aria-label="Cover plates">
 <figure class="print-photo venus-cover" data-plate="vermillion" style="--plate-angle:0deg">
 <svg aria-hidden="true" focusable="false" class="paper-sky" viewBox="0 0 1080 960">
- <defs><clipPath id="paper-cut" clipPathUnits="objectBoundingBox"><path transform="scale(.000952381 .001426534)" clip-rule="evenodd" d="${figure}"/></clipPath>
+ <defs>
  <radialGradient id="halo-glass" cx="34%" cy="26%" r="72%">
   <stop offset="0%" stop-color="#ffd9eb" stop-opacity=".75"/>
   <stop offset="42%" stop-color="#d9679a" stop-opacity=".42"/>
@@ -94,13 +93,13 @@ export const cover = `<div class="venus-cover-stage" data-slideshow="cover" data
 </svg>
 <div class="cover-plates">
  <div class="cover-slide" data-slide="0" data-plate="vermillion" data-active="true">
-  <img class="cover-medallion" draggable="false" src="/art/print-stage.webp" fetchpriority="high" width="1050" height="680" alt="What we mean between the lines">
+  <img class="cover-cutout" draggable="false" src="/art/print-stage.webp" fetchpriority="high" width="1080" height="960" alt="What we mean between the lines">
  </div>
  <div class="cover-slide" data-slide="1" data-plate="iris" hidden>
-  <img class="cover-medallion" draggable="false" src="/art/print-breakfast.webp" loading="lazy" decoding="async" width="1050" height="680" alt="Who gets to be the guest?">
+  <img class="cover-cutout" draggable="false" src="/art/print-cover-guest.webp" loading="lazy" decoding="async" width="1080" height="960" alt="Who gets to be the guest?">
  </div>
  <div class="cover-slide" data-slide="2" data-plate="garden" hidden>
-  <img class="cover-medallion" draggable="false" src="/art/print-confidence.webp" loading="lazy" decoding="async" width="1050" height="680" alt="A closer look at your sign">
+  <img class="cover-cutout" draggable="false" src="/art/print-cover-signs.webp" loading="lazy" decoding="async" width="1080" height="960" alt="A closer look at your sign">
  </div>
 </div>
 <svg aria-hidden="true" focusable="false" class="paper-ink" viewBox="0 0 1080 960">
@@ -130,10 +129,6 @@ export const cover = `<div class="venus-cover-stage" data-slideshow="cover" data
  <circle cx="238" cy="402" r="10" fill="url(#bead-gold)" opacity=".85"/>
 </svg>
 </figure>
-<button type="button" class="cover-next-peek" data-cover-peek aria-label="Next preview">
- <img draggable="false" src="/art/print-breakfast.webp" width="36" height="36" alt="" loading="lazy" decoding="async">
- <span class="peek-label">Next preview</span>
-</button>
 <div class="cover-plate-bar">
  <div class="cover-plate-captions">
   <span class="gesture-cue">Swipe or drag</span>
@@ -145,8 +140,8 @@ export const cover = `<div class="venus-cover-stage" data-slideshow="cover" data
   <button type="button" class="slide-btn" data-slide-prev aria-label="Previous slide">←</button>
   <div class="slide-dots" role="tablist" aria-label="Cover plates">
    <button type="button" class="slide-dot has-thumb" data-slide-to="0" aria-selected="true" aria-label="01"><img class="dot-thumb" src="/art/print-stage.webp" width="28" height="28" alt="" loading="lazy" decoding="async"><span translate="no">01</span><i></i></button>
-   <button type="button" class="slide-dot has-thumb" data-slide-to="1" aria-selected="false" aria-label="02"><img class="dot-thumb" src="/art/print-breakfast.webp" width="28" height="28" alt="" loading="lazy" decoding="async"><span translate="no">02</span><i></i></button>
-   <button type="button" class="slide-dot has-thumb" data-slide-to="2" aria-selected="false" aria-label="03"><img class="dot-thumb" src="/art/print-confidence.webp" width="28" height="28" alt="" loading="lazy" decoding="async"><span translate="no">03</span><i></i></button>
+   <button type="button" class="slide-dot has-thumb" data-slide-to="1" aria-selected="false" aria-label="02"><img class="dot-thumb" src="/art/print-cover-guest.webp" width="28" height="28" alt="" loading="lazy" decoding="async"><span translate="no">02</span><i></i></button>
+   <button type="button" class="slide-dot has-thumb" data-slide-to="2" aria-selected="false" aria-label="03"><img class="dot-thumb" src="/art/print-cover-signs.webp" width="28" height="28" alt="" loading="lazy" decoding="async"><span translate="no">03</span><i></i></button>
   </div>
   <button type="button" class="slide-btn" data-slide-next aria-label="Next slide">→</button>
   <button type="button" class="slide-btn slide-toggle" data-slide-toggle data-state="playing" aria-pressed="false" aria-label="Pause slideshow">${playPauseIcons}</button>
@@ -250,7 +245,7 @@ export function artDirection(page,route) {
     page=page.replace('<div class="post-body">',m=>m+`<div class="printer-mark" aria-hidden="true">${index>=0?jewel(index):chapterInk(topic)}</div>`);
   }
   if(slug==='artwork') {
-    const samples=['signs','stage','practice'].map(id=>`<img alt="" width="320" height="200" src="/art/print-${id}.webp">`).join('');
+    const samples=['signs','gathering','coffee'].map(id=>`<img alt="" width="320" height="200" src="/art/print-${id}.webp">`).join('');
     page=page.replace('<main id="content" class="gallery">',m=>m+`<figure class="print-strip" aria-hidden="true">${samples}${ornament(0)}</figure>`);
   }
   if(slug==='casebook') page=page.replace('<section class="group-case" id="group-chat">',m=>m+picture('print-sharing-costs',edition,'The group chat went quiet'));

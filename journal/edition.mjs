@@ -85,14 +85,17 @@ function readingMap(index) {
 
 export function publish(html, route, origin, _mirrors) {
   const active = (href, match) => (match ? ` href="${href}" aria-current="page"` : ` href="${href}"`);
+  const moonGlyph = '<path d="M12.6 9.8A5.2 5.2 0 0 1 6.2 3.4a5.2 5.2 0 1 0 6.4 6.4Z"/>';
+  const sunGlyph = '<circle cx="8" cy="8" r="2.6"/><path d="M8 2.2v1.3M8 12.5v1.3M2.2 8h1.3M12.5 8h1.3M3.9 3.9l.95.95M11.15 11.15l.95.95M12.1 3.9l-.95.95M4.85 11.15l-.95.95"/>';
   const themeBtn =
     `<button type="button" class="theme-toggle theme-orb-switch" id="theme-toggle" role="switch" aria-checked="false" aria-label="Switch colour theme">` +
-    `<span class="orb-sky" aria-hidden="true">` +
-    `<span class="orb-stars"><i></i><i></i><i></i></span>` +
-    `<span class="orb-clouds"><i></i><i></i></span>` +
+    `<span class="orb-track" aria-hidden="true">` +
+    `<svg class="track-glyph glyph-moon" viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" focusable="false">${moonGlyph}</svg>` +
+    `<svg class="track-glyph glyph-sun" viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" focusable="false">${sunGlyph}</svg>` +
     `</span>` +
     `<span class="orb-knob" aria-hidden="true">` +
-    `<span class="orb-crater c1"></span><span class="orb-crater c2"></span><span class="orb-crater c3"></span>` +
+    `<svg class="knob-glyph glyph-moon" viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" focusable="false">${moonGlyph}</svg>` +
+    `<svg class="knob-glyph glyph-sun" viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" focusable="false">${sunGlyph}</svg>` +
     `</span>` +
     `</button>`;
   const nav =
@@ -156,7 +159,7 @@ export function publish(html, route, origin, _mirrors) {
         </div>
       </div>
       <div class="qp-body" id="qp-body">
-        <figure class="qp-media"><img id="qp-img" draggable="false" src="/art/print-stage.webp" width="700" height="420" alt="" decoding="async"></figure>
+        <figure class="qp-media"><img id="qp-img" draggable="false" src="/art/print-breakfast.webp" width="700" height="420" alt="" decoding="async"></figure>
         <div class="qp-copy">
           <h3 id="qp-title"></h3>
           <p id="qp-desc"></p>
