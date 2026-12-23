@@ -58,8 +58,17 @@ function conversationalLine(raw:string) {
 function upper(value:string){return value.charAt(0).toUpperCase()+value.slice(1);}
 
 // Optional recipient-facing alternative. A third person might be a different
-// person or an object, so never switch these references without a choice.
-export function addressRecipient(line: string, lang: string) {
+// person or an object, so never switch these references without a choice,
+// unless the writer explicitly addressed that recipient in a meta-note wrapper.
+const verbBase: Record<string, string> = {
+  has: 'have', does: 'do', goes: 'go', is: 'are', was: 'were',
+  wants: 'want', needs: 'need', prefers: 'prefer', keeps: 'keep', works: 'work',
+  thinks: 'think', feels: 'feel', knows: 'know', means: 'mean', expects: 'expect',
+  hopes: 'hope', plans: 'plan', likes: 'like', loves: 'love', asks: 'ask',
+  sends: 'send', brings: 'bring', covers: 'cover', hosts: 'host', pays: 'pay',
+  leaves: 'leave', takes: 'take', makes: 'make', gives: 'give', gets: 'get', comes: 'come',
+};
+export function addressRecipient(line: string, lang: string, fromWrapper = false) {
   // "I love you but I'm worried about her" already addresses a recipient.
   // Never reassign a third person's actions or possessions to that recipient.
   if (multiplePeople(line)) return '';
@@ -67,17 +76,41 @@ export function addressRecipient(line: string, lang: string) {
   if (lang === 'en') {
     next = line
       .replace(/\b(she|he|they) (was|were|is|are)\b/gi, (_, _who, verb) => /was|were/i.test(verb) ? 'you were' : 'you are')
-      .replace(/\b(she|he|they) (?=\w+ed\b|did\b|had\b|can\b|could\b|would\b|will\b|got\b|said\b)/gi, 'you ')
-      .replace(/\b(with|for|about|to|from|of|miss|see|tell|ask|help|thank|love) (her|him|them)(?=\s+(?:and|but|on|at|in|when|because|too|again|a lot|today|tonight|tomorrow|next|this|later|after|before|mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\b|[.,!?]|$)/gi,'$1 you')
+      .replace(/\b(she|he|they) (?=\w+ed\b|did\b|had\b|can\b|could\b|would\b|will\b|got\b|said\b|sent\b|might\b|should\b)/gi, 'you ')
+      .replace(/\b(with|for|about|to|from|of|miss|missing|see|seeing|meet|meeting|tell|telling|ask|asking|help|helping|thank|thanking|love|loving|ignore|ignoring|hurt|hurting|call|calling|text|texting|message|messaging|visit|visiting|join|joining|update|updating|remind|reminding|answer|answering|bother|bothering) (her|him|them)(?=\s+(?:and|but|so|or|on|at|in|when|because|too|again|a lot|today|tonight|tomorrow|next|this|later|after|before|mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\b|[.,!?—–-]|$)/gi,'$1 you')
       .replace(/\b(his|their|her) (?=(?:message|text|idea|reply|plans?|schedule|feelings|time|help|advice|work|opinion|decision|answer|friendship|invitation|point|support|allergies|privacy|boundaries|health|permission|availability|birthday|name|number|job|family|parents|friends|partner)\b)/giu,'your ');
+    if (fromWrapper) {
+      next = next
+        .replace(/\b(?:she|he|they) (has|have|does|do|goes|wants?|needs?|prefers?|keeps?|works?|thinks?|feels?|knows?|means?|expects?|hopes?|plans?|likes?|loves?|asks?|sends?|brings?|covers?|hosts?|pays?|leaves?|takes?|makes?|gives?|gets?|comes?)\b/gi,
+          (_, verb: string) => 'you ' + (verbBase[verb.toLowerCase()] || verb.toLowerCase()))
+        .replace(/\b(with|for|about|to|from|of|miss|missing|see|seeing|meet|meeting|tell|telling|ask|asking|help|helping|thank|thanking|love|loving|ignore|ignoring|hurt|hurting|call|calling|text|texting|message|messaging|visit|visiting|join|joining|update|updating|remind|reminding|answer|answering|bother|bothering|lend|lending|send|sending|give|giving|pay|paying|owe|owing|show|showing|offer|offering|bring|bringing) (her|him|them)\b/gi,'$1 you')
+        .replace(/\b(need|needing|want|wanting|expect|expecting) (her|him|them)(?= to\b)/gi,'$1 you')
+        .replace(/\b(his|their|her) (?=(?:slides?|deck|project|shift|shifts|dinner|party|event|notes|email|call|house|place|apartment|rollout|draft|report|proposal|jacket|coat|sweater|shirt|clothes|keys?|books?|charger|laptop|phone|bag|purse|wallet|stuff|things|items|car|bike|deposit|money|share|half|rent|utilities|bill|invoice|contract|offer|request|question|dog|cat|kids|gift)\b)/giu,'your ');
+    }
   } else if (lang === 'fr') {
     next = line.replace(/\b(pour|avec|chez|sans) (elle|lui)\b/gi,'$1 toi')
       .replace(/qu['’](elle|il) ([\p{L}]+)ait\b/giu,'que tu $2ais')
       .replace(/\b(elle|il) (av|voul|ét|pouv)ait\b/gi,'tu $2ais');
+    if (fromWrapper) {
+      next = next
+        .replace(/\b(?:la|le) (voir|rappeler|prévenir|remercier|aider|rejoindre)\b/gi, 'te $1')
+        .replace(/\b(?:l['’])(ignorer|appeler|aider|inviter|écouter)\b/gi, 't’$1')
+        .replace(/\blui (parler|dire|écrire|répondre|demander|envoyer)\b/gi, (_, v: string) => (/^[eé]/i.test(v) ? 't’' : 'te ') + v)
+        .replace(/\b(?:qu['’])?(?:elle|il) peut\b/gi, m => (/^qu/i.test(m) ? 'que tu peux' : 'tu peux'))
+        .replace(/\b(?:elle|il) est\b/gi, 'tu es');
+    }
   } else if (lang.startsWith('pt')) {
     const you = lang === 'pt-BR' ? 'você' : 'ti';
     next = line.replace(/\b(por|para|pra|sem|de) (ela|ele)\b/gi,'$1 '+you)
       .replace(/\b(falar|sair|conversar|estar|contar) com (ela|ele)\b/gi, lang === 'pt-BR' ? '$1 com você' : '$1 contigo');
+    if (fromWrapper) {
+      next = next
+        .replace(/\bver (?:ela|ele)\b/gi, lang === 'pt-BR' ? 'te ver' : 'ver-te')
+        .replace(/\bvê-l[ao]\b/gi, lang === 'pt-BR' ? 'te ver' : 'ver-te')
+        .replace(/\bignorando (?:ela|ele)\b/gi, 'te ignorando')
+        .replace(/\ba ignorar (?:ela|ele)\b/gi, 'a ignorar-te')
+        .replace(/\b(?:ela|ele) pode\b/gi, lang === 'pt-BR' ? 'você pode' : 'podes');
+    }
   } else if (lang === 'es') {
     next = line.replace(/\b(la|lo|le) (extrañ[éeo]|quiero|echo de menos|vi|necesito|admiro)(?!\p{L})/giu,(_,pronoun,verb)=>(pronoun[0] === 'L' ? 'Te ' : 'te ')+verb)
       .replace(/\b(ver|visitar|ayudar|llamar|escuchar|abrazar) a (?:mi amig[ao]|ella|él)\b/gi,'$1te')
@@ -85,6 +118,12 @@ export function addressRecipient(line: string, lang: string) {
       .replace(/\bme (escribiera|llamara|visitara|invitara|avisara)\b/gi,'me $1s')
       .replace(/\b(sin|con|a) su (novio|novia|pareja|familia|amiga|amigo)\b/gi,'$1 tu $2')
       .replace(/\bcon (?:ella|él)\b/gi,'contigo');
+    if (fromWrapper) {
+      next = next
+        .replace(/\b(ver|llamar|visitar|ayudar|avisar|escuchar|ignorar)(?:la|lo|le)\b/gi, '$1te')
+        .replace(/\bignorándo(?:la|lo)\b/gi, 'ignorándote')
+        .replace(/\b(?:ella|él) puede\b/gi, 'puedes');
+    }
   }
   return next === line ? '' : next.charAt(0).toUpperCase() + next.slice(1);
 }
@@ -303,50 +342,299 @@ function availability(notes:string):string {
   return '';
 }
 
+const enRole = String.raw`(?:her|him|them|(?:my|our|the)\s+(?:boss|manager|lead|supervisor|coworker|co-worker|colleague|teammate|client|friend|best friend|partner|boyfriend|girlfriend|husband|wife|ex|sister|brother|mom|mum|dad|mother|father|parents?|roommate|housemate|flatmate|neighbor|neighbour|landlord|doctor|teacher|professor|coach|team|family|group|in-laws?))`;
+const properName = /^(?!I\b|You\b|Your\b|We\b|She\b|He\b|They\b|No\b|Yes\b|Not\b|My\b|Our\b|The\b|A\b|An\b|This\b|That\b|It\b|About\b|Monday\b|Tuesday\b|Wednesday\b|Thursday\b|Friday\b|Saturday\b|Sunday\b)\p{Lu}[\p{L}'’-]+$/u;
+const enLead = String.raw`(?:(?:i\s+)?(?:just\s+)?(?:need to|want to|wanna|have to|gotta|should|ought to|am trying to|['’]m trying to|would like to|['’]d like to|going to|gonna|meant to|wanted to|trying to)\s+)?`;
+const enAskRoleRe = new RegExp(`^${enLead}ask\\s+${enRole}\\s+(if|whether|to)\\s+(.+)$`, 'iu');
+const enAskNameRe = new RegExp(`^${enLead}ask\\s+([\\p{L}'’-]+)\\s+(if|whether|to)\\s+(.+)$`, 'iu');
+const enTellRoleRe = new RegExp(`^${enLead}(?:(?:tell|text|message|email|dm|ping|remind|inform|update)\\s+${enRole}|let\\s+${enRole}\\s+know|(?:explain|say|write|reply|respond)\\s+to\\s+${enRole})(?:\\s+that\\b|\\s*[:—–-]\\s*|\\s+)(.+)$`, 'iu');
+const enTellNameRe = new RegExp(`^${enLead}(?:(?:tell|text|message|email|dm|ping|remind|inform|update)\\s+([\\p{L}'’-]+)|let\\s+([\\p{L}'’-]+)\\s+know|(?:explain|say|write|reply|respond)\\s+to\\s+([\\p{L}'’-]+))(?:\\s+that\\b|\\s*[:—–-]\\s*|\\s+)(.+)$`, 'iu');
+const enHeaderRoleRe = new RegExp(`^(?:(?:note|message|text|reply|draft)\\s+(?:to|for)\\s+${enRole}|(?:to|for)\\s+${enRole}|${enLead}(?:tell|text|message|email|remind|update)\\s+${enRole}|${enLead}let\\s+${enRole}\\s+know|${enLead}(?:explain|write|reply)\\s+to\\s+${enRole})\\s*:\\s*$`, 'iu');
+const enHeaderNameRe = new RegExp(`^(?:(?:note|message|text|reply|draft)\\s+(?:to|for)|to|for|${enLead}(?:tell|text|message|email|remind|update)|${enLead}(?:explain|write|reply)\\s+to)\\s+([\\p{L}'’-]+)\\s*:\\s*$`, 'iu');
+const enSayRe = /^(?:(?:i\s+)?(?:just\s+)?(?:need to|want to|wanna|have to|should|would like to|['’]d like to|meant to|wanted to)\s+)?(?:say|mention|clarify|confirm)\s+(?:that\s+)?(?=(?:i(?:['’]|\s)|we\s|can['’]?t\b|cannot\b|won['’]?t\b|don['’]?t\b|still\b|free\b|happy\b|sorry\b|not\b|no\b))(.+)$/iu;
+
+const ptTellRe = /^(?:(?:eu\s+)?(?:preciso(?:\s+de)?|quero|queria|tenho\s+(?:de|que)|devo|vou)\s+)?(?:(?:dizer|diz|diga|falar|fala|fale|avisar|avisa|avise|lembrar|lembra|lembre|explicar|explica|explique|escrever|responder)\s+(?:(?:a|à|ao|às|aos|para|pra|pro)\s+(?:ele|ela|eles|elas|(?:a\s+|o\s+)?(?:minha\s+|meu\s+)?(?:chefe|gestor[a]?|amig[ao]|irm[ãa]|irmão|colega|parceir[ao]|mãe|pai|equipa|equipe)|[\p{L}'’-]+)|(?:lhe|lhes|ele|ela)))(?:\s+que\b|\s*[:—–-]\s*)(.+)$/iu;
+const ptAskRe = /^(?:(?:eu\s+)?(?:preciso(?:\s+de)?|quero|queria|devo|vou)\s+)?pergunt(?:ar|a|e)\s+(?:(?:a|à|ao|para|pra|pro)\s+(?:ele|ela|eles|elas|(?:a\s+|o\s+)?(?:minha\s+|meu\s+)?(?:chefe|gestor[a]?|amig[ao]|irm[ãa]|irmão|colega|parceir[ao]|mãe|pai)|[\p{L}'’-]+)|(?:lhe|lhes))\s+se\s+(.+)$/iu;
+const frTellRe = /^(?:(?:je\s+)?(?:dois|veux|voudrais|faut\s+que\s+je|il\s+faut\s+que\s+je|besoin\s+de)\s+)?(?:(?:dire|dis|dites|rappeler|rappelle|expliquer|explique|écrire|écris|répondre|réponds|prévenir|préviens)\s+(?:(?:à|au|aux)\s+(?:(?:ma|mon|mes|notre|le|la|l['’])\s*(?:cheffe?|manager|patron(?:ne)?|ami[e]?|collègue|sœur|frère|coloc(?:ataire)?|partenaire|mère|père|équipe)|[\p{L}'’-]+)|(?:lui|leur)))(?:\s+que\b|\s+qu['’]|\s*[:—–-]\s*)(.+)$/iu;
+const frAskRe = /^(?:(?:je\s+)?(?:dois|veux|voudrais)\s+)?demand(?:er|e|ez)\s+(?:(?:à|au|aux)\s+(?:(?:ma|mon|le|la|l['’])\s*(?:cheffe?|manager|ami[e]?|collègue|sœur|frère|coloc(?:ataire)?|partenaire)|[\p{L}'’-]+)|(?:lui|leur))\s+(?:si\s+|s['’])(.+)$/iu;
+const esTellRe = /^(?:(?:yo\s+)?(?:necesito|quiero|quería|tengo\s+que|debo|voy\s+a)\s+)?(?:(?:decir|di|avisar|avisa|avís|recordar|recuerda|recuérd|explicar|explica|explíc|escribir|escribe|escríb)(?:le|les|ale|ales)?\s+(?:a\s+(?:(?:mi|nuestr[oa]|el|la)\s+(?:jef[ae]|gerente|amig[ao]|herman[ao]|compañer[ao]|pareja|madre|padre|equipo)|ella|él|ellos|ellas|[\p{L}'’-]+)\s+)?)(?:que\b\s*|\s*[:—–-]\s*)(.+)$/iu;
+const esAskRe = /^(?:(?:yo\s+)?(?:necesito|quiero|quería|debo|voy\s+a)\s+)?pregunt(?:ar|a|e)(?:le|les)?\s+(?:a\s+(?:(?:mi|el|la)\s+(?:jef[ae]|gerente|amig[ao]|herman[ao]|compañer[ao]|pareja)|ella|él|[\p{L}'’-]+)\s+)?si\s+(.+)$/iu;
+const multiHeaderRe = /^(?:(?:para|pra|pour|dizer\s+(?:a|à|ao|para|pra)|dire\s+à|decirle\s+a|dile\s+a)\s+[^:]{1,40})\s*:\s*$/iu;
+
+const backgroundLeadRole = /^(?:(?:my|our)\s+(?:co-?worker|boss|manager|lead|supervisor|friend|best friend|sister|brother|mom|mum|dad|mother|father|partner|boyfriend|girlfriend|husband|wife|ex|roommate|housemate|flatmate|colleague|teammate|client|team|family|neighbor|neighbour|landlord)|(?:he|she|they))\s+(?:thinks?|thought|assum(?:es?|ed|ing)|said|told me|took|believes?|believed|feels?|felt|keeps?\s+[\p{L}]+ing|kept\s+[\p{L}]+ing|asked(?:\s+me)?|wants?(?:\s+me)?|wanted(?:\s+me)?|expects?(?:\s+me)?|expected(?:\s+me)?|invited(?:\s+me)?|is\s+asking(?:\s+me)?|was\s+asking(?:\s+me)?|is\s+pushing|is\s+expecting|was\s+expecting)\b|^(?:(?:a\s+|o\s+)?(?:minha\s+|meu\s+)?(?:chefe|gestor[a]?|amig[ao]|irm[ãa]|irmão|colega|parceir[ao]|mãe|pai)|(?:ele|ela|eles|elas))\s+(?:ach[ao]u?|pensa(?:va)?|disse|pediu|quer(?:ia)?|espera(?:va)?|insist(?:e|iu)|convidou|assumiu|fica\s+pedindo)\b|^(?:(?:ma|mon|notre)\s+(?:cheffe?|manager|ami[e]?|collègue|sœur|frère|coloc(?:ataire)?|partenaire|mère|père)|(?:il|elle|ils|elles))\s+(?:pense|pensait|croit|croyait|a\s+cru|a\s+dit|a\s+demandé|demande|veut|voulait|attend|attendait|insiste|m['’]a\s+demandé|m['’]a\s+proposé|m['’]a\s+invité)\b|^(?:(?:mi|nuestr[oa])\s+(?:jef[ae]|amig[ao]|herman[ao]|compañer[ao]|pareja|madre|padre)|(?:él|ella|ellos|ellas))\s+(?:cree|creía|piensa|pensaba|dijo|pidió|me\s+pidió|quiere|quería|espera|esperaba|insiste|me\s+invitó|asumió|sigue\s+pidiendo)\b/iu;
+// Case-sensitive proper-name check so lowercase words like "still want" never match as a name.
+const backgroundLeadName = /^(\p{Lu}[\p{L}'’-]+)\s+(?:thinks|thought|assumes|assumed|said|told me|took|believes|believed|feels|felt|keeps\s+[\p{L}]+ing|kept\s+[\p{L}]+ing|asked(?:\s+me)?|wants(?:\s+me)?|wanted(?:\s+me)?|expects(?:\s+me)?|expected(?:\s+me)?|invited(?:\s+me)?|is\s+asking(?:\s+me)?|was\s+asking(?:\s+me)?|is\s+pushing|is\s+expecting|was\s+expecting)\b/u;
+function isBackgroundLead(s: string): boolean {
+  if (backgroundLeadRole.test(s)) return true;
+  const m = s.match(backgroundLeadName);
+  return !!(m && properName.test(m[1]));
+}
+
+function detectLang(text: string): string {
+  if (/[¿¡ñ]|\b(?:puedo|quiero|quería|necesito|dile|decirle|miércoles|viernes|jueves|lunes|martes|pero no|contigo|encargarme|presupuesto|jefa)\b/iu.test(text)) return 'es';
+  if (/[ãõç]|\b(?:posso|consigo|preciso|não|diz à|dizer|sexta|quinta|terça|segunda|mas não|pra |orçamento|diapositivos|lançamento|semana que vem)\b/iu.test(text)) {
+    if (/\b(?:pra|pro|você|vc|tô|tava|aluguel|equipe|conferir|semana que vem)\b/iu.test(text)) return 'pt-BR';
+    if (typeof document !== 'undefined' && document.documentElement.lang === 'pt-BR') return 'pt-BR';
+    return 'pt-PT';
+  }
+  if (/\b(?:je peux|je ne|je veux|je dois|dis à|dire à|mais je|vendredi|jeudi|mercredi|mardi|lundi|samedi|dimanche|relire|cheffe|semaine prochaine|j['’]aimerais)\b/iu.test(text)) return 'fr';
+  if (typeof document !== 'undefined' && document.documentElement.lang) return document.documentElement.lang;
+  return 'en';
+}
+
+function matchEnHeader(s: string): boolean {
+  if (enHeaderRoleRe.test(s) || multiHeaderRe.test(s)) return true;
+  const m = s.match(enHeaderNameRe);
+  return !!(m && properName.test(m[1]));
+}
+function matchEnAsk(s: string): { mode: string; rest: string } | null {
+  const r = s.match(enAskRoleRe);
+  if (r) return { mode: r[1].toLowerCase(), rest: r[2].trim() };
+  const n = s.match(enAskNameRe);
+  if (n && properName.test(n[1])) return { mode: n[2].toLowerCase(), rest: n[3].trim() };
+  return null;
+}
+function matchEnTell(s: string): string | null {
+  const r = s.match(enTellRoleRe);
+  if (r) return r[1].trim();
+  const n = s.match(enTellNameRe);
+  if (n) {
+    const who = n[1] || n[2] || n[3] || '';
+    if (properName.test(who)) return n[4].trim();
+  }
+  return null;
+}
+
+function stripDirectiveWrapper(text: string, lang: string): { body: string; wrapped: boolean; ask: boolean } {
+  const s = text.trim();
+  if (matchEnHeader(s)) return { body: '', wrapped: true, ask: false };
+  const enAsk = matchEnAsk(s);
+  if (enAsk) {
+    const mode = enAsk.mode;
+    let rest = enAsk.rest.replace(/[.!?]+$/, '');
+    const addressed = addressRecipient(rest, 'en', true);
+    if (addressed) rest = addressed.charAt(0).toLowerCase() + addressed.slice(1);
+    rest = rest.replace(/^i\b/i, 'I');
+    if (mode === 'to') {
+      return { body: 'Could you ' + rest + '?', wrapped: true, ask: true };
+    }
+    const auxMatch = rest.match(/^(I|we|you)\s+(can|could|should|would|will|may|might)\s+(.+)$/i);
+    if (auxMatch) {
+      const subj = auxMatch[1].toLowerCase() === 'i' ? 'I' : auxMatch[1].toLowerCase();
+      return { body: upper(auxMatch[2].toLowerCase()) + ' ' + subj + ' ' + auxMatch[3] + '?', wrapped: true, ask: true };
+    }
+    const needMatch = rest.match(/^(I|we|you)\s+(?:need to|have to)\s+(.+)$/i);
+    if (needMatch) {
+      const subj = needMatch[1].toLowerCase() === 'i' ? 'I' : needMatch[1].toLowerCase();
+      return { body: 'Do ' + subj + ' need to ' + needMatch[2] + '?', wrapped: true, ask: true };
+    }
+    const areMatch = rest.match(/^you\s+(?:are|['’]re)\s+(.+)$/i);
+    if (areMatch) return { body: 'Are you ' + areMatch[1] + '?', wrapped: true, ask: true };
+    const doMatch = rest.match(/^you\s+(want to|have|mind)\s+(.+)$/i);
+    if (doMatch) return { body: 'Do you ' + doMatch[1].toLowerCase() + ' ' + doMatch[2] + '?', wrapped: true, ask: true };
+    const thereMatch = rest.match(/^there(?:['’]s|\s+is)\s+(.+)$/i);
+    if (thereMatch) return { body: 'Is there ' + thereMatch[1] + '?', wrapped: true, ask: true };
+    return { body: 'Could you let me know if ' + rest + '?', wrapped: true, ask: true };
+  }
+  const enTell = matchEnTell(s);
+  if (enTell) {
+    // "Tell my boss about the launch" has no sendable message yet.
+    if (/^(?:about|regarding|for|on)\b/i.test(enTell) && !/\b(?:i|we|can|could|won['’]?t|can['’]?t|cannot|not|free|busy|happy|sorry|need|want|still)\b/i.test(enTell)) {
+      return { body: s, wrapped: false, ask: false };
+    }
+    return { body: enTell, wrapped: true, ask: false };
+  }
+  const enSay = s.match(enSayRe);
+  if (enSay) return { body: enSay[1].trim(), wrapped: true, ask: false };
+
+  const ptAsk = s.match(ptAskRe);
+  if (ptAsk) {
+    let rest = ptAsk[1].trim().replace(/[.!?]+$/, '');
+    const addressed = addressRecipient(rest, lang.startsWith('pt') ? lang : 'pt-PT', true);
+    if (addressed) rest = addressed;
+    return { body: upper(rest) + '?', wrapped: true, ask: true };
+  }
+  const ptTell = s.match(ptTellRe);
+  if (ptTell) return { body: ptTell[1].trim(), wrapped: true, ask: false };
+
+  const frAsk = s.match(frAskRe);
+  if (frAsk) {
+    let rest = frAsk[1].trim().replace(/[.!?]+$/, '');
+    const addressed = addressRecipient(rest, 'fr', true);
+    if (addressed) rest = addressed;
+    return { body: 'Est-ce que ' + rest.charAt(0).toLowerCase() + rest.slice(1) + ' ?', wrapped: true, ask: true };
+  }
+  const frTell = s.match(frTellRe);
+  if (frTell) return { body: frTell[1].trim(), wrapped: true, ask: false };
+
+  const esAsk = s.match(esAskRe);
+  if (esAsk) {
+    let rest = esAsk[1].trim().replace(/[.!?¿]+$/g, '');
+    const addressed = addressRecipient(rest, 'es', true);
+    if (addressed) rest = addressed;
+    return { body: '¿' + upper(rest) + '?', wrapped: true, ask: true };
+  }
+  const esTell = s.match(esTellRe);
+  if (esTell) return { body: esTell[1].trim(), wrapped: true, ask: false };
+
+  return { body: s, wrapped: false, ask: false };
+}
+
+function extractFromBackground(sentence: string): { text: string; extracted: boolean } {
+  if (!isBackgroundLead(sentence)) return { text: sentence, extracted: false };
+  const split = sentence.match(/^(.+?)(?:,\s*(?:but|and|so|though|however|yet)\s+|;\s*|\s+[—–-]\s+|,\s+|\s+(?:but|however|though|mas|mais|pero)\s+|\s+and\s+(?=(?:i(?:['’]|\s)|we\s|my\s|can['’]?t\b|don['’]?t\b|won['’]?t\b)))(.+)$/iu);
+  if (!split) return { text: '', extracted: true };
+  const [, lead, tailRaw] = split;
+  const tail = tailRaw.trim();
+  const actionable = /^(?:i(?:['’]|\s)|we\s|my\s|can['’]?t\b|cannot\b|won['’]?t\b|don['’]?t\b|didn['’]?t\b|only\b|not\b|no\b|free\b|busy\b|happy\b|able\b|unable\b|still\b|budget\b|need\b|want\b|eu\s|posso\b|não\b|je\s|j['’]|puedo\b|no\s)/iu;
+  if (!actionable.test(tail)) return { text: '', extracted: true };
+  const req = lead.match(/\b(?:asked|asking|wants?|wanted|expects?|expected)\s+me\s+to\s+([^,.;!?—–-]+)$/i);
+  if (req) {
+    const task = req[1].trim();
+    const anaphora = tail.match(/^(?:i\s+)?(can['’]?t|cannot|won['’]?t)\s+(?:do|handle|take on|manage|make)\s+(?:that|it)\b(.*)$/i);
+    if (anaphora) {
+      return { text: 'I ' + anaphora[1].toLowerCase().replace("'", '’') + ' ' + task + anaphora[2], extracted: true };
+    }
+    const bw = tail.match(/^(?:i\s+)?don['’]t\s+have\s+(the\s+)?(bandwidth|time|capacity|energy)\b(?![\s\w]*\bto\b)(.*)$/i);
+    if (bw) {
+      return { text: 'I don’t have ' + (bw[1] || '') + bw[2] + ' to ' + task + bw[3], extracted: true };
+    }
+    const taskKey = task.match(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|host|cover|lead|own|pay|stay|drive|organize|plan)\b/i)?.[1];
+    if (/\b(?:can only|only do|only bring|only cover|only make|instead)\b/i.test(tail) &&
+        !/^(?:i\s+)?(?:can['’]?t|cannot|won['’]?t|don['’]?t|not\b|no\b)/i.test(tail) &&
+        (!taskKey || !new RegExp('\\b' + taskKey + '\\b', 'i').test(tail))) {
+      return { text: 'I can’t ' + task + '. ' + tail, extracted: true };
+    }
+  }
+  return { text: tail, extracted: true };
+}
+
+function polishFirstPersonFragment(fragment: string, lang: string): string {
+  let s = fragment.trim().replace(/^[-•*]\s+/, '').replace(/^\d+[.)]\s+/, '');
+  if (!s) return '';
+  if (lang === 'en') {
+    s = s
+      .replace(/^would rather\b/i, 'I’d rather')
+      .replace(/^(?:only\s+)?(?:can['’]?t|cannot|won['’]?t|don['’]?t|didn['’]?t|haven['’]?t|can\b|could\b|would\b|still\s+(?:want|need|plan|hope|love|like)\b|need\s+to\b|want\s+to\b|have\s+to\b|had\s+a\b|liked\b|loved\b|prefer\s+to\b)/i, m => 'I ' + m.toLowerCase())
+      .replace(/^(?:(?:only\s+)?(?:free|busy|available|not\s+available|happy\s+to|glad\s+to|willing\s+to|able\s+to|unable\s+to|sorry\b|running\s+late|swamped|slammed|exhausted|at\s+capacity))\b/i, m => 'I’m ' + m.toLowerCase())
+      .replace(/^only\s+(?:do|available|free)\b/i, m => (/^only\s+do\b/i.test(m) ? 'I can ' : 'I’m ') + m.toLowerCase())
+      .replace(/^((?:mon(?:day)?|tue(?:s|sday)?|wed(?:s|nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?))\s+no\.?$/i,
+        (_, d: string) => upper(d.toLowerCase()) + ' won’t work.')
+      .replace(/\b(can|won|don|didn|wasn|weren|haven|couldn|wouldn|shouldn|isn|aren)'t\b/gi, '$1’t')
+      .replace(/\bI'(m|d|ll|ve)\b/g, 'I’$1')
+      .replace(/\b([A-Za-z]+)'s\b/g, '$1’s');
+  }
+  return upper(s) + (/[\p{L}\p{N}]$/u.test(s) ? '.' : '');
+}
+
+function expandRoughNotes(text: string, lang: string): { line: string; expanded: boolean } {
+  const raw = text.trim();
+  if (!raw || /https?:\/\/|@/i.test(raw)) return { line: raw, expanded: false };
+  const fragmentLead = /^(?:would rather|can['’]?t|cannot|won['’]?t|don['’]?t|didn['’]?t|haven['’]?t|can\s+(?:do|make|review|help|give|bring|cover|come|join|call|send|talk)\b|not\s+available\b|free\b|busy\b|happy\s+to\b|glad\s+to\b|unable\s+to\b|still\s+(?:want|need|hope)\b|need\s+to\b|want\s+to\b|have\s+to\b|only\s+(?:do|free|available)\b)/i;
+  const spliceRe = /,\s+(?=(?:i(?:['’](?:m|d|ll|ve)|\s+(?:can|can['’]?t|cannot|won['’]?t|don['’]?t|didn['’]?t|just|only|still|need|want|have|had|was|am|liked|loved|actually))|can['’]?t\b|cannot\b|won['’]?t\b|don['’]?t\b|can\s+(?:do|only|give|review|bring|cover|make|call)\b|still\s+(?:want|need)\b|need\s+to\b|want\s+to\b|have\s+to\b|happy\s+to\b|unable\s+to\b|not\s+available\b|only\s+(?:do|free|available)\b|free\s+(?:mon|tue|wed|thu|fri|sat|sun|today|tomorrow|next|this)\b|budget\s+is\b|my\s+week\b|my\s+schedule\b|(?:mon(?:day)?|tue(?:s|sday)?|wed(?:s|nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\s+no\b|o\s+orçamento\b|ainda\s+quero\b|budget\s+serré\b|voy\s+justa\b|igual\s+quiero\b))/iu;
+  const looksRough = (lang === 'en' && fragmentLead.test(raw)) || spliceRe.test(raw);
+  if (!looksRough) return { line: raw, expanded: false };
+  const clauses = raw.split(spliceRe).map(c => c.trim()).filter(Boolean);
+  const rebuilt = clauses.map(clause => polishFirstPersonFragment(clause, lang)).join(' ');
+  return { line: rebuilt, expanded: rebuilt.toLowerCase() !== raw.toLowerCase() };
+}
+
+function isRawThirdPersonNote(text: string): boolean {
+  const s = text.trim();
+  if (!s) return false;
+  if (isBackgroundLead(s) || matchEnAsk(s) || matchEnTell(s) || matchEnHeader(s) || ptTellRe.test(s) || ptAskRe.test(s) || frTellRe.test(s) || frAskRe.test(s) || esTellRe.test(s) || esAskRe.test(s)) return true;
+  if (/^(?:(?:i\s+)?(?:need to|want to|wanna|have to|should|ought to|must|going to|gonna|trying to|meant to|wanted to)\s+(?:tell|let|ask|remind|text|message|email|ping|explain|talk to|speak to|write to|reply to|respond to|update|inform|say to)\b|(?:tell|text|message|email|dm|ping|remind|update|inform|ask)\s+(?:her|him|them|my\b|our\b|the\b)|let\s+\S+(?:\s+\S+)?\s+know\b|(?:explain|write|reply|respond|talk|speak)\s+to\s+|need to\b|want to\b|should i\b|how (?:do|can|should) i\b|note to self\b|remember to\b|don['’]t forget to\b|queria que\b|preciso (?:de )?(?:dizer|falar|avisar|perguntar)\b|diz(?:er)? (?:a|à|ao|para|pra)\b|dire à\b|dis à\b|je dois (?:dire|parler|écrire|prévenir)\b|decirle\b|dile\b|necesito (?:decir|hablar|avisar|preguntar)\b)/iu.test(s)) return true;
+  if (/^(?:would rather|can['’]?t|cannot|won['’]?t|don['’]?t|not available|unable to|happy to|still want|free |busy )\b/i.test(s)) return true;
+  return false;
+}
+
 function baseDraft(input:string, t:(s:string)=>string) {
   const raw = input.trim();
-  const parts = raw.split(/(?<=[.!?])\s+|\r?\n/u);
-  const narration = /^(?:my (?:co-?worker|boss|friend|sister|brother|manager|colleague|team|partner)\b|(?:he|she|they) (?:think|assum|thought|said|took|believe|feel|felt)|i (?:don['’]t want to (?:seem|sound|come across|look)|worry (?:that|about)|am afraid (?:he|she|they))|i['’]m (?:worried|scared) (?:he|she|they)|(?:how (?:do|can|should) i|what (?:can|should|do) i) (?:tell|say|explain|write|respond|reply|clarify|phrase)|(?:can you|help me) (?:help me |to )?(?:write|say|draft|reply)|¿?(?:cómo (?:se lo|le|puedo|lo|debería)|qué (?:le |puedo )?(?:digo|respondo|escribo))|(?:mi|minha|meu|mon|ma) (?:herman[ao]|amig[ao]|colega|irmã|irmão|chefe|amie?|sœur|frère|collègue|jef[ae])\b|(?:ela|ele|elas|eles|ella|él|ellos|elle|il|ils|elles) (?:ach|pens|cre|a cru|entend|sint|disse)|(?:eu )?(?:não quero|no quiero) (?:parecer|soar|sonar)|(?:tenho medo|me preocupa) (?:que|de)|como (?:eu |lhe |é que |posso )*(?:digo|explico|respondo|falo|escrevo)|comment (?:lui |je |puis-je |leur )*(?:dir|répond|expliqu|formul)|je (?:ne veux pas (?:avoir l['’]air|paraître)|crains que))/iu;
+  const lang = detectLang(raw);
+  const hasLines = /[\r\n]/.test(raw);
+  const parts = raw.split(/(?<=[.!?])\s+|\r?\n/u).map(s=>s.trim()).filter(Boolean);
+  const narration = /^(?:my (?:co-?worker|boss|friend|sister|brother|manager|colleague|team|partner|roommate|housemate|flatmate)\b|(?:he|she|they) (?:think|assum|thought|said|took|believe|feel|felt)|i (?:don['’]t want to (?:seem|sound|come across|look)|worry (?:that|about)|am afraid (?:he|she|they))|i['’]m (?:worried|scared) (?:he|she|they)|(?:how (?:do|can|should) i|what (?:can|should|do) i) (?:tell|say|explain|write|respond|reply|clarify|phrase)|(?:can you|help me) (?:help me |to )?(?:write|say|draft|reply)|¿?(?:cómo (?:se lo|le|puedo|lo|debería)|qué (?:le |puedo )?(?:digo|respondo|escribo))|(?:mi|minha|meu|mon|ma) (?:herman[ao]|amig[ao]|colega|irmã|irmão|chefe|amie?|sœur|frère|collègue|jef[ae])\b|(?:ela|ele|elas|eles|ella|él|ellos|elle|il|ils|elles) (?:ach|pens|cre|a cru|entend|sint|disse)|(?:eu )?(?:não quero|no quiero) (?:parecer|soar|sonar)|(?:tenho medo|me preocupa) (?:que|de)|como (?:eu |lhe |é que |posso )*(?:digo|explico|respondo|falo|escrevo)|comment (?:lui |je |puis-je |leur )*(?:dir|répond|expliqu|formul)|je (?:ne veux pas (?:avoir l['’]air|paraître)|crains que))/iu;
   // Keep self-directed concerns out of suggestions. If they run into the
   // intended message without punctuation, leave that sentence for the author.
   const aside = /(?:^|[\s,;:—(])(?:i(?:['’]m| am) (?:afraid|worried|embarrassed|scared|ashamed|anxious)\b|i (?:worry|fear|don['’]t want to (?:sound|seem|come across|look))\b|(?:eu )?(?:tenho (?:medo|vergonha|receio)|estou com (?:medo|vergonha)|não quero (?:parecer|soar))\b|(?:me da (?:miedo|vergüenza)|temo que|tengo miedo|me preocupa|no quiero parecer)\b|j['’]ai (?:peur|honte)\b|je (?:crains|m['’]inquiète|ne veux pas (?:avoir l['’]air|passer pour))\b|private note\b|nota (?:privada|pessoal)|note (?:privée|personnelle))/iu;
   // Separate a request for discretion from the sensitive reason behind it.
   const discretion = /^(?:(?:please )?don['’]t tell (?:anyone|anybody|the others|them)|(?:por favor,? )?não (?:digas|conte|contes|fala|fale) (?:a |pra |para )?ninguém|(?:por favor,? )?no (?:le )?(?:digas|cuentes) a nadie|(?:s['’]il te plaît,? )?n['’]en parle à personne|ne dis à personne)(?:\s|[.!]|$)/iu;
-  const privateAsk = parts.some(s=>discretion.test(s.trim()));
+  const privateAsk = parts.some(s=>discretion.test(s));
+  let fromNotes = false;
+  let hadWrapper = false;
+  let hadBullet = false;
   const kept = parts.flatMap(part=>{
-    const sentence = part.trim();
+    const strippedBullet = part.replace(/^[-•*]\s+/, '').replace(/^\d+[.)]\s+/, '').trim();
+    if (strippedBullet !== part) { hadBullet = true; fromNotes = true; }
+    const sentence = strippedBullet;
+    if (!sentence) return [];
     if (discretion.test(sentence) && !/tell (?:anyone|anybody|the others|them) to /iu.test(sentence)) return [t('Please keep this between us.')];
-    if (narration.test(sentence) || aside.test(sentence)) return [];
+    if (aside.test(sentence)) return [];
+    const wrapped = stripDirectiveWrapper(sentence, lang);
+    if (wrapped.wrapped) {
+      fromNotes = true;
+      hadWrapper = true;
+      return wrapped.body ? [wrapped.body] : [];
+    }
+    const extracted = extractFromBackground(sentence);
+    if (extracted.extracted) {
+      fromNotes = true;
+      hadWrapper = true;
+      return extracted.text ? [extracted.text] : [];
+    }
+    if (narration.test(sentence)) return [];
     return [sentence];
   });
-  const text = kept.join(' ');
+  let text = kept.map(item => hadBullet || hasLines ? polishFirstPersonFragment(item, lang) : item).join(' ');
   const hint = 'Some of this sounded like background. Check what’s left before copying.';
-  const removed = kept.length!==parts.length || privateAsk;
+  const removed = kept.length!==parts.length || privateAsk || fromNotes || hasLines;
   // Only restate an explicit affordability limit, never the speaker's shame
   // or an inferred reason. Keep dates, alternatives and conditions for review.
   const unaffordable = /^(?:i(?:['’]m| am) (?:embarrassed|ashamed) to (?:admit|say) (?:that )?i can(?:not|['’]t) afford|(?:eu )?tenho vergonha de (?:dizer|admitir) que não (?:posso|consigo) pagar|me da vergüenza (?:decir|admitir) que no (?:puedo pagar|me puedo permitir)|j['’]ai honte (?:de dire|d['’]avouer) que je ne peux pas (?:payer|me permettre)) (?:the |this |a |o |el |la |le |ce |cette |esse |essa |este |esta )?(?:trip|dinner|tickets?|rent|hotel|weekend|viagem|jantar|bilhetes?|ingressos?|aluguel|viaje|cena|entradas?|alquiler|voyage|dîner|billets?|loyer)[.!]?$/iu;
   if (parts.length<=2 && unaffordable.test(parts[0]) && (parts.length===1 || privateAsk))
-    return {line:[t('That’s outside my budget.'),...kept].join(' '),hint};
+    return {line:[t('That’s outside my budget.'),...kept].join(' '),hint,fromNotes:false};
   // Only replace the full commitment when there are no extra conditions.
   const booking = /^(?:i meant i['’]d book the table,? not collect everyone['’]s money|(?:eu )?(?:quis|queria) dizer que (?:ia reservar|reservava) a mesa,? não (?:que ia )?cobrar o dinheiro (?:a toda a gente|de todo mundo)|je voulais dire que je réservais la table,? pas que je collectais l['’]argent de tout le monde|quería decir que iba a reservar la mesa,? no a cobrarle a todo el mundo)[.!]?$/iu;
   if (booking.test(text))
-    return {line:t('I can book the table, but I can’t collect everyone’s money.'),hint:removed ? hint : 'I kept the offer and the limit together. Check that both still sound right.'};
+    return {line:t('I can book the table, but I can’t collect everyone’s money.'),hint:removed ? hint : 'I kept the offer and the limit together. Check that both still sound right.',fromNotes:false};
   const empty = 'That sounds like a note to yourself. Write just the part you want them to hear below.';
   // Narrow, optional wording suggestions for an explicitly stated intent and impact.
   const support = /^(?:i (?:just )?(?:meant|wanted|was trying) to (?:help|support)|quería (?:ayudar|apoyar)|(?:eu )?queria (?:ajudar|apoiar)|je voulais (?:juste )?(?:aider|soutenir))/iu;
   if (kept.length===1 && support.test(text) && /(?:she|he|they|ella|él|ela|ele|elle|il) .{0,38}(?:critic|crític|critiqu|judg|julg|jug)/iu.test(text) &&
     !/(?:don['’]t|not |não |no |pas |\d|but |pero |mas |mais )/iu.test(text))
-    return {line:t('I meant to help. Would you like me to just listen?'),hint:'Acknowledge how it landed, then give them room to say what would help.',topic:'support'};
+    return {line:t('I meant to help. Would you like me to just listen?'),hint:'Acknowledge how it landed, then give them room to say what would help.',topic:'support',fromNotes:false};
   if (kept.length===1 && /^(?:i (?:want|would like) to help|(?:eu )?quero ajudar|quiero ayudar|je veux aider)/iu.test(text) &&
     /(?:trip|viagem|viaje|voyage)/iu.test(text) && /(?:dúvida|não sei se|not sure|no sé si|ne sais pas si)/iu.test(text) &&
     /(?:tudo sozinh[ao]|tudo sem ajuda|all (?:alone|by myself|on my own)|todo sol[ao]|tout gérer seul)/iu.test(text) && !/[\d:;@]|\b(?:except|menos|sauf|exceto|salvo)\b/iu.test(text))
-    return {line:t('I want to help plan the trip, but I’m not sure I can handle it all alone. Can we split up the tasks?'),hint:'Make the split specific. For example, “I’ll pick the place. Can you check dates with everyone?”',topic:'split'};
+    return {line:t('I want to help plan the trip, but I’m not sure I can handle it all alone. Can we split up the tasks?'),hint:'Make the split specific. For example, “I’ll pick the place. Can you check dates with everyone?”',topic:'split',fromNotes:false};
   const scheduled = availability(text);
-  if (scheduled) return {line:scheduled, hint:removed ? hint : 'Does this keep the right days and times? Check who you’re writing to before copying.'};
-  const line = composeReply(removed ? text : raw);
+  if (scheduled) return {line:scheduled, hint:removed ? hint : 'Does this keep the right days and times? Check who you’re writing to before copying.',fromNotes};
+  // When the user explicitly addressed a recipient in a third-person note wrapper,
+  // convert remaining recipient references to direct second-person address.
+  if (hadWrapper && text) {
+    const directRecipient = addressRecipient(text, lang, true);
+    if (directRecipient) text = directRecipient;
+  }
+  const expanded = expandRoughNotes(text, lang);
+  if (expanded.expanded) {
+    text = expanded.line;
+    fromNotes = true;
+  }
+  const candidate = removed || fromNotes ? text : raw;
+  let line = composeReply(candidate);
+  // Ensure clean punctuation on first-person offer + boundary statements from rough notes.
+  if (fromNotes && line) {
+    line = line
+      .replace(/^I(?:['’]m| am) (happy|glad|willing|able|free|available) (.+?)(?:,\s*|\s+)but (?:i )?(can['’]?t|cannot|won['’]?t) (.+)$/i,
+        (_, adj, offer, limit, task) => 'I’m ' + adj.toLowerCase() + ' ' + offer + ', but I ' + limit.toLowerCase().replace("'", '’') + ' ' + task)
+      .replace(/\b(can|won|don|didn|wasn|weren|haven|couldn|wouldn|shouldn|isn|aren)'t\b/gi, '$1’t')
+      .replace(/\bI'(m|d|ll|ve)\b/g, 'I’$1')
+      .replace(/\b([A-Za-z]+)'s\b/g, '$1’s');
+    line = upper(line) + (/[\p{L}\p{N}]$/u.test(line) ? '.' : '');
+  }
   const shift = /(?:shift|cover |work |turno|plantão|travailler|remplacer|couvrir|cubrir|cobrir)/iu.test(line) &&
     /(?:saturday|sábado|samedi|shift|turno|plantão)/iu.test(line);
-  return {line,topic:shift?'shift':'',hint:!line ? empty : removed ? hint :
+  return {line,topic:shift?'shift':'',fromNotes,hint:!line ? empty : fromNotes ? 'I turned your notes into a first-person draft. Check the details before copying.' : removed ? hint :
     line===raw ? 'Check the wording before copying. You can edit it here.' :
     /, (?:but|mas|mais|pero) /iu.test(line) ? 'I kept the offer and the limit together. Check that both still sound right.' : 'Change anything that doesn’t sound like you. Copying won’t send it.'};
 }
@@ -394,13 +682,19 @@ export function messageDraft(input:string,t:(s:string)=>string) {
     return question('Who should be responsible for this?');
   if (/\bi can ([^.,;!?]+?)(?:[.,;] | but )(?:i )?can(?:not|['’]t) \1[.!]?$/iu.test(line))
     return question('What can you commit to, if anything?');
+  const sameDayConflict = line.match(/\bI can do (mon(?:day)?|tue(?:s|sday)?|wed(?:s|nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\b.*\b(\1)\s+won['’]t work\b/i);
+  if (sameDayConflict) return question('What can you commit to, if anything?');
   const direct=responsibilities(line);
+  const finalLine = direct || line;
+  // Never declare raw third-person notes or self-directed instructions ready to send.
+  if (isRawThirdPersonNote(finalLine))
+    return question('What do you want the other person to know?');
   const normalize=(s:string)=>s.replace(/['’]/gu,"'").replace(/[.,!\s]+/gu,' ').trim().toLowerCase();
-  const changed=normalize(direct||line)!==normalize(raw);
-  if (!changed && !/[?¿]/u.test(raw) && ((raw.split(/\s+/u).length<3 && !/^(?:no|yes|thanks|sorry|please|not tonight|sim|não|obrigad[ao]|merci|oui|non|désolé[e]?|sí|gracias|perdón)\b/iu.test(raw)) || /^(?:need to|want to|should i|tell (?:her|him|them)|queria que|dire à|decirle|dizer a)\b/iu.test(raw)))
+  const changed=normalize(finalLine)!==normalize(raw);
+  if (!changed && !/[?¿]/u.test(raw) && ((raw.split(/\s+/u).length<3 && !/^(?:no|yes|thanks|sorry|please|not tonight|sim|não|obrigad[ao]|merci|oui|non|désolé[e]?|sí|gracias|perdón)\b/iu.test(raw)) || isRawThirdPersonNote(raw)))
     return question('What do you want the other person to know?');
   const hint=!changed?'Your wording is already clear.':direct && canOffer.test(direct)?'Check that the offer and the limit still fit.':direct?'Check who’s responsible before copying.':result.hint;
-  return {...result,line:changed ? direct||line : raw,hint,kind:changed?'draft' as const:'clear' as const};
+  return {...result,line:changed ? finalLine : raw,hint,kind:changed?'draft' as const:'clear' as const};
 }
 
 // Only an explicit, standalone first-person offer is eligible. Its text

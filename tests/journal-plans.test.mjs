@@ -221,4 +221,28 @@ await test('Journal custom plan', async (suite) => {
             if ([prefer, feasible].includes('none')) assert.equal(heading, 'Change the options');
           }
   });
+  await suite.test('plans account for refusal and provide a self-controlled next step', () => {
+    const askNoFallback = plan({ method: 'ask', fallback: '' });
+    assert.match(askNoFallback.text, /If they say no or don’t reply/i);
+    assert.match(askNoFallback.text, /control yourself/i);
+
+    const askWithFallback = plan({ method: 'ask', fallback: 'Book a solo table instead' });
+    assert.match(askWithFallback.text, /Treat refusal or no reply as a no/);
+    assert.match(askWithFallback.text, /Fallback — Book a solo table instead/);
+
+    const onceRefusal = plan({ method: 'once', first: 'Decline the shift', stance: 'no', reply: messages.no, fallback: '' });
+    assert.match(onceRefusal.text, /If they push back/i);
+    assert.match(onceRefusal.text, /hold your boundary on your own/i);
+
+    const onceAccept = plan({ method: 'once', first: 'Accept the shift', stance: 'yes', reply: messages.yes, fallback: '' });
+    assert.match(onceAccept.text, /If they say no or plans fall through/i);
+    assert.match(onceAccept.text, /control yourself/i);
+
+    const trialPlan = plan({ method: 'trial', fallback: '' });
+    assert.match(trialPlan.text, /If they say no or don’t cooperate/i);
+    assert.match(trialPlan.text, /control yourself/i);
+
+    const blockedPlan = plan({ feasible: 'none' });
+    assert.match(blockedPlan.text, /smaller step you control yourself/i);
+  });
 });

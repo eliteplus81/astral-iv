@@ -2645,6 +2645,9 @@ body .replay-panel[open] .tone-choices,
 body .replay-panel[open] .earlier-reply{
   background:#2d1f54;color:#f5effc;border:1px solid rgba(255,255,255,.18);
 }
+body .replay-panel[open] .line-edits .choose-lines:not([open]){
+  padding:.2rem .95rem;
+}
 body .replay-panel[open] .choose-lines :is(summary,label,p,span),
 body .replay-panel[open] .tone-choices :is(p,blockquote),
 body .replay-panel[open] .earlier-reply :is(p,blockquote){color:#f5effc!important}
@@ -3062,6 +3065,256 @@ html:not([data-theme="light"]) .sign-carousel-sub{color:#cfc5e3}
 /* Exact Grid & Alignment Precision (Impeccable measure align) */
 #allocation{border:0;padding:0;margin:0}
 #allocation>legend{padding:0;margin-inline:0}
+
+/* ==========================================================================
+   Dark-Mode Interactive, Selected & Action State Contrast Fixes
+   (Last Locker #sample, Planner #no-lines/#check-reply/#workshop.quick,
+    Reply Starters, Draft Bridge, Recall Practice & Replay/Check Drawers)
+   ========================================================================== */
+html:not([data-theme="light"]) body #allocation legend,
+html:not([data-theme="light"]) body #locker-review h2,
+html:not([data-theme="light"]) body #no-lines legend{color:#fff9f2}
+
+html:not([data-theme="light"]) body #allocation label,
+html:not([data-theme="light"]) body #no-lines label{
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.24);
+  color:#f4eefc;
+}
+html:not([data-theme="light"]) body #allocation label:hover,
+html:not([data-theme="light"]) body #no-lines label:hover{
+  background:rgba(255,255,255,.10);
+  border-color:rgba(255,226,155,.64);
+  color:#fffaf2;
+}
+html:not([data-theme="light"]) body #allocation label:has(:checked),
+html:not([data-theme="light"]) body #no-lines label:has(:checked){
+  background:linear-gradient(155deg,#2d1e54,#1e133b);
+  border-color:#ffe29b;
+  box-shadow:inset 0 0 0 1.5px #ffe29b;
+  color:#fffaf2;
+}
+html:not([data-theme="light"]) body :is(#allocation input,#no-lines input,#check-reply input,.recall-list input,.write-actions input,#repair-accurate){
+  accent-color:#ffe29b;
+}
+
+/* Last Locker (#sample) draft editor, action buttons & schedule/notes cards */
+html:not([data-theme="light"]) body #sample #draft{
+  background:#120a24;
+  color:#fff9f2;
+  border:1px solid rgba(255,226,155,.44);
+}
+html:not([data-theme="light"]) body #sample #answer button{
+  background:linear-gradient(155deg,#ffeba8,#f2be5c);
+  color:#1a0d2a;
+  border:1px solid #fff2c6;
+}
+html:not([data-theme="light"]) body #sample #answer button:hover:not(:disabled){
+  background:#fff3c6;
+  color:#120820;
+}
+html:not([data-theme="light"]) body #sample #answer #copy-draft{
+  background:rgba(255,255,255,.10);
+  border:1px solid rgba(255,226,155,.62);
+  color:#fff9f2;
+}
+html:not([data-theme="light"]) body #sample #answer #copy-draft:hover:not(:disabled){
+  background:rgba(255,226,155,.18);
+  border-color:#ffe49e;
+  color:#ffe49e;
+}
+html:not([data-theme="light"]) body #sample #answer button:disabled,
+html:not([data-theme="light"]) body #sample #answer #copy-draft:disabled{
+  background:rgba(255,255,255,.08);
+  color:#c4b8da;
+  border:1px solid rgba(255,255,255,.22);
+  opacity:1;
+}
+html:not([data-theme="light"]) body .locker-schedule>div,
+html:not([data-theme="light"]) body .locker-notes>div{
+  background:linear-gradient(155deg,#251946,#181030);
+  border:1px solid rgba(255,255,255,.18);
+  color:#f4eefc;
+}
+html:not([data-theme="light"]) body .locker-schedule>div:last-child,
+html:not([data-theme="light"]) body .locker-notes>div:last-child{
+  background:linear-gradient(155deg,#32215c,#1e133a);
+  border:1px solid rgba(255,226,155,.34);
+  color:#f4eefc;
+}
+html:not([data-theme="light"]) body .locker-schedule strong,
+html:not([data-theme="light"]) body .locker-notes strong,
+html:not([data-theme="light"]) body .locker-next{color:#ffe29b}
+html:not([data-theme="light"]) body .locker-notes p,
+html:not([data-theme="light"]) body .locker-schedule p,
+html:not([data-theme="light"]) body #locker-fact :is(label,small){color:#e6def6}
+
+/* Planner selected, confirmation, warning & quick-refusal action states */
+html:not([data-theme="light"]) body #workshop.quick #copy-reply{
+  background:linear-gradient(155deg,#ffeba8,#f2be5c);
+  color:#1a0d2a;
+  border:1px solid #fff2c6;
+}
+html:not([data-theme="light"]) body #workshop.quick [data-copy]{
+  background:rgba(255,255,255,.10);
+  color:#fff9f2;
+  border:1px solid rgba(255,226,155,.58);
+}
+html:not([data-theme="light"]) body #workshop.quick #copy-reply:disabled,
+html:not([data-theme="light"]) body #workshop.quick [data-copy]:disabled,
+html:not([data-theme="light"]) body .plan-tools button:disabled{
+  background:rgba(255,255,255,.08);
+  color:#c4b8da;
+  border:1px solid rgba(255,255,255,.22);
+  opacity:1;
+}
+html:not([data-theme="light"]) body #check-reply{
+  background:#181030;
+  border:1px solid rgba(255,226,155,.34);
+  color:#f4eefc;
+}
+html:not([data-theme="light"]) body #check-reply #outgoing{color:#fffaf2}
+html:not([data-theme="light"]) body #check-reply #outgoing:before{color:#ffe29b}
+html:not([data-theme="light"]) body #check-reply label{color:#efe8f8}
+html:not([data-theme="light"]) body #mismatch{
+  background:#3d1429;
+  color:#ffeae4;
+  border:1px solid rgba(255,168,154,.58);
+}
+html:not([data-theme="light"]) body #set-aside{
+  background:#231746;
+  border:1px solid rgba(255,255,255,.20);
+  color:#f4eefc;
+}
+html:not([data-theme="light"]) body #action-preview{
+  background:linear-gradient(155deg,#103b38,#0c2b2c);
+  border:1px solid rgba(124,239,208,.42);
+  color:#eefbf7;
+}
+html:not([data-theme="light"]) body #action-preview strong{color:#9cf5dd}
+html:not([data-theme="light"]) body #revision button{color:#ffe29b}
+html:not([data-theme="light"]) body #quick-status,
+html:not([data-theme="light"]) body #stance-note{color:#d6cce8}
+
+/* Reply Starters, Draft Bridge & Own-Reading Selected / Disabled States */
+html:not([data-theme="light"]) body .reply-starters button{
+  background:rgba(255,255,255,.08);
+  color:#fff9f2;
+  border:1px solid rgba(255,255,255,.30);
+}
+html:not([data-theme="light"]) body .reply-starters button:hover{
+  background:rgba(255,255,255,.16);
+  border-color:#ffe29b;
+  color:#ffe29b;
+}
+html:not([data-theme="light"]) body .reply-starters button[aria-pressed="true"]{
+  background:linear-gradient(155deg,#ffeba8,#f2be5c);
+  color:#1a0d2a;
+  border-color:#fff2c6;
+}
+html:not([data-theme="light"]) body .draft-bridge{
+  background:rgba(28,18,52,.88);
+  border-color:rgba(255,226,155,.34);
+  color:#f4eefc;
+}
+html:not([data-theme="light"]) body .draft-bridge button.question-toggle{
+  background:rgba(255,255,255,.08);
+  color:#fff9f2;
+  box-shadow:inset 0 0 0 1px rgba(255,226,155,.52);
+}
+html:not([data-theme="light"]) body .draft-bridge button.question-toggle[aria-pressed="true"]{
+  background:linear-gradient(155deg,#ffeba8,#f2be5c);
+  color:#1a0d2a;
+  box-shadow:none;
+}
+html:not([data-theme="light"]) body .write-actions .copy-line:disabled{
+  background:rgba(255,255,255,.10);
+  color:#c4b8da;
+  border:1px solid rgba(255,255,255,.22);
+  opacity:1;
+}
+
+/* Closed-Book Practice (.recall) Selected & Action States in Dark Mode */
+html:not([data-theme="light"]) body .recall-list section{
+  background:#231746;
+  border:1px solid rgba(255,255,255,.16);
+  color:#f4eefc;
+}
+html:not([data-theme="light"]) body .recall-list section:has(:checked){
+  background:#31205e;
+  border-color:#ffe29b;
+  box-shadow:inset 0 0 0 1.5px #ffe29b;
+  color:#fffaf2;
+}
+html:not([data-theme="light"]) body .recall-body .recall-list .my-idea{color:#dcd3ee}
+html:not([data-theme="light"]) body .application-note,
+html:not([data-theme="light"]) body .unaligned{
+  background:#1d1238;
+  border:1px solid rgba(255,255,255,.16);
+  color:#f4eefc;
+}
+html:not([data-theme="light"]) body .recall-body .film-options button{
+  background:rgba(255,255,255,.09);
+  color:#fff9f2;
+  border:1px solid rgba(255,255,255,.26);
+}
+html:not([data-theme="light"]) body .recall-body .film-options button:hover{
+  background:linear-gradient(155deg,#ffeba8,#f2be5c);
+  color:#1a0d2a;
+  border-color:#fff2c6;
+}
+html:not([data-theme="light"]) body .recall-body .guess input,
+html:not([data-theme="light"]) body .recall .return-practice input{
+  background:#120a24;
+  color:#fff9f2;
+  border:1px solid rgba(255,226,155,.44);
+}
+html:not([data-theme="light"]) body .recall-body .change-aim .aim-options button,
+html:not([data-theme="light"]) body .recall-body .recall-launch [data-go=mix]{
+  background:linear-gradient(155deg,#ffeba8,#f2be5c);
+  color:#1a0d2a;
+  border:1px solid #fff2c6;
+}
+html:not([data-theme="light"]) body .recall-body .recall-launch [data-go=film],
+html:not([data-theme="light"]) body .recall-body .recall-launch [data-go=all-signs]{
+  background:rgba(255,255,255,.10);
+  color:#fff9f2;
+  border:1px solid rgba(255,226,155,.52);
+}
+html:not([data-theme="light"]) body .pair-study .meaning-pair{
+  background:#1d1238;
+  color:#f4eefc;
+  border-color:rgba(255,255,255,.18);
+}
+html:not([data-theme="light"]) body .pair-study .meaning-pair :is(strong,p,b){color:#f4eefc}
+
+/* Replay Panel & Reply Check Drawer Disabled / Input / Secondary Action Contrast */
+body .replay-panel[open] .reply-feedback input{
+  background:#120a24;
+  color:#fff9f2;
+  border:1px solid rgba(255,226,155,.42);
+}
+body .replay-panel[open] .copy:disabled{
+  background:rgba(255,255,255,.12);
+  color:#c4b8da;
+  border:1px solid rgba(255,255,255,.22);
+  opacity:1;
+}
+body .replay-panel[open] .recipient-check button:first-of-type,
+body .replay-panel[open] .pending-request{
+  background:linear-gradient(155deg,#ffeba8,#f2be5c);
+  color:#1a0d2a;
+}
+body .replay-panel[open] .recipient-check button:last-child{
+  background:rgba(255,255,255,.08);
+  color:#fff9f2;
+  border:1px solid rgba(255,255,255,.34);
+}
+html:not([data-theme="light"]) body #archive .library-intro .reply-check[open] .deadline-editor button{
+  background:linear-gradient(155deg,#ffeba8,#f2be5c);
+  color:#1a0d2a;
+  border:0;
+}
 @media(max-width:839px){
   body .portrait-banner,
   body .portrait-index,

@@ -65,7 +65,7 @@ export const planner = `<!doctype html>
 <label>How will you know the choice worked for you? (optional)<input id="measure" maxlength="140" placeholder="I talk to the same person twice"></label>
 </div></div><div id="timing"><p class="hint timing-context">${note("timing")}</p>
 <label id="step-box">What exactly will you do next? (optional)<input id="step" maxlength="220" placeholder="Text Sam to confirm one shift"></label>
-<label>Reply or act by <input id="deadline" maxlength="100" placeholder="Optional · Friday at 4 pm"></label><label>Fallback if plans change <input id="fallback" maxlength="160" placeholder="Optional · for your plan only"></label><label>When will you check the result?<input id="when" maxlength="80" placeholder="Optional follow-up"></label></div><button type="button" id="view-result">Review my next step ↓</button>
+<label>Reply or act by <input id="deadline" maxlength="100" placeholder="Optional · Friday at 4 pm"></label><label>If they say no or plans change · your own next step <input id="fallback" maxlength="160" placeholder="Optional · a step you control yourself"></label><label>When will you check the result?<input id="when" maxlength="80" placeholder="Optional follow-up"></label></div><button type="button" id="view-result">Review my next step ↓</button>
 </section>
 <section id="result" tabindex="-1"><h2>Step 3 · What to say or do</h2>
 <h3 id="outcome" hidden></h3><p id="reason" aria-live="polite"></p>

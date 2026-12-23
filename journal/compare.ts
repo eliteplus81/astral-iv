@@ -130,7 +130,7 @@ export function compare(p: Comparison) {
           goal +
           t('” within your limits.');
     rule = t(
-      'Reconsider a blocked option only when the limit changes. If the alternative fails either check, defer the decision.',
+      'Reconsider a blocked option only when the limit changes. Until then, pick one smaller step you control yourself—or defer the decision.',
     );
   } else if (compareBoth && (prefer === 'unknown' || tie)) {
     heading = t('Compare both options');
@@ -146,7 +146,7 @@ export function compare(p: Comparison) {
     rule =
       t('Choose the one that better supports “') +
       goal +
-      t('”. If they tie, favour the easier one to reverse. If neither helps, change the options.');
+      t('”. If they tie, favor the easier one to reverse. If neither helps, change the options.');
   } else if (missing) {
     heading = feasible === 'unknown' ? t('Check the limit first') : t('Test the benefit first');
     reason =
@@ -256,9 +256,13 @@ export function compare(p: Comparison) {
                     'Rank candidates by what would be hardest to replace. Stop at the limit. List the undecided ones separately before making a permanent choice.',
                   )
               : method === 'ask'
-                ? t(
-                    'Ask the person whose answer matters what they can commit to. Treat no reply as unconfirmed.',
-                  )
+                ? p.fallback
+                  ? t(
+                      'Ask the person whose answer matters what they can commit to. Treat refusal or no reply as a no, and move to your fallback on your own.',
+                    )
+                  : t(
+                      'Ask the person whose answer matters what they can commit to. If they say no or don’t reply, take the next step you control yourself rather than waiting on them.',
+                    )
                 : method === 'compare' && compareBoth
                   ? t('Try A and B twice each if possible. Use the same measure each time.')
                   : method === 'compare'
@@ -270,6 +274,21 @@ export function compare(p: Comparison) {
                       : '';
   const stance = p.stance ?? (p.reply ? 'own' : '');
   const invalid = method === 'once' && replyIssue(choice, stance, p.reply || '');
+  const refusalStep = p.fallback
+    ? ''
+    : method === 'once' && choice
+      ? stance === 'no'
+        ? t(
+            'If they push back — Repeat your answer once without adding extra reasons, and hold your boundary on your own.',
+          )
+        : t(
+            'If they say no or plans fall through — Move to a next step you control yourself without waiting on them.',
+          )
+      : method !== 'once' && method !== 'ask' && !blocked && !missing && !(conflict && !accept)
+        ? t(
+            'If they say no or don’t cooperate — Take the next step you control yourself rather than waiting for them to agree.',
+          )
+        : '';
   const text = [
     p.deadline && t('Act by — ') + p.deadline,
     p.step && t('Next action — ') + p.step,
@@ -284,6 +303,7 @@ export function compare(p: Comparison) {
     method !== 'once' && test,
     p.measure && t('What to look for — ') + p.measure,
     (method !== 'once' || !choice) && rule,
+    refusalStep,
     '',
     t('\nPrivate notes'),
     t('Goal — ') + goal,

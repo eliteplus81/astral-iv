@@ -24,10 +24,24 @@ const paths: Record<string, Path> = {
         t('I’d like us to share the work fairly.'),
         t('I’d like us to talk this through without arguing.'),
       ][g];
+      if (b === 2) {
+        return [
+          t('Stop negotiating turns they already refused. State what you will cover and hold a boundary you control yourself.'),
+          (task || t('About the chores')) +
+            '\n\n' +
+            need +
+            ' ' +
+            t(
+              'Since taking turns isn’t working, I’ll handle my own share and stop tracking the rest. If you want to divide this differently later, let me know what you’re taking on.',
+            ),
+          t(
+            'Self-controlled next step: do only the part you named, stop sending reminders, and let the unfinished part stay with them.',
+          ),
+        ];
+      }
       const question = [
         t('Can we agree on who will do it and when?'),
         t('When would be a good time to talk it over?'),
-        t('Could one of us take this on and the other handle a different chore?'),
       ][b];
       return [
         b === 1
@@ -41,8 +55,12 @@ const paths: Record<string, Path> = {
           question,
         ].join(' '),
         b === 1
-          ? t('Wait for a calmer moment before working out the details.')
-          : t('Check that you both know what you agreed to do and when to check back.'),
+          ? t(
+              'Wait for a calmer moment before working out the details. If they still won’t engage, switch to a boundary you can keep on your own.',
+            )
+          : t(
+              'Check that you both know what you agreed to do and when to check back. If they refuse or it slips again, switch to handling only your own share without chasing reminders.',
+            ),
       ];
     },
     link: ['aquarius-exterior', 'How to share an uneven workload'],
@@ -113,7 +131,7 @@ const paths: Record<string, Path> = {
           ? t(
               'Avoid repeating the private details in your apology. Follow through quietly and leave forgiveness on their timetable.',
             )
-          : t('Follow through on what you offered. Let them decide when they want to talk again.'),
+          : t('Follow through on what you offered even if they decline to talk or don’t reply. Let them decide when they want to talk again.'),
       ];
     },
     link: ['understanding-other-people', 'How to listen without assuming'],
@@ -216,7 +234,10 @@ const paths: Record<string, Path> = {
           ? t('Decline cleanly without over-apologizing, and state when you could revisit.')
           : t('Name the exact boundary, timing, and what stays with the other person.'),
         opener + offer,
-        priority + t(' Keep the message brief—one clear boundary lands better than three paragraphs of apology.'),
+        priority +
+          t(
+            ' Keep the message brief—one clear boundary lands better than three paragraphs of apology. If they push back, ask which current task they want moved rather than absorbing extra hours yourself.',
+          ),
       ];
     },
     link: ['disagree-without-leaving-it-open', 'Disagree without leaving the terms open'],
@@ -696,7 +717,11 @@ if (picker) {
           currentReply,
           ...(state.answers.slice(1, 4).map((s) => s.trim()) as [string, string, string]),
         );
-        reason = 'Your plan includes your private notes. Copy only the sentence above to reply.';
+        reason = state.answers[2].trim()
+          ? t('Your private plan includes your self-controlled fallback. Copy only the sentence above to reply.')
+          : t(
+              'Copy only the sentence above to reply. If they push back, repeat your answer once without adding extra reasons—add a fallback below for what you’ll do on your own.',
+            );
         follow = '';
         get('outcome').textContent = t('Decline the request');
       } else if (path) {
