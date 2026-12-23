@@ -1,4 +1,4 @@
-import { cover, ornament, seal } from './print-art.mjs';
+import { cover, ornament, seal, cutoutPortal } from './print-art.mjs';
 import { readFileSync } from 'node:fs';
 const read = file => JSON.parse(readFileSync(new URL(file, import.meta.url),'utf8'));
 const {features,details,labels,slideshow} = read('./photo-edition.json');
@@ -54,17 +54,15 @@ const deskIcons = {
   research: '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M2.5 10C4.6 6.7 7.1 5.2 10 5.2C12.9 5.2 15.4 6.7 17.5 10C15.4 13.3 12.9 14.8 10 14.8C7.1 14.8 4.6 13.3 2.5 10Z"/><circle cx="10" cy="10" r="2.4"/></svg>',
 };
 const folioSpreads = [
-  { id: 'breakfast', print: 'vermillion', num: '01', title: f(5), copy: f(6), path: '/family-on-call/', cta: f(10) },
-  { id: 'confidence', print: 'iris', num: '02', title: f(7), copy: f(8), path: '/signs/', cta: f(9) },
-  { id: 'sharing-costs', print: 'lagoon', num: '03', title: esc(word(12)), copy: esc(word(13)), path: '/casebook/', cta: slideText(13) },
-  { id: 'plan', print: 'garden', num: '04', title: f(11), copy: f(12), path: '/plan/', cta: slideText(14) },
+  { id: 'breakfast', cutout: 'folio-1', print: 'vermillion', num: '01', title: f(5), copy: f(6), path: '/family-on-call/', cta: f(10) },
+  { id: 'confidence', cutout: 'folio-2', print: 'iris', num: '02', title: f(7), copy: f(8), path: '/signs/', cta: f(9) },
+  { id: 'sharing-costs', cutout: 'folio-3', print: 'lagoon', num: '03', title: esc(word(12)), copy: esc(word(13)), path: '/casebook/', cta: slideText(13) },
+  { id: 'plan', cutout: 'folio-4', print: 'garden', num: '04', title: f(11), copy: f(12), path: '/plan/', cta: slideText(14) },
 ];
 const folioStage = `<div class="folio-stage" data-slideshow="folio" data-interval="7500" data-print="vermillion" role="region" aria-roledescription="carousel" aria-label="${slideText(5)}">
   <div class="folio-viewport">
-    ${folioSpreads.map((s, i) => {
-      const next = folioSpreads[(i + 1) % folioSpreads.length];
-      return `<article class="cover-feature folio-slide" data-slide="${i}" data-plate="${s.print}"${i === 0 ? ' data-active="true"' : ' hidden'}>
-      ${photo(s.id, i === 0, s.title)}
+    ${folioSpreads.map((s, i) => `<article class="cover-feature folio-slide" data-slide="${i}" data-plate="${s.print}" data-preview-img="/art/print-${s.id}.webp"${i === 0 ? ' data-active="true"' : ' hidden'}>
+      ${cutoutPortal({ id: `folio-${i}`, src: `/art/print-${s.cutout}.webp`, alt: s.title, plate: s.print, variant: 'folio', lead: i === 0 })}
       <div class="folio-copy">
         <div class="folio-kicker"><span class="folio-index" translate="no">${s.num} / 04</span><span>${slideText(7)}</span><span class="gesture-cue">${slideText(15)}</span></div>
         <h3>${s.title}</h3>
@@ -73,18 +71,13 @@ const folioStage = `<div class="folio-stage" data-slideshow="folio" data-interva
           <a class="folio-cta" href="${s.path}">${s.cta}</a>
           <button type="button" class="preview-pill is-light" data-preview-trigger data-preview-group="folio">${slideText(16)}</button>
         </div>
-        <button type="button" class="folio-peek" data-slide-jump="${(i + 1) % folioSpreads.length}">
-          <img draggable="false" src="/art/print-${next.id}.webp" width="56" height="40" alt="" loading="lazy" decoding="async">
-          <span><small>${slideText(25)}</small><strong>${next.title}</strong></span>
-        </button>
       </div>
-    </article>`;
-    }).join('')}
+    </article>`).join('')}
   </div>
   <div class="folio-rail">
     <div class="folio-tabs" role="tablist" aria-label="${slideText(5)}">
       ${folioSpreads.map((s, i) => `<button type="button" class="folio-tab" data-slide-to="${i}" data-plate="${s.print}" aria-selected="${i === 0 ? 'true' : 'false'}">
-        <img class="folio-tab-thumb" draggable="false" src="/art/print-${s.id}.webp" width="76" height="52" alt="" loading="lazy" decoding="async">
+        <img class="folio-tab-thumb cutout-thumb" draggable="false" src="/art/print-${s.cutout}.webp" width="76" height="52" alt="" loading="lazy" decoding="async">
         <span class="folio-tab-copy"><span class="folio-tab-num" translate="no">${s.num}</span><strong>${s.title}</strong></span>
         <i class="folio-progress" aria-hidden="true"></i>
       </button>`).join('')}
@@ -157,7 +150,7 @@ const signCarousel = `<section class="sign-carousel-band" aria-labelledby="carou
   <div class="sign-carousel-track" tabindex="0" role="region" aria-label="${slideText(6)}">
     ${portraitList.map((s, i) => `<article class="sign-plate-card" data-print="${swatches[i % 4]}" data-preview-img="/art/${s.name.toLowerCase()}-exterior.webp">
       <a class="sign-plate-main" draggable="false" href="/signs/${s.name.toLowerCase()}/">
-        <div class="sign-plate-top">${seal(i)}<span class="sign-plate-num" translate="no">${String(i + 1).padStart(2, '0')}</span></div>
+        <div class="sign-plate-top">${seal(i)}<span class="sign-cutout-cameo" data-print="${swatches[i % 4]}" aria-hidden="true"><img draggable="false" src="/art/print-portrait-${s.name.toLowerCase()}.webp" width="120" height="106" alt="" loading="lazy" decoding="async"></span><span class="sign-plate-num" translate="no">${String(i + 1).padStart(2, '0')}</span></div>
         <strong>${s.name}</strong>
         <p>${esc(fieldworkData.portraits[i][0])}</p>
       </a>
@@ -194,7 +187,7 @@ const extras = {
   'sharing-costs':['sharing-costs','dinner'],
   'invisible-work':['invisible-work','room'],
 };
-const work = ['project','shift','chat','teamwork','stage','cover-guest','cover-signs','record','plans','listen','change','idea','field','practice'];
+const work = ['project','shift','chat','teamwork','stage','cover-guest','cover-signs','folio-1','folio-2','folio-3','folio-4','cover-research','portrait-aries','portrait-taurus','portrait-gemini','portrait-cancer','portrait-leo','portrait-virgo','portrait-libra','portrait-scorpio','portrait-sagittarius','portrait-capricorn','portrait-aquarius','portrait-pisces','record','plans','listen','change','idea','field','practice'];
 const signs = read('./portraits.json').map(s=>s.name.toLowerCase());
 function supplement(slug) {
   const isPlan=slug==='plan';

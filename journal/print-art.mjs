@@ -198,19 +198,6 @@ export function librarySeal(key) {
 // Aries through Pisces, in Casebook order by Exterior.
 const sources=['team','room','street','cancer','teamwork','plan','the-tempo-flip','the-four-roles','gemini-exterior','proof','taurus-exterior','change'].map(k=>'print-'+k);
 export const ornament = (index=0)=>`<svg class="printer-flower" viewBox="0 0 200 200" aria-hidden="true" focusable="false">${petal(100,100,98,8+index%5,'var(--petal)',index*13)}${rose(100,100,84,'var(--foil)')}${spark(100,100,46,'var(--foil)')}</svg>`;
-// Direction for a decision, an eye for examining evidence.
-function frontispiece(section) {
-  const compass=section==='plan';
-  const ink=compass?`
-    <circle r="78" stroke="var(--foil)" fill="var(--velvet)" stroke-width="2"/>
-    ${repeat(36,i=>`<path d="M0 -73v${i%3?5:11}" stroke="var(--foil)" stroke-width="2" transform="rotate(${10*i})"/>`)}
-    <g transform="rotate(33)"><path d="M0-95L18 0L0 95L-18 0Z" fill="#ff7365"/><path d="M0-95L18 0H-18Z" fill="#ffefae"/></g>
-    <circle r="9" fill="var(--velvet)" stroke="var(--foil)" stroke-width="3"/>`:`
-    <g transform="rotate(-14)"><path d="M-93 0Q0-111 93 0Q0 111-93 0Z" fill="#ffe6a1"/>
-    <circle r="48" fill="var(--velvet)"/><circle r="38" fill="none" stroke="var(--foil)" stroke-width="7" stroke-dasharray="1 4"/>
-    ${spark(0,0,35,'var(--foil)')}${spark(21,-22,12,'white')}</g>`;
-  return `<svg class="printer-flower" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">${petal(0,0,98,compass?12:16,'var(--petal)')}${ink}</svg>`;
-}
 // Two intersecting circles for connection, scales for trade-offs,
 // a pen for work and practice, and an envelope for messages.
 const motifs = [
@@ -229,18 +216,166 @@ function chapterInk(topic) {
   ];
   return `<svg viewBox="0 0 100 100" focusable="false" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="var(--velvet)"/><circle cx="50" cy="50" r="44" stroke="var(--foil)" fill="none" stroke-dasharray="1 3" stroke-width="2"/><g stroke="var(--foil)" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round">${paths[topic]}</g></svg>`;
 }
+const portalPalettes = {
+  vermillion: {
+    halo: ['#ffd9eb', '#d9679a', '#5a2678', '#1c0d36'],
+    sphere: ['#7c56d9', '#452b96', '#22134f', '#11082a'],
+    sunOuter: ['#fff4c4', '#ffbe47', '#e36d35', '#8f2544'],
+    sunInner: ['#ffdc9c', '#ff7a52', '#ba2456', '#5d1136'],
+    petal: ['#ffc278', '#f04e5e', '#7c1545'],
+    spark: '#c8a8ff',
+  },
+  iris: {
+    halo: ['#e2d4ff', '#9c6ef0', '#412582', '#170b36'],
+    sphere: ['#9674f5', '#4b2ea8', '#1e114a', '#0d0724'],
+    sunOuter: ['#fff5c8', '#ffd278', '#cf7ce0', '#58228a'],
+    sunInner: ['#ffe8a8', '#b97bf5', '#6834b8', '#2a1358'],
+    petal: ['#ffd6a5', '#c86cf2', '#521e88'],
+    spark: '#ffe69e',
+  },
+  garden: {
+    halo: ['#c9f5df', '#44b898', '#0d5952', '#052226'],
+    sphere: ['#2ac7a8', '#0f6b64', '#073136', '#03181e'],
+    sunOuter: ['#fff6c2', '#ffd86b', '#41b88a', '#0c5b4f'],
+    sunInner: ['#ffea9e', '#36b894', '#0e695c', '#062c2c'],
+    petal: ['#ffe08c', '#29b892', '#0a4c46'],
+    spark: '#a6f4de',
+  },
+  lagoon: {
+    halo: ['#caf4f6', '#46a8ce', '#154e7c', '#081f38'],
+    sphere: ['#3ab4dc', '#186396', '#0c3052', '#051629'],
+    sunOuter: ['#eefcf9', '#9beee2', '#399ec9', '#114570'],
+    sunInner: ['#d6fbf4', '#55c7d8', '#196998', '#0a2d4c'],
+    petal: ['#b4f4e8', '#3898cf', '#113c66'],
+    spark: '#ffe9a6',
+  },
+};
+
+export function cutoutPortal({ id, src, alt = '', plate = 'vermillion', sealHtml = '', variant = 'stage', lead = false, zodiacRing = false }) {
+  const pal = portalPalettes[plate] ?? portalPalettes.vermillion;
+  const p = `cp-${id}`;
+  const zodiacMarks = zodiacRing
+    ? `<g class="portal-zodiac" transform="translate(530 467)">${repeat(12, i => `<g transform="rotate(${30 * i}) translate(0 -386)"><path d="${glyphs[i]}" transform="rotate(${-30 * i}) scale(.34) translate(-50 -50)" fill="none" stroke="${['#ffa8a0', '#a6f0d6', '#ffd682', '#d2c2ff'][i % 4]}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></g>`)}</g>`
+    : '';
+  return `<figure class="cutout-portal portal-${variant}" data-plate="${plate}">
+<svg aria-hidden="true" focusable="false" class="portal-sky" viewBox="0 0 1080 960">
+ <defs>
+  <radialGradient id="${p}-halo" cx="34%" cy="26%" r="72%">
+   <stop offset="0%" stop-color="${pal.halo[0]}" stop-opacity=".75"/>
+   <stop offset="42%" stop-color="${pal.halo[1]}" stop-opacity=".42"/>
+   <stop offset="82%" stop-color="${pal.halo[2]}" stop-opacity=".55"/>
+   <stop offset="100%" stop-color="${pal.halo[3]}" stop-opacity=".85"/>
+  </radialGradient>
+  <radialGradient id="${p}-sph" cx="33%" cy="26%" r="72%">
+   <stop offset="0%" stop-color="${pal.sphere[0]}"/>
+   <stop offset="40%" stop-color="${pal.sphere[1]}"/>
+   <stop offset="78%" stop-color="${pal.sphere[2]}"/>
+   <stop offset="100%" stop-color="${pal.sphere[3]}"/>
+  </radialGradient>
+  <radialGradient id="${p}-so" cx="35%" cy="28%" r="70%">
+   <stop offset="0%" stop-color="${pal.sunOuter[0]}"/>
+   <stop offset="38%" stop-color="${pal.sunOuter[1]}"/>
+   <stop offset="78%" stop-color="${pal.sunOuter[2]}"/>
+   <stop offset="100%" stop-color="${pal.sunOuter[3]}"/>
+  </radialGradient>
+  <radialGradient id="${p}-si" cx="36%" cy="30%" r="68%">
+   <stop offset="0%" stop-color="${pal.sunInner[0]}"/>
+   <stop offset="42%" stop-color="${pal.sunInner[1]}"/>
+   <stop offset="82%" stop-color="${pal.sunInner[2]}"/>
+   <stop offset="100%" stop-color="${pal.sunInner[3]}"/>
+  </radialGradient>
+  <linearGradient id="${p}-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+   <stop offset="0%" stop-color="#fff7d6"/>
+   <stop offset="36%" stop-color="#f7ca65"/>
+   <stop offset="70%" stop-color="#b67928"/>
+   <stop offset="100%" stop-color="#ffebb0"/>
+  </linearGradient>
+  <radialGradient id="${p}-pet" cx="35%" cy="28%" r="75%">
+   <stop offset="0%" stop-color="${pal.petal[0]}" stop-opacity=".95"/>
+   <stop offset="55%" stop-color="${pal.petal[1]}" stop-opacity=".86"/>
+   <stop offset="100%" stop-color="${pal.petal[2]}" stop-opacity=".92"/>
+  </radialGradient>
+  <linearGradient id="${p}-lt" x1="0%" y1="0%" x2="100%" y2="100%">
+   <stop offset="0%" stop-color="#4be0c3" stop-opacity=".9"/>
+   <stop offset="55%" stop-color="#0f7c72" stop-opacity=".86"/>
+   <stop offset="100%" stop-color="#062e34" stop-opacity=".94"/>
+  </linearGradient>
+  <linearGradient id="${p}-lr" x1="0%" y1="0%" x2="100%" y2="100%">
+   <stop offset="0%" stop-color="#ff9ab8" stop-opacity=".9"/>
+   <stop offset="55%" stop-color="#d43568" stop-opacity=".86"/>
+   <stop offset="100%" stop-color="#551033" stop-opacity=".94"/>
+  </linearGradient>
+ </defs>
+ <circle class="sky-halo" cx="531" cy="472" r="434" fill="url(#${p}-halo)" stroke="url(#${p}-gold)" stroke-width="2.2" stroke-opacity=".55"/>
+ <circle class="sky-ring" cx="528" cy="466" r="408" fill="url(#${p}-sph)" stroke="rgba(255,255,255,.22)" stroke-width="2"/>
+ <g class="sky-dial" transform="translate(530 467)" stroke="url(#${p}-gold)" fill="none"><g class="sky-dial-spin"><circle r="381" stroke-width="2.2" opacity=".88"/><circle r="393" stroke-dasharray="1 9" stroke-width="3.8" opacity=".72"/>
+ ${repeat(36, i => `<path d="M0 -380v${i % 3 ? 10 : 24}" transform="rotate(${i * 10})" stroke-width="${i % 3 ? 1.2 : 2.8}"/>`)}</g></g>
+ ${zodiacMarks}
+ <circle class="sky-sun-outer" cx="530" cy="470" r="306" fill="url(#${p}-so)" stroke="rgba(255,244,205,.38)" stroke-width="2"/>
+ <circle class="sky-sun-inner" cx="530" cy="470" r="244" fill="url(#${p}-si)"/>
+ <ellipse class="sky-orbit" cx="524" cy="519" rx="530" ry="176" transform="rotate(-29 524 519)" stroke="url(#${p}-gold)" stroke-width="4" stroke-opacity=".78" fill="none"/>
+ ${petal(178, 286, 118, 10, `url(#${p}-pet)`, 12)}${rose(178, 286, 80, '#fff2bd')}
+ ${spark(878, 158, 94, `url(#${p}-gold)`)}${spark(964, 290, 36, pal.spark)}${spark(306, 178, 46, '#fff7d2')}
+ <g transform="translate(347 119)">${stars(10, 409, 170)}</g>
+ <path d="M666 859Q889 818 1047 542Q998 712 898 779Q978 749 1062 763Q976 853 856 844Q922 860 968 916Q795 935 666 859Z" fill="url(#${p}-lt)" stroke="rgba(165,255,235,.3)" stroke-width="1.4"/>
+ <path d="M454 856Q246 866 84 570Q121 738 230 797Q135 758 25 792Q127 872 244 848Q170 874 149 933Q351 940 454 856Z" fill="url(#${p}-lr)" stroke="rgba(255,212,230,.3)" stroke-width="1.4"/>
+</svg>
+<img class="portal-cutout" draggable="false" src="${src}" width="1080" height="960" alt="${alt.replaceAll('"', '&quot;')}" ${lead ? 'fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"'}>
+<svg aria-hidden="true" focusable="false" class="portal-ink" viewBox="0 0 1080 960">
+ <defs>
+  <linearGradient id="${p}-rim" x1="0%" y1="0%" x2="100%" y2="0%">
+   <stop offset="0%" stop-color="#ffeab0" stop-opacity=".18"/>
+   <stop offset="32%" stop-color="#fff4cc" stop-opacity=".95"/>
+   <stop offset="72%" stop-color="#f5be5b" stop-opacity=".92"/>
+   <stop offset="100%" stop-color="#ffeab0" stop-opacity=".2"/>
+  </linearGradient>
+  <radialGradient id="${p}-bg" cx="30%" cy="26%" r="70%">
+   <stop offset="0%" stop-color="#ffffff"/><stop offset="42%" stop-color="#ffe08c"/><stop offset="100%" stop-color="#b55d28"/>
+  </radialGradient>
+  <radialGradient id="${p}-br" cx="30%" cy="26%" r="70%">
+   <stop offset="0%" stop-color="#fff2f8"/><stop offset="42%" stop-color="#ff8ab3"/><stop offset="100%" stop-color="#7c1646"/>
+  </radialGradient>
+ </defs>
+ <path d="M104 677Q58 955 622 790Q997 673 1020 438" fill="none" stroke="url(#${p}-rim)" stroke-width="5.2" stroke-linecap="round"/>
+ ${petal(306, 809, 108, 9, `url(#${p}-bg)`, -10)}${petal(306, 809, 72, 9, `url(#${p}-br)`, 10)}${spark(306, 809, 54, '#261042')}
+ ${spark(854, 691, 96, '#fff5c4')}${spark(923, 635, 36, '#ffd6ee')}${spark(199, 536, 48, '#fff9de')}
+ <circle cx="760" cy="793" r="19" fill="url(#${p}-bg)" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/>
+ <circle cx="732" cy="844" r="10" fill="url(#${p}-br)" stroke="rgba(255,255,255,.55)" stroke-width="1.1"/>
+</svg>${sealHtml ? `<div class="portal-seal">${sealHtml}</div>` : ''}</figure>`;
+}
+
 export function artDirection(page,route) {
   const slug=route.slice(1,-1), index=signs.indexOf(slug.split('/').pop().replace('-exterior',''));
   const topic=motifs.findIndex(group=>group.includes(slug));
-  const edition=index>=0?index:topic>=0?topic:({plan:2,casebook:0,research:3,signs:2,artwork:0}[slug]??2);
-  page=page.replace(/<body(?=[ >])/, '<body data-print="'+swatches[edition%4]+'"');
+  const edition=index>=0?index:topic>=0?topic:({plan:1,casebook:3,research:3,signs:2,artwork:0}[slug]??2);
+  const plate=swatches[edition%4];
+  page=page.replace(/<body(?=[ >])/, '<body data-print="'+plate+'"');
   if(index>=0 && slug.startsWith('signs/')) {
-    page=page.replace(/(<header class="portrait-banner"[^>]*>)/,m=>m+jewel(index));
+    const signSlug=signs[index];
+    const signLabel=signSlug[0].toUpperCase()+signSlug.slice(1)+' Core';
+    const portal=cutoutPortal({
+      id: 'sign-'+signSlug,
+      src: `/art/print-portrait-${signSlug}.webp`,
+      alt: signLabel,
+      plate,
+      sealHtml: seal(index),
+      variant: 'banner',
+      lead: true,
+    });
+    page=page.replace(/(<header class="portrait-banner"[^>]*>)<img[^>]*>/, `$1${portal}`);
   }
-  if(slug==='signs') page=page.replace('<header class="portrait-index">',m=>m+
-    `<svg class="zodiac-dial" viewBox="0 0 500 500" focusable="false" aria-hidden="true"><circle cx="250" cy="250" r="229" fill="var(--velvet)" stroke="var(--foil)" stroke-width="2"/><circle cx="250" cy="250" r="157" fill="none" stroke="var(--foil)" stroke-dasharray="1 4" stroke-width="4"/>
-    ${repeat(12,i=>`<g transform="rotate(${30*i} 250 250) translate(250 57)"><path d="${glyphs[i]}" transform="rotate(${-30*i}) scale(.53) translate(-50 -50)" fill="none" stroke="${['#ffa29b','#a5eed2','#ffcf79','#c9bafe'][i%4]}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`)}
-    ${petal(250,250,145,10,'var(--petal)')}${rose(250,250,139,'var(--foil)')}${spark(250,250,70,'#fff2bf')}</svg>`);
+  if(slug==='signs') {
+    const signsPortal=cutoutPortal({
+      id: 'signs-index',
+      src: '/art/print-folio-2.webp',
+      alt: 'Understand my sign',
+      plate: 'iris',
+      variant: 'header',
+      lead: true,
+      zodiacRing: true,
+    });
+    page=page.replace('<header class="portrait-index">', m=>m+signsPortal);
+  }
   if(page.includes('class="post-header')) {
     page=page.replace('<div class="post-body">',m=>m+`<div class="printer-mark" aria-hidden="true">${index>=0?jewel(index):chapterInk(topic)}</div>`);
   }
@@ -248,8 +383,39 @@ export function artDirection(page,route) {
     const samples=['signs','gathering','coffee'].map(id=>`<img alt="" width="320" height="200" src="/art/print-${id}.webp">`).join('');
     page=page.replace('<main id="content" class="gallery">',m=>m+`<figure class="print-strip" aria-hidden="true">${samples}${ornament(0)}</figure>`);
   }
-  if(slug==='casebook') page=page.replace('<section class="group-case" id="group-chat">',m=>m+picture('print-sharing-costs',edition,'The group chat went quiet'));
-  if(slug==='plan'||slug==='research') page=page.replace(/(<main[^>]*>\s*<header[^>]*>)/,m=>m+frontispiece(slug));
+  if(slug==='casebook') {
+    const casePortal=cutoutPortal({
+      id: 'casebook-lead',
+      src: '/art/print-folio-3.webp',
+      alt: 'The group chat went quiet',
+      plate: 'lagoon',
+      variant: 'casebook',
+      lead: true,
+    });
+    page=page.replace('<section class="group-case" id="group-chat">', m=>m+`<div class="casebook-portal-wrap">${casePortal}</div>`);
+  }
+  if(slug==='plan') {
+    const planPortal=cutoutPortal({
+      id: 'plan-header',
+      src: '/art/print-folio-4.webp',
+      alt: 'Work through a decision',
+      plate: 'garden',
+      variant: 'header',
+      lead: true,
+    });
+    page=page.replace(/(<main[^>]*>\s*<header[^>]*>)/, m=>m+planPortal);
+  }
+  if(slug==='research') {
+    const researchPortal=cutoutPortal({
+      id: 'research-header',
+      src: '/art/print-cover-research.webp',
+      alt: 'Communication, explained',
+      plate: 'lagoon',
+      variant: 'header',
+      lead: true,
+    });
+    page=page.replace(/(<main[^>]*>\s*<header[^>]*>)/, m=>m+researchPortal);
+  }
   return page;
 }
 function picture(id,index,alt='') {

@@ -1605,7 +1605,7 @@ export function startJournal(installRecall?: () => void) {
             title: slide.querySelector('h3')?.textContent?.trim() ?? '',
             desc: slide.querySelector('p')?.textContent?.trim() ?? '',
             href: slide.querySelector<HTMLAnchorElement>('.folio-cta')?.getAttribute('href') ?? '/',
-            img: slide.querySelector<HTMLImageElement>('img')?.getAttribute('src') ?? '/art/print-breakfast.webp',
+            img: slide.dataset.previewImg ?? slide.querySelector<HTMLImageElement>('img')?.getAttribute('src') ?? '/art/print-breakfast.webp',
             print: slide.dataset.plate ?? 'vermillion',
           })),
         };
