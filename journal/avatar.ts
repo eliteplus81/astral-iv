@@ -1,74 +1,52 @@
 import { t } from '../src/locale';
-import { messageDraft } from './reply';
+import {
+  APP_LANGUAGE_LABELS,
+  APP_LOCALES,
+  answerAvatarQuery,
+  getContextBrief,
+  getOnboardingSteps,
+  getPresetTopicsMenu,
+  summarizeCurrentPage,
+  type AppLocale,
+  type AuraId,
+  type AvatarAction,
+  type AvatarConfig,
+  type AvatarReply,
+  type HairColorId,
+  type HairStyleId,
+  type OrbFormId,
+  type PageContext,
+  type SkinToneId,
+  type StyleId,
+} from './avatar-brain';
 
-export type SkinToneId = 'espresso' | 'chestnut' | 'caramel' | 'olive' | 'warm' | 'porcelain';
-export type HairStyleId = 'waves' | 'locs' | 'afro' | 'bob' | 'crown';
-export type HairColorId = 'ink' | 'espresso' | 'auburn' | 'honey';
-export type AuraId = 'rose' | 'iris' | 'garden' | 'lagoon';
-export type StyleId = 'warm' | 'direct' | 'coach';
-
-export type AvatarConfig = {
-  name: string;
-  skin: SkinToneId;
-  hair: HairStyleId;
-  hairColor: HairColorId;
-  aura: AuraId;
-  style: StyleId;
-  voiceEnabled: boolean;
-  voiceName: string;
-  pitch: number;
-  rate: number;
-  onboarded: boolean;
+export {
+  APP_LANGUAGE_LABELS,
+  APP_LOCALES,
+  answerAvatarQuery,
+  getContextBrief,
+  getOnboardingSteps,
+  getPresetTopicsMenu,
+  summarizeCurrentPage,
+  type AppLocale,
+  type AuraId,
+  type AvatarAction,
+  type AvatarConfig,
+  type AvatarReply,
+  type HairColorId,
+  type HairStyleId,
+  type OrbFormId,
+  type PageContext,
+  type SkinToneId,
+  type StyleId,
 };
 
-export type AvatarAction = {
-  label: string;
-  run: string;
-  primary?: boolean;
-};
-
-export type AvatarReply = {
-  text: string;
-  draft?: string;
-  actions?: AvatarAction[];
-  tourStep?: number;
-  tourTotal?: number;
-  spotlight?: string;
-};
-
-export type PageContext = {
-  kind:
-    | 'home'
-    | 'home-drafter'
-    | 'home-check'
-    | 'map'
-    | 'archive'
-    | 'plan-own'
-    | 'plan-decline'
-    | 'plan-chores'
-    | 'plan-capacity'
-    | 'plan-trust'
-    | 'plan-event'
-    | 'casebook'
-    | 'casebook-locker'
-    | 'sign-portrait'
-    | 'signs-index'
-    | 'research'
-    | 'artwork'
-    | 'article-exercise';
-  sign?: string;
-  hasExercise?: boolean;
-  hasDrafter?: boolean;
-  hasRecall?: boolean;
-  lockerStage?: 'choose' | 'draft' | 'review';
-  drafterHasDraft?: boolean;
-  spaceLocked?: boolean;
-};
-
-const STORAGE_KEY = 'venus.avatar.v1';
+const STORAGE_KEY = 'venus.avatar.v2';
+const LEGACY_STORAGE_KEY = 'venus.avatar.v1';
 
 export const DEFAULT_CONFIG: AvatarConfig = {
   name: 'Vesper',
+  form: 'crystal',
   skin: 'caramel',
   hair: 'waves',
   hairColor: 'ink',
@@ -76,27 +54,48 @@ export const DEFAULT_CONFIG: AvatarConfig = {
   style: 'warm',
   voiceEnabled: false,
   voiceName: '',
-  pitch: 1.04,
-  rate: 0.98,
+  pitch: 1.01,
+  rate: 0.96,
   onboarded: false,
 };
 
 export const NAME_PRESETS = ['Vesper', 'Cleo', 'Nadia', 'Sora', 'Lina'] as const;
 
-export const SKIN_PALETTES: Record<SkinToneId, { base: string; shade: string; blush: string; lip: string; label: string }> = {
-  espresso: { base: '#5f3a29', shade: '#402418', blush: '#8f463c', lip: '#7e3633', label: 'Deep Espresso' },
-  chestnut: { base: '#8c583d', shade: '#653b27', blush: '#b45c4b', lip: '#934242', label: 'Rich Chestnut' },
-  caramel: { base: '#ba7e55', shade: '#8d5938', blush: '#d67867', lip: '#a94c51', label: 'Warm Caramel' },
-  olive: { base: '#d5a37b', shade: '#aa7a55', blush: '#e0897a', lip: '#b65b61', label: 'Golden Olive' },
-  warm: { base: '#e8c09d', shade: '#c29773', blush: '#e9988d', lip: '#c16a70', label: 'Warm Beige' },
-  porcelain: { base: '#f4dac8', shade: '#d3b099', blush: '#efa6a0', lip: '#c8777d', label: 'Soft Ivory' },
+export const SKIN_PALETTES: Record<
+  SkinToneId,
+  { hi: string; base: string; shade: string; deep: string; blush: string; lipTop: string; lipBot: string; iris: string; label: string }
+> = {
+  espresso: {
+    hi: '#8b5b43', base: '#623c2a', shade: '#412417', deep: '#29140b',
+    blush: '#9c4b42', lipTop: '#753334', lipBot: '#944849', iris: '#5d3a24', label: 'Deep Espresso',
+  },
+  chestnut: {
+    hi: '#b57b5b', base: '#8c573c', shade: '#633924', deep: '#422214',
+    blush: '#be6254', lipTop: '#8d3f44', lipBot: '#ad585b', iris: '#6b4228', label: 'Rich Chestnut',
+  },
+  caramel: {
+    hi: '#dba074', base: '#ba7d53', shade: '#8a5534', deep: '#5c341d',
+    blush: '#dc7c6d', lipTop: '#9e4750', lipBot: '#be626a', iris: '#754b2c', label: 'Warm Caramel',
+  },
+  olive: {
+    hi: '#ecc29c', base: '#d39f76', shade: '#a2714d', deep: '#70492e',
+    blush: '#e38a7c', lipTop: '#ab535c', lipBot: '#ca6f77', iris: '#6b4c2d', label: 'Golden Olive',
+  },
+  warm: {
+    hi: '#f7dac0', base: '#e5bc98', shade: '#b98d69', deep: '#875f40',
+    blush: '#ec9a90', lipTop: '#b7606a', lipBot: '#d47c85', iris: '#5c6a4a', label: 'Warm Beige',
+  },
+  porcelain: {
+    hi: '#fff1e8', base: '#f2d6c4', shade: '#caa48d', deep: '#96725c',
+    blush: '#f1a7a1', lipTop: '#be6c76', lipBot: '#da8a93', iris: '#557188', label: 'Soft Ivory',
+  },
 };
 
-export const HAIR_COLORS: Record<HairColorId, { base: string; sheen: string; label: string }> = {
-  ink: { base: '#1a1324', sheen: '#392c4d', label: 'Midnight' },
-  espresso: { base: '#3d251d', sheen: '#634033', label: 'Espresso' },
-  auburn: { base: '#7d3426', sheen: '#ab513d', label: 'Auburn' },
-  honey: { base: '#b98544', sheen: '#dbb06e', label: 'Honey' },
+export const HAIR_COLORS: Record<HairColorId, { hi: string; base: string; deep: string; label: string }> = {
+  ink: { hi: '#4b3b66', base: '#1e162b', deep: '#0e0917', label: 'Midnight' },
+  espresso: { hi: '#784e3d', base: '#3d241b', deep: '#20110c', label: 'Espresso' },
+  auburn: { hi: '#c9684b', base: '#7d3324', deep: '#471910', label: 'Auburn' },
+  honey: { hi: '#f1cb88', base: '#b6813e', deep: '#6e491c', label: 'Honey' },
 };
 
 export const HAIR_STYLES: Record<HairStyleId, string> = {
@@ -107,20 +106,36 @@ export const HAIR_STYLES: Record<HairStyleId, string> = {
   crown: 'Braids',
 };
 
-export const AURA_PALETTES: Record<AuraId, { top: string; mid: string; deep: string; rim: string; glow: string; collar: string; label: string }> = {
-  rose: { top: '#c43165', mid: '#68173c', deep: '#24091b', rim: '#ffe49e', glow: 'rgba(218, 72, 118, 0.42)', collar: '#4c112d', label: 'Velvet Rose' },
-  iris: { top: '#8955db', mid: '#382274', deep: '#170d33', rim: '#ffe499', glow: 'rgba(138, 86, 219, 0.42)', collar: '#281754', label: 'Amethyst' },
-  garden: { top: '#179b7e', mid: '#0b4b48', deep: '#072226', rim: '#ffeb9a', glow: 'rgba(23, 155, 126, 0.40)', collar: '#093836', label: 'Garden' },
-  lagoon: { top: '#2b86bd', mid: '#123e63', deep: '#091d33', rim: '#aceedb', glow: 'rgba(43, 134, 189, 0.42)', collar: '#0d2d48', label: 'Lagoon' },
+export const AURA_PALETTES: Record<
+  AuraId,
+  { hi: string; top: string; mid: string; deep: string; rim: string; glow: string; collarTop: string; collarDeep: string; label: string }
+> = {
+  rose: {
+    hi: '#f26a9c', top: '#c43165', mid: '#63143b', deep: '#1e0617',
+    rim: '#ffe49e', glow: 'rgba(218, 72, 118, 0.46)', collarTop: '#6b1c43', collarDeep: '#2e091c', label: 'Velvet Rose',
+  },
+  iris: {
+    hi: '#b487ff', top: '#814fd4', mid: '#351f6e', deep: '#13092b',
+    rim: '#ffe499', glow: 'rgba(138, 86, 219, 0.46)', collarTop: '#4a2b8f', collarDeep: '#1d0f42', label: 'Amethyst',
+  },
+  garden: {
+    hi: '#45cfa8', top: '#179b7e', mid: '#0b4b48', deep: '#051d21',
+    rim: '#ffeb9a', glow: 'rgba(23, 155, 126, 0.44)', collarTop: '#14665c', collarDeep: '#072b29', label: 'Garden',
+  },
+  lagoon: {
+    hi: '#64bcf0', top: '#2b86bd', mid: '#123e63', deep: '#07172b',
+    rim: '#aceedb', glow: 'rgba(43, 134, 189, 0.46)', collarTop: '#1a5682', collarDeep: '#09233b', label: 'Lagoon',
+  },
 };
 
 export function loadAvatarConfig(): AvatarConfig {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return { ...DEFAULT_CONFIG };
     const parsed = JSON.parse(raw) as Partial<AvatarConfig>;
     return {
       name: typeof parsed.name === 'string' && parsed.name.trim() ? parsed.name.trim().slice(0, 24) : DEFAULT_CONFIG.name,
+      form: parsed.form === 'crystal' || parsed.form === 'sculpted' ? parsed.form : DEFAULT_CONFIG.form,
       skin: parsed.skin && parsed.skin in SKIN_PALETTES ? parsed.skin : DEFAULT_CONFIG.skin,
       hair: parsed.hair && parsed.hair in HAIR_STYLES ? parsed.hair : DEFAULT_CONFIG.hair,
       hairColor: parsed.hairColor && parsed.hairColor in HAIR_COLORS ? parsed.hairColor : DEFAULT_CONFIG.hairColor,
@@ -145,94 +160,301 @@ export function saveAvatarConfig(cfg: AvatarConfig): void {
   }
 }
 
+/**
+ * True 3D Volumetric Crystal-Glass Sphere Avatar SVG.
+ * Supports two sculptural forms:
+ * - 'sculpted': Multi-lit studio porcelain portrait (key light + aura rim light + cast shadows + glossy irises + graceful sculpted lips)
+ * - 'crystal': Pure 3D iridescent celestial crystal sphere with luminous core, expressive crescent-gem eyes & harmonic voice ribbon
+ * Both are sealed inside a refractive convex glass dome with upper specular arc, bottom caustic bounce, and Fresnel depth rim.
+ */
 export function renderAvatarSvg(cfg: AvatarConfig, idSuffix = 'orb'): string {
   const skin = SKIN_PALETTES[cfg.skin];
   const hair = HAIR_COLORS[cfg.hairColor];
   const aura = AURA_PALETTES[cfg.aura];
-  const bgId = `va-bg-${idSuffix}`;
-  const clipId = `va-clip-${idSuffix}`;
-  const sheenId = `va-sheen-${idSuffix}`;
-  const hairGradId = `va-hair-${idSuffix}`;
+  const p = `va-${idSuffix}`;
 
+  const domeOverlay = `
+    <!-- 3D Spherical Fresnel depth edge -->
+    <circle cx="60" cy="60" r="56.5" fill="url(#${p}-fresnel)"/>
+    <!-- Bottom caustic rim bounce inside crystal dome -->
+    <path d="M24 92 C38 112, 82 112, 96 92 C82 104, 38 104, 24 92 Z" fill="url(#${p}-caustic)" opacity="0.62"/>
+    <!-- Curved upper-left convex crystal specular reflection -->
+    <path d="M20 44 C24 19, 51 9, 77 15 C61 17, 36 27, 25 48 C22 50, 19 48, 20 44 Z" fill="url(#${p}-glass)" opacity="0.72"/>
+    <ellipse cx="38" cy="21" rx="9" ry="3.6" transform="rotate(-24 38 21)" fill="#ffffff" opacity="0.34"/>
+  `;
+
+  if (cfg.form === 'crystal') {
+    return `<svg class="va-face-svg va-form-crystal" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="${p}-bg" cx="34%" cy="24%" r="76%">
+          <stop offset="0%" stop-color="${aura.hi}"/>
+          <stop offset="42%" stop-color="${aura.top}"/>
+          <stop offset="76%" stop-color="${aura.mid}"/>
+          <stop offset="100%" stop-color="${aura.deep}"/>
+        </radialGradient>
+        <radialGradient id="${p}-core" cx="38%" cy="32%" r="62%">
+          <stop offset="0%" stop-color="#fffdf8"/>
+          <stop offset="32%" stop-color="${aura.rim}"/>
+          <stop offset="72%" stop-color="${aura.hi}" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="${aura.mid}" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="${p}-fresnel" cx="50%" cy="50%" r="52%">
+          <stop offset="68%" stop-color="#000000" stop-opacity="0"/>
+          <stop offset="92%" stop-color="${aura.deep}" stop-opacity="0.46"/>
+          <stop offset="100%" stop-color="#05010d" stop-opacity="0.76"/>
+        </radialGradient>
+        <linearGradient id="${p}-glass" x1="15%" y1="0%" x2="72%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.82"/>
+          <stop offset="55%" stop-color="#ffffff" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="${p}-caustic" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="${aura.rim}" stop-opacity="0"/>
+          <stop offset="50%" stop-color="${aura.rim}" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="${aura.rim}" stop-opacity="0"/>
+        </linearGradient>
+        <filter id="${p}-glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="4"/>
+        </filter>
+        <clipPath id="${p}-clip"><circle cx="60" cy="60" r="56.5"/></clipPath>
+      </defs>
+      <circle cx="60" cy="60" r="57.5" fill="url(#${p}-bg)"/>
+      <g clip-path="url(#${p}-clip)">
+        <!-- Volumetric internal celestial plasma ribbons -->
+        <ellipse cx="66" cy="70" rx="42" ry="26" transform="rotate(-18 66 70)" fill="${aura.hi}" opacity="0.34" filter="url(#${p}-glow)"/>
+        <circle cx="54" cy="54" r="35" fill="url(#${p}-core)" opacity="0.58"/>
+        <!-- Sculpted tilted golden orbital latitude rings -->
+        <ellipse cx="60" cy="62" rx="45" ry="15" transform="rotate(-16 60 62)" fill="none" stroke="${aura.rim}" stroke-width="1.35" opacity="0.55"/>
+        <ellipse cx="60" cy="60" rx="34" ry="34" fill="none" stroke="#ffffff" stroke-width="0.9" opacity="0.22"/>
+        <!-- Luminous 3D floating inner pearl core -->
+        <circle cx="60" cy="59" r="24" fill="url(#${p}-bg)" stroke="${aura.rim}" stroke-width="1.25" opacity="0.94"/>
+        <circle cx="53" cy="51" r="15" fill="url(#${p}-core)" opacity="0.50"/>
+        <!-- Expressive starlight crescent eyes (sculptural & serene, not smiley emoji) -->
+        <g class="va-eyes">
+          <ellipse cx="50.5" cy="55.5" rx="3.4" ry="4.4" fill="#fffdf6" filter="url(#${p}-glow)" opacity="0.52"/>
+          <ellipse cx="69.5" cy="55.5" rx="3.4" ry="4.4" fill="#fffdf6" filter="url(#${p}-glow)" opacity="0.52"/>
+          <path d="M50.5 51.6 C51.6 54.4, 52.8 55.2, 54.0 55.8 C52.6 56.4, 51.5 57.4, 50.5 59.6 C49.5 57.4, 48.4 56.4, 47.0 55.8 C48.2 55.2, 49.4 54.4, 50.5 51.6 Z" fill="#fffdf7"/>
+          <path d="M69.5 51.6 C70.6 54.4, 71.8 55.2, 73.0 55.8 C71.6 56.4, 70.5 57.4, 69.5 59.6 C68.5 57.4, 67.4 56.4, 66.0 55.8 C67.2 55.2, 68.4 54.4, 69.5 51.6 Z" fill="#fffdf7"/>
+        </g>
+        <!-- Serene luminous golden voice-arc at rest -->
+        <path class="va-mouth-rest" d="M51.5 68.5 Q60 73.2 68.5 68.5" fill="none" stroke="${aura.rim}" stroke-width="2.1" stroke-linecap="round"/>
+        <!-- Fluid golden acoustic ribbon when speaking -->
+        <g class="va-mouth-talk">
+          <path d="M44 69.5 Q52 63, 60 69.5 T76 69.5" fill="none" stroke="${aura.rim}" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M47 73.2 Q54 77.5, 60 73.2 T73 73.2" fill="none" stroke="#fff9ea" stroke-width="1.55" stroke-linecap="round" opacity="0.88"/>
+        </g>
+        ${domeOverlay}
+      </g>
+      <circle cx="60" cy="60" r="56.5" fill="none" stroke="${aura.rim}" stroke-width="1.6" opacity="0.72"/>
+    </svg>`;
+  }
+
+  // Mode A: 3D Volumetric Sculpted Porcelain Portrait inside Crystal Sphere
   const backHair: Record<HairStyleId, string> = {
-    waves: `<path d="M22 66 C19 42, 31 18, 60 18 C89 18, 101 42, 98 66 C96 86, 89 98, 86 108 L34 108 C31 98, 24 86, 22 66 Z" fill="url(#${hairGradId})"/>`,
-    locs: `<g fill="url(#${hairGradId})">
-      <ellipse cx="60" cy="40" rx="35" ry="26"/>
-      <rect x="24" y="42" width="11" height="58" rx="5.5"/>
-      <rect x="33" y="46" width="11" height="58" rx="5.5"/>
-      <rect x="76" y="46" width="11" height="58" rx="5.5"/>
-      <rect x="85" y="42" width="11" height="58" rx="5.5"/>
+    waves: `<path d="M18 70 C15 41, 29 14, 60 14 C91 14, 105 41, 102 70 C99 91, 91 103, 87 114 L33 114 C29 103, 21 91, 18 70 Z" fill="url(#${p}-hair-deep)"/>
+      <path d="M23 68 C21 43, 33 19, 60 19 C87 19, 99 43, 97 68 C95 86, 89 98, 85 110 L35 110 C31 98, 25 86, 23 68 Z" fill="url(#${p}-hair)"/>`,
+    locs: `<g fill="url(#${p}-hair-deep)">
+      <ellipse cx="60" cy="39" rx="38" ry="27"/>
+      <rect x="21" y="42" width="12" height="64" rx="6"/>
+      <rect x="31" y="46" width="12" height="64" rx="6"/>
+      <rect x="77" y="46" width="12" height="64" rx="6"/>
+      <rect x="87" y="42" width="12" height="64" rx="6"/>
+    </g>
+    <g fill="url(#${p}-hair)">
+      <ellipse cx="60" cy="37" rx="35" ry="24"/>
+      <rect x="23" y="43" width="9" height="60" rx="4.5"/>
+      <rect x="33" y="47" width="9" height="60" rx="4.5"/>
+      <rect x="78" y="47" width="9" height="60" rx="4.5"/>
+      <rect x="88" y="43" width="9" height="60" rx="4.5"/>
     </g>`,
-    afro: `<circle cx="60" cy="46" r="40" fill="url(#${hairGradId})"/>
-      <circle cx="33" cy="34" r="16" fill="url(#${hairGradId})"/>
-      <circle cx="87" cy="34" r="16" fill="url(#${hairGradId})"/>
-      <circle cx="60" cy="21" r="18" fill="url(#${hairGradId})"/>`,
-    bob: `<path d="M24 60 C23 35, 36 18, 60 18 C84 18, 97 35, 96 60 C96 76, 88 84, 79 86 L41 86 C32 84, 24 76, 24 60 Z" fill="url(#${hairGradId})"/>`,
-    crown: `<g fill="url(#${hairGradId})">
-      <circle cx="60" cy="24" r="17"/>
-      <ellipse cx="60" cy="48" rx="33" ry="28"/>
-      <path d="M31 37 C42 26, 78 26, 89 37" stroke="${aura.rim}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity="0.82"/>
+    afro: `<g fill="url(#${p}-hair-deep)">
+      <circle cx="60" cy="45" r="42"/>
+      <circle cx="31" cy="34" r="17"/>
+      <circle cx="89" cy="34" r="17"/>
+      <circle cx="60" cy="19" r="19"/>
+    </g>
+    <g fill="url(#${p}-hair)">
+      <circle cx="58" cy="43" r="38"/>
+      <circle cx="33" cy="32" r="14"/>
+      <circle cx="86" cy="33" r="14"/>
+      <circle cx="58" cy="19" r="16"/>
+    </g>`,
+    bob: `<path d="M21 61 C20 33, 34 15, 60 15 C86 15, 100 33, 99 61 C99 78, 90 88, 79 90 L41 90 C30 88, 21 78, 21 61 Z" fill="url(#${p}-hair-deep)"/>
+      <path d="M24 60 C23 35, 36 18, 60 18 C84 18, 97 35, 96 60 C96 75, 88 84, 78 86 L42 86 C32 84, 24 75, 24 60 Z" fill="url(#${p}-hair)"/>`,
+    crown: `<g fill="url(#${p}-hair-deep)">
+      <circle cx="60" cy="23" r="18"/>
+      <ellipse cx="60" cy="48" rx="35" ry="29"/>
+    </g>
+    <g fill="url(#${p}-hair)">
+      <circle cx="59" cy="22" r="15.5"/>
+      <ellipse cx="59" cy="47" rx="32" ry="26"/>
+      <path d="M30 37 C42 25, 78 25, 90 37" stroke="${aura.rim}" stroke-width="2.1" fill="none" stroke-linecap="round" opacity="0.88"/>
     </g>`,
   };
 
   const frontHair: Record<HairStyleId, string> = {
-    waves: `<path d="M34 45 C37 28, 53 24, 66 26 C79 28, 86 36, 87 48 C81 38, 70 34, 58 36 C46 38, 39 42, 34 45 Z" fill="url(#${hairGradId})"/>`,
-    locs: `<path d="M34 44 C39 28, 52 24, 60 24 C68 24, 81 28, 86 44 C78 35, 69 33, 60 33 C51 33, 42 35, 34 44 Z" fill="url(#${hairGradId})"/>`,
-    afro: `<path d="M35 44 C41 31, 52 28, 60 28 C68 28, 79 31, 85 44 C77 36, 68 35, 60 35 C52 35, 43 36, 35 44 Z" fill="url(#${hairGradId})"/>`,
-    bob: `<path d="M33 48 C35 28, 50 23, 62 24 C77 25, 86 33, 87 48 C81 39, 73 34, 62 35 C50 36, 40 40, 33 48 Z" fill="url(#${hairGradId})"/>`,
-    crown: `<path d="M35 45 C40 30, 51 27, 60 27 C69 27, 80 30, 85 45 C77 36, 68 34, 60 34 C52 34, 43 36, 35 45 Z" fill="url(#${hairGradId})"/>`,
+    waves: `<path d="M33 48 C35 28, 52 22, 67 24 C81 26, 88 36, 88 49 C81 39, 70 35, 57 36 C45 37, 38 42, 33 48 Z" fill="url(#${p}-hair)"/>
+      <path d="M38 35 C47 26, 65 25, 76 31" fill="none" stroke="${hair.hi}" stroke-width="2.6" stroke-linecap="round" opacity="0.52"/>`,
+    locs: `<path d="M34 46 C38 28, 51 23, 60 23 C69 23, 82 28, 86 46 C78 36, 69 33, 60 33 C51 33, 42 36, 34 46 Z" fill="url(#${p}-hair)"/>
+      <path d="M40 31 C49 25, 71 25, 80 31" fill="none" stroke="${hair.hi}" stroke-width="2.3" stroke-linecap="round" opacity="0.48"/>`,
+    afro: `<path d="M34 46 C40 31, 51 27, 60 27 C69 27, 80 31, 86 46 C78 37, 69 35, 60 35 C51 35, 42 37, 34 46 Z" fill="url(#${p}-hair)"/>
+      <path d="M38 25 C49 18, 69 18, 79 25" fill="none" stroke="${hair.hi}" stroke-width="3" stroke-linecap="round" opacity="0.42"/>`,
+    bob: `<path d="M32 50 C34 28, 49 22, 63 23 C78 24, 87 33, 88 50 C81 40, 72 35, 61 35 C49 36, 39 41, 32 50 Z" fill="url(#${p}-hair)"/>
+      <path d="M37 35 C48 25, 66 25, 78 32" fill="none" stroke="${hair.hi}" stroke-width="2.6" stroke-linecap="round" opacity="0.54"/>`,
+    crown: `<path d="M34 47 C39 30, 51 26, 60 26 C69 26, 81 30, 86 47 C77 37, 68 34, 60 34 C52 34, 43 37, 34 47 Z" fill="url(#${p}-hair)"/>
+      <path d="M45 18 C54 13, 66 13, 73 18" fill="none" stroke="${hair.hi}" stroke-width="2.4" stroke-linecap="round" opacity="0.52"/>`,
   };
 
-  return `<svg class="va-face-svg" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true" focusable="false">
+  return `<svg class="va-face-svg va-form-sculpted" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true" focusable="false">
     <defs>
-      <radialGradient id="${bgId}" cx="36%" cy="26%" r="76%">
-        <stop offset="0%" stop-color="${aura.top}"/>
-        <stop offset="56%" stop-color="${aura.mid}"/>
+      <radialGradient id="${p}-bg" cx="32%" cy="22%" r="78%">
+        <stop offset="0%" stop-color="${aura.hi}"/>
+        <stop offset="38%" stop-color="${aura.top}"/>
+        <stop offset="72%" stop-color="${aura.mid}"/>
         <stop offset="100%" stop-color="${aura.deep}"/>
       </radialGradient>
-      <linearGradient id="${hairGradId}" x1="20%" y1="0%" x2="80%" y2="100%">
-        <stop offset="0%" stop-color="${hair.sheen}"/>
-        <stop offset="48%" stop-color="${hair.base}"/>
-        <stop offset="100%" stop-color="${hair.base}"/>
-      </linearGradient>
-      <radialGradient id="${sheenId}" cx="30%" cy="18%" r="52%">
-        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.46"/>
-        <stop offset="55%" stop-color="#ffffff" stop-opacity="0.06"/>
-        <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      <radialGradient id="${p}-skin" cx="36%" cy="32%" r="66%">
+        <stop offset="0%" stop-color="${skin.hi}"/>
+        <stop offset="52%" stop-color="${skin.base}"/>
+        <stop offset="86%" stop-color="${skin.shade}"/>
+        <stop offset="100%" stop-color="${skin.deep}"/>
       </radialGradient>
-      <clipPath id="${clipId}"><circle cx="60" cy="60" r="56"/></clipPath>
+      <linearGradient id="${p}-neck" x1="50%" y1="0%" x2="50%" y2="100%">
+        <stop offset="0%" stop-color="${skin.deep}"/>
+        <stop offset="38%" stop-color="${skin.shade}"/>
+        <stop offset="100%" stop-color="${skin.base}"/>
+      </linearGradient>
+      <linearGradient id="${p}-rim" x1="0%" y1="20%" x2="100%" y2="80%">
+        <stop offset="0%" stop-color="${aura.rim}" stop-opacity="0"/>
+        <stop offset="72%" stop-color="${aura.rim}" stop-opacity="0"/>
+        <stop offset="100%" stop-color="${aura.rim}" stop-opacity="0.48"/>
+      </linearGradient>
+      <radialGradient id="${p}-hair" cx="35%" cy="22%" r="72%">
+        <stop offset="0%" stop-color="${hair.hi}"/>
+        <stop offset="48%" stop-color="${hair.base}"/>
+        <stop offset="100%" stop-color="${hair.deep}"/>
+      </radialGradient>
+      <linearGradient id="${p}-hair-deep" x1="25%" y1="0%" x2="80%" y2="100%">
+        <stop offset="0%" stop-color="${hair.base}"/>
+        <stop offset="100%" stop-color="${hair.deep}"/>
+      </linearGradient>
+      <linearGradient id="${p}-collar" x1="25%" y1="0%" x2="75%" y2="100%">
+        <stop offset="0%" stop-color="${aura.collarTop}"/>
+        <stop offset="100%" stop-color="${aura.collarDeep}"/>
+      </linearGradient>
+      <radialGradient id="${p}-iris" cx="42%" cy="62%" r="58%">
+        <stop offset="0%" stop-color="${skin.iris}"/>
+        <stop offset="68%" stop-color="#22131c"/>
+        <stop offset="100%" stop-color="#0f0714"/>
+      </radialGradient>
+      <linearGradient id="${p}-sclera" x1="50%" y1="0%" x2="50%" y2="100%">
+        <stop offset="0%" stop-color="#d8cbd6"/>
+        <stop offset="34%" stop-color="#fcf8f5"/>
+        <stop offset="100%" stop-color="#f3ebe8"/>
+      </linearGradient>
+      <radialGradient id="${p}-fresnel" cx="50%" cy="50%" r="52%">
+        <stop offset="70%" stop-color="#000000" stop-opacity="0"/>
+        <stop offset="93%" stop-color="${aura.deep}" stop-opacity="0.42"/>
+        <stop offset="100%" stop-color="#05010d" stop-opacity="0.72"/>
+      </radialGradient>
+      <linearGradient id="${p}-glass" x1="15%" y1="0%" x2="72%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.76"/>
+        <stop offset="55%" stop-color="#ffffff" stop-opacity="0.14"/>
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="${p}-caustic" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="${aura.rim}" stop-opacity="0"/>
+        <stop offset="50%" stop-color="${aura.rim}" stop-opacity="0.92"/>
+        <stop offset="100%" stop-color="${aura.rim}" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="${p}-soft" x="-25%" y="-25%" width="150%" height="150%">
+        <feGaussianBlur stdDeviation="2.2"/>
+      </filter>
+      <clipPath id="${p}-clip"><circle cx="60" cy="60" r="56.5"/></clipPath>
     </defs>
-    <circle cx="60" cy="60" r="57" fill="url(#${bgId})"/>
-    <g clip-path="url(#${clipId})">
-      <circle cx="88" cy="24" r="1.7" fill="${aura.rim}" opacity="0.72"/>
-      <circle cx="24" cy="30" r="1.2" fill="${aura.rim}" opacity="0.58"/>
-      <circle cx="96" cy="48" r="1.1" fill="#ffffff" opacity="0.45"/>
+
+    <circle cx="60" cy="60" r="57.5" fill="url(#${p}-bg)"/>
+    <g clip-path="url(#${p}-clip)">
+      <!-- Atmospheric depth bokeh & celestial meridian -->
+      <circle cx="88" cy="28" r="14" fill="${aura.hi}" opacity="0.22" filter="url(#${p}-soft)"/>
+      <ellipse cx="60" cy="64" rx="52" ry="18" transform="rotate(-14 60 64)" fill="none" stroke="${aura.rim}" stroke-width="0.8" opacity="0.22"/>
+      <circle cx="91" cy="24" r="1.6" fill="${aura.rim}" opacity="0.82"/>
+      <circle cx="24" cy="31" r="1.2" fill="#fffaf0" opacity="0.65"/>
+
       ${backHair[cfg.hair]}
-      <path d="M22 122 C24 98, 39 89, 60 89 C81 89, 96 98, 98 122 Z" fill="${aura.collar}"/>
-      <path d="M46 90 Q60 100 74 90" fill="none" stroke="${aura.rim}" stroke-width="1.8" opacity="0.72"/>
-      <rect x="52" y="75" width="16" height="19" rx="7" fill="${skin.shade}"/>
-      <ellipse cx="36" cy="59" rx="4.2" ry="5.5" fill="${skin.shade}"/>
-      <ellipse cx="84" cy="59" rx="4.2" ry="5.5" fill="${skin.shade}"/>
-      <circle cx="35.5" cy="64" r="2.1" fill="${aura.rim}"/>
-      <circle cx="84.5" cy="64" r="2.1" fill="${aura.rim}"/>
-      <path d="M36 53 C36 37, 46 29, 60 29 C74 29, 84 37, 84 53 C84 70, 73 83, 60 83 C47 83, 36 70, 36 53 Z" fill="${skin.base}"/>
-      <ellipse cx="45.5" cy="65" rx="6.2" ry="3.2" fill="${skin.blush}" opacity="0.34"/>
-      <ellipse cx="74.5" cy="65" rx="6.2" ry="3.2" fill="${skin.blush}" opacity="0.34"/>
+
+      <!-- Sculpted 3D draped shoulders & champagne pearl clasp -->
+      <path d="M18 122 C21 96, 38 87, 60 87 C82 87, 99 96, 102 122 Z" fill="url(#${p}-collar)"/>
+      <path d="M44 89 Q60 101 76 89" fill="none" stroke="${aura.rim}" stroke-width="1.6" opacity="0.78"/>
+      <circle cx="60" cy="96.5" r="2.2" fill="${aura.rim}"/>
+
+      <!-- Sculpted neck with realistic cast chin shadow -->
+      <rect x="51.5" y="75" width="17" height="20" rx="7.5" fill="url(#${p}-neck)"/>
+      <ellipse cx="60" cy="83.5" rx="9" ry="4" fill="${skin.deep}" opacity="0.46" filter="url(#${p}-soft)"/>
+
+      <!-- Ears + metallic 3D pearl studs -->
+      <ellipse cx="36" cy="59.5" rx="4.4" ry="6" fill="${skin.shade}"/>
+      <ellipse cx="84" cy="59.5" rx="4.4" ry="6" fill="${skin.shade}"/>
+      <circle cx="35.3" cy="64.8" r="2.2" fill="${aura.rim}"/>
+      <circle cx="84.7" cy="64.8" r="2.2" fill="${aura.rim}"/>
+
+      <!-- 3D Studio-Lit Sculpted Face + Warm Aura Rim Reflection -->
+      <path d="M36 53 C36 36, 46 28, 60 28 C74 28, 84 36, 84 53 C84 71, 72.5 84, 60 84 C47.5 84, 36 71, 36 53 Z" fill="url(#${p}-skin)"/>
+      <path d="M36 53 C36 36, 46 28, 60 28 C74 28, 84 36, 84 53 C84 71, 72.5 84, 60 84 C47.5 84, 36 71, 36 53 Z" fill="url(#${p}-rim)"/>
+
+      <!-- Soft blurred forehead hairline shadow & cheek sculptural warmth -->
+      <path d="M37 44 C45 34, 75 34, 83 44" fill="none" stroke="${skin.deep}" stroke-width="4" opacity="0.22" filter="url(#${p}-soft)"/>
+      <ellipse cx="45" cy="64.5" rx="6.8" ry="3.8" fill="${skin.blush}" opacity="0.34" filter="url(#${p}-soft)"/>
+      <ellipse cx="75" cy="64.5" rx="6.8" ry="3.8" fill="${skin.blush}" opacity="0.34" filter="url(#${p}-soft)"/>
+      <!-- Subtle cheekbone & nose-bridge pearl key highlights -->
+      <ellipse cx="45" cy="61.5" rx="3.8" ry="1.6" fill="#fff8f2" opacity="0.22" filter="url(#${p}-soft)"/>
+      <ellipse cx="74" cy="61.5" rx="3.4" ry="1.4" fill="${aura.rim}" opacity="0.20" filter="url(#${p}-soft)"/>
+      <path d="M59.2 54.5 L59.4 62.5" stroke="#fff8f2" stroke-width="1.6" stroke-linecap="round" opacity="0.26"/>
+      <path d="M57.6 64.2 Q60 65.8 62.4 64.2" fill="none" stroke="${skin.deep}" stroke-width="1.2" stroke-linecap="round" opacity="0.36"/>
+
       ${frontHair[cfg.hair]}
-      <path d="M43 49 Q49 46 54 48.5" fill="none" stroke="${hair.base}" stroke-width="2.1" stroke-linecap="round"/>
-      <path d="M66 48.5 Q71 46 77 49" fill="none" stroke="${hair.base}" stroke-width="2.1" stroke-linecap="round"/>
+
+      <!-- Sculpted soft brows & upper eyelid creases -->
+      <path d="M42.2 48.6 Q48.5 45.6 54.4 48.2" fill="none" stroke="${hair.deep}" stroke-width="2.1" stroke-linecap="round" opacity="0.88"/>
+      <path d="M65.6 48.2 Q71.5 45.6 77.8 48.6" fill="none" stroke="${hair.deep}" stroke-width="2.1" stroke-linecap="round" opacity="0.88"/>
+      <path d="M43.8 52.3 Q48.6 50.2 53.6 52.4" fill="none" stroke="${skin.deep}" stroke-width="0.9" stroke-linecap="round" opacity="0.38"/>
+      <path d="M66.4 52.4 Q71.4 50.2 76.2 52.3" fill="none" stroke="${skin.deep}" stroke-width="0.9" stroke-linecap="round" opacity="0.38"/>
+
+      <!-- Soulful 3D Glossy Eyes (sclera shading + radial iris + dual catchlights) -->
       <g class="va-eyes">
-        <ellipse cx="48.5" cy="56" rx="4.1" ry="4.4" fill="#181024"/>
-        <ellipse cx="71.5" cy="56" rx="4.1" ry="4.4" fill="#181024"/>
-        <circle cx="49.8" cy="54.4" r="1.45" fill="#ffffff"/>
-        <circle cx="72.8" cy="54.4" r="1.45" fill="#ffffff"/>
+        <ellipse cx="48.5" cy="56.2" rx="5.1" ry="3.9" fill="url(#${p}-sclera)"/>
+        <ellipse cx="71.5" cy="56.2" rx="5.1" ry="3.9" fill="url(#${p}-sclera)"/>
+        <circle cx="48.8" cy="56.2" r="3.2" fill="url(#${p}-iris)"/>
+        <circle cx="71.2" cy="56.2" r="3.2" fill="url(#${p}-iris)"/>
+        <circle cx="48.8" cy="56.2" r="1.45" fill="#0d0714"/>
+        <circle cx="71.2" cy="56.2" r="1.45" fill="#0d0714"/>
+        <circle cx="47.5" cy="54.8" r="1.15" fill="#ffffff"/>
+        <circle cx="69.9" cy="54.8" r="1.15" fill="#ffffff"/>
+        <circle cx="50.1" cy="57.4" r="0.55" fill="${aura.rim}" opacity="0.9"/>
+        <circle cx="72.5" cy="57.4" r="0.55" fill="${aura.rim}" opacity="0.9"/>
+        <path d="M42.8 55.6 Q48.5 51.3 54.0 55.5" fill="none" stroke="#180d22" stroke-width="1.65" stroke-linecap="round"/>
+        <path d="M66.0 55.5 Q71.5 51.3 77.2 55.6" fill="none" stroke="#180d22" stroke-width="1.65" stroke-linecap="round"/>
       </g>
-      <path d="M58.8 62.5 Q60 65.2 61.5 62.5" fill="none" stroke="${skin.shade}" stroke-width="1.6" stroke-linecap="round"/>
-      <path class="va-mouth-rest" d="M53.2 71.2 Q60 75.8 66.8 71.2" fill="none" stroke="${skin.lip}" stroke-width="2.4" stroke-linecap="round"/>
-      <ellipse class="va-mouth-talk" cx="60" cy="72.4" rx="5.2" ry="3.6" fill="#3a1023" stroke="${skin.lip}" stroke-width="1.8"/>
-      <circle cx="60" cy="60" r="56" fill="url(#${sheenId})"/>
+
+      <!-- Graceful Two-Tone Sculpted Lips (Rest: warm poised smile, NO startled O) -->
+      <g class="va-mouth-rest">
+        <path d="M53.2 71.0 C55.6 69.2, 58.2 69.5, 60 70.4 C61.8 69.5, 64.4 69.2, 66.8 71.0 C64.2 71.7, 55.8 71.7, 53.2 71.0 Z" fill="${skin.lipTop}"/>
+        <path d="M53.5 71.1 C56.2 74.9, 63.8 74.9, 66.5 71.1 C63.6 72.1, 56.4 72.1, 53.5 71.1 Z" fill="${skin.lipBot}"/>
+        <ellipse cx="59.4" cy="72.8" rx="2.1" ry="0.7" fill="#ffffff" opacity="0.38"/>
+        <path d="M56.5 76.2 Q60 77.3 63.5 76.2" fill="none" stroke="${skin.deep}" stroke-width="0.9" stroke-linecap="round" opacity="0.28"/>
+      </g>
+
+      <!-- Graceful Sculpted Speaking Lips + Luminous Acoustic Ribbons (NO startled O) -->
+      <g class="va-mouth-talk">
+        <path d="M53.0 70.6 C55.6 68.7, 58.2 69.1, 60 69.9 C61.8 69.1, 64.4 68.7, 67.0 70.6 C64.2 71.2, 55.8 71.2, 53.0 70.6 Z" fill="${skin.lipTop}"/>
+        <path d="M54.6 70.8 Q60 73.6 65.4 70.8 Q60 72.2 54.6 70.8 Z" fill="#461327"/>
+        <path d="M53.6 71.6 C56.2 75.8, 63.8 75.8, 66.4 71.6 C63.4 73.2, 56.6 73.2, 53.6 71.6 Z" fill="${skin.lipBot}"/>
+        <path d="M46 76 Q53 79.5, 60 77 T74 76" fill="none" stroke="${aura.rim}" stroke-width="1.35" stroke-linecap="round" opacity="0.75"/>
+      </g>
+
+      ${domeOverlay}
     </g>
-    <circle cx="60" cy="60" r="56.5" fill="none" stroke="${aura.rim}" stroke-width="2.2" opacity="0.82"/>
+    <circle cx="60" cy="60" r="56.5" fill="none" stroke="${aura.rim}" stroke-width="1.6" opacity="0.72"/>
   </svg>`;
 }
 
@@ -241,27 +463,29 @@ export function detectPageContext(pathname: string, hash: string, doc: Document)
   const spaceLocked = doc.documentElement.classList.contains('keeping-space');
   const openDrafter = doc.querySelector<HTMLDetailsElement>('.replay-panel[open]');
   const openCheck = doc.querySelector<HTMLDetailsElement>('.reply-check[open]');
+  const title = doc.querySelector<HTMLElement>('main h1, article h1, h1')?.textContent?.trim() || '';
 
   if (openDrafter) {
     const draftBox = openDrafter.querySelector<HTMLTextAreaElement>('.reply-area textarea');
     return {
       kind: 'home-drafter',
+      title,
       drafterHasDraft: Boolean(draftBox && draftBox.value.trim() && !openDrafter.querySelector('.reply-area')?.hasAttribute('hidden')),
       spaceLocked,
     };
   }
   if (openCheck) {
-    return { kind: 'home-check', spaceLocked };
+    return { kind: 'home-check', title, spaceLocked };
   }
   if (pathname === '/plan/' || pathname.startsWith('/plan')) {
     const picker = doc.querySelector<HTMLSelectElement>('#situation');
     const val = picker?.value || cleanHash.slice(1) || 'own';
-    if (val === 'decline') return { kind: 'plan-decline', spaceLocked };
-    if (val === 'chores') return { kind: 'plan-chores', spaceLocked };
-    if (val === 'capacity') return { kind: 'plan-capacity', spaceLocked };
-    if (val === 'trust') return { kind: 'plan-trust', spaceLocked };
-    if (val === 'event') return { kind: 'plan-event', spaceLocked };
-    return { kind: 'plan-own', spaceLocked };
+    if (val === 'decline') return { kind: 'plan-decline', title, spaceLocked };
+    if (val === 'chores') return { kind: 'plan-chores', title, spaceLocked };
+    if (val === 'capacity') return { kind: 'plan-capacity', title, spaceLocked };
+    if (val === 'trust') return { kind: 'plan-trust', title, spaceLocked };
+    if (val === 'event') return { kind: 'plan-event', title, spaceLocked };
+    return { kind: 'plan-own', title, spaceLocked };
   }
   if (pathname === '/casebook/' || pathname.startsWith('/casebook/')) {
     const sample = doc.getElementById('sample');
@@ -269,402 +493,36 @@ export function detectPageContext(pathname: string, hash: string, doc: Document)
     const factVisible = !doc.getElementById('locker-fact')?.hasAttribute('hidden');
     const lockerStage = reviewVisible ? 'review' : factVisible ? 'draft' : 'choose';
     const inLocker = cleanHash === '#sample' || Boolean(sample && factVisible);
-    return { kind: inLocker ? 'casebook-locker' : 'casebook', lockerStage, spaceLocked };
+    return { kind: inLocker ? 'casebook-locker' : 'casebook', title, lockerStage, spaceLocked };
   }
-  if (pathname === '/signs/') return { kind: 'signs-index', spaceLocked };
+  if (pathname === '/signs/') return { kind: 'signs-index', title, spaceLocked };
   if (pathname.startsWith('/signs/')) {
     const sign = doc.querySelector<HTMLElement>('[data-portrait-sign]')?.dataset.portraitSign || pathname.split('/')[2] || '';
     return {
       kind: 'sign-portrait',
+      title,
       sign: sign ? sign.charAt(0).toUpperCase() + sign.slice(1) : '',
       hasDrafter: Boolean(doc.querySelector('.replay-panel, .own-reading')),
       spaceLocked,
     };
   }
-  if (pathname === '/research/') return { kind: 'research', spaceLocked };
-  if (pathname === '/artwork/') return { kind: 'artwork', spaceLocked };
+  if (pathname === '/research/') return { kind: 'research', title, spaceLocked };
+  if (pathname === '/artwork/') return { kind: 'artwork', title, spaceLocked };
   if (pathname === '/') {
     if (cleanHash === '#map' || cleanHash === '#reading') {
       const coreSel = doc.querySelector<HTMLSelectElement>('#core');
-      return { kind: 'map', sign: coreSel?.value || 'Libra', spaceLocked };
+      return { kind: 'map', title, sign: coreSel?.value || 'Libra', spaceLocked };
     }
-    if (cleanHash === '#archive') return { kind: 'archive', spaceLocked };
-    return { kind: 'home', spaceLocked };
+    if (cleanHash === '#archive') return { kind: 'archive', title, spaceLocked };
+    return { kind: 'home', title, spaceLocked };
   }
   return {
     kind: 'article-exercise',
+    title,
     hasExercise: Boolean(doc.getElementById('decision') || doc.querySelector('.own-reading')),
     hasDrafter: Boolean(doc.querySelector('.replay-panel')),
     hasRecall: Boolean(doc.querySelector('.practice-memory')),
     spaceLocked,
-  };
-}
-
-function voiceStylePrefix(style: StyleId, warm: string, direct: string, coach: string): string {
-  if (style === 'direct') return direct;
-  if (style === 'coach') return coach;
-  return warm;
-}
-
-export function getOnboardingSteps(cfg: AvatarConfig): AvatarReply[] {
-  const name = cfg.name || 'Vesper';
-  return [
-    {
-      tourStep: 1,
-      tourTotal: 4,
-      text: t('Hi, I’m {name}. Venus in Drafts helps you decide whether to reply—and say what you mean without overthinking. Everything stays private in your browser.').replace('{name}', name),
-      actions: [
-        { label: t('Next: the two doors →'), run: 'tour:1', primary: true },
-        { label: t('Customize me'), run: 'open:customize' },
-      ],
-    },
-    {
-      tourStep: 2,
-      tourTotal: 4,
-      spotlight: '.quick-paths',
-      text: t('Start with two doors: “Write a clearer message” turns messy notes into one usable text, and “Do I need to reply?” helps you pause when silence is healthier.'),
-      actions: [
-        { label: t('Next: sign map →'), run: 'tour:2', primary: true },
-        { label: t('Try the drafter now'), run: 'act:open-drafter' },
-      ],
-    },
-    {
-      tourStep: 3,
-      tourTotal: 4,
-      spotlight: '.sign-carousel-band',
-      text: t('The 12 signs here aren’t horoscopes—they are a plain-English mirror: your motive (Core), two checks (Balance), and how your text actually lands (Exterior).'),
-      actions: [
-        { label: t('Next: plans & cases →'), run: 'tour:3', primary: true },
-        { label: t('Open my sign map'), run: 'go:/#map' },
-      ],
-    },
-    {
-      tourStep: 4,
-      tourTotal: 4,
-      spotlight: '.edition-desks',
-      text: t('Use Planner when a choice feels tangled—it builds a self-controlled next step even if someone says no. Use Casebook to practice on real group-chat dilemmas.'),
-      actions: [
-        { label: t('Finish tour'), run: 'tour:done', primary: true },
-        { label: t('Open Planner'), run: 'go:/plan/' },
-        { label: t('Try Last Locker'), run: 'go:/casebook/#sample' },
-      ],
-    },
-  ];
-}
-
-export function getContextBrief(ctx: PageContext, cfg: AvatarConfig): AvatarReply {
-  if (ctx.spaceLocked) {
-    return {
-      text: t('You marked that they asked for space. Copying is paused to protect that boundary—you can still reflect privately or start a different conversation.'),
-      actions: [
-        { label: t('Open Planner'), run: 'go:/plan/' },
-        { label: t('Customize me'), run: 'open:customize' },
-      ],
-    };
-  }
-  switch (ctx.kind) {
-    case 'home-drafter':
-      return ctx.drafterHasDraft
-        ? {
-            text: voiceStylePrefix(
-              cfg.style,
-              t('Your draft is ready to review. Check that every day, limit, and offer still sounds like you—or tap “Keep it private for now” if you don’t need to send it.'),
-              t('Verify dates and limits before copying. Trim extra sentences if it feels long.'),
-              t('Step 2: Read your draft out loud once. If a detail is missing, tap “Edit what I meant” or shorten it below.'),
-            ),
-            actions: [
-              { label: t('Check if I even need to reply'), run: 'act:open-check' },
-              { label: t('Compare choices in Planner'), run: 'go:/plan/' },
-            ],
-          }
-        : {
-            text: voiceStylePrefix(
-              cfg.style,
-              t('Type rough notes however they come out—even third-person like “Tell my boss I can review Friday, can’t own the rollout.” I’ll help shape a first-person draft.'),
-              t('Write what you want them to hear, or paste rough notes. Keep private feelings in the private note below.'),
-              t('Step 1: Enter what you meant to say in the second box, then tap “Draft my reply.” Want me to load a quick example?'),
-            ),
-            actions: [
-              { label: t('Try a messy note example'), run: 'act:sample-note', primary: true },
-              { label: t('Do I even need to reply?'), run: 'act:open-check' },
-            ],
-          };
-    case 'home-check':
-      return {
-        text: t('You don’t have to send a message just to ease discomfort. Pick what’s true right now—if nobody is waiting on a concrete plan, pausing is a valid answer.'),
-        actions: [
-          { label: t('Switch to drafting a reply'), run: 'act:open-drafter' },
-          { label: t('Work through a decision'), run: 'go:/plan/' },
-        ],
-      };
-    case 'map':
-      return {
-        text: t('You’re viewing {sign}. Core is your inner motive, the two Balance signs are reality checks, and Exterior is how your reply lands from their side.').replace('{sign}', t(ctx.sign || 'Libra')),
-        actions: [
-          { label: t('Spin to next sign'), run: 'act:next-sign', primary: true },
-          { label: t('Open full portrait'), run: 'act:open-portrait' },
-          { label: t('Replay intro tour'), run: 'tour:0' },
-        ],
-      };
-    case 'archive':
-      return {
-        text: t('Browse all essays by situation, or tell me what happened and I’ll point you to the closest reading or exercise.'),
-        actions: [
-          { label: t('Write a clearer message'), run: 'go:/#replay', primary: true },
-          { label: t('Try Last Locker'), run: 'go:/casebook/#sample' },
-        ],
-      };
-    case 'plan-decline':
-      return {
-        text: t('Pick the cleanest sentence that fits. Keep reasons in your private notes—and add a fallback below for what you’ll do on your own if they push back.'),
-        actions: [
-          { label: t('Focus my fallback step'), run: 'act:focus-fallback', primary: true },
-          { label: t('Compare two options instead'), run: 'go:/plan/#own' },
-        ],
-      };
-    case 'plan-chores':
-      return {
-        text: t('Pick what’s really happening—including “They won’t take turns.” When someone refuses to cooperate, the plan shifts to a boundary you control yourself.'),
-        actions: [
-          { label: t('Walk me through this'), run: 'act:coach-plan', primary: true },
-          { label: t('Try Last Locker'), run: 'go:/casebook/#sample' },
-        ],
-      };
-    case 'plan-capacity':
-    case 'plan-trust':
-    case 'plan-event':
-      return {
-        text: t('Answer all three prompts to build an editable draft. Notice the follow-up note below it—it covers what to do on your own if they push back or stay quiet.'),
-        actions: [
-          { label: t('Focus next question'), run: 'act:coach-plan', primary: true },
-          { label: t('Compare my own options'), run: 'go:/plan/#own' },
-        ],
-      };
-    case 'plan-own':
-      return {
-        text: voiceStylePrefix(
-          cfg.style,
-          t('Start with what you want to protect, then add option A (leave B blank to compare against waiting). Your choices—not the notes—drive the recommendation.'),
-          t('Fill Goal, Option A, Benefit, and Limit. Add your own self-controlled fallback in case they say no.'),
-          t('Step 1: Name what matters most and one option in A. Tap “Walk me through this” and I’ll guide you field by field.'),
-        ),
-        actions: [
-          { label: t('Walk me through this'), run: 'act:coach-plan', primary: true },
-          { label: t('Just help me say no'), run: 'go:/plan/#decline' },
-        ],
-      };
-    case 'casebook-locker':
-      return ctx.lockerStage === 'review'
-        ? {
-            text: t('Look at Before vs. After: once the schedules arrived, the scarce resource shifted from space to time. Ready to apply this check to your own decision?'),
-            actions: [
-              { label: t('Work through my decision'), run: 'go:/plan/', primary: true },
-              { label: t('Write a clearer message'), run: 'go:/#replay' },
-            ],
-          }
-        : ctx.lockerStage === 'draft'
-          ? {
-              text: t('New fact unlocked: both teams take gear home and practice on different days. Draft what you’d tell them now, then tap “See why the schedule matters.”'),
-              actions: [
-                { label: t('Focus the draft box'), run: 'act:focus-locker', primary: true },
-              ],
-            }
-          : {
-              text: t('The Last Locker takes 30 seconds: pick your first instinct above, then reveal the missing schedule fact to see how one new detail changes a fair answer.'),
-              actions: [
-                { label: t('Focus the first choice'), run: 'act:focus-locker', primary: true },
-              ],
-            };
-    case 'casebook':
-      return {
-        text: t('Try the quiet group chat above first, then scroll to The Last Locker to practice updating a decision when one new fact arrives.'),
-        actions: [
-          { label: t('Jump to The Last Locker'), run: 'act:focus-locker', primary: true },
-          { label: t('Work through my own plan'), run: 'go:/plan/' },
-        ],
-      };
-    case 'sign-portrait':
-      return {
-        text: t('This is the {sign} portrait. Check the Polite Ambiguity Mirror to see how polite wording can land differently, then try the exercise on your own message.').replace('{sign}', t(ctx.sign || '')),
-        actions: [
-          { label: t('Jump to the mirror & exercise'), run: 'act:jump-exercise', primary: true },
-          { label: t('Explore my sign map'), run: 'go:/#map' },
-        ],
-      };
-    case 'signs-index':
-      return {
-        text: t('Pick any communication pattern you recognize—you don’t need to match your birthday. Or use “Find it by birthday” to jump straight to your starting sign.'),
-        actions: [
-          { label: t('Open interactive sign map'), run: 'go:/#map', primary: true },
-          { label: t('Write a clearer message'), run: 'go:/#replay' },
-        ],
-      };
-    case 'research':
-      return {
-        text: t('This page explains why brief wording, waiting before replying, and pre-decided fallbacks reduce overthinking. Ask me about any concept here.'),
-        actions: [
-          { label: t('Try the message drafter'), run: 'go:/#replay', primary: true },
-          { label: t('Open Planner'), run: 'go:/plan/' },
-        ],
-      };
-    case 'artwork':
-      return {
-        text: t('Every photograph and plate in Venus in Drafts is credited here on one clean page so the reading experience stays calm and uncluttered.'),
-        actions: [
-          { label: t('Back to home'), run: 'go:/', primary: true },
-        ],
-      };
-    case 'article-exercise':
-      return {
-        text: ctx.hasExercise
-          ? t('This reading has an interactive exercise built in. Read the turning point, then try rewriting the message in your own words—nothing leaves your browser.')
-          : t('Ask me to explain any idea on this page in plain English, or jump straight into drafting your own reply.'),
-        actions: [
-          ...(ctx.hasExercise ? [{ label: t('Jump to the exercise'), run: 'act:jump-exercise', primary: true }] : []),
-          ...(ctx.hasRecall ? [{ label: t('Start closed-book practice'), run: 'act:open-recall' }] : []),
-          { label: t('Write a clearer message'), run: 'go:/#replay' },
-        ],
-      };
-    default:
-      return {
-        text: voiceStylePrefix(
-          cfg.style,
-          t('Need a hand? I can walk you through the app, turn messy notes into a clear text, or help you decide whether to reply at all.'),
-          t('Pick a task below, or paste rough notes and I’ll draft a clean first-person reply.'),
-          t('Where should we start? Take the 4-step tour, draft a tricky message, or check if you even need to reply.'),
-        ),
-        actions: [
-          { label: t('Start intro tour'), run: 'tour:0', primary: true },
-          { label: t('Write a clearer message'), run: 'act:open-drafter' },
-          { label: t('Do I need to reply?'), run: 'act:open-check' },
-        ],
-      };
-  }
-}
-
-export function answerAvatarQuery(rawInput: string, ctx: PageContext, cfg: AvatarConfig): AvatarReply {
-  const input = rawInput.trim();
-  if (!input) return getContextBrief(ctx, cfg);
-
-  const low = input.toLowerCase();
-
-  // 1. Check for direct UI / customization / theme / tour commands first
-  if (/\b(?:tour|onboard|intro(?:duce|duction)?|walkthrough|how (?:does )?this app work|new here|start here|começar|empezar|commencer|visite|guia|guía)\b/iu.test(low)) {
-    return getOnboardingSteps(cfg)[0];
-  }
-  if (/\b(?:customiz|customis|change (?:your |my )?(?:voice|look|face|hair|name|color|colour|skin|avatar)|mudar (?:voz|nome|avatar)|personnaliser|personalizar)\b/iu.test(low)) {
-    return {
-      text: t('Opening my customization studio—you can change my name, appearance, orb aura, voice, pitch, pace, and tone anytime.'),
-      actions: [{ label: t('Customize me'), run: 'open:customize', primary: true }],
-    };
-  }
-  if (/\b(?:dark mode|light mode|theme|modo escuro|modo claro|mode sombre|mode clair|tema)\b/iu.test(low)) {
-    return {
-      text: t('You can switch between Nocturne dark mode and sunlit light mode with the pill switch in the top-right bar—or tap below.'),
-      actions: [{ label: t('Switch color theme'), run: 'act:toggle-theme', primary: true }],
-    };
-  }
-
-  // 2. Check if the user pasted messy rough notes or a third-person message to draft right now!
-  const looksLikeDraftRequest = /^(?:(?:i\s+)?(?:need to|want to|should|have to)\s+(?:tell|let|ask|remind|text|message|explain)|tell\s+|let\s+\S+\s+know|ask\s+\S+\s+(?:if|whether|to)|remind\s+|explain\s+to\s+|diz\s+|dizer\s+|preciso\s+dizer|dis\s+à|dire\s+à|dile\s+|decirle\s+|she\s+keeps|he\s+keeps|my\s+(?:boss|manager|roommate|friend|sister|partner)\s+(?:wants|asked|expects|thinks))/iu.test(input);
-  if (looksLikeDraftRequest) {
-    const res = messageDraft(input, t);
-    if (res.kind === 'draft' && res.line) {
-      return {
-        text: t('Here’s a first-person draft that keeps your limits intact. Check the details before sending:'),
-        draft: res.line,
-        actions: [
-          { label: t('Copy draft'), run: 'act:copy-inline-draft', primary: true },
-          { label: t('Open in Message Drafter'), run: 'act:send-to-drafter' },
-        ],
-      };
-    }
-    return {
-      text: t('That still reads like background notes. Tell me the one limit, day, or offer you actually want them to hear, and I’ll turn it into a sendable message.'),
-      actions: [{ label: t('Open Message Drafter'), run: 'act:open-drafter', primary: true }],
-    };
-  }
-
-  // 3. Knowledge & coaching intents across the entire app
-  if (/\b(?:privacy|private|data|save|store|server|track|privac|privé|privad|dados|datos|données)\b/iu.test(low)) {
-    return {
-      text: t('Everything you type stays on your own device—nothing is sent to a server or anyone else. Leaving a page clears drafts, and copying never sends a message.'),
-      actions: [{ label: t('Write a clearer message'), run: 'act:open-drafter' }],
-    };
-  }
-  if (/\b(?:do i need to reply|should i reply|not reply|silence|ghost|pause|space|overthink|10:30|11\s*pm|late night|responder|répondre)\b/iu.test(low)) {
-    return {
-      text: t('If nobody is waiting on a plan, pausing is allowed. Use “Do I need to reply?” to check whether silence protects your peace better than another text.'),
-      actions: [
-        { label: t('Open “Do I need to reply?”'), run: 'act:open-check', primary: true },
-        { label: t('Say no cleanly'), run: 'go:/plan/#decline' },
-      ],
-    };
-  }
-  if (/\b(?:4[- ]sign|four[- ]sign|core|balance|exterior|astrolog|zodiac|sign map|birthday|horoscope|aries|taurus|gemini|cancer|leo|virgo|libra|scorpio|sagittarius|capricorn|aquarius|pisces|signo|signe)\b/iu.test(low)) {
-    return {
-      text: t('The four-sign map is a practical communication check: Core is your motive, two Balance signs test benefit vs. real limits, and Exterior shows how your text lands from their side.'),
-      actions: [
-        { label: t('Explore your sign map'), run: 'go:/#map', primary: true },
-        { label: t('Read the 12 portraits'), run: 'go:/signs/' },
-      ],
-    };
-  }
-  if (/\b(?:say no|decline|refus|push\s*back|boundary|boundaries|limit|slack|workplace|after hours|boss|overcommit|dizer não|decir que no|dire non|limite|límite)\b/iu.test(low)) {
-    return {
-      text: t('A clean no works best in one short sentence without extra excuses. If they push back, repeat your boundary once and move to a next step you control yourself.'),
-      actions: [
-        { label: t('Say no to a request'), run: 'go:/plan/#decline', primary: true },
-        { label: t('Set a work boundary'), run: 'go:/plan/#capacity' },
-      ],
-    };
-  }
-  if (/\b(?:chore|roommate|housemate|dishes|fair|split|turn|tarefa|ménage|tarea)\b/iu.test(low)) {
-    return {
-      text: t('If you’re still sending reminders, the work isn’t truly shared. In Planner → Chores, you can even pick “They won’t take turns” to get a self-controlled boundary.'),
-      actions: [{ label: t('Open Chores planner'), run: 'go:/plan/#chores', primary: true }],
-    };
-  }
-  if (/\b(?:trust|sorry|apolog|repair|hurt|secret|confian|desculp|excuse|perdón)\b/iu.test(low)) {
-    return {
-      text: t('A solid repair names what you did, owns the impact, states one concrete step you control, and leaves them free to respond—or not—on their own timetable.'),
-      actions: [{ label: t('Open Repairing Trust'), run: 'go:/plan/#trust', primary: true }],
-    };
-  }
-  if (/\b(?:locker|casebook|case|group chat|exercise|practice|quiz|recall|exercicio|exercício|exercice|ejercicio)\b/iu.test(low)) {
-    return {
-      text: t('Each exercise trains one habit: pausing when one new fact changes the fair answer. Start with The Last Locker (30 seconds) or jump straight to the exercise on this page.'),
-      actions: [
-        ...(ctx.hasExercise || ctx.kind === 'casebook-locker' ? [{ label: t('Guide this exercise'), run: ctx.kind === 'casebook-locker' ? 'act:focus-locker' : 'act:jump-exercise', primary: true }] : []),
-        { label: t('Try The Last Locker'), run: 'go:/casebook/#sample' },
-        { label: t('Work through a decision'), run: 'go:/plan/' },
-      ],
-    };
-  }
-  if (/\b(?:plan|decide|decision|fallback|option|tradeoff|decis|plano|planifier)\b/iu.test(low)) {
-    return {
-      text: t('In Planner, compare Option A against Option B (or waiting), check what helps vs. what fits, and add a self-controlled step in case they say no.'),
-      actions: [
-        { label: t('Open Planner'), run: 'go:/plan/', primary: true },
-        { label: t('Walk me through this'), run: 'act:coach-plan' },
-      ],
-    };
-  }
-  if (/\b(?:language|idioma|langue|português|français|español|english)\b/iu.test(low)) {
-    return {
-      text: t('Tap the language pill in the top-right bar to switch between English, Português (Brasil & Portugal), Français, and Español—my voice adapts to your language too.'),
-      actions: [{ label: t('Customize my voice'), run: 'open:customize', primary: true }],
-    };
-  }
-
-  // Fallback: contextual guide + invitation to paste notes or take tour
-  const brief = getContextBrief(ctx, cfg);
-  return {
-    text: t('I can help with anything here—ask about the 4-sign model, an exercise, setting a boundary, or paste rough notes like “Tell my boss I can review Friday, can’t own the rollout.”'),
-    actions: [
-      ...(brief.actions?.slice(0, 2) || []),
-      { label: t('Replay intro tour'), run: 'tour:0' },
-    ],
   };
 }
 
@@ -676,9 +534,72 @@ function bcp47ForLocale(lang: string): string {
   return 'en-US';
 }
 
+/** Map a browser TTS voice's BCP-47 tag strictly into one of the 5 hand-selected app locales, or null if outside them. */
+export function matchAppLocaleForVoiceLang(voiceLang: string): AppLocale | null {
+  const tag = voiceLang.toLowerCase().replace('_', '-');
+  if (tag === 'pt-pt' || tag.startsWith('pt-pt-')) return 'pt-PT';
+  if (tag === 'pt-br' || tag.startsWith('pt-br-') || tag === 'pt') return 'pt-BR';
+  if (tag === 'en' || tag.startsWith('en-')) return 'en';
+  if (tag === 'fr' || tag.startsWith('fr-')) return 'fr';
+  if (tag === 'es' || tag.startsWith('es-')) return 'es';
+  return null;
+}
+
+/** Score natural/human TTS voices above flat legacy voices so speech feels organic rather than robotic. */
+export function scoreVoiceNaturalness(voice: Pick<SpeechSynthesisVoice, 'name' | 'lang' | 'localService'>): number {
+  const n = voice.name.toLowerCase();
+  let score = 0;
+  if (/\b(?:natural|neural|online|enhanced|premium|siri)\b/.test(n)) score += 60;
+  if (/\b(?:ava|zoe|samantha|nicky|aria|jenny|emma|serena|martha|karen|moira|tessa|francisca|raquel|thalita|denise|amelie|amélie|audrey|vivienne|elvira|lucia|lucía|helena|joana|monica|mónica|paulina)\b/.test(n)) score += 36;
+  if (/\bgoogle\b/.test(n)) score += 28;
+  if (!voice.localService) score += 8;
+  if (/\b(?:espeak|compact|desktop|david|zira|mark|hortense|paul|pablo|heloisa|sabina|eloquence|albert|bad news|bells|boing|bubbles|cellos|fred|good news|jester|junior|kathy|organ|ralph|superstar|trinoids|whisper|wobble|zarvox)\b/.test(n)) score -= 55;
+  return score;
+}
+
+/**
+ * Filter voices STRICTLY to the 5 hand-selected app languages (EN, PT-BR, PT-PT, FR, ES)
+ * and rank the active language + most natural human-sounding voices first.
+ */
+export function filterAndRankAppVoices<T extends Pick<SpeechSynthesisVoice, 'name' | 'lang' | 'localService'>>(
+  all: readonly T[],
+  activeLang: string,
+): T[] {
+  const activeLocale: AppLocale = (APP_LOCALES.includes(activeLang as AppLocale) ? activeLang : 'en') as AppLocale;
+  const scoped = all.filter((v) => matchAppLocaleForVoiceLang(v.lang) !== null);
+  return [...scoped].sort((a, b) => {
+    const la = matchAppLocaleForVoiceLang(a.lang)!;
+    const lb = matchAppLocaleForVoiceLang(b.lang)!;
+    const rankA = la === activeLocale ? 0 : la.slice(0, 2) === activeLocale.slice(0, 2) ? 1 : 2 + APP_LOCALES.indexOf(la);
+    const rankB = lb === activeLocale ? 0 : lb.slice(0, 2) === activeLocale.slice(0, 2) ? 1 : 2 + APP_LOCALES.indexOf(lb);
+    if (rankA !== rankB) return rankA - rankB;
+    const scoreDiff = scoreVoiceNaturalness(b) - scoreVoiceNaturalness(a);
+    if (scoreDiff !== 0) return scoreDiff;
+    return a.name.localeCompare(b.name);
+  });
+}
+
+/** Clean UI symbols and formatting so spoken speech sounds conversational and human. */
+export function prepareSpokenText(raw: string): string {
+  return raw
+    .replace(/[→←↓↗•·|]/g, ' ')
+    .replace(/\s*—\s*/g, ', ')
+    .replace(/[“”]/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function splitNaturalSentences(clean: string): string[] {
+  const parts = clean.match(/[^.!?]+[.!?…]*(?:\s+|$)/g);
+  if (!parts) return [clean];
+  return parts.map((s) => s.trim()).filter(Boolean);
+}
+
 class AvatarVoice {
   private speaking = false;
   private pulseTimer = 0;
+  private chunkTimer = 0;
+  private speakToken = 0;
   private onSpeakState: (active: boolean) => void;
 
   constructor(onSpeakState: (active: boolean) => void) {
@@ -693,17 +614,15 @@ class AvatarVoice {
     if (!this.isSupported()) return [];
     const all = window.speechSynthesis.getVoices();
     if (!all.length) return [];
-    const target = bcp47ForLocale(lang).toLowerCase();
-    const prefix = target.split('-')[0];
-    const exact = all.filter((v) => v.lang.toLowerCase() === target);
-    const sameLang = all.filter((v) => v.lang.toLowerCase().startsWith(prefix) && v.lang.toLowerCase() !== target);
-    const rest = all.filter((v) => !v.lang.toLowerCase().startsWith(prefix));
-    return [...exact, ...sameLang, ...rest].slice(0, 24);
+    return filterAndRankAppVoices(all, lang).slice(0, 24);
   }
 
   stop(): void {
+    this.speakToken++;
     window.clearTimeout(this.pulseTimer);
+    window.clearTimeout(this.chunkTimer);
     this.pulseTimer = 0;
+    this.chunkTimer = 0;
     if (this.isSupported()) {
       try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
     }
@@ -715,14 +634,13 @@ class AvatarVoice {
 
   speak(text: string, cfg: AvatarConfig, forceVoice = false): void {
     this.stop();
-    const clean = text.replace(/\s+/g, ' ').trim();
+    const clean = prepareSpokenText(text);
     if (!clean) return;
     const useVoice = (cfg.voiceEnabled || forceVoice) && this.isSupported();
     if (!useVoice) {
-      // Visual-only brief mouth pulse matching bubble cadence so the bubble visibly emerges from the orb.
       this.speaking = true;
       this.onSpeakState(true);
-      const ms = Math.min(2600, Math.max(950, clean.length * 16));
+      const ms = Math.min(2600, Math.max(950, clean.length * 15));
       this.pulseTimer = window.setTimeout(() => {
         this.speaking = false;
         this.onSpeakState(false);
@@ -730,29 +648,49 @@ class AvatarVoice {
       return;
     }
     try {
+      const token = ++this.speakToken;
       const lang = document.documentElement.lang || 'en';
-      const utt = new SpeechSynthesisUtterance(clean);
-      utt.lang = bcp47ForLocale(lang);
-      utt.pitch = cfg.pitch;
-      utt.rate = cfg.rate;
       const voices = this.getVoices(lang);
       const picked = cfg.voiceName ? voices.find((v) => v.name === cfg.voiceName) : voices[0];
-      if (picked) utt.voice = picked;
-      utt.onstart = () => {
+      const sentences = splitNaturalSentences(clean);
+      const targetLang = picked?.lang || bcp47ForLocale(lang);
+
+      const speakChunk = (idx: number) => {
+        if (token !== this.speakToken) return;
+        if (idx >= sentences.length) {
+          this.speaking = false;
+          this.onSpeakState(false);
+          return;
+        }
+        const utt = new SpeechSynthesisUtterance(sentences[idx]);
+        utt.lang = targetLang;
+        utt.pitch = cfg.pitch;
+        utt.rate = cfg.rate;
+        if (picked) utt.voice = picked;
+        utt.onstart = () => {
+          if (token !== this.speakToken) return;
+          this.speaking = true;
+          this.onSpeakState(true);
+        };
+        utt.onend = () => {
+          if (token !== this.speakToken) return;
+          if (idx + 1 < sentences.length) {
+            this.chunkTimer = window.setTimeout(() => speakChunk(idx + 1), 140);
+          } else {
+            this.speaking = false;
+            this.onSpeakState(false);
+          }
+        };
+        utt.onerror = () => {
+          if (token !== this.speakToken) return;
+          this.speaking = false;
+          this.onSpeakState(false);
+        };
         this.speaking = true;
         this.onSpeakState(true);
+        window.speechSynthesis.speak(utt);
       };
-      utt.onend = () => {
-        this.speaking = false;
-        this.onSpeakState(false);
-      };
-      utt.onerror = () => {
-        this.speaking = false;
-        this.onSpeakState(false);
-      };
-      this.speaking = true;
-      this.onSpeakState(true);
-      window.speechSynthesis.speak(utt);
+      speakChunk(0);
     } catch {
       this.speaking = false;
       this.onSpeakState(false);
@@ -774,6 +712,8 @@ export function installAvatarAgent(): void {
   root.className = 'va-root';
   root.dataset.aura = cfg.aura;
   root.setAttribute('aria-label', t('Personal guide'));
+
+  const tailSvg = `<svg class="va-tail-svg" viewBox="0 0 46 24" width="46" height="24" aria-hidden="true" focusable="false"><path class="va-tail-fill" d="M1 0 L45 0 L44 2 C35 5, 32 12, 34 22.5 C23 11.5, 12 4.5, 2 2 Z"/><path class="va-tail-stroke" d="M2 2.2 C12 4.5, 23 11.5, 34 22.5 C32 12, 35 5, 44 2.2" fill="none"/></svg>`;
 
   root.innerHTML = `
     <div class="va-bubble" id="va-bubble" role="dialog" aria-modal="false" aria-labelledby="va-bubble-title" hidden>
@@ -797,14 +737,17 @@ export function installAvatarAgent(): void {
       </header>
 
       <div class="va-view-chat" id="va-view-chat">
-        <div class="va-speech-body">
-          <p class="va-speech-text" id="va-speech-text" aria-live="polite"></p>
-          <blockquote class="va-inline-draft" id="va-inline-draft" translate="no" data-personal hidden></blockquote>
+        <div class="va-quick-bar" id="va-quick-bar" role="toolbar" aria-label="Quick presets"></div>
+        <div class="va-speech-scroll" id="va-speech-scroll">
+          <div class="va-speech-body">
+            <p class="va-speech-text" id="va-speech-text" aria-live="polite"></p>
+            <blockquote class="va-inline-draft" id="va-inline-draft" translate="no" data-personal hidden></blockquote>
+          </div>
+          <div class="va-chips" id="va-chips"></div>
         </div>
-        <div class="va-chips" id="va-chips"></div>
         <form class="va-ask-form" id="va-ask-form" autocomplete="off">
-          <label class="va-sr" for="va-ask-input">Ask your guide or paste rough notes</label>
-          <input id="va-ask-input" type="text" maxlength="260" placeholder="Ask anything or paste rough notes…">
+          <label class="va-sr" for="va-ask-input">Ask a question, drop a birthday, or paste rough notes</label>
+          <input id="va-ask-input" type="text" maxlength="260" placeholder="Ask anything, drop a birthday, or paste notes…">
           <button type="submit" class="va-send-btn" aria-label="Send">
             <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9H14.5M10 4.5L14.5 9L10 13.5"/></svg>
           </button>
@@ -822,11 +765,16 @@ export function installAvatarAgent(): void {
         </div>
 
         <fieldset class="va-fieldset">
+          <legend>3D orb form</legend>
+          <div class="va-pill-row" id="va-form-pills"></div>
+        </fieldset>
+
+        <fieldset class="va-fieldset" id="va-skin-group">
           <legend>Skin tone</legend>
           <div class="va-swatch-row" id="va-skin-swatches"></div>
         </fieldset>
 
-        <fieldset class="va-fieldset">
+        <fieldset class="va-fieldset" id="va-hair-group">
           <legend>Hair style &amp; shade</legend>
           <div class="va-pill-row" id="va-hair-styles"></div>
           <div class="va-swatch-row va-swatch-sm" id="va-hair-colors"></div>
@@ -843,7 +791,7 @@ export function installAvatarAgent(): void {
         </fieldset>
 
         <fieldset class="va-fieldset va-voice-box">
-          <legend>Voice</legend>
+          <legend>Voice (5 app languages)</legend>
           <label class="va-toggle-row">
             <input type="checkbox" id="va-voice-toggle">
             <span>Speak responses aloud</span>
@@ -853,8 +801,8 @@ export function installAvatarAgent(): void {
             <select id="va-voice-select"></select>
           </label>
           <div class="va-sliders">
-            <label><span>Pitch</span><input type="range" id="va-pitch" min="0.80" max="1.30" step="0.02"></label>
-            <label><span>Pace</span><input type="range" id="va-rate" min="0.82" max="1.24" step="0.02"></label>
+            <label><span>Pitch</span><input type="range" id="va-pitch" min="0.82" max="1.26" step="0.02"></label>
+            <label><span>Pace</span><input type="range" id="va-rate" min="0.82" max="1.22" step="0.02"></label>
           </div>
           <div class="va-voice-actions">
             <button type="button" class="va-chip" id="va-test-voice">Test voice</button>
@@ -862,16 +810,20 @@ export function installAvatarAgent(): void {
           </div>
         </fieldset>
       </div>
-      <span class="va-bubble-tail" aria-hidden="true"></span>
+      ${tailSvg}
     </div>
 
     <button type="button" class="va-whisper" id="va-whisper" hidden>
       <span id="va-whisper-text"></span>
+      ${tailSvg}
     </button>
 
     <button type="button" class="va-orb" id="va-orb" aria-expanded="false" aria-controls="va-bubble" aria-label="Open personal guide">
       <span class="va-orb-pulse" aria-hidden="true"></span>
-      <span class="va-orb-art" id="va-orb-art"></span>
+      <span class="va-orb-pulse va-orb-pulse-2" aria-hidden="true"></span>
+      <span class="va-orb-bezel" aria-hidden="true">
+        <span class="va-orb-art" id="va-orb-art"></span>
+      </span>
       <span class="va-orb-badge" id="va-orb-badge" hidden aria-hidden="true"></span>
     </button>
   `;
@@ -886,6 +838,8 @@ export function installAvatarAgent(): void {
   const closeBtn = root.querySelector<HTMLButtonElement>('#va-close-btn')!;
   const viewChat = root.querySelector<HTMLElement>('#va-view-chat')!;
   const viewCustom = root.querySelector<HTMLElement>('#va-view-custom')!;
+  const quickBar = root.querySelector<HTMLElement>('#va-quick-bar')!;
+  const speechScroll = root.querySelector<HTMLElement>('#va-speech-scroll')!;
   const speechText = root.querySelector<HTMLElement>('#va-speech-text')!;
   const inlineDraft = root.querySelector<HTMLElement>('#va-inline-draft')!;
   const chipsEl = root.querySelector<HTMLElement>('#va-chips')!;
@@ -900,6 +854,9 @@ export function installAvatarAgent(): void {
   const miniOrb = root.querySelector<HTMLElement>('#va-mini-orb')!;
   const nameInput = root.querySelector<HTMLInputElement>('#va-name-input')!;
   const namePresets = root.querySelector<HTMLElement>('#va-name-presets')!;
+  const formPills = root.querySelector<HTMLElement>('#va-form-pills')!;
+  const skinGroup = root.querySelector<HTMLElement>('#va-skin-group')!;
+  const hairGroup = root.querySelector<HTMLElement>('#va-hair-group')!;
   const skinRow = root.querySelector<HTMLElement>('#va-skin-swatches')!;
   const hairStyleRow = root.querySelector<HTMLElement>('#va-hair-styles')!;
   const hairColorRow = root.querySelector<HTMLElement>('#va-hair-colors')!;
@@ -934,6 +891,25 @@ export function installAvatarAgent(): void {
     el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
   };
 
+  const renderQuickBar = () => {
+    quickBar.replaceChildren();
+    const presets: [string, string][] = [
+      [t('This page'), 'preset:this-page'],
+      [t('Draft'), 'act:open-drafter'],
+      [t('Reply?'), 'act:open-check'],
+      [t('My sign'), 'preset:sign-help'],
+      [t('Topics'), 'preset:topics'],
+    ];
+    for (const [label, run] of presets) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'va-quick-pill';
+      b.textContent = label;
+      b.onclick = () => void executeAction(run);
+      quickBar.append(b);
+    }
+  };
+
   const renderVisuals = () => {
     root.dataset.aura = cfg.aura;
     const aura = AURA_PALETTES[cfg.aura];
@@ -948,16 +924,19 @@ export function installAvatarAgent(): void {
     speakBtn.classList.toggle('is-active', cfg.voiceEnabled);
     speakBtn.setAttribute('aria-pressed', String(cfg.voiceEnabled));
     orbBadge.hidden = cfg.onboarded || mode !== 'closed';
+    renderQuickBar();
   };
 
   const populateVoices = () => {
     const lang = document.documentElement.lang || 'en';
     const list = voice.getVoices(lang);
     voiceSelect.replaceChildren();
-    voiceSelect.add(new Option(t('Automatic (matches language)'), ''));
+    voiceSelect.add(new Option(t('Best natural voice (auto)'), ''));
     for (const v of list) {
-      const label = `${v.name.replace(/Microsoft |Google /g, '')} (${v.lang})`;
-      voiceSelect.add(new Option(label, v.name));
+      const appLoc = matchAppLocaleForVoiceLang(v.lang);
+      const shortLang = appLoc ? APP_LANGUAGE_LABELS[appLoc].split(' (')[0] + (appLoc === 'pt-PT' ? ' PT' : appLoc === 'pt-BR' ? ' BR' : '') : v.lang;
+      const cleanName = v.name.replace(/Microsoft |Google |Apple /g, '').replace(/\s+Online \(Natural\).*/i, ' · Natural');
+      voiceSelect.add(new Option(`${cleanName} (${shortLang})`, v.name));
     }
     voiceSelect.value = cfg.voiceName && list.some((v) => v.name === cfg.voiceName) ? cfg.voiceName : '';
     const supported = voice.isSupported();
@@ -985,12 +964,35 @@ export function installAvatarAgent(): void {
       namePresets.append(b);
     }
 
+    formPills.replaceChildren();
+    const forms: [OrbFormId, string][] = [
+      ['crystal', t('3D Crystal')],
+      ['sculpted', t('3D Portrait')],
+    ];
+    for (const [id, label] of forms) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'va-chip va-chip-sm';
+      b.textContent = label;
+      b.setAttribute('aria-pressed', String(cfg.form === id));
+      b.onclick = () => {
+        cfg = { ...cfg, form: id };
+        saveAvatarConfig(cfg);
+        renderVisuals();
+        renderCustomizer();
+      };
+      formPills.append(b);
+    }
+    const isPortrait = cfg.form === 'sculpted';
+    skinGroup.hidden = !isPortrait;
+    hairGroup.hidden = !isPortrait;
+
     skinRow.replaceChildren();
     for (const [id, info] of Object.entries(SKIN_PALETTES) as [SkinToneId, (typeof SKIN_PALETTES)[SkinToneId]][]) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'va-swatch';
-      b.style.background = info.base;
+      b.style.background = `radial-gradient(circle at 35% 30%, ${info.hi}, ${info.base} 58%, ${info.shade})`;
       b.setAttribute('aria-label', t(info.label));
       b.title = t(info.label);
       b.setAttribute('aria-pressed', String(cfg.skin === id));
@@ -1024,7 +1026,7 @@ export function installAvatarAgent(): void {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'va-swatch';
-      b.style.background = info.base;
+      b.style.background = `radial-gradient(circle at 35% 30%, ${info.hi}, ${info.base} 60%, ${info.deep})`;
       b.setAttribute('aria-label', t(info.label));
       b.title = t(info.label);
       b.setAttribute('aria-pressed', String(cfg.hairColor === id));
@@ -1042,7 +1044,7 @@ export function installAvatarAgent(): void {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'va-swatch';
-      b.style.background = `radial-gradient(circle at 35% 30%, ${info.top}, ${info.deep})`;
+      b.style.background = `radial-gradient(circle at 32% 26%, ${info.hi}, ${info.top} 48%, ${info.deep})`;
       b.setAttribute('aria-label', t(info.label));
       b.title = t(info.label);
       b.setAttribute('aria-pressed', String(cfg.aura === id));
@@ -1103,10 +1105,11 @@ export function installAvatarAgent(): void {
       btn.type = 'button';
       btn.className = `va-chip${act.primary ? ' is-primary' : ''}`;
       btn.textContent = act.label;
-      btn.onclick = () => executeAction(act.run);
+      btn.onclick = () => void executeAction(act.run);
       chipsEl.append(btn);
     }
     setSpotlight(reply.spotlight);
+    speechScroll.scrollTop = 0;
     if (shouldSpeak) voice.speak(reply.draft ? `${reply.text} ${reply.draft}` : reply.text, cfg);
   };
 
@@ -1141,6 +1144,56 @@ export function installAvatarAgent(): void {
     renderVisuals();
   };
 
+  const switchAppLanguage = (langId: string) => {
+    const sel = document.querySelector<HTMLSelectElement>('.language-control select');
+    if (sel && sel.value !== langId) {
+      sel.value = langId;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  };
+
+  const setTheme = (target: 'dark' | 'light' | 'toggle') => {
+    const current = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+    if (target === 'toggle' || current !== target) {
+      document.getElementById('theme-toggle')?.click();
+    }
+  };
+
+  const applyLibrarySearch = (term: string) => {
+    const runFill = () => {
+      const box = document.querySelector<HTMLInputElement>('#journal-search');
+      if (box) {
+        box.value = term;
+        box.dispatchEvent(new Event('input', { bubbles: true }));
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    };
+    if (location.pathname === '/') {
+      if (location.hash !== '#archive') location.hash = '#archive';
+      window.setTimeout(runFill, 140);
+    } else {
+      try { sessionStorage.setItem('venus.avatar.search', term); } catch { /* ignore */ }
+      location.assign('/#archive');
+    }
+  };
+
+  const spinMapToSign = (englishSign: string) => {
+    const runSpin = () => {
+      const sel = document.querySelector<HTMLSelectElement>('#core');
+      if (sel) {
+        sel.value = englishSign;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    };
+    if (location.pathname === '/') {
+      if (location.hash !== '#map') location.hash = '#map';
+      window.setTimeout(runSpin, 140);
+    } else {
+      try { sessionStorage.setItem('venus.avatar.sign', englishSign); } catch { /* ignore */ }
+      location.assign('/#map');
+    }
+  };
+
   const coachCurrentPlanner = () => {
     const picker = document.querySelector<HTMLSelectElement>('#situation');
     const sit = picker?.value || 'own';
@@ -1163,9 +1216,7 @@ export function installAvatarAgent(): void {
         return;
       }
       const compareBtn = document.querySelector<HTMLButtonElement>('button.compare-options');
-      if (compareBtn && compareBtn.offsetParent !== null) {
-        compareBtn.click();
-      }
+      if (compareBtn && compareBtn.offsetParent !== null) compareBtn.click();
       if (prefer && !prefer.value) {
         prefer.scrollIntoView({ behavior: 'smooth', block: 'center' });
         prefer.focus();
@@ -1204,6 +1255,142 @@ export function installAvatarAgent(): void {
   const executeAction = async (cmd: string) => {
     if (cmd === 'open:customize') {
       setMode('customize');
+      return;
+    }
+    if (cmd === 'preset:this-page') {
+      setMode('bubble', getContextBrief(detectPageContext(location.pathname, location.hash, document), cfg), true);
+      return;
+    }
+    if (cmd === 'preset:topics') {
+      setMode('bubble', getPresetTopicsMenu(detectPageContext(location.pathname, location.hash, document)), true);
+      return;
+    }
+    if (cmd === 'preset:sign-help') {
+      setMode('bubble', {
+        text: t('Type any birthday (like “Oct 14”) or any sign name below, and I’ll map your Core motive, Balance checks, Exterior tone, and Polite Ambiguity mirror right here.'),
+        actions: [
+          { label: t('Explore interactive sign map'), run: 'go:/#map', primary: true },
+          { label: t('Read all 12 portraits'), run: 'go:/signs/' },
+        ],
+      }, true);
+      askInput.focus();
+      return;
+    }
+    if (cmd === 'preset:languages') {
+      setMode('bubble', {
+        text: t('Venus in Drafts is carefully hand-crafted in five languages—and my voice picker focuses exclusively on them. Switch right here:'),
+        actions: [
+          { label: 'English', run: 'act:set-lang:en', primary: true },
+          { label: 'Português (BR)', run: 'act:set-lang:pt-BR' },
+          { label: 'Português (PT)', run: 'act:set-lang:pt-PT' },
+          { label: 'Français', run: 'act:set-lang:fr' },
+          { label: 'Español', run: 'act:set-lang:es' },
+        ],
+      }, true);
+      return;
+    }
+    if (cmd.startsWith('act:set-theme:')) {
+      const target = cmd.slice(14) as 'dark' | 'light';
+      setTheme(target);
+      return;
+    }
+    if (cmd === 'act:toggle-theme') {
+      setTheme('toggle');
+      return;
+    }
+    if (cmd.startsWith('act:set-lang:')) {
+      switchAppLanguage(cmd.slice(13));
+      return;
+    }
+    if (cmd.startsWith('act:rename:')) {
+      const clean = cmd.slice(11).trim().slice(0, 24);
+      if (clean) {
+        cfg = { ...cfg, name: clean };
+        saveAvatarConfig(cfg);
+        renderVisuals();
+      }
+      return;
+    }
+    if (cmd.startsWith('act:form:')) {
+      const nextForm = cmd.slice(9) as OrbFormId;
+      if (nextForm === 'crystal' || nextForm === 'sculpted') {
+        cfg = { ...cfg, form: nextForm };
+        saveAvatarConfig(cfg);
+        renderVisuals();
+      }
+      return;
+    }
+    if (cmd.startsWith('act:voice:')) {
+      const sub = cmd.slice(10);
+      if (sub === 'off') {
+        cfg = { ...cfg, voiceEnabled: false };
+        saveAvatarConfig(cfg);
+        voice.stop();
+      } else if (sub === 'on') {
+        cfg = { ...cfg, voiceEnabled: true };
+        saveAvatarConfig(cfg);
+        voice.speak(currentReply.text, cfg, true);
+      } else if (sub === 'slower') {
+        cfg = { ...cfg, rate: Math.max(0.82, Number((cfg.rate - 0.08).toFixed(2))) };
+        saveAvatarConfig(cfg);
+      } else if (sub === 'faster') {
+        cfg = { ...cfg, rate: Math.min(1.22, Number((cfg.rate + 0.08).toFixed(2))) };
+        saveAvatarConfig(cfg);
+      } else if (sub === 'deeper') {
+        cfg = { ...cfg, pitch: Math.max(0.82, Number((cfg.pitch - 0.08).toFixed(2))) };
+        saveAvatarConfig(cfg);
+      } else if (sub === 'higher') {
+        cfg = { ...cfg, pitch: Math.min(1.26, Number((cfg.pitch + 0.08).toFixed(2))) };
+        saveAvatarConfig(cfg);
+      }
+      voiceToggle.checked = cfg.voiceEnabled;
+      renderVisuals();
+      return;
+    }
+    if (cmd === 'act:summarize-page') {
+      const ctx = detectPageContext(location.pathname, location.hash, document);
+      renderReply(summarizeCurrentPage(document, ctx), true);
+      return;
+    }
+    if (cmd === 'act:read-page') {
+      const activeDraft =
+        document.querySelector<HTMLTextAreaElement>('.replay-panel[open] .reply-area textarea')?.value.trim() ||
+        document.querySelector<HTMLTextAreaElement>('#next-action')?.value.trim() ||
+        currentReply.draft ||
+        summarizeCurrentPage(document, detectPageContext(location.pathname, location.hash, document)).text;
+      voice.speak(activeDraft, cfg, true);
+      return;
+    }
+    if (cmd === 'act:copy-page-draft') {
+      const activeDraft =
+        document.querySelector<HTMLTextAreaElement>('.replay-panel[open] .reply-area textarea')?.value.trim() ||
+        document.querySelector<HTMLTextAreaElement>('#next-action')?.value.trim() ||
+        currentReply.draft || '';
+      if (!activeDraft) {
+        renderReply({ text: t('There’s no draft written yet—open the Message Drafter or paste rough notes here first.') });
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(activeDraft);
+        renderReply({ text: t('Copied! Paste it into your text app and give it one calm look before sending.'), draft: activeDraft });
+      } catch {
+        renderReply({ text: t('Select the text above and use Copy on your device.'), draft: activeDraft });
+      }
+      return;
+    }
+    if (cmd === 'act:clear-draft') {
+      document.querySelectorAll<HTMLTextAreaElement>('.replay-panel textarea, #goal, #draft').forEach((el) => {
+        el.value = '';
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      return;
+    }
+    if (cmd.startsWith('act:search:')) {
+      applyLibrarySearch(cmd.slice(11));
+      return;
+    }
+    if (cmd.startsWith('act:spin-sign:')) {
+      spinMapToSign(cmd.slice(14));
       return;
     }
     if (cmd.startsWith('tour:')) {
@@ -1283,7 +1470,7 @@ export function installAvatarAgent(): void {
       try {
         await navigator.clipboard.writeText(currentReply.draft);
         renderReply({
-          text: t('Copied! Paste it into your text app and review once before sending.'),
+          text: t('Copied! Paste it into your text app and give it one calm look before sending.'),
           draft: currentReply.draft,
           actions: [{ label: t('Open in Message Drafter'), run: 'act:send-to-drafter' }],
         });
@@ -1363,14 +1550,26 @@ export function installAvatarAgent(): void {
       setMode('closed');
       return;
     }
-    if (cmd === 'act:toggle-theme') {
-      document.getElementById('theme-toggle')?.click();
-      return;
-    }
     if (cmd === 'act:close') {
       setMode('closed');
     }
   };
+
+  // Subtle tactile 3D tilt parallax on pointer hover (desktop, reduced-motion safe)
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    orbBtn.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = orbBtn.getBoundingClientRect();
+      const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      orbBtn.style.setProperty('--va-rx', `${(-ny * 9).toFixed(1)}deg`);
+      orbBtn.style.setProperty('--va-ry', `${(nx * 9).toFixed(1)}deg`);
+    });
+    orbBtn.addEventListener('pointerleave', () => {
+      orbBtn.style.setProperty('--va-rx', '0deg');
+      orbBtn.style.setProperty('--va-ry', '0deg');
+    });
+  }
 
   orbBtn.addEventListener('click', () => {
     if (mode !== 'closed') {
@@ -1393,11 +1592,7 @@ export function installAvatarAgent(): void {
   });
 
   closeBtn.addEventListener('click', () => setMode('closed'));
-
-  customBtn.addEventListener('click', () => {
-    setMode(mode === 'customize' ? 'bubble' : 'customize');
-  });
-
+  customBtn.addEventListener('click', () => setMode(mode === 'customize' ? 'bubble' : 'customize'));
   doneCustomBtn.addEventListener('click', () => {
     setMode('bubble', getContextBrief(detectPageContext(location.pathname, location.hash, document), cfg), false);
   });
@@ -1427,7 +1622,11 @@ export function installAvatarAgent(): void {
     if (!q) return;
     askInput.value = '';
     const ctx = detectPageContext(location.pathname, location.hash, document);
-    renderReply(answerAvatarQuery(q, ctx, cfg), true);
+    const reply = answerAvatarQuery(q, ctx, cfg, document);
+    renderReply(reply, true);
+    if (reply.execute) {
+      void executeAction(reply.execute);
+    }
   });
 
   nameInput.addEventListener('input', () => {
@@ -1460,7 +1659,7 @@ export function installAvatarAgent(): void {
   });
 
   testVoiceBtn.addEventListener('click', () => {
-    const line = t('Hi, I’m {name}. I’m here whenever you want help drafting a message or working through a decision.').replace('{name}', cfg.name);
+    const line = t('Hey — I’m {name}. Whenever a message feels tangled, I’m right here to help you sort it out calmly.').replace('{name}', cfg.name);
     voice.speak(line, cfg, true);
   });
 
@@ -1498,12 +1697,26 @@ export function installAvatarAgent(): void {
 
   renderVisuals();
 
+  // Apply deferred cross-page search or sign spin if triggered by user command
+  try {
+    const pendingSearch = sessionStorage.getItem('venus.avatar.search');
+    if (pendingSearch && location.pathname === '/' && location.hash === '#archive') {
+      sessionStorage.removeItem('venus.avatar.search');
+      window.setTimeout(() => applyLibrarySearch(pendingSearch), 180);
+    }
+    const pendingSign = sessionStorage.getItem('venus.avatar.sign');
+    if (pendingSign && location.pathname === '/' && location.hash === '#map') {
+      sessionStorage.removeItem('venus.avatar.sign');
+      window.setTimeout(() => spinMapToSign(pendingSign), 180);
+    }
+  } catch { /* ignore */ }
+
   // First-visit gentle whisper bubble emerging from the circular orb (non-blocking)
   if (!cfg.onboarded && location.pathname === '/' && !location.hash) {
     whisperTimer = window.setTimeout(() => {
       if (mode !== 'closed') return;
       if (document.querySelector('.replay-panel[open], .reply-check[open], dialog[open]')) return;
-      whisperText.textContent = t('Hi, I’m {name} · Tap for a quick tour').replace('{name}', cfg.name);
+      whisperText.textContent = t('Hey, I’m {name} · Tap for a quick tour').replace('{name}', cfg.name);
       whisperBtn.hidden = false;
       window.setTimeout(() => {
         if (!whisperBtn.hidden) whisperBtn.hidden = true;

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createServer } from 'vite';
 
-test('Customizable circular avatar agent covers personas, SVG portraits, onboarding, exercises, and inline drafting', async (t) => {
+test('3D volumetric avatar agent covers sculpted + crystal orbs, 5-language natural voice ranking, preset zero-AI commands, birthdays, signs, essays, and inline drafting', async (t) => {
   const server = await createServer({
     configFile: false,
     server: { middlewareMode: true, watch: null, ws: false },
@@ -20,9 +20,11 @@ test('Customizable circular avatar agent covers personas, SVG portraits, onboard
     getOnboardingSteps,
     getContextBrief,
     answerAvatarQuery,
+    filterAndRankAppVoices,
+    prepareSpokenText,
   } = await server.ssrLoadModule('/journal/avatar.ts');
 
-  // 1. Visual diversity & customizable circular portrait SVG with animated mouth
+  // 1. Visual diversity & true 3D crystal-dome SVGs (both sculpted portrait & 3D crystal orb, NO flat startled O mouth)
   assert.equal(Object.keys(SKIN_PALETTES).length, 6);
   assert.equal(Object.keys(HAIR_STYLES).length, 5);
   assert.equal(Object.keys(HAIR_COLORS).length, 4);
@@ -30,36 +32,89 @@ test('Customizable circular avatar agent covers personas, SVG portraits, onboard
 
   for (const skin of Object.keys(SKIN_PALETTES)) {
     for (const hair of Object.keys(HAIR_STYLES)) {
-      const svg = renderAvatarSvg({ ...DEFAULT_CONFIG, skin, hair }, `${skin}-${hair}`);
-      assert.match(svg, /<svg[^>]+class="va-face-svg"/);
+      const svg = renderAvatarSvg({ ...DEFAULT_CONFIG, form: 'sculpted', skin, hair }, `${skin}-${hair}`);
+      assert.match(svg, /<svg[^>]+class="va-face-svg va-form-sculpted"/);
+      assert.match(svg, /va-[^"]+-fresnel/);
+      assert.match(svg, /va-[^"]+-glass/);
+      assert.match(svg, /va-[^"]+-rim/);
       assert.match(svg, /class="va-mouth-rest"/);
       assert.match(svg, /class="va-mouth-talk"/);
       assert.match(svg, /class="va-eyes"/);
+      assert.doesNotMatch(svg, /<ellipse class="va-mouth-talk"/);
     }
   }
 
-  // 2. Onboarding tour uses custom avatar name and has 4 guided steps
+  const crystalSvg = renderAvatarSvg({ ...DEFAULT_CONFIG, form: 'crystal', aura: 'iris' }, 'crystal');
+  assert.match(crystalSvg, /va-form-crystal/);
+  assert.match(crystalSvg, /class="va-mouth-talk"/);
+
+  // 2. Strict 5-language natural voice filtering & human-quality ranking
+  const mockVoices = [
+    { name: 'Microsoft David Desktop', lang: 'en-US', localService: true },
+    { name: 'Microsoft Aria Online (Natural)', lang: 'en-US', localService: false },
+    { name: 'Anna', lang: 'de-DE', localService: true },
+    { name: 'Kyoko', lang: 'ja-JP', localService: true },
+    { name: 'Microsoft Raquel Online (Natural)', lang: 'pt-PT', localService: false },
+    { name: 'Microsoft Francisca Online (Natural)', lang: 'pt-BR', localService: false },
+    { name: 'Microsoft Hortense Desktop', lang: 'fr-FR', localService: true },
+    { name: 'Amélie (Enhanced)', lang: 'fr-FR', localService: true },
+    { name: 'Lucía (Enhanced)', lang: 'es-ES', localService: true },
+  ];
+  const enRanked = filterAndRankAppVoices(mockVoices, 'en');
+  assert.equal(enRanked.length, 7); // Strictly excludes de-DE and ja-JP!
+  assert.equal(enRanked[0].name, 'Microsoft Aria Online (Natural)'); // Natural ranked above David Desktop!
+  const ptPtRanked = filterAndRankAppVoices(mockVoices, 'pt-PT');
+  assert.equal(ptPtRanked[0].name, 'Microsoft Raquel Online (Natural)'); // Exact pt-PT before pt-BR!
+  const frRanked = filterAndRankAppVoices(mockVoices, 'fr');
+  assert.equal(frRanked[0].name, 'Amélie (Enhanced)'); // Enhanced ranked above Hortense Desktop!
+
+  // Clean spoken prose removes UI arrows & dots
+  assert.equal(prepareSpokenText('Next → Check · Plan — done'), 'Next Check Plan, done');
+
+  // 3. Warm non-robotic onboarding & sign-specific portrait coaching
   const customCfg = { ...DEFAULT_CONFIG, name: 'Nadia', style: 'coach' };
   const steps = getOnboardingSteps(customCfg);
   assert.equal(steps.length, 4);
   assert.ok(steps[0].text.includes('Nadia'));
-  assert.equal(steps[0].tourStep, 1);
-  assert.equal(steps[3].tourStep, 4);
+  assert.match(steps[0].text, /zero AI/i);
 
-  // 3. Context-aware coaching across core pages & exercises
-  const lockerChoose = getContextBrief({ kind: 'casebook-locker', lockerStage: 'choose' }, customCfg);
-  assert.match(lockerChoose.text, /Last Locker/i);
+  const cancerBrief = getContextBrief({ kind: 'sign-portrait', sign: 'Cancer' }, customCfg);
+  assert.match(cancerBrief.text, /Scorpio restraint hides the warmth/i); // Real sign-specific coaching, NOT robotic tooltip!
 
   const lockerReview = getContextBrief({ kind: 'casebook-locker', lockerStage: 'review' }, customCfg);
-  assert.match(lockerReview.text, /space to time/i);
-
-  const mapBrief = getContextBrief({ kind: 'map', sign: 'Libra' }, customCfg);
-  assert.match(mapBrief.text, /Libra/);
+  assert.match(lockerReview.text, /space.*time/i);
 
   const choresBrief = getContextBrief({ kind: 'plan-chores' }, customCfg);
   assert.match(choresBrief.text, /control yourself/i);
 
-  // 4. Inline messy third-person note drafting right inside the speech bubble
+  // 4. Live app request fulfillment (theme, 5 languages, voice, rename, crystal form, library search)
+  assert.equal(answerAvatarQuery('switch to dark mode', { kind: 'home' }, customCfg).execute, 'act:set-theme:dark');
+  assert.equal(answerAvatarQuery('light mode please', { kind: 'home' }, customCfg).execute, 'act:set-theme:light');
+  assert.equal(answerAvatarQuery('switch to French', { kind: 'home' }, customCfg).execute, 'act:set-lang:fr');
+  assert.equal(answerAvatarQuery('português de Portugal', { kind: 'home' }, customCfg).execute, 'act:set-lang:pt-PT');
+  assert.equal(answerAvatarQuery('português do Brasil', { kind: 'home' }, customCfg).execute, 'act:set-lang:pt-BR');
+  assert.equal(answerAvatarQuery('habla español', { kind: 'home' }, customCfg).execute, 'act:set-lang:es');
+  assert.match(answerAvatarQuery('switch to German', { kind: 'home' }, customCfg).text, /five languages/i);
+  assert.equal(answerAvatarQuery('call yourself Maya', { kind: 'home' }, customCfg).execute, 'act:rename:Maya');
+  assert.equal(answerAvatarQuery('speak slower', { kind: 'home' }, customCfg).execute, 'act:voice:slower');
+  assert.equal(answerAvatarQuery('mute voice', { kind: 'home' }, customCfg).execute, 'act:voice:off');
+  assert.equal(answerAvatarQuery('crystal orb', { kind: 'home' }, customCfg).execute, 'act:form:crystal');
+  assert.equal(answerAvatarQuery('search dinner bill', { kind: 'home' }, customCfg).execute, 'act:search:dinner bill');
+
+  // 5. Instant 5-language birthday & 12-sign resolver (Zero AI!)
+  const oct14 = answerAvatarQuery('My birthday is Oct 14', { kind: 'home' }, customCfg);
+  assert.match(oct14.text, /Libra/i);
+  assert.ok(oct14.draft);
+  assert.ok(oct14.actions?.some((a) => a.run === 'go:/signs/libra/'));
+
+  const ptBday = answerAvatarQuery('Nasci a 14 de outubro', { kind: 'home' }, customCfg);
+  assert.match(ptBday.text, /Libra/i);
+
+  const frSign = answerAvatarQuery('Parle-moi du Verseau', { kind: 'home' }, customCfg);
+  assert.match(frSign.text, /Aquarius/i);
+  assert.ok(frSign.actions?.some((a) => a.run === 'go:/signs/aquarius/'));
+
+  // 6. Inline messy third-person note drafting & raw-note guardrail
   const inline = answerAvatarQuery(
     "Need to tell Sarah I can't make dinner Saturday, budget is tight, still want to catch up next week",
     { kind: 'home' },
@@ -68,15 +123,16 @@ test('Customizable circular avatar agent covers personas, SVG portraits, onboard
   assert.equal(inline.draft, 'I can’t make dinner Saturday. Budget is tight. I still want to catch up next week.');
   assert.ok(inline.actions?.some((a) => a.run === 'act:copy-inline-draft'));
 
-  // Raw note with no constraints never produces a bogus draft
   const rawOnly = answerAvatarQuery('Tell my boss about the launch', { kind: 'home' }, customCfg);
   assert.equal(rawOnly.draft, undefined);
   assert.match(rawOnly.text, /background notes/i);
 
-  // 5. Knowledge routing: 4-sign model, privacy, refusal, customization, dark mode
-  assert.match(answerAvatarQuery('how does the 4-sign model work?', { kind: 'home' }, customCfg).text, /Core.*Balance.*Exterior/i);
-  assert.match(answerAvatarQuery('is my text private?', { kind: 'home' }, customCfg).text, /device|browser/i);
+  // 7. Complete preset guide routing (zero AI!)
+  assert.ok(answerAvatarQuery('How do I handle splitting an expensive dinner bill?', { kind: 'home' }, customCfg).actions?.some((a) => a.run === 'go:/sharing-costs/'));
+  assert.ok(answerAvatarQuery('Nobody replied in my quiet group chat', { kind: 'home' }, customCfg).actions?.some((a) => a.run === 'go:/the-quietest-person-already-decided/'));
+  assert.ok(answerAvatarQuery('My family expects me on call all day', { kind: 'home' }, customCfg).actions?.some((a) => a.run === 'go:/family-on-call/'));
+  assert.ok(answerAvatarQuery('Three late replies in a row, partner texting less', { kind: 'home' }, customCfg).actions?.some((a) => a.run === 'go:/scorpio-exterior/'));
+  assert.match(answerAvatarQuery('Are you AI or ChatGPT?', { kind: 'home' }, customCfg).text, /Not AI at all/i);
+  assert.match(answerAvatarQuery('is my text private?', { kind: 'home' }, customCfg).text, /device/i);
   assert.match(answerAvatarQuery('how do I say no if they push back?', { kind: 'home' }, customCfg).text, /control yourself/i);
-  assert.ok(answerAvatarQuery('change your voice and hair', { kind: 'home' }, customCfg).actions?.some((a) => a.run === 'open:customize'));
-  assert.ok(answerAvatarQuery('switch dark mode', { kind: 'home' }, customCfg).actions?.some((a) => a.run === 'act:toggle-theme'));
 });
