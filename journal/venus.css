@@ -644,7 +644,7 @@ body .orrery a:focus-visible{outline:3px solid white;outline-offset:4px}
 body .orrery:before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--petal) 55%,transparent),transparent 71%)}
 body .orrery .orbit-key{text-wrap:balance;top:105%}
 body .post-header h1,body .portrait-copy :is(h2,h3),body .book h2,body .case-heading h1{text-wrap:balance}
-body .book{position:relative}
+body .book{position:relative;border-radius:.85rem}
 body .book>.ink-seal{position:absolute;top:.5rem;left:.5rem;width:2.5rem;box-shadow:0 0 0 2px var(--paper)}
 body main.gallery>.print-strip{position:relative;display:flex;align-items:stretch;gap:.4rem;margin:0 0 2rem}
 .print-strip img{flex:1 1 0;height:clamp(6rem,20vw,13rem);width:100%;object-fit:cover;min-width:0;border-radius:.6rem}
@@ -1220,6 +1220,8 @@ body #archive .cover-stories .sign-carousel-head h2:after{content:none}
   }
   .cover-next-peek{top:.35rem;right:.35rem}
   .folio-peek strong{max-width:12rem}
+}
+@media(max-width:660px){
   .book-preview-btn{
     position:static;display:inline-flex;margin-top:.55rem;margin-left:calc(29% + .9rem);
     background:color-mix(in srgb,var(--cherry) 10%,var(--paper));color:var(--cherry);
@@ -1523,6 +1525,23 @@ body .small-world.ink-seal::after{
   content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
   background:radial-gradient(ellipse 75% 48% at 34% 20%,rgba(255,255,255,.36),transparent 65%),
              linear-gradient(165deg,rgba(255,255,255,.14) 0%,transparent 48%,rgba(10,4,22,.28) 100%);
+}
+body .book>.small-world.ink-seal{
+  position:absolute;top:.55rem;left:.55rem;z-index:2;
+  width:2.35rem;height:2.35rem;grid-row:auto;grid-column:auto;pointer-events:none;
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 8px 18px -5px rgba(0,0,0,.52),
+    inset 0 2px 3px rgba(255,255,255,.42);
+}
+body .orrery a .small-world.ink-seal{
+  box-shadow:
+    0 0 0 1.5px var(--foil),
+    0 8px 18px -5px rgba(0,0,0,.48),
+    inset 0 2px 3px rgba(255,255,255,.38);
+}
+@media(max-width:839px){
+  body .book>.small-world.ink-seal{width:1.85rem;height:1.85rem;top:.3rem;left:.3rem}
 }
 
 /* 7. Sculpted 3D Collector Sign Cards, Shelf Cards & Glass Bento Desks */
@@ -1908,7 +1927,7 @@ html:not([data-theme="light"]) body{
   color:#f4eefc;
 }
 html:not([data-theme="light"]) body .masthead{
-  background:rgba(18,12,30,.96);
+  background:#120c1e;
   color:#f6f0fc;
   border-bottom:1px solid rgba(255,255,255,.11);
   box-shadow:0 14px 36px -12px rgba(0,0,0,.78),inset 0 -1px 0 rgba(255,255,255,.07);
@@ -2250,6 +2269,8 @@ html:not([data-theme="light"]) .qp-open{
     background:linear-gradient(155deg,rgba(255,226,154,.22),rgba(255,140,180,.18));
     color:#ffe49e;box-shadow:inset 0 1px 0 rgba(255,255,255,.28);
   }
+}
+@media(max-width:660px){
   html:not([data-theme="light"]) #archive .book-preview-btn{
     background:rgba(255,255,255,.10);color:#ffe49e;border-color:rgba(255,226,154,.36);
   }
@@ -2276,7 +2297,7 @@ html[data-theme="light"] body .index-main,
 html[data-theme="light"] body #archive,
 html[data-theme="light"] body #archive .library-intro{background:transparent}
 html[data-theme="light"] body .masthead{
-  background:rgba(248,245,255,.96);
+  background:#f8f5ff;
   color:#1b0f30;border-bottom:1px solid rgba(40,22,76,.10);
   box-shadow:0 12px 32px -14px rgba(38,18,74,.20),inset 0 -1px 0 rgba(255,255,255,.92);
 }
