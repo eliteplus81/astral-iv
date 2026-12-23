@@ -56,7 +56,7 @@ export function portraitPages(
       'Understand my sign',
       'Explore all twelve Core signs through private motivations, relationships, work and life under pressure.',
       `
-<header class="portrait-index"><small>Venus in Drafts · The twelve portraits</small><h1>Understand my sign</h1>
+<header class="portrait-index"><h1>Understand my sign</h1>
 <p>${note("portrait")}</p>
 <p class="birth-explainer">We use zodiac signs as plain-language reflection prompts—not horoscopes—to compare what you meant privately (Core), what you weigh first (Balance), and how your words sound to others (Exterior).</p>
 <details class="birth-link" hidden><summary>Find my sign by birthday</summary><form id="portrait-birth"><label>Month<select id="birth-month" required><option value="">Month</option></select></label><label>Day<select id="birth-day" required disabled><option value="">Day</option></select></label><button>Find my portrait</button></form><p class="birth-answer" role="status">Only month and day are used, on this device.</p></details>
@@ -91,7 +91,7 @@ export function portraitPages(
     const original = politeAmbiguity?.getPoliteAmbiguityMirror?.(i);
     const mirror = original && mirrorVoice(i,original);
     const textPatternBlock = mirror
-      ? `<section id="text-pattern" class="portrait-text-section"><small><span>Polite ambiguity</span> · <span>${core.name}</span> → <span>${e.name}</span></small><h2>How your texts can be misread</h2><blockquote class="mirror-quote">${esc(mirror.politeLine)}</blockquote><dl class="portrait-text-mirror"><div><dt>${readingLabel(0)}</dt><dd>${esc(mirror.privateMeaning)}</dd></div><div><dt>${readingLabel(4)}</dt><dd>${esc(mirror.outsideReading)}</dd></div><div class="mirror-rewrite"><dt>${readingLabel(3)}</dt><dd>${esc(mirror.cleanRewrite)}</dd></div></dl><div class="portrait-mirror-actions"><button type="button" class="copy-portrait-mirror" data-core-index="${i}">Copy my 4-sign mirror</button><small class="portrait-copy-status" role="status"></small></div></section>`
+      ? `<section id="text-pattern" class="portrait-text-section"><h2>How your texts can be misread</h2><p class="text-pattern-route"><span>Polite ambiguity</span> · <span>${core.name}</span> → <span>${e.name}</span></p><blockquote class="mirror-quote">${esc(mirror.politeLine)}</blockquote><dl class="portrait-text-mirror"><div><dt>${readingLabel(0)}</dt><dd>${esc(mirror.privateMeaning)}</dd></div><div><dt>${readingLabel(4)}</dt><dd>${esc(mirror.outsideReading)}</dd></div><div class="mirror-rewrite"><dt>${readingLabel(3)}</dt><dd>${esc(mirror.cleanRewrite)}</dd></div></dl><div class="portrait-mirror-actions"><button type="button" class="copy-portrait-mirror" data-core-index="${i}">Copy my 4-sign mirror</button><small class="portrait-copy-status" role="status"></small></div></section>`
       : '';
     const read = `<header class="portrait-banner" data-portrait-sign="${core.name}"><img src="${art(t.name)}" alt="${esc(t.name)}" fetchpriority="high"><div>
 <a href="/signs/">← All twelve portraits</a><h1>${t.name} <em>Core</em></h1><p>${t.title}</p></div></header>
@@ -102,25 +102,25 @@ export function portraitPages(
 ${profile(core,a,b,e)}
 <details class="chapters"><summary>Jump to a chapter</summary><nav class="portrait-skips" aria-label="Skip to a chapter"><a href="#two-paths">One sign, two different starting points</a><a href="#contrast">Where the reading might fall short</a>${mirror ? '<a href="#text-pattern">Text blind spot</a>' : ''}<a href="#quiet">Personal tastes</a><a href="#close">Relationships</a><a href="#work">Work</a><a href="#pressure">Under pressure</a><a href="#situations">More situations</a></nav></details>
 ${dualReading(i)}
-<aside class="another-motive"><small>Similar behavior, different motives</small><h3>${t.name} and ${t.neighbor}</h3><p>${nearbyReading(i) ?? t.distinction}</p><a href="${pathFor(t.neighbor)}#inner">Read the ${t.neighbor} perspective →</a></aside>
-<section id="inner">${world(core)}<small>${core.name} · Core</small><h2>${questions[i]}</h2><p>${i===5 ? moments.labels.find(row=>row[0].startsWith('When you spot a problem'))[0] : i===4 ? readingLabel(6) : t.core}</p>
+<aside class="another-motive"><h3>${t.name} and ${t.neighbor} — similar behavior, different motives</h3><p>${nearbyReading(i) ?? t.distinction}</p><a href="${pathFor(t.neighbor)}#inner">Read the ${t.neighbor} perspective →</a></aside>
+<section id="inner">${world(core)}<h2>${core.name} Core — ${questions[i]}</h2><p>${i===5 ? moments.labels.find(row=>row[0].startsWith('When you spot a problem'))[0] : i===4 ? readingLabel(6) : t.core}</p>
 <aside id="contrast"><h3>Where the reading might fall short</h3><p>${reflections[i]}</p></aside></section>
-<section id="balance"><small>Balance · Two private perspectives</small><h2>${a.name} and ${b.name}</h2>
+<section id="balance"><h2>Balance: ${a.name} and ${b.name}</h2>
 <div id="second-view" class="reader-pair">${checks(i)}</div>
 <p>One answer may matter more. A firm limit on time, money or contact can rule out an option you’d otherwise prefer.</p>
 </section>
-<section id="outer">${world(e)}<small>${e.name} · Exterior</small><h2>What others might see</h2><p>${items[exteriorKey(i)][1][0]}</p>
+<section id="outer">${world(e)}<h2>${e.name} Exterior: what others might see</h2><p>${items[exteriorKey(i)][1][0]}</p>
 ${editPair(exteriorKey(i))}
-<aside class="portrait-tempo">${world(e)}<div><small>What ${e.name} offers</small><h3><a href="/${exteriorKey(i)}/">${items[exteriorKey(i)][0][0]}</a></h3></div></aside>
+<aside class="portrait-tempo">${world(e)}<div><h3><a href="/${exteriorKey(i)}/">${items[exteriorKey(i)][0][0]}</a></h3></div></aside>
 </section>
-<section id="quiet"><small>When nobody’s watching</small><h2>${t.quietTitle}</h2><p>${t.quiet}</p></section>
-<section id="close"><small>Relationships</small><h2>With someone close</h2>${i===2 ? "<p>Did a compliment sound like flirting? If they ask, try “I meant that as a compliment between friends. I wasn’t flirting.” If they simply said thanks, you can leave it there.</p>" : ""}<h3>What you might welcome from them</h3><p>${i===7 ? readingLabel(7) : t.friend}</p></section>
-<section id="work"><small>Work and creative life</small><h2>What you bring to a group</h2><p>${esc(moments.work[i][0])}</p>${[1,5,9].includes(i) ? '<p class="portrait-note">'+readingLabel(5)+'</p>' : ''}</section>
-<section id="pressure"><small>Under pressure</small><h2>What could go unsaid</h2><p>${esc(mirror?.tooSoft ?? t.pressure)}</p><h3>What might sound harsher than you meant</h3><p>${esc(mirror?.tooSharp ?? t.alternative)}</p></section>
+<section id="quiet"><h2>When nobody’s watching: ${t.quietTitle}</h2><p>${t.quiet}</p></section>
+<section id="close"><h2>Relationships: with someone close</h2>${i===2 ? "<p>Did a compliment sound like flirting? If they ask, try “I meant that as a compliment between friends. I wasn’t flirting.” If they simply said thanks, you can leave it there.</p>" : ""}<h3>What you might welcome from them</h3><p>${i===7 ? readingLabel(7) : t.friend}</p></section>
+<section id="work"><h2>Work and creative life: what you bring to a group</h2><p>${esc(moments.work[i][0])}</p>${[1,5,9].includes(i) ? '<p class="portrait-note">'+readingLabel(5)+'</p>' : ''}</section>
+<section id="pressure"><h2>Under pressure: what could go unsaid</h2><p>${esc(mirror?.tooSoft ?? t.pressure)}</p><h3>What might sound harsher than you meant</h3><p>${esc(mirror?.tooSharp ?? t.alternative)}</p></section>
 ${textPatternBlock}
 
 
-<section id="deeper"><small>Further reading</small><h2 id="situations">Your four signs in everyday life</h2>
+<section id="deeper"><h2 id="situations">Further reading: your four signs in everyday life</h2>
 ${SITUATIONS.map(({ id, label }) => {
   const item = situations[t.name.toLowerCase()][id];
   return `<details class="portrait-situation"><summary>${esc(label)}</summary><p>${esc(item[0])}</p></details>`;
@@ -149,7 +149,7 @@ ${guide}</section>
 <p id="example-balance">${t.forward}</p><p>${t.back}</p><div class="turning-point"><h3>What changes the answer?</h3><p>Compare two versions of this moment. Either perspective can carry more weight.</p>
 <details><summary>${t.factA}</summary><p>${t.resultA}</p></details>
 <details><summary>${t.factB}</summary><p>${t.resultB}</p></details></div><blockquote>“${t.words}”</blockquote>
-<p>${t.outside}</p>${[1,2,3,5,8,10].includes(i) ? '' : `<aside class="another-motive"><small>Similar behavior, different motives</small><h3>${t.name} and ${t.neighbor}</h3><p>${t.distinction}</p><a href="${pathFor(t.neighbor)}#inner">Read the ${t.neighbor} perspective →</a></aside>`}<h3>${pace[core.modality]} inside, ${pace[e.modality].toLowerCase()} outside</h3><p>${t.rhythm}</p><h3>${t.risk}</h3><p>${t.pressure}</p><h3>Another way to read the moment</h3><p>${t.alternative}</p>
+<p>${t.outside}</p>${[1,2,3,5,8,10].includes(i) ? '' : `<aside class="another-motive"><h3>${t.name} and ${t.neighbor} — similar behavior, different motives</h3><p>${t.distinction}</p><a href="${pathFor(t.neighbor)}#inner">Read the ${t.neighbor} perspective →</a></aside>`}<h3>${pace[core.modality]} inside, ${pace[e.modality].toLowerCase()} outside</h3><p>${t.rhythm}</p><h3>${t.risk}</h3><p>${t.pressure}</p><h3>Another way to read the moment</h3><p>${t.alternative}</p>
 </details>
 <footer><a href="/signs/">All twelve Core signs</a><a href="/${e.name.toLowerCase()}-exterior/">Explore your ${e.name} Exterior →</a></footer></div>`;
     pages.set(

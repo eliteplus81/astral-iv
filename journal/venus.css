@@ -1050,13 +1050,13 @@ body #archive .cover-stories .sign-carousel-head h2:after{content:none}
 /* Cover Plate Thumbnail Dots */
 .slide-dot.has-thumb{padding:.22rem .62rem .22rem .26rem;gap:.38rem}
 .dot-thumb{width:1.6rem;height:1.6rem;border-radius:50%;object-fit:cover;object-position:center 22%;border:1.5px solid color-mix(in srgb,currentColor 28%,transparent);flex:none}
-.slide-dot[data-slide-to="0"] .dot-thumb{background:radial-gradient(circle at 50% 42%,#f49354 0%,#4e207e 74%,#221044 100%)}
-.slide-dot[data-slide-to="1"] .dot-thumb{background:radial-gradient(circle at 50% 42%,#ffd27d 0%,#4b2ea8 74%,#1c1042 100%)}
-.slide-dot[data-slide-to="2"] .dot-thumb{background:radial-gradient(circle at 50% 42%,#ffd974 0%,#0f6b64 74%,#072c32 100%)}
+.slide-dot[data-slide-to="0"] .dot-thumb{background:#591633}
+.slide-dot[data-slide-to="1"] .dot-thumb{background:#3a1e38}
+.slide-dot[data-slide-to="2"] .dot-thumb{background:#12453b}
 .slide-dot[aria-selected="true"] .dot-thumb{border-color:var(--foil)}
 #print-stage img,[id^="print-cover-"] img,[id^="print-folio-"] img,[id^="print-portrait-"] img{
   object-fit:contain;padding:.35rem .35rem 0;
-  background:radial-gradient(circle at 50% 46%,#3d246c 0%,#1d1138 72%,#120a24 100%);
+  background:#20132a;
 }
 
 /* Replace native browser disclosure triangle on top header Menu with a crisp vector chevron */
@@ -1580,7 +1580,7 @@ body .orrery a .small-world.ink-seal{
     box-shadow:0 26px 50px -16px rgba(36,16,62,.28),0 6px 16px rgba(36,16,62,.09),var(--specular-top);
   }
   #archive .catalogue .book img{
-    border-radius:.85rem;box-shadow:0 8px 20px -8px rgba(24,10,44,.28);
+    border-radius:.85rem;box-shadow:0 8px 20px -8px rgba(0,0,0,.32);
     transition:transform .42s cubic-bezier(.22,1,.36,1);
   }
   #archive .catalogue li:hover .book img{transform:scale(1.025)}
@@ -1742,7 +1742,7 @@ body .masthead .wordmark:hover img{
 .theme-orb-switch .orb-knob{
   position:relative;z-index:2;display:grid;place-items:center;flex:none;
   width:var(--orb-d);height:var(--orb-d);border-radius:50%;
-  background:radial-gradient(circle at 30% 24%,#433166 0%,#241740 54%,#120b24 100%);
+  background:radial-gradient(circle at 30% 24%,#4a4850 0%,#26252b 54%,#121216 100%);
   color:#f4d48a;
   box-shadow:
     0 0 0 1px rgba(244,212,138,.36),
@@ -1775,14 +1775,14 @@ html[data-theme="light"] .theme-orb-switch .track-glyph.glyph-moon{opacity:.74;t
 html[data-theme="light"] .theme-orb-switch .track-glyph.glyph-sun{opacity:0;transform:scale(.75)}
 html[data-theme="light"] .theme-orb-switch .orb-knob{
   transform:translate3d(var(--orb-shift),0,0);
-  background:radial-gradient(circle at 32% 24%,#ffffff 0%,#faf7ff 48%,#e6dff2 84%,#d1c5e3 100%);
+  background:radial-gradient(circle at 32% 24%,#ffffff 0%,#faf6f0 48%,#e8dfd2 84%,#d6cab8 100%);
   color:#5a1236;
   box-shadow:
-    0 0 0 1px rgba(46,24,86,.10),
+    0 0 0 1px rgba(41,24,54,.12),
     inset 0 1px 1.5px #ffffff,
-    inset 0 -2px 4px rgba(102,82,140,.22),
-    0 2px 6px rgba(26,12,52,.28),
-    0 1px 2px rgba(26,12,52,.16);
+    inset 0 -2px 4px rgba(80,68,54,.20),
+    0 2px 6px rgba(0,0,0,.22),
+    0 1px 2px rgba(0,0,0,.14);
 }
 html[data-theme="light"] .theme-orb-switch:active .orb-knob{
   transform:translate3d(calc(var(--orb-shift) - 2px),0,0) scaleX(1.08) scaleY(.95);
@@ -2017,9 +2017,9 @@ html:not([data-theme="light"]) body .portraits .sign-shelf a:nth-child(n){
   box-shadow:0 22px 48px -14px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.22);
 }
 html:not([data-theme="light"]) body .portraits .sign-shelf a:nth-child(4n+1){--velvet:#591633;--petal:#ea5141;--foil:#ffe78d;background:linear-gradient(155deg,#4f1833 0%,#1d0b1a 100%)}
-html:not([data-theme="light"]) body .portraits .sign-shelf a:nth-child(4n+2){--velvet:#083f3e;--petal:#149276;--foil:#ffeb9a;background:linear-gradient(155deg,#0d4042 0%,#071b20 100%)}
-html:not([data-theme="light"]) body .portraits .sign-shelf a:nth-child(4n+3){--velvet:#30206a;--petal:#9259d2;--foil:#ffe499;background:linear-gradient(155deg,#2a214f 0%,#120e24 100%)}
-html:not([data-theme="light"]) body .portraits .sign-shelf a:nth-child(4n){--velvet:#11395a;--petal:#287bb1;--foil:#aceedb;background:linear-gradient(155deg,#143858 0%,#081728 100%)}
+html:not([data-theme="light"]) body .portraits .sign-shelf a:nth-child(4n+2){--velvet:#123b30;--petal:#1d7a62;--foil:#ffeb9a;background:linear-gradient(155deg,#143a30 0%,#0b1f1a 100%)}
+html:not([data-theme="light"]) body .portraits .sign-shelf a:nth-child(4n+3){--velvet:#3a1d44;--petal:#9259d2;--foil:#ffe499;background:linear-gradient(155deg,#351c3e 0%,#180d1e 100%)}
+html:not([data-theme="light"]) body .portraits .sign-shelf a:nth-child(4n){--velvet:#173248;--petal:#287bb1;--foil:#f4e3b8;background:linear-gradient(155deg,#1a3347 0%,#0c1926 100%)}
 .sign-plate-card[data-print="vermillion"]{--petal:#ea5141}
 .sign-plate-card[data-print="garden"]{--petal:#149276}
 .sign-plate-card[data-print="iris"]{--petal:#9259d2}
@@ -2080,7 +2080,7 @@ html:not([data-theme="light"]) #archive .topics select{background:rgba(32,20,58,
   html:not([data-theme="light"]) body #archive .topics .tabs button:hover{background:rgba(255,255,255,.16);border-color:#ffe29b;color:#fff}
   html:not([data-theme="light"]) body #archive .topics .tabs button[aria-pressed="true"]{
     background:linear-gradient(155deg,#ffeba8,#f2be5c);border-color:#fff5d0;color:#1b0e2d;
-    box-shadow:0 12px 26px -8px rgba(242,190,92,.48),inset 0 1px 1px #fff;
+    box-shadow:0 12px 26px -8px rgba(0,0,0,.48),inset 0 1px 1px #fff;
   }
   html:not([data-theme="light"]) #archive .catalogue li{
     background:linear-gradient(155deg,rgba(36,24,64,.82),rgba(20,13,40,.90));
@@ -2300,19 +2300,19 @@ html[data-theme="light"] body .portraits .sign-shelf a:nth-child(n){
 }
 html[data-theme="light"] .sign-plate-card[data-print="vermillion"],
 html[data-theme="light"] body .portraits .sign-shelf a:nth-child(4n+1){
-  --velvet:#691439;background:radial-gradient(circle 140px at 22% 18%,rgba(255,168,194,.34),transparent 72%),linear-gradient(155deg,rgba(255,255,255,.94),rgba(254,234,240,.84));
+  --velvet:#691439;background:linear-gradient(155deg,#ffffff,#fdf0f3);
 }
 html[data-theme="light"] .sign-plate-card[data-print="garden"],
 html[data-theme="light"] body .portraits .sign-shelf a:nth-child(4n+2){
-  --velvet:#084744;background:radial-gradient(circle 140px at 22% 18%,rgba(118,224,196,.30),transparent 72%),linear-gradient(155deg,rgba(255,255,255,.94),rgba(228,248,242,.84));
+  --velvet:#144d3e;background:linear-gradient(155deg,#ffffff,#eef5f0);
 }
 html[data-theme="light"] .sign-plate-card[data-print="iris"],
 html[data-theme="light"] body .portraits .sign-shelf a:nth-child(4n+3){
-  --velvet:#331e75;background:radial-gradient(circle 140px at 22% 18%,rgba(176,148,252,.32),transparent 72%),linear-gradient(155deg,rgba(255,255,255,.94),rgba(238,232,255,.84));
+  --velvet:#3f1f52;background:linear-gradient(155deg,#ffffff,#f6eff7);
 }
 html[data-theme="light"] .sign-plate-card[data-print="lagoon"],
 html[data-theme="light"] body .portraits .sign-shelf a:nth-child(4n){
-  --velvet:#0e3d62;background:radial-gradient(circle 140px at 22% 18%,rgba(128,204,244,.32),transparent 72%),linear-gradient(155deg,rgba(255,255,255,.94),rgba(228,244,252,.84));
+  --velvet:#163d5c;background:linear-gradient(155deg,#ffffff,#edf2f6);
 }
 html[data-theme="light"] .sign-plate-card strong,
 html[data-theme="light"] body .portraits .sign-shelf strong{color:var(--velvet,#331e75)}
@@ -2890,19 +2890,19 @@ html[data-view="map"] #archive{display:none!important}
 }
 .folio-stage .cutout-thumb{
   object-fit:cover;object-position:center 18%;
-  background:radial-gradient(circle at 50% 42%,#f49354 0%,#4e207e 74%,#221044 100%);
+  background:#591633;
 }
 .folio-tab[data-plate="iris"] .cutout-thumb,
 .folio-peek[data-plate="iris"] .cutout-thumb{
-  background:radial-gradient(circle at 50% 42%,#ffd27d 0%,#4b2ea8 74%,#1c1042 100%);
+  background:#3a1e38;
 }
 .folio-tab[data-plate="lagoon"] .cutout-thumb,
 .folio-peek[data-plate="lagoon"] .cutout-thumb{
-  background:radial-gradient(circle at 50% 42%,#9beee2 0%,#186396 74%,#081f38 100%);
+  background:#193b52;
 }
 .folio-tab[data-plate="garden"] .cutout-thumb,
 .folio-peek[data-plate="garden"] .cutout-thumb{
-  background:radial-gradient(circle at 50% 42%,#ffd974 0%,#0f6b64 74%,#072c32 100%);
+  background:#12453b;
 }
 
 /* 2. Home 12-Sign Collector Carousel: Mini Sculpted Pop-Out Cameos */
@@ -2931,11 +2931,8 @@ html[data-view="map"] #archive{display:none!important}
 body .portrait-banner{
   display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
   align-items:center;gap:clamp(1.2rem,3vw,2.6rem);
-  padding:clamp(1.6rem,4vw,3.4rem) clamp(1.5rem,5vw,4.5rem);
-  background:
-    radial-gradient(circle at 76% 42%,color-mix(in srgb,var(--petal,#ea5141) 34%,transparent),transparent 54%),
-    radial-gradient(circle at 18% 18%,color-mix(in srgb,var(--foil,#ffe78d) 14%,transparent),transparent 48%),
-    linear-gradient(135deg,color-mix(in srgb,var(--velvet,#30206a) 88%,#0b0618) 0%,var(--velvet,#30206a) 58%,color-mix(in srgb,var(--velvet,#30206a) 74%,#080412) 100%);
+  padding:clamp(1.6rem,4vw,3.4rem) 5%;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--velvet,#3a1d44) 90%,#0b0618) 0%,var(--velvet,#3a1d44) 58%,color-mix(in srgb,var(--velvet,#3a1d44) 76%,#080412) 100%);
   overflow:hidden;
 }
 body .portrait-banner:after{display:none!important}
@@ -2952,22 +2949,16 @@ body .planner>header,
 body .research-guide>header{
   display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);
   column-gap:clamp(1.4rem,3.4vw,3rem);align-items:center;
-  padding:clamp(1.6rem,4vw,3.4rem) clamp(1.5rem,4.5vw,3.8rem);
+  padding:clamp(1.6rem,4vw,3.4rem) 5%;
 }
 body .portrait-index{
-  background:
-    radial-gradient(circle at 78% 46%,rgba(146,89,210,.36),transparent 52%),
-    linear-gradient(135deg,#1d113d 0%,#30206a 56%,#180e34 100%);
+  background:linear-gradient(135deg,#24122b 0%,#391a3d 56%,#1b0d21 100%);
 }
 body .planner>header{
-  background:
-    radial-gradient(circle at 78% 46%,rgba(20,146,118,.34),transparent 52%),
-    linear-gradient(135deg,#072c2e 0%,#0b4a46 56%,#062428 100%);
+  background:linear-gradient(135deg,#172f1d 0%,#22462b 56%,#0f2215 100%);
 }
 body .research-guide>header{
-  background:
-    radial-gradient(circle at 78% 46%,rgba(40,123,177,.36),transparent 52%),
-    linear-gradient(135deg,#092238 0%,#113d60 56%,#071b2e 100%);
+  background:linear-gradient(135deg,#102438 0%,#193a56 56%,#0b1a2a 100%);
 }
 body :is(.portrait-index,.planner>header,.research-guide>header)>:not(.cutout-portal){
   grid-column:1;max-width:none;position:relative;z-index:2;
@@ -2980,11 +2971,9 @@ body :is(.portrait-index,.planner>header,.research-guide>header)>.cutout-portal.
 /* 5. /casebook/ Lead Sculpted Cutout Showcase */
 .casebook-portal-wrap{
   width:100%;box-sizing:border-box;max-width:44rem;margin:0 auto 2rem;padding:clamp(1.1rem,3vw,2rem);border-radius:1.55rem;
-  background:
-    radial-gradient(circle at 50% 42%,rgba(40,123,177,.34),transparent 62%),
-    linear-gradient(145deg,#0b253d 0%,#11395a 55%,#081c30 100%);
-  border:1px solid rgba(172,238,219,.24);
-  box-shadow:0 24px 54px -16px rgba(6,18,34,.48),inset 0 1px 0 rgba(255,255,255,.16);
+  background:linear-gradient(145deg,#10253a 0%,#173854 55%,#0a1929 100%);
+  border:1px solid rgba(255,244,214,.20);
+  box-shadow:0 24px 54px -16px rgba(0,0,0,.44),inset 0 1px 0 rgba(255,255,255,.14);
 }
 .casebook-portal-wrap .cutout-portal.portal-casebook{width:100%;max-width:25.5rem}
 .qp-media.is-cutout{
@@ -3048,3 +3037,44 @@ body :is(.portrait-index,.planner>header,.research-guide>header)>.cutout-portal.
 }
 :root[data-theme="dark"] .casebook-banner small{color:#8ae6d4}
 :root[data-theme="dark"] .casebook-banner p{color:#e6eef7}
+
+/* ==========================================================================
+   Impeccable Craft Floor: Contrast, Typography, Measure, Alignment & Surfaces
+   ========================================================================== */
+::selection{background:rgba(156,23,71,.22);color:var(--ink,#291836)}
+html:not([data-theme="light"]) ::selection{background:rgba(255,226,155,.28);color:#fff9f2}
+input,textarea{caret-color:var(--cherry,#9c1747)}
+html:not([data-theme="light"]) input,html:not([data-theme="light"]) textarea{caret-color:#ffe29b}
+a{text-underline-offset:.18em}
+
+/* WCAG AA Placeholder Contrast (>= 4.5:1 across light & dark inputs) */
+body :is(input,textarea)::placeholder{color:#5a4a69;opacity:1}
+html:not([data-theme="light"]) body :is(input,textarea)::placeholder{color:#bfb5d4;opacity:1}
+
+/* Typography Craft: Balanced headings, straggler-free body copy, readable measure, tabular counters */
+body :is(h1,h2,h3){text-wrap:balance}
+body :is(p,dd,li,blockquote,.hint,aside p){text-wrap:pretty}
+body .post-body aside.essay-note{max-width:56ch;margin-inline:auto}
+.folio-index,.folio-tab-num,.sign-plate-num,.map-step-count,.qp-count,.slide-dot span{font-variant-numeric:tabular-nums}
+.sign-carousel-sub{margin:.3rem 0 0;font:.95rem/1.45 var(--ui);color:var(--muted,#584768)}
+html:not([data-theme="light"]) .sign-carousel-sub{color:#cfc5e3}
+
+/* Exact Grid & Alignment Precision (Impeccable measure align) */
+#allocation{border:0;padding:0;margin:0}
+#allocation>legend{padding:0;margin-inline:0}
+@media(max-width:839px){
+  body .portrait-banner,
+  body .portrait-index,
+  body .planner>header,
+  body .research-guide>header{
+    padding-inline:5%;
+  }
+}
+@media(max-width:760px){
+  body .masthead .wordmark{padding-left:4px}
+  body .masthead .wordmark img{transform:none}
+  body #archive .shelf{padding-inline:max(1.25rem,5vw)}
+  body #archive .library-intro .hero-secondary-row{justify-content:center}
+  body .case-page,body .research-guide{padding-inline:5%}
+  body .post .post-header{padding-inline:5%}
+}

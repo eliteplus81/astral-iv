@@ -135,8 +135,8 @@ const replyCompanion = `<aside class="reply-companion" aria-label="${slideText(8
 const signCarousel = `<section class="sign-carousel-band" aria-labelledby="carousel-signs-title">
   <header class="sign-carousel-head">
     <div>
-      <small>${slideText(29)}</small>
       <h2 id="carousel-signs-title">${slideText(6)}</h2>
+      <p class="sign-carousel-sub">${slideText(29)}</p>
     </div>
     <div class="sign-carousel-actions">
       <a class="carousel-all-link" href="/signs/">${f(9)} →</a>

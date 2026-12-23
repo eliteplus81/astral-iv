@@ -105,7 +105,7 @@ export function readerEdition(page, key) {
   page = page.replace('id="decision"', 'id="practice-decision"').replaceAll('href="#decision"', 'href="#practice-decision"')
     .replace('id="apply"', 'id="practice-apply"');
   if (directory) for (const name of signs) page = page.replaceAll('"'+name.toLowerCase()+'"','"practice-'+name.toLowerCase()+'"').replaceAll('"#'+name.toLowerCase()+'"','"#practice-'+name.toLowerCase()+'"');
-  return page.replaceAll('id="role-', 'id="example-role-').replace(old, `<h1>${sign ? prefix+'<em>'+title+'</em>' : title}</h1><p>${intro}</p>${sign ? '<div class="action-key">Exterior is the part someone else can see or hear. Several people could say the same thing for quite different reasons.</div>' : ''}`)
+  return page.replaceAll('id="role-', 'id="example-role-').replace(old, `<h1>${sign ? prefix+' <em>'+title+'</em>' : title}</h1><p>${intro}</p>${sign ? '<div class="action-key">Exterior is the part someone else can see or hear. Several people could say the same thing for quite different reasons.</div>' : ''}`)
     .replace(/<title>[^]*?<\/title>/, '<title>'+title+' | Astral IV Journal</title>')
     .replace(/<meta (?:name="description"|property="og:description"|property="og:title") [^>]*>/g,
       tag => tag.replace(/content="[^"]*"/, 'content="'+(tag.includes('og:title') ? title : intro)+'"'))
