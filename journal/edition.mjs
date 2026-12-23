@@ -10,7 +10,7 @@ import { weave } from './stories.mjs';
 import { decision } from './decisions.mjs';
 import { atlas, illustration } from './atlas.mjs';
 import { readFileSync } from 'node:fs';
-import { creditFor, conversations, conversationPage, currentLinks } from './everyday.mjs';
+import { conversations, conversationPage, currentLinks } from './everyday.mjs';
 import { readerEdition, items } from './reader.mjs';
 
 const exercises = JSON.parse(
@@ -96,7 +96,7 @@ export function publish(html, route, origin, _mirrors) {
     `</span>` +
     `</button>`;
   const nav =
-    themeBtn + `<details class="site-menu"><summary>Menu</summary><nav class="ed-nav" aria-label="Journal"><a class="start-message" href="/#replay">Write a clearer message</a><a${active('/#archive', route === '/')}>Browse the library</a><a${active('/research/', route === '/research/')}>What the research says</a><a${active('/signs/', route.startsWith('/signs/'))}>Read about your sign</a><a href="/#map">Explore your sign map</a><a${active('/plan/', route === '/plan/')}>Work through a decision</a><a href="/casebook/">Try the group chat case</a></nav></details>`;
+    themeBtn + `<details class="site-menu"><summary>Menu</summary><nav class="ed-nav" aria-label="Journal"><a class="start-message" href="/#replay">Write a clearer message</a><a${active('/#archive', route === '/')}>Browse the library</a><a${active('/research/', route === '/research/')}>What the research says</a><a${active('/signs/', route.startsWith('/signs/'))}>Read about your sign</a><a href="/#map">Explore your sign map</a><a${active('/plan/', route === '/plan/')}>Work through a decision</a><a href="/casebook/">Try the group chat case</a><a${active('/artwork/', route === '/artwork/')}>Artwork and credits</a></nav></details>`;
   const mark = '<img src="/favicon.svg" alt="" width="40" height="40"><span translate="no">Venus <i>in</i> Drafts</span>';
 
   let page = html
@@ -175,10 +175,8 @@ export function publish(html, route, origin, _mirrors) {
     <a href="/#replay" data-dock="replay"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5.5H16V13.5H8.2L4 16.5Z"/></svg><span>Reply</span></a>
   </nav>`;
   page = page.replace('</body>', '<div class="signature"><a href="/" translate="no"><span>Venus <i>in</i> Drafts</span></a><span>Built on Astral IV</span></div>' + quickPreviewDialog + appDock + '</body>');
-  if (route === '/') page = page.replace('</body>', '<div class="credit-link"><a href="/artwork/">Artwork and credits</a></div></body>');
-  if (route !== '/artwork/' && route !== '/') {
-    const key = thumb(route).split('/').pop().replace('.webp','');
-    page = page.replace('</body>', `<div class="credit-link">${creditFor(key)} · <a href="/artwork/#${key}">Artwork and credits</a></div></body>`);
+  if (route !== '/artwork/') {
+    page = page.replace('</body>', '<div class="credit-link"><a href="/artwork/">Artwork and credits</a></div></body>');
   }
   return page.replace(
     '</head>',

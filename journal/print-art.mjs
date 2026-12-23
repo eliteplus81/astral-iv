@@ -94,7 +94,7 @@ export const cover = `<div class="venus-cover-stage" data-slideshow="cover" data
 </svg>
 <div class="cover-plates">
  <div class="cover-slide" data-slide="0" data-plate="vermillion" data-active="true">
-  <img class="cover-cutout" draggable="false" src="/art/print-stage.webp" fetchpriority="high" width="1050" height="701" alt="What we mean between the lines">
+  <img class="cover-medallion" draggable="false" src="/art/print-stage.webp" fetchpriority="high" width="1050" height="680" alt="What we mean between the lines">
  </div>
  <div class="cover-slide" data-slide="1" data-plate="iris" hidden>
   <img class="cover-medallion" draggable="false" src="/art/print-breakfast.webp" loading="lazy" decoding="async" width="1050" height="680" alt="Who gets to be the guest?">
@@ -129,11 +129,6 @@ export const cover = `<div class="venus-cover-stage" data-slideshow="cover" data
  <circle cx="732" cy="844" r="11" fill="url(#bead-rose)" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>
  <circle cx="238" cy="402" r="10" fill="url(#bead-gold)" opacity=".85"/>
 </svg>
-<figcaption class="cover-credits">
- <a class="cover-credit-item" data-slide-meta="0" translate="no" href="/artwork/#print-stage">Pexels · 2018</a>
- <a class="cover-credit-item" data-slide-meta="1" translate="no" href="/artwork/#print-breakfast" hidden>Unsplash · 2018</a>
- <a class="cover-credit-item" data-slide-meta="2" translate="no" href="/artwork/#print-confidence" hidden>Unsplash · 2018</a>
-</figcaption>
 </figure>
 <button type="button" class="cover-next-peek" data-cover-peek aria-label="Next preview">
  <img draggable="false" src="/art/print-breakfast.webp" width="36" height="36" alt="" loading="lazy" decoding="async">
@@ -263,7 +258,7 @@ export function artDirection(page,route) {
   return page;
 }
 function picture(id,index,alt='') {
-  return `<figure class="story-print"><img src="/art/${id}.webp" alt="${alt}" width="1050" height="680" loading="lazy">${ornament(index)}<figcaption><a href="/artwork/#${id}">Artwork and credits</a></figcaption></figure>`;
+  return `<figure class="story-print"><img src="/art/${id}.webp" alt="${alt}" width="1050" height="680" loading="lazy">${ornament(index)}</figure>`;
 }
 export function casePicture(slug){
   const index=signs.indexOf(slug.replace('-exterior',''));

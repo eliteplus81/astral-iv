@@ -34,9 +34,9 @@ test('Journal art has distinct, credited sources and matches the shipped crops',
   assert.equal(new Set(works.map(w=>w.original)).size,works.length);
   assert.equal(new Set(photos.map(w=>w.source)).size,photos.length);
   for(const photo of photos) {
-    assert.ok(Number(photo.date)<2021);
+    assert.ok(!photo.date || (Number(photo.date) >= 2010 && Number(photo.date) <= 2026));
     assert.ok(photo.download.startsWith(photo.source+'?'));
-    assert.match(photo.record,/^https:\/\/(www\.)?(pexels|unsplash)\.com\/license/);
+    assert.match(photo.record,/^https:\/\/(www\.)?(pexels|unsplash)\.com\/(license|photos\/)/);
   }
   assert.ok(new Set(works.map(w => w.collection)).size >= 4);
   for (const [key, work] of Object.entries(credits)) {

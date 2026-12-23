@@ -42,9 +42,8 @@ const label = i=>esc(labels[i][0]);
 const photo = (id,lead=false,alt='')=> {
   const name='print-'+id;
   const info=credits[name];
-  if(!info?.download) throw Error('No source for '+name);
-  return `<figure class="print-photo"><img draggable="false" src="/art/${name}.webp" width="1050" height="680" alt="${esc(alt)}" ${lead?'fetchpriority="high" decoding="async"':'loading="lazy" decoding="async"'}>
-    <figcaption><a translate="no" href="/artwork/#${name}">${[info.artist,info.date].filter(Boolean).join(' · ')}</a></figcaption></figure>`;
+  if(!info) throw Error('No source for '+name);
+  return `<figure class="print-photo"><img draggable="false" src="/art/${name}.webp" width="1050" height="680" alt="${esc(alt)}" ${lead?'fetchpriority="high" decoding="async"':'loading="lazy" decoding="async"'}></figure>`;
 };
 const swatches = ['vermillion', 'garden', 'iris', 'lagoon'];
 const playPauseIcons = '<span class="icon-play" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" focusable="false"><path d="M4.5 3.2L12.8 8L4.5 12.8Z" fill="currentColor"/></svg></span><span class="icon-pause" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" focusable="false"><rect x="3.5" y="3" width="3.2" height="10" rx="1" fill="currentColor"/><rect x="9.3" y="3" width="3.2" height="10" rx="1" fill="currentColor"/></svg></span>';
@@ -210,12 +209,18 @@ export function addPhotography(page,route) {
     const groups = new Map();
     for(const entry of entries){
       const id = entry.match(/id="([^"]+)"/)[1];
-      const key = credits[id].download ? credits[id].artist : label(8);
+      const item = credits[id];
+      const key = item.credit === 'Unsplash License'
+        ? 'Unsplash'
+        : item.credit === 'Pexels License'
+          ? 'Pexels'
+          : label(8);
       if(!groups.has(key)) groups.set(key,[]);
       groups.get(key).push(entry);
     }
+    let idx = 0;
     return `<h2>${label(0)}</h2><p>${label(1)}</p>` + Array.from(groups,([name,rows])=>
-      `<details class="photo-sources"><summary><span>${name}</span> · ${rows.length}</summary><ul>${rows.join('')}</ul></details>`).join('');
+      `<details class="photo-sources"${idx++ === 0 ? ' open' : ''}><summary><span>${name}</span> · ${rows.length}</summary><ul>${rows.join('')}</ul></details>`).join('');
   });
   if(slug==='research'){
     for (const [id,pic] of Object.entries({texts:'research',needs:'second',listening:'listen',action:'practice',limits:'street'})){

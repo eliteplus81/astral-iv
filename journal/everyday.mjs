@@ -97,10 +97,13 @@ export const gallery = `<!doctype html><html lang="en"><head><meta charset="utf-
   <title>Artwork and credits | Astral IV Journal</title><link rel="stylesheet" href="/field-notes/journal.css"></head><body>
   <header class="masthead"><a class="wordmark" href="/field-notes/">Astral IV Journal</a><a class="app-link" href="/">Open Astral IV</a></header>
   <main id="content" class="gallery"><h1>Artwork and credits</h1>
-  <p>These space illustrations and photographs were cropped and resized for the journal. The medallions combine twelve image details with zodiac symbols. No endorsement is implied.</p>
-  <p>The same symbol follows a sign from its portrait to the conversation guide. Its place on the Astral IV wheel tells you which role it plays in that reading.</p><ul>${Object.entries(art).map(([id,a]) =>
-    `<li id="${id}"><img src="/art/${id}.webp" loading="lazy" alt="">
-    <div translate="no" style="overflow-wrap:anywhere;min-width:0"><h2>${esc(a.download ? [a.artist,a.date].filter(Boolean).join(' · ') : a.title)}</h2><p>${esc(a.download ? a.id : a.artist+' · '+a.date)}</p>
+  <p>Every photograph and space illustration used across Venus in Drafts is listed and credited here in one place so reading pages stay calm and uncluttered. Each work carries its photographer or creator, license, and original source link below. No endorsement is implied.</p>
+  <p>The same symbol follows a sign from its portrait to the conversation guide. Its place on the Astral IV wheel tells you which role it plays in that reading.</p><ul>${Object.entries(art).map(([id,a]) => {
+    const heading = a.title && !/^(Unsplash|Pexels) · /.test(a.title) ? a.title : [a.artist, a.date].filter(Boolean).join(' · ');
+    const subline = a.artist ? [a.artist, a.date].filter(Boolean).join(' · ') : (a.id || '');
+    return `<li id="${id}"><img src="/art/${id}.webp" loading="lazy" alt="">
+    <div translate="no" style="overflow-wrap:anywhere;min-width:0"><h2>${esc(heading)}</h2><p>${esc(subline)}</p>
     <small>${esc(a.collection)} · ${a.credit === 'CC BY 4.0' ? '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>' : esc(a.credit)}</small></div>
-    <a href="${esc(a.record)}">Source and credit</a> · <a href="${esc(a.source)}" target="_blank" rel="noopener noreferrer">Open the original image</a></li>`).join('')}</ul></main>
+    <a href="${esc(a.record)}">Source and credit</a> · <a href="${esc(a.source)}" target="_blank" rel="noopener noreferrer">Open the original image</a></li>`;
+  }).join('')}</ul></main>
   <footer class="footer"><a href="/field-notes/">Journal index</a></footer></body></html>`;

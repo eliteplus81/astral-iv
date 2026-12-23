@@ -516,7 +516,7 @@ const companion = {
 function print(key, caption, style) {
   if(style==='epilogue')return `<aside class="coda">${caption}</aside>`;
   const art = companion[key] ?? key;
-  return `<figure class="print prelude"><img src="/art/${art}.webp" loading="lazy" width="613" height="299" alt=""><figcaption>${caption}</figcaption><a class="source-note" href="/artwork/#${art}">Artwork and credits</a></figure>`;
+  return `<figure class="print prelude"><img src="/art/${art}.webp" loading="lazy" width="613" height="299" alt=""><figcaption>${caption}</figcaption></figure>`;
 }
 function artifact([kind, title, ...lines]) {
   const body = lines
