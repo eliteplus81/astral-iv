@@ -2,10 +2,12 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { SceneErrorBoundary } from './scene/SceneErrorBoundary';
 import { useUniverseStore } from './store/useUniverseStore';
 import { CosmicHud } from './ui/CosmicHud';
-import { DisplaySettings, type DisplayMode } from './ui/DisplaySettings';
+import type { DisplayMode } from './ui/DisplaySettings';
 
 const CosmicCanvas = lazy(() => import('./scene/CosmicCanvas')
   .then(({ CosmicCanvas: Canvas }) => ({ default: Canvas })));
+const DisplaySettings = lazy(() => import('./ui/DisplaySettings')
+  .then(({ DisplaySettings: Settings }) => ({ default: Settings })));
 
 function savedPreference(key: string) {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -46,11 +48,30 @@ export function App() {
 
   useEffect(() => {
     if (readingMode) return;
-    // Let the reading controls paint before starting the WebGL renderer.
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => setSceneEnabled(true));
+    // Let the reading controls paint and settle interactively before starting WebGL compilation.
+    let cancelled = false;
+    let idleId: number | null = null;
+    let timerId: number | null = null;
+    const enable = () => {
+      if (!cancelled) setSceneEnabled(true);
+    };
+    const rIC = (window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    }).requestIdleCallback;
+    const frame = requestAnimationFrame(() => {
+      if (typeof rIC === 'function') {
+        idleId = rIC(enable, { timeout: 220 });
+      } else {
+        timerId = window.setTimeout(enable, 120);
+      }
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      if (idleId !== null) (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(idleId);
+      if (timerId !== null) window.clearTimeout(timerId);
+    };
   }, [readingMode]);
 
   useEffect(() => {
@@ -106,11 +127,13 @@ export function App() {
         </SceneErrorBoundary>
       )}
       {settingsOpen && (
-        <DisplaySettings displayMode={readingMode ? 'reading' : displayMode} reduceMotion={reduceMotion}
-          onDisplayChange={changeDisplay} onMotionChange={(enabled) => {
-            setReduceMotion(enabled);
-            savePreference('astral_iv_motion', enabled ? 'reduced' : 'system');
-          }} onClose={() => setSettingsOpen(false)} />
+        <Suspense fallback={null}>
+          <DisplaySettings displayMode={readingMode ? 'reading' : displayMode} reduceMotion={reduceMotion}
+            onDisplayChange={changeDisplay} onMotionChange={(enabled) => {
+              setReduceMotion(enabled);
+              savePreference('astral_iv_motion', enabled ? 'reduced' : 'system');
+            }} onClose={() => setSettingsOpen(false)} />
+        </Suspense>
       )}
     </main>
   );

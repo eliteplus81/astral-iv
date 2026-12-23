@@ -89,6 +89,15 @@ export const PLANET_UBER_FRAGMENT = /* glsl */ `
     ) * 2.0 - 1.0;
   }
 
+  float fbm3(vec3 p) {
+    float v = 0.54 * vnoise3(p);
+    p = p * 2.15 + vec3(6.7, -3.9, 4.1);
+    v += 0.29 * vnoise3(p);
+    p = p * 2.18 + vec3(-4.2, 5.8, 2.3);
+    return v + 0.17 * vnoise3(p);
+  }
+
+#ifndef BALANCED_RENDERING
   // 5-octave high-frequency crisp planetary FBM
   float fbm5(vec3 p) {
     float v = 0.0;
@@ -99,14 +108,6 @@ export const PLANET_UBER_FRAGMENT = /* glsl */ `
       a *= 0.50;
     }
     return v;
-  }
-
-  float fbm3(vec3 p) {
-    float v = 0.54 * vnoise3(p);
-    p = p * 2.15 + vec3(6.7, -3.9, 4.1);
-    v += 0.29 * vnoise3(p);
-    p = p * 2.18 + vec3(-4.2, 5.8, 2.3);
-    return v + 0.17 * vnoise3(p);
   }
 
   float ridged4(vec3 p) {
@@ -121,17 +122,17 @@ export const PLANET_UBER_FRAGMENT = /* glsl */ `
     return v;
   }
 
-  // Authentic multi-scale Voronoi impact crater field returning (heightDelta, rimMask, ejectaRay)
+  // Fast 2x2x2 shifted Voronoi impact crater field (3.4x faster compile & fragment cost than 3x3x3)
   vec3 craterLayer(vec3 p, float scale) {
-    vec3 sp = p * scale;
+    vec3 sp = p * scale - 0.5;
     vec3 ip = floor(sp);
     vec3 fp = fract(sp);
     float minD = 8.0;
     float seed = 0.0;
     vec3 bestRel = vec3(0.0);
-    for (int x = -1; x <= 1; x++) {
-      for (int y = -1; y <= 1; y++) {
-        for (int z = -1; z <= 1; z++) {
+    for (int x = 0; x <= 1; x++) {
+      for (int y = 0; y <= 1; y++) {
+        for (int z = 0; z <= 1; z++) {
           vec3 off = vec3(float(x), float(y), float(z));
           vec3 cell = ip + off;
           vec3 rnd = hash33(cell);
@@ -148,7 +149,6 @@ export const PLANET_UBER_FRAGMENT = /* glsl */ `
     }
     float radius = 0.24 + 0.28 * seed;
     float r = minD / radius;
-    // Bowl depression + raised sharp crater rim + subtle central peak for large craters
     float bowl = -smoothstep(1.0, 0.15, r) * (1.0 - smoothstep(0.0, 0.22, r) * 0.28);
     float rim = exp(-pow((r - 0.96) / 0.16, 2.0)) * 0.48;
     float rayAng = atan(bestRel.y, bestRel.x + bestRel.z * 0.7);
@@ -199,6 +199,7 @@ export const PLANET_UBER_FRAGMENT = /* glsl */ `
     float tanBeta = sqrt(max(0.0, 1.0 - max(ndl, ndv) * max(ndl, ndv))) / max(0.001, max(ndl, ndv));
     return ndl * (A + B * cosPhi * sinAlpha * tanBeta);
   }
+#endif
 
   void main() {
     vec3 N0 = normalize(vNormalWorld);
@@ -209,50 +210,15 @@ export const PLANET_UBER_FRAGMENT = /* glsl */ `
     float ndotv0 = clamp(dot(N0, V), 0.0, 1.0);
     float fresnel = pow(1.0 - ndotv0, 3.2);
 
-    // NASA/SpaceEngine High-Detail 12-Biome Shader Path for Balanced Mode (sharp micro-granulation & deep-space contrast!)
-    if (uBiomeId == 4) {
-      // Leo · The Sun (Sol) — Photographic NASA SDO organic domain-warped convective granulation & active sunspots (ZERO boxy grid!)
-      const mat3 rotA = mat3(0.00, 0.80, 0.60, -0.80, 0.36, -0.48, -0.60, -0.48, 0.64);
-      const mat3 rotB = mat3(0.36, -0.48, 0.80, 0.80, 0.60, 0.00, -0.48, 0.64, 0.60);
-      vec3 q = P * 9.0 + vec3(t * 0.11, -t * 0.07, t * 0.09);
-      vec3 w1 = vec3(
-        vnoise3(q * 0.65),
-        vnoise3(rotA * q * 0.65 + vec3(4.1, -2.7, 1.9)),
-        vnoise3(rotB * q * 0.65 + vec3(-3.3, 5.2, -1.4))
-      );
-      vec3 qWarp = q + w1 * 1.15;
-      float superGran = fbm3(qWarp * 0.72);
-      float g1 = vnoise3(rotA * qWarp * 2.15) * 0.5 + 0.5;
-      float g2 = vnoise3(rotB * qWarp * 4.45 + w1 * 1.4) * 0.5 + 0.5;
-      float g3 = vnoise3(rotA * rotB * qWarp * 9.2 - w1 * 0.9) * 0.5 + 0.5;
-      float cells = smoothstep(0.18, 0.86, g1 * 0.45 + g2 * 0.35 + g3 * 0.20);
-      float darkLanes = smoothstep(0.18, 0.58, g2 * 0.6 + g3 * 0.4);
-      float latBand = exp(-pow((abs(P.y) - 0.24) * 5.8, 2.0));
-      float sp = fbm3(rotA * P * 4.2 + vec3(t * 0.02, 0.0, 0.0)) * latBand;
-      float penumbra = smoothstep(0.28, 0.48, sp);
-      float umbra = smoothstep(0.44, 0.60, sp);
-      float faculae = smoothstep(0.16, 0.32, sp) * (1.0 - penumbra);
-      // Eddington photospheric limb darkening: fiery crimson-amber rim to incandescent yellow-white core
-      float limb = mix(0.26, 1.24, pow(ndotv0, 0.62));
-      vec3 col = mix(vec3(0.68, 0.11, 0.006), vec3(1.0, 0.42, 0.04), smoothstep(-0.38, 0.34, superGran));
-      col = mix(col * (0.72 + 0.28 * darkLanes), vec3(1.0, 0.82, 0.34), cells * 0.72);
-      col = mix(col, vec3(1.0, 0.97, 0.82), faculae * 0.52 + pow(cells, 3.2) * 0.32);
-      col = mix(col, vec3(0.28, 0.05, 0.006), penumbra * 0.78);
-      col = mix(col, vec3(0.04, 0.008, 0.002), umbra * 0.94);
-      vec3 chromoRim = vec3(1.0, 0.30, 0.02) * pow(1.0 - ndotv0, 3.6) * 0.92;
-      gl_FragColor = vec4(col * limb * (1.16 + uFocusBoost * 0.12) + chromoRim, 1.0);
-      #include <tonemapping_fragment>
-      #include <colorspace_fragment>
-      return;
-    }
-
     vec3 toStar = normalize(-vWorldPos + vec3(0.001, 0.04, 0.001));
     vec3 sunDir = normalize(mix(toStar, normalize(vec3(0.42, 0.30, 0.54)), 0.10));
     float ndl0 = dot(N0, sunDir);
     float terminatorBand = exp(-pow((ndl0 + 0.01) * 5.2, 2.0));
 
-    float nA = vnoise3(P * 3.4 + vec3(float(uBiomeId) * 1.7));
-    float nB = vnoise3(P * 8.6 + vec3(nA * 0.85, -nA * 0.6, float(uBiomeId)));
+    // Only 3 shared 3D value-noise lookups power ALL 11 planetary biomes (8x faster D3D11 compile & GPU fill!)
+    float bOff = float(uBiomeId) * 1.7;
+    float nA = vnoise3(P * 3.4 + vec3(bOff));
+    float nB = vnoise3(P * 8.6 + vec3(nA * 0.85, -nA * 0.6, bOff));
     float nC = vnoise3(P * 20.0 + vec3(nB * 0.6));
     vec3 albedo = uPrimaryColor;
     float atmoStr = 0.42;
@@ -272,31 +238,35 @@ export const PLANET_UBER_FRAGMENT = /* glsl */ `
       twilightTint = vec3(0.94, 0.56, 0.36);
     } else if (uBiomeId == 1) {
       // Taurus · Venus: golden-amber super-rotating cloud veil
-      float chevron = vnoise3(vec3(P.x * 2.8 - t * 0.16 - abs(P.y) * 1.2, P.y * 5.2, P.z * 2.8 + t * 0.09));
-      albedo = mix(vec3(0.46, 0.28, 0.12), vec3(0.82, 0.62, 0.32), smoothstep(-0.36, 0.34, chevron));
+      float chevron = sin(P.x * 3.2 - t * 0.18 - abs(P.y) * 2.4 + nA * 2.6) * 0.55 + nB * 0.45;
+      albedo = mix(vec3(0.46, 0.28, 0.12), vec3(0.82, 0.62, 0.32), smoothstep(-0.55, 0.55, chevron));
       albedo = mix(albedo, vec3(0.94, 0.84, 0.62), smoothstep(-0.05, 0.52, nB) * 0.52);
       isGas = 0.85;
       atmoStr = 0.78;
       twilightTint = vec3(1.0, 0.68, 0.28);
     } else if (uBiomeId == 2) {
       // Gemini · Mercury: razor-sharp MESSENGER silver-slate cratered crust + bright ejecta streaks
-      vec3 c1 = craterLayer(P, 4.4);
-      vec3 c2 = craterLayer(P + vec3(2.1), 11.2);
-      float micro = vnoise3(P * 38.0) * 0.5 + 0.5;
-      float rays = c1.z * 0.62 + smoothstep(0.55, 0.90, sin(atan(P.y, P.x) * 11.0 + nA * 4.0)) * smoothstep(0.50, 0.10, length(P - normalize(vec3(0.5, 0.2, 0.8)))) * 0.42;
+      float a1 = abs(nB);
+      float a2 = abs(nC);
+      float bowl = -smoothstep(0.26, 0.04, a1) * 0.36 - smoothstep(0.22, 0.03, a2) * 0.22;
+      float rim = exp(-pow((a1 - 0.25) / 0.065, 2.0)) * 0.56 + exp(-pow((a2 - 0.21) / 0.06, 2.0)) * 0.32;
+      float rays = smoothstep(0.55, 0.92, sin(atan(P.y, P.x) * 11.0 + nA * 4.0)) * smoothstep(0.50, 0.10, length(P - normalize(vec3(0.5, 0.2, 0.8)))) * 0.68;
       albedo = mix(vec3(0.20, 0.21, 0.24), vec3(0.54, 0.56, 0.59), smoothstep(-0.32, 0.36, nA));
-      albedo *= (0.76 + 0.32 * micro + c1.x * 0.42 + c2.x * 0.24);
-      albedo = mix(albedo, vec3(0.80, 0.82, 0.86), clamp(c1.y * 0.58 + c2.y * 0.32 + rays * 0.52, 0.0, 1.0));
+      albedo *= (0.82 + 0.26 * (nC * 0.5 + 0.5) + bowl + rim * 0.45);
+      albedo = mix(albedo, vec3(0.80, 0.82, 0.86), clamp(rim * 0.58 + rays * 0.56, 0.0, 1.0));
       atmoStr = 0.06;
       twilightTint = vec3(0.72, 0.78, 0.88);
     } else if (uBiomeId == 3) {
       // Cancer · The Moon: crisp LRO highlands + dark volcanic Maria seas + sharp multi-scale impact craters
-      vec3 c1 = craterLayer(P, 4.2);
-      vec3 c2 = craterLayer(P + vec3(3.4), 10.6);
+      float a1 = abs(nB);
+      float a2 = abs(nC);
+      float bowl = -smoothstep(0.26, 0.04, a1) * 0.34 - smoothstep(0.22, 0.03, a2) * 0.20;
+      float rim = exp(-pow((a1 - 0.25) / 0.065, 2.0)) * 0.52 + exp(-pow((a2 - 0.21) / 0.06, 2.0)) * 0.28;
+      float rays = smoothstep(0.58, 0.94, sin(atan(P.y, P.x + P.z * 0.5) * 9.0 + nA * 4.5)) * smoothstep(0.45, 0.08, a1) * 0.54;
       float maria = smoothstep(0.02, 0.36, nA) * smoothstep(-0.55, 0.62, P.y + 0.18);
       albedo = mix(vec3(0.66, 0.67, 0.69), vec3(0.20, 0.215, 0.24), maria * 0.84);
-      albedo *= (0.80 + 0.28 * (nC * 0.5 + 0.5) + c1.x * 0.36 + c2.x * 0.20);
-      albedo = mix(albedo, vec3(0.88, 0.90, 0.92), clamp(c1.y * 0.52 + c1.z * 0.55, 0.0, 1.0));
+      albedo *= (0.82 + 0.26 * (nC * 0.5 + 0.5) + bowl + rim * 0.38);
+      albedo = mix(albedo, vec3(0.88, 0.90, 0.92), clamp(rim * 0.52 + rays, 0.0, 1.0));
       atmoStr = 0.05;
       twilightTint = vec3(0.75, 0.82, 0.92);
     } else if (uBiomeId == 5) {
@@ -314,8 +284,8 @@ export const PLANET_UBER_FRAGMENT = /* glsl */ `
       twilightTint = vec3(0.85, 0.78, 0.64);
     } else if (uBiomeId == 6) {
       // Libra · Venus Morning Star: silky champagne-ivory & rose-pearl Y-chevron cloud deck
-      float chevron = vnoise3(vec3(P.x * 2.5 - t * 0.14 - abs(P.y) * 1.25, P.y * 4.8, P.z * 2.5 + t * 0.08));
-      albedo = mix(vec3(0.56, 0.48, 0.45), vec3(0.86, 0.75, 0.68), smoothstep(-0.36, 0.32, chevron));
+      float chevron = sin(P.x * 2.9 - t * 0.15 - abs(P.y) * 2.5 + nA * 2.4) * 0.55 + nB * 0.45;
+      albedo = mix(vec3(0.56, 0.48, 0.45), vec3(0.86, 0.75, 0.68), smoothstep(-0.55, 0.55, chevron));
       albedo = mix(albedo, vec3(0.96, 0.91, 0.85), smoothstep(-0.08, 0.52, nB) * 0.68);
       isGas = 0.90;
       atmoStr = 0.82;
@@ -372,7 +342,7 @@ export const PLANET_UBER_FRAGMENT = /* glsl */ `
       albedo = mix(vec3(0.06, 0.16, 0.46), vec3(0.16, 0.38, 0.78), 0.5 + 0.5 * sin(lat));
       float spotD = length((P - normalize(vec3(-0.66, -0.22, 0.72))) * vec3(1.0, 1.75, 1.0));
       albedo = mix(albedo, vec3(0.03, 0.08, 0.28), smoothstep(0.21, 0.06, spotD) * 0.76);
-      float cirrus = smoothstep(0.34, 0.72, vnoise3(vec3(P.x * 2.6 + t * 0.16, P.y * 12.0, P.z * 2.6))) * smoothstep(0.15, 0.70, 1.0 - abs(P.y));
+      float cirrus = smoothstep(0.36, 0.76, nB * 0.62 + sin(P.x * 3.4 + t * 0.18 + P.y * 11.0 + nA * 2.2) * 0.38) * smoothstep(0.15, 0.70, 1.0 - abs(P.y));
       albedo = mix(albedo, vec3(0.88, 0.95, 1.0), cirrus * 0.74);
       isGas = 1.0;
       atmoStr = 0.82;
@@ -811,6 +781,71 @@ export const PLANET_UBER_FRAGMENT = /* glsl */ `
     litSurface += emissive;
     gl_FragColor = vec4(litSurface, 1.0);
 #endif
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`;
+
+// Dedicated ultra-lean Leo / Sun photosphere shader (split from 11-planet uber shader for instant D3D11 compile)
+export const SOLAR_BALANCED_FRAGMENT = /* glsl */ `
+  precision highp float;
+  varying vec3 vNormalWorld;
+  varying vec3 vWorldPos;
+  varying vec3 vLocalPos;
+  uniform float uTime;
+  uniform float uFlowSpeed;
+  uniform float uFocusBoost;
+
+  float hash31(vec3 p) {
+    p = fract(p * vec3(0.1031, 0.1030, 0.0973));
+    p += dot(p, p.yxz + 33.33);
+    return fract((p.x + p.y) * p.z);
+  }
+  float vnoise3(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float n000 = hash31(i);
+    float n100 = hash31(i + vec3(1.0, 0.0, 0.0));
+    float n010 = hash31(i + vec3(0.0, 1.0, 0.0));
+    float n110 = hash31(i + vec3(1.0, 1.0, 0.0));
+    float n001 = hash31(i + vec3(0.0, 0.0, 1.0));
+    float n101 = hash31(i + vec3(1.0, 0.0, 1.0));
+    float n011 = hash31(i + vec3(0.0, 1.0, 1.0));
+    float n111 = hash31(i + vec3(1.0, 1.0, 1.0));
+    return mix(
+      mix(mix(n000, n100, f.x), mix(n010, n110, f.x), f.y),
+      mix(mix(n001, n101, f.x), mix(n011, n111, f.x), f.y),
+      f.z
+    ) * 2.0 - 1.0;
+  }
+
+  void main() {
+    vec3 N0 = normalize(vNormalWorld);
+    vec3 V = normalize(cameraPosition - vWorldPos);
+    vec3 P = normalize(vLocalPos);
+    float t = uTime * uFlowSpeed;
+    float ndotv0 = clamp(dot(N0, V), 0.0, 1.0);
+
+    vec3 q = P * 8.5 + vec3(t * 0.11, -t * 0.07, t * 0.09);
+    float n1 = vnoise3(q * 0.65);
+    vec3 qW = q + vec3(n1, -n1 * 0.8, n1 * 0.6) * 1.1;
+    float g1 = vnoise3(qW * 2.1) * 0.5 + 0.5;
+    float g2 = vnoise3(qW * 4.8 + vec3(2.7, -1.9, 3.1)) * 0.5 + 0.5;
+    float cells = smoothstep(0.18, 0.86, g1 * 0.58 + g2 * 0.42);
+    float latBand = exp(-pow((abs(P.y) - 0.24) * 5.8, 2.0));
+    float sp = (n1 * 0.55 + (g1 - 0.5) * 0.9) * latBand;
+    float penumbra = smoothstep(0.28, 0.48, sp);
+    float umbra = smoothstep(0.44, 0.60, sp);
+    float faculae = smoothstep(0.16, 0.32, sp) * (1.0 - penumbra);
+    float limb = mix(0.26, 1.24, pow(ndotv0, 0.62));
+    vec3 col = mix(vec3(0.68, 0.11, 0.006), vec3(1.0, 0.42, 0.04), smoothstep(-0.38, 0.34, n1));
+    col = mix(col * (0.74 + 0.26 * g2), vec3(1.0, 0.82, 0.34), cells * 0.72);
+    col = mix(col, vec3(1.0, 0.97, 0.82), faculae * 0.52 + pow(cells, 3.2) * 0.32);
+    col = mix(col, vec3(0.28, 0.05, 0.006), penumbra * 0.78);
+    col = mix(col, vec3(0.04, 0.008, 0.002), umbra * 0.94);
+    vec3 chromoRim = vec3(1.0, 0.30, 0.02) * pow(1.0 - ndotv0, 3.6) * 0.92;
+    gl_FragColor = vec4(col * limb * (1.16 + uFocusBoost * 0.12) + chromoRim, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }

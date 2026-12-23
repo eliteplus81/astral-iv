@@ -728,14 +728,21 @@ export function startJournal(installRecall?: () => void) {
 
   const masthead = document.querySelector<HTMLElement>('.masthead');
   if (masthead) {
-    const syncMastheadHeight = () => {
-      const h = Math.ceil(masthead.getBoundingClientRect().height);
+    const syncMastheadHeight = (knownHeight?: number) => {
+      const h = Math.ceil(knownHeight ?? masthead.getBoundingClientRect().height);
       if (h > 0) document.documentElement.style.setProperty('--masthead-h', `${h}px`);
     };
-    syncMastheadHeight();
-    window.addEventListener('resize', syncMastheadHeight);
-    window.addEventListener('astral-language', () => requestAnimationFrame(syncMastheadHeight));
-    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncMastheadHeight).observe(masthead);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver((entries) => {
+        const entry = entries[0];
+        const block = entry?.borderBoxSize?.[0]?.blockSize ?? entry?.contentRect.height;
+        syncMastheadHeight(block);
+      }).observe(masthead);
+    } else {
+      requestAnimationFrame(() => syncMastheadHeight());
+      window.addEventListener('resize', () => syncMastheadHeight(), { passive: true });
+    }
+    window.addEventListener('astral-language', () => requestAnimationFrame(() => syncMastheadHeight()));
   }
 
   for (const panel of document.querySelectorAll<HTMLElement>('.own-reading')) {
@@ -1340,10 +1347,11 @@ export function startJournal(installRecall?: () => void) {
     let hovering = false;
     let focused = false;
     let dragging = false;
+    let inView = true;
     let timer = 0;
 
     const syncToggle = () => {
-      host.classList.toggle('is-paused', paused || hovering || focused || dragging);
+      host.classList.toggle('is-paused', paused || hovering || focused || dragging || !inView);
       if (!toggleBtn) return;
       toggleBtn.setAttribute('aria-pressed', String(paused));
       toggleBtn.dataset.state = paused ? 'paused' : 'playing';
@@ -1355,7 +1363,7 @@ export function startJournal(installRecall?: () => void) {
       const moveDir = dir ?? (current === prev ? undefined : 1);
       slides.forEach((slide, i) => {
         const active = i === current;
-        slide.hidden = !active;
+        if (slide.hidden !== !active) slide.hidden = !active;
         slide.toggleAttribute('data-active', active);
         if (active && moveDir && !reduceMotion.matches) {
           slide.dataset.dir = moveDir < 0 ? 'prev' : 'next';
@@ -1364,17 +1372,25 @@ export function startJournal(installRecall?: () => void) {
         }
       });
       metas.forEach((meta) => {
-        meta.hidden = Number(meta.dataset.slideMeta) !== current;
+        const hide = Number(meta.dataset.slideMeta) !== current;
+        if (meta.hidden !== hide) meta.hidden = hide;
       });
+      const shouldTick = !paused && !hovering && !focused && !dragging && inView;
       dots.forEach((dot) => {
         const active = Number(dot.dataset.slideTo) === current;
         dot.setAttribute('aria-selected', String(active));
         dot.classList.remove('is-ticking');
-        if (active && !paused && !hovering && !focused && !dragging) {
-          void dot.offsetWidth;
-          dot.classList.add('is-ticking');
-        }
       });
+      const targetDot = shouldTick
+        ? dots.find((dot) => Number(dot.dataset.slideTo) === current)
+        : undefined;
+      if (targetDot) {
+        requestAnimationFrame(() => {
+          if (targetDot.getAttribute('aria-selected') === 'true' && !host.classList.contains('is-paused')) {
+            targetDot.classList.add('is-ticking');
+          }
+        });
+      }
       const plate = slides[current].dataset.plate;
       if (plate && figure) {
         figure.dataset.plate = plate;
@@ -1387,7 +1403,7 @@ export function startJournal(installRecall?: () => void) {
         const upcoming = slides[(current + 1) % slides.length];
         const nextImg = upcoming.querySelector('img')?.getAttribute('src');
         const peekImg = coverPeek.querySelector('img');
-        if (nextImg && peekImg) peekImg.src = nextImg;
+        if (nextImg && peekImg && peekImg.getAttribute('src') !== nextImg) peekImg.src = nextImg;
       }
     };
     const clearTimer = () => {
@@ -1401,12 +1417,33 @@ export function startJournal(installRecall?: () => void) {
     const startTimer = () => {
       clearTimer();
       syncToggle();
-      if (paused || hovering || focused || dragging) return;
+      if (paused || hovering || focused || dragging || !inView) return;
       timer = window.setInterval(() => {
-        if (document.hidden || editorOpen() || host.closest('[hidden]')) return;
+        if (document.hidden || !inView || editorOpen() || host.closest('[hidden]')) return;
         show(current + 1, 1);
       }, intervalMs);
     };
+    if (typeof IntersectionObserver !== 'undefined') {
+      new IntersectionObserver(
+        (entries) => {
+          const nextInView = entries.some((entry) => entry.isIntersecting);
+          if (nextInView === inView) return;
+          inView = nextInView;
+          if (!inView) {
+            clearTimer();
+            syncToggle();
+          } else {
+            show(current);
+            startTimer();
+          }
+        },
+        { threshold: 0.05 },
+      ).observe(host);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) clearTimer();
+      else if (inView) startTimer();
+    });
     prevBtn?.addEventListener('click', () => { show(current - 1, -1); startTimer(); });
     nextBtn?.addEventListener('click', () => { show(current + 1, 1); startTimer(); });
     coverPeek?.addEventListener('click', () => { show(current + 1, 1); startTimer(); });
@@ -1463,6 +1500,16 @@ export function startJournal(installRecall?: () => void) {
     window.addEventListener('astral-language', syncToggle);
     show(0);
     startTimer();
+    const warmSlides = () => {
+      for (let i = 1; i < slides.length; i++) {
+        const img = slides[i].querySelector<HTMLImageElement>('img');
+        if (img && img.loading === 'lazy') img.loading = 'eager';
+        img?.decode?.().catch(() => { /* ignore */ });
+      }
+    };
+    const rIC = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+    if (typeof rIC === 'function') rIC(warmSlides, { timeout: 1200 });
+    else window.setTimeout(warmSlides, 450);
   }
 
   // 12-Sign Carousel: button stepping + mouse/stylus click-and-drag scrolling
@@ -1598,8 +1645,8 @@ export function startJournal(installRecall?: () => void) {
       qpCount.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${String(activeItems.length).padStart(2, '0')}`;
       if (dir && !reduceMotion.matches) {
         qpBody.classList.remove('qp-enter-next', 'qp-enter-prev');
-        void qpBody.offsetWidth;
-        qpBody.classList.add(dir < 0 ? 'qp-enter-prev' : 'qp-enter-next');
+        const cls = dir < 0 ? 'qp-enter-prev' : 'qp-enter-next';
+        requestAnimationFrame(() => qpBody.classList.add(cls));
       }
     };
 
@@ -1733,19 +1780,20 @@ export function startJournal(installRecall?: () => void) {
     syncDock();
   }
 
-  // Real-time 3D pointer parallax & specular sheen across dimensional surfaces
+  // Real-time 3D pointer parallax & specular sheen (cached rect — zero layout reads per move frame)
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   if (finePointer.matches && !reduceMotion.matches) {
     const attachTilt = (el: HTMLElement, maxRot: number, parallaxPx = 0) => {
       let raf = 0;
-      let lastEv: PointerEvent | null = null;
+      let lastX = 0;
+      let lastY = 0;
+      let cachedRect: DOMRect | null = null;
       const apply = () => {
         raf = 0;
-        if (!lastEv || el.classList.contains('is-dragging') || el.classList.contains('is-spinning')) return;
-        const rect = el.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const nx = Math.max(-1, Math.min(1, ((lastEv.clientX - rect.left) / rect.width) * 2 - 1));
-        const ny = Math.max(-1, Math.min(1, ((lastEv.clientY - rect.top) / rect.height) * 2 - 1));
+        if (!cachedRect || el.classList.contains('is-dragging') || el.classList.contains('is-spinning')) return;
+        if (!cachedRect.width || !cachedRect.height) return;
+        const nx = Math.max(-1, Math.min(1, ((lastX - cachedRect.left) / cachedRect.width) * 2 - 1));
+        const ny = Math.max(-1, Math.min(1, ((lastY - cachedRect.top) / cachedRect.height) * 2 - 1));
         el.style.setProperty('--rx', `${(-ny * maxRot).toFixed(2)}deg`);
         el.style.setProperty('--ry', `${(nx * maxRot).toFixed(2)}deg`);
         el.style.setProperty('--gx', `${(nx * 50 + 50).toFixed(1)}%`);
@@ -1755,13 +1803,18 @@ export function startJournal(installRecall?: () => void) {
           el.style.setProperty('--py', `${(ny * parallaxPx * 0.78).toFixed(1)}px`);
         }
       };
-      el.addEventListener('pointerenter', () => el.classList.add('is-tilting'));
+      el.addEventListener('pointerenter', () => {
+        cachedRect = el.getBoundingClientRect();
+        el.classList.add('is-tilting');
+      }, { passive: true });
       el.addEventListener('pointermove', (ev) => {
-        lastEv = ev;
+        if (!cachedRect) cachedRect = el.getBoundingClientRect();
+        lastX = ev.clientX;
+        lastY = ev.clientY;
         if (!raf) raf = requestAnimationFrame(apply);
       }, { passive: true });
       el.addEventListener('pointerleave', () => {
-        lastEv = null;
+        cachedRect = null;
         if (raf) { cancelAnimationFrame(raf); raf = 0; }
         el.classList.remove('is-tilting');
         el.style.removeProperty('--rx');
@@ -1770,14 +1823,19 @@ export function startJournal(installRecall?: () => void) {
         el.style.removeProperty('--py');
         el.style.removeProperty('--gx');
         el.style.removeProperty('--gy');
-      });
+      }, { passive: true });
     };
 
-    document.querySelectorAll<HTMLElement>('.venus-cover').forEach((el) => attachTilt(el, 6.5, 14));
-    document.querySelectorAll<HTMLElement>('.draft-slip-deck').forEach((el) => attachTilt(el, 3.6, 0));
-    document.querySelectorAll<HTMLElement>('.folio-slide .print-photo').forEach((el) => attachTilt(el, 5.2, 0));
-    document.querySelectorAll<HTMLElement>('.sign-plate-card, .desk-tile, .portraits .sign-shelf a').forEach((el) => attachTilt(el, 5.5, 0));
-    document.querySelectorAll<HTMLElement>('#map .astrolabe').forEach((el) => attachTilt(el, 6, 0));
+    const bindTilts = () => {
+      document.querySelectorAll<HTMLElement>('.venus-cover').forEach((el) => attachTilt(el, 6.5, 14));
+      document.querySelectorAll<HTMLElement>('.draft-slip-deck').forEach((el) => attachTilt(el, 3.6, 0));
+      document.querySelectorAll<HTMLElement>('.folio-slide .print-photo').forEach((el) => attachTilt(el, 5.2, 0));
+      document.querySelectorAll<HTMLElement>('.sign-plate-card, .desk-tile, .portraits .sign-shelf a').forEach((el) => attachTilt(el, 5.5, 0));
+      document.querySelectorAll<HTMLElement>('#map .astrolabe').forEach((el) => attachTilt(el, 6, 0));
+    };
+    const rIC = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+    if (typeof rIC === 'function') rIC(bindTilts, { timeout: 600 });
+    else requestAnimationFrame(bindTilts);
   }
 
   // Celestial 3D Sliding-Orb Theme Toggle with Radial Eclipse Transition (5-language aware)
@@ -1803,6 +1861,8 @@ export function startJournal(installRecall?: () => void) {
     if (!document.documentElement.dataset.theme) {
       document.documentElement.dataset.theme = 'dark';
     }
+    let eclipseWave: HTMLDivElement | null = null;
+    let eclipseTimer = 0;
     themeToggle.addEventListener('click', () => {
       const next = getTheme() === 'light' ? 'dark' : 'light';
       const rect = themeToggle.getBoundingClientRect();
@@ -1811,24 +1871,24 @@ export function startJournal(installRecall?: () => void) {
       const maxR = Math.ceil(Math.hypot(Math.max(cx, window.innerWidth - cx), Math.max(cy, window.innerHeight - cy)));
       document.documentElement.style.setProperty('--theme-x', `${cx}px`);
       document.documentElement.style.setProperty('--theme-y', `${cy}px`);
-      document.documentElement.style.setProperty('--theme-r', `${maxR}px`);
+      document.documentElement.style.setProperty('--theme-scale', (maxR / 55).toFixed(2));
       themeToggle.classList.remove('is-shifting');
-      void themeToggle.offsetWidth;
-      themeToggle.classList.add('is-shifting');
+      requestAnimationFrame(() => themeToggle.classList.add('is-shifting'));
       window.clearTimeout(shiftPulseTimer);
-      shiftPulseTimer = window.setTimeout(() => themeToggle.classList.remove('is-shifting'), 640);
+      shiftPulseTimer = window.setTimeout(() => themeToggle.classList.remove('is-shifting'), 360);
 
-      const startVT = (document as Document & {
-        startViewTransition?: (cb: () => void) => { finished: Promise<void> };
-      }).startViewTransition;
-      if (typeof startVT === 'function' && !reduceMotion.matches) {
-        document.documentElement.classList.add('theme-transitioning');
-        const vt = startVT.call(document, () => commitTheme(next));
-        vt.finished.finally(() => {
-          document.documentElement.classList.remove('theme-transitioning');
-        });
-      } else {
-        commitTheme(next);
+      commitTheme(next);
+      if (!reduceMotion.matches) {
+        if (!eclipseWave) {
+          eclipseWave = document.createElement('div');
+          eclipseWave.className = 'theme-eclipse-wave';
+          eclipseWave.setAttribute('aria-hidden', 'true');
+          document.body.append(eclipseWave);
+        }
+        eclipseWave.classList.remove('is-active');
+        requestAnimationFrame(() => eclipseWave?.classList.add('is-active'));
+        window.clearTimeout(eclipseTimer);
+        eclipseTimer = window.setTimeout(() => eclipseWave?.classList.remove('is-active'), 400);
       }
     });
     window.addEventListener('astral-language', syncThemeUi);

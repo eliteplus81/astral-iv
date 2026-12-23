@@ -43,7 +43,7 @@ const photo = (id,lead=false,alt='')=> {
   const name='print-'+id;
   const info=credits[name];
   if(!info?.download) throw Error('No source for '+name);
-  return `<figure class="print-photo"><img draggable="false" src="/art/${name}.webp" width="1050" height="680" alt="${esc(alt)}" ${lead?'fetchpriority="high"':'loading="lazy" decoding="async"'}>
+  return `<figure class="print-photo"><img draggable="false" src="/art/${name}.webp" width="1050" height="680" alt="${esc(alt)}" ${lead?'fetchpriority="high" decoding="async"':'loading="lazy" decoding="async"'}>
     <figcaption><a translate="no" href="/artwork/#${name}">${[info.artist,info.date].filter(Boolean).join(' · ')}</a></figcaption></figure>`;
 };
 const swatches = ['vermillion', 'garden', 'iris', 'lagoon'];
@@ -65,7 +65,7 @@ const folioStage = `<div class="folio-stage" data-slideshow="folio" data-interva
     ${folioSpreads.map((s, i) => {
       const next = folioSpreads[(i + 1) % folioSpreads.length];
       return `<article class="cover-feature folio-slide" data-slide="${i}" data-plate="${s.print}"${i === 0 ? ' data-active="true"' : ' hidden'}>
-      ${photo(s.id, false, s.title)}
+      ${photo(s.id, i === 0, s.title)}
       <div class="folio-copy">
         <div class="folio-kicker"><span class="folio-index" translate="no">${s.num} / 04</span><span>${slideText(7)}</span><span class="gesture-cue">${slideText(15)}</span></div>
         <h3>${s.title}</h3>
@@ -75,7 +75,7 @@ const folioStage = `<div class="folio-stage" data-slideshow="folio" data-interva
           <button type="button" class="preview-pill is-light" data-preview-trigger data-preview-group="folio">${slideText(16)}</button>
         </div>
         <button type="button" class="folio-peek" data-slide-jump="${(i + 1) % folioSpreads.length}">
-          <img draggable="false" src="/art/print-${next.id}.webp" width="56" height="40" alt="" decoding="async">
+          <img draggable="false" src="/art/print-${next.id}.webp" width="56" height="40" alt="" loading="lazy" decoding="async">
           <span><small>${slideText(25)}</small><strong>${next.title}</strong></span>
         </button>
       </div>
@@ -85,7 +85,7 @@ const folioStage = `<div class="folio-stage" data-slideshow="folio" data-interva
   <div class="folio-rail">
     <div class="folio-tabs" role="tablist" aria-label="${slideText(5)}">
       ${folioSpreads.map((s, i) => `<button type="button" class="folio-tab" data-slide-to="${i}" data-plate="${s.print}" aria-selected="${i === 0 ? 'true' : 'false'}">
-        <img class="folio-tab-thumb" draggable="false" src="/art/print-${s.id}.webp" width="76" height="52" alt="" decoding="async">
+        <img class="folio-tab-thumb" draggable="false" src="/art/print-${s.id}.webp" width="76" height="52" alt="" loading="lazy" decoding="async">
         <span class="folio-tab-copy"><span class="folio-tab-num" translate="no">${s.num}</span><strong>${s.title}</strong></span>
         <i class="folio-progress" aria-hidden="true"></i>
       </button>`).join('')}

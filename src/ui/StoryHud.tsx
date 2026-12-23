@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { t } from '../locale';
 import {
   ArrowLeft,
@@ -48,24 +48,31 @@ import {
 import { readPracticeArea, SIGN_LENSES } from '../framework/practiceAreas';
 import { SIGN_EXERCISES } from '../framework/signExercises';
 import { ZODIAC_SIGNS } from '../framework/zodiac';
-import { CinematicOverlay } from '../scene/CinematicDirector';
+import { CinematicOverlay } from './CinematicOverlay';
 import {
   getActivePlanetNpcs,
   getHeroNpcDialogueLines,
   getOriginLandmarkCoords,
-} from '../scene/planetary/PlanetaryNpc';
+} from '../scene/planetary/planetaryNpcData';
 import { PLANETARY_REALMS } from '../scene/planetary/planetaryTerrain';
 import { useUniverseStore, type CameraPresetId, type StoryStep } from '../store/useUniverseStore';
-import { AvatarAtelierSheet } from './AvatarAtelierSheet';
 import { ConstellationGeometrySvg } from './ConstellationGeometrySvg';
 import { SignExercise } from './SignExercise';
-import { PracticeWorkspace } from './PracticeWorkspace';
 import { RelayReply } from './RelayReply';
-import { TouchFlightControls } from './TouchFlightControls';
 import { ThemeOrbSwitch } from './ThemeOrbSwitch';
 import { useModalFocus } from './useModalFocus';
 import { useCrossDeviceSwipe, useSheetDismiss } from './useSwipeGesture';
 import { ZodiacGlyph } from './ZodiacGlyph';
+
+const AvatarAtelierSheet = lazy(() =>
+  import('./AvatarAtelierSheet').then((m) => ({ default: m.AvatarAtelierSheet })),
+);
+const PracticeWorkspace = lazy(() =>
+  import('./PracticeWorkspace').then((m) => ({ default: m.PracticeWorkspace })),
+);
+const TouchFlightControls = lazy(() =>
+  import('./TouchFlightControls').then((m) => ({ default: m.TouchFlightControls })),
+);
 
 const CHAPTERS: readonly { step: StoryStep; short: string }[] = [
   { step: 1, short: '1 · Inner drive' },
@@ -1328,7 +1335,9 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
           </div>
           </details>
           )}
-          <TouchFlightControls walking={isInsidePlanet && !planetFlightMode} />
+          <Suspense fallback={null}>
+            <TouchFlightControls walking={isInsidePlanet && !planetFlightMode} />
+          </Suspense>
         </section>
           )}
         </div>
@@ -1504,7 +1513,11 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
       )}
 
       {/* AVATAR STUDIO SHEET */}
-      <AvatarAtelierSheet readingMode={readingMode} />
+      {atelierOpen && (
+        <Suspense fallback={null}>
+          <AvatarAtelierSheet readingMode={readingMode} />
+        </Suspense>
+      )}
 
       {/* CHAPTER 5: Scrollable Personal Reading Sheet */}
       {showPractice && (
@@ -1550,16 +1563,18 @@ export function StoryHud({ onOpenSettings, readingMode = false, sceneStatus }: {
                 onReplayStory={replayOpenChord}
                 readingMode={readingMode}
               />}
-              <PracticeWorkspace manual={manual} exercise={personalExercise} areaId={practiceArea}
-                onAreaChange={(id) => {
-                  setPracticeArea(id);
-                  document.querySelector('.practice-workspace')?.scrollIntoView({ block: 'start' });
-                  if (practiceOnly) {
-                    const url = new URL(window.location.href);
-                    url.searchParams.set('practice', id);
-                    window.history.replaceState(window.history.state, '', url);
-                  }
-                }} isSample={isSampleReading} />
+              <Suspense fallback={null}>
+                <PracticeWorkspace manual={manual} exercise={personalExercise} areaId={practiceArea}
+                  onAreaChange={(id) => {
+                    setPracticeArea(id);
+                    document.querySelector('.practice-workspace')?.scrollIntoView({ block: 'start' });
+                    if (practiceOnly) {
+                      const url = new URL(window.location.href);
+                      url.searchParams.set('practice', id);
+                      window.history.replaceState(window.history.state, '', url);
+                    }
+                  }} isSample={isSampleReading} />
+              </Suspense>
 
               <details className="reading-disclosure">
                 <summary>How your four signs work together</summary>

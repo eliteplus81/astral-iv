@@ -5,17 +5,17 @@ import { SYSTEM_SCALE } from '../../config/app';
 import { ELEMENT_PLAIN } from '../../framework/cosmosConfig';
 import type { ZodiacSignDefinition } from '../../framework/zodiac';
 import { useUniverseStore } from '../../store/useUniverseStore';
-import { PLANET_UBER_FRAGMENT, PLANET_UBER_VERTEX } from '../shaders/planetUberShader';
+import { PLANET_UBER_FRAGMENT, PLANET_UBER_VERTEX, SOLAR_BALANCED_FRAGMENT } from '../shaders/planetUberShader';
 import { RING_FRAGMENT, RING_VERTEX } from '../shaders/ringShader';
 
 export type ArchetypeRole = 'exterior' | 'core' | 'internal' | null;
 
-// Shared unit geometries across all 12 worlds (high-segment spheres for smooth close-up planetary limbs)
-const SHARED_SPHERE_GEO = new THREE.SphereGeometry(1, 96, 96);
-const SHARED_CLOUD_GEO = new THREE.SphereGeometry(1.012, 64, 64);
-const SHARED_ATMO_GEO = new THREE.SphereGeometry(1.055, 56, 56);
-const SHARED_MOON_GEO = new THREE.SphereGeometry(1, 28, 28);
-const SHARED_MOON_ATMO_GEO = new THREE.SphereGeometry(1.08, 24, 24);
+// Shared unit geometries across all 12 worlds (crisp planetary limbs with 3x lighter vertex budget)
+const SHARED_SPHERE_GEO = new THREE.SphereGeometry(1, 56, 56);
+const SHARED_CLOUD_GEO = new THREE.SphereGeometry(1.012, 40, 40);
+const SHARED_ATMO_GEO = new THREE.SphereGeometry(1.055, 36, 36);
+const SHARED_MOON_GEO = new THREE.SphereGeometry(1, 22, 22);
+const SHARED_MOON_ATMO_GEO = new THREE.SphereGeometry(1.08, 18, 18);
 
 const ATMO_VERTEX = /* glsl */ `
   varying vec3 vNormalWorld;
@@ -170,15 +170,16 @@ const MOON_FRAGMENT = /* glsl */ `
     vec3 P = normalize(vLocalPos);
     vec3 sp = P * 4.8 + vec3(uSeed * 2.1, -uSeed * 1.4, uSeed * 0.9);
     float maria = vnoise(sp * 0.72) * 0.65 + vnoise(sp * 1.9) * 0.35;
-    float crater = abs(vnoise(sp * 3.6) - 0.5) * 2.0;
+    float h0 = vnoise(sp * 3.6);
+    float crater = abs(h0 - 0.5) * 2.0;
     float rim = smoothstep(0.18, 0.36, crater) * (1.0 - smoothstep(0.36, 0.55, crater));
-    vec3 upRef = abs(N0.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
-    vec3 T = normalize(cross(upRef, N0));
-    vec3 B = cross(N0, T);
-    float h0 = vnoise(sp * 3.4);
-    float hx = vnoise((P + T * 0.04) * 4.8 * 3.4 + vec3(uSeed * 2.1, -uSeed * 1.4, uSeed * 0.9));
-    float hy = vnoise((P + B * 0.04) * 4.8 * 3.4 + vec3(uSeed * 2.1, -uSeed * 1.4, uSeed * 0.9));
-    vec3 N = normalize(N0 - (T * (hx - h0) + B * (hy - h0)) * 0.65);
+    vec3 dxP = dFdx(P);
+    vec3 dyP = dFdy(P);
+    vec3 tx = cross(dyP, N0);
+    vec3 ty = cross(N0, dxP);
+    float det = dot(dxP, tx);
+    vec3 grad = (dFdx(h0) * tx + dFdy(h0) * ty) * sign(det) / max(abs(det), 1e-6);
+    vec3 N = normalize(N0 - grad * 0.018);
 
     vec3 sunDir = normalize(mix(normalize(-vWorldPos + vec3(0.001, 0.04, 0.001)), normalize(vec3(0.42, 0.30, 0.54)), 0.10));
     float diff = max(0.0, dot(N, sunDir)) * smoothstep(-0.14, 0.16, dot(N0, sunDir));
@@ -482,10 +483,11 @@ export function ZodiacPlanet({ sign, role, detailedGraphics, chordState = 'defau
   }, [r, v.axialRoll, v.axialTilt, v.ringStyle]);
 
   const surfaceMaterial = useMemo(() => {
+    const useFastSolar = v.isStar && !detailedGraphics;
     return new THREE.ShaderMaterial({
       defines: detailedGraphics ? {} : { BALANCED_RENDERING: 1 },
       vertexShader: PLANET_UBER_VERTEX,
-      fragmentShader: PLANET_UBER_FRAGMENT,
+      fragmentShader: useFastSolar ? SOLAR_BALANCED_FRAGMENT : PLANET_UBER_FRAGMENT,
       uniforms: {
         uTime: { value: sign.index * 1.7 },
         uBiomeId: { value: v.biomeId },

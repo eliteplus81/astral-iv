@@ -433,6 +433,7 @@ if (query && category) {
     document.getElementById('reading')!.hidden = target !== 'reading';
     map.hidden = !atMap;
     shelf.hidden = atMap;
+    delete document.documentElement.dataset.view;
     // Keep exactly one visible top-level heading across /, /#archive, and /#map.
     setHeadingTag('.shelf-heading > h1, .shelf-heading > h2', browsing && !atMap ? 'h1' : 'h2');
     setHeadingTag('#map-title', atMap ? 'h1' : 'h2');

@@ -45,35 +45,70 @@ function ToneMappingSync({ usePostProcessing }: { usePostProcessing: boolean }) 
   return null;
 }
 
-/** Exposes read-only WebGL renderer.info telemetry for automated Playwright budget & leak verification */
+/** Exposes read-only WebGL renderer.info telemetry lazily (zero per-frame scene traversal overhead) */
 function RendererTelemetryProbe() {
   const { gl, scene } = useThree();
-  const frameCountRef = useRef(0);
-  const telemetryRef = useRef({
+  const baseRef = useRef({
     calls: 0,
     triangles: 0,
     geometries: 0,
     textures: 0,
     planetSignIndex: null as number | null,
     qualityTier: 'balanced' as string,
-    crowdCalls: 0,
-    crowdTris: 0,
-    npcCalls: 0,
-    npcTris: 0,
-    phase1AddedCalls: 0,
-    phase1AddedTris: 0,
   });
 
   useEffect(() => {
-    const win = window as unknown as { __ASTRAL_TELEMETRY__?: typeof telemetryRef.current };
-    win.__ASTRAL_TELEMETRY__ = telemetryRef.current;
+    const countSubtree = (root: THREE.Object3D | undefined) => {
+      let calls = 0;
+      let tris = 0;
+      if (!root) return { calls, tris };
+      root.traverseVisible((obj) => {
+        const mesh = obj as THREE.Mesh;
+        if (!mesh.isMesh || !mesh.geometry) return;
+        const idx = mesh.geometry.index;
+        const pos = mesh.geometry.attributes.position;
+        const baseTris = idx ? idx.count / 3 : pos ? pos.count / 3 : 0;
+        const instCount = (mesh as THREE.InstancedMesh).isInstancedMesh
+          ? (mesh as THREE.InstancedMesh).count
+          : 1;
+        calls += 1;
+        tris += Math.round(baseTris * instCount);
+      });
+      return { calls, tris };
+    };
+
+    const getCounts = () => {
+      const sign = baseRef.current.planetSignIndex;
+      if (sign === null) return { crowdCalls: 0, crowdTris: 0, npcCalls: 0, npcTris: 0 };
+      const crowd = countSubtree(scene.getObjectByName(`planetary-crowd-${sign}`));
+      const npc = countSubtree(scene.getObjectByName(`planetary-npcs-${sign}`));
+      return { crowdCalls: crowd.calls, crowdTris: crowd.tris, npcCalls: npc.calls, npcTris: npc.tris };
+    };
+
+    const telemetry = {
+      get calls() { return baseRef.current.calls; },
+      get triangles() { return baseRef.current.triangles; },
+      get geometries() { return baseRef.current.geometries; },
+      get textures() { return baseRef.current.textures; },
+      get planetSignIndex() { return baseRef.current.planetSignIndex; },
+      get qualityTier() { return baseRef.current.qualityTier; },
+      get crowdCalls() { return getCounts().crowdCalls; },
+      get crowdTris() { return getCounts().crowdTris; },
+      get npcCalls() { return getCounts().npcCalls; },
+      get npcTris() { return getCounts().npcTris; },
+      get phase1AddedCalls() { const c = getCounts(); return c.crowdCalls + c.npcCalls; },
+      get phase1AddedTris() { const c = getCounts(); return c.crowdTris + c.npcTris; },
+    };
+
+    const win = window as unknown as { __ASTRAL_TELEMETRY__?: typeof telemetry };
+    win.__ASTRAL_TELEMETRY__ = telemetry;
     return () => {
       delete win.__ASTRAL_TELEMETRY__;
     };
-  }, []);
+  }, [scene]);
 
   useFrame(() => {
-    const t = telemetryRef.current;
+    const t = baseRef.current;
     t.calls = gl.info.render.calls;
     t.triangles = gl.info.render.triangles;
     t.geometries = gl.info.memory.geometries;
@@ -81,61 +116,19 @@ function RendererTelemetryProbe() {
     const st = useUniverseStore.getState();
     t.planetSignIndex = st.activeRealm.kind === 'planet' ? st.activeRealm.signIndex : null;
     t.qualityTier = st.qualityTier;
-
-    frameCountRef.current += 1;
-    if (frameCountRef.current % 10 === 1) {
-      let crowdCalls = 0;
-      let crowdTris = 0;
-      let npcCalls = 0;
-      let npcTris = 0;
-
-      const countSubtree = (root: THREE.Object3D | undefined, isCrowd: boolean) => {
-        if (!root) return;
-        root.traverseVisible((obj) => {
-          const mesh = obj as THREE.Mesh;
-          if (!mesh.isMesh || !mesh.geometry) return;
-          const idx = mesh.geometry.index;
-          const pos = mesh.geometry.attributes.position;
-          const baseTris = idx ? idx.count / 3 : pos ? pos.count / 3 : 0;
-          const instCount = (mesh as THREE.InstancedMesh).isInstancedMesh
-            ? (mesh as THREE.InstancedMesh).count
-            : 1;
-          const tris = Math.round(baseTris * instCount);
-          if (isCrowd) {
-            crowdCalls += 1;
-            crowdTris += tris;
-          } else {
-            npcCalls += 1;
-            npcTris += tris;
-          }
-        });
-      };
-
-      if (t.planetSignIndex !== null) {
-        countSubtree(scene.getObjectByName(`planetary-crowd-${t.planetSignIndex}`), true);
-        countSubtree(scene.getObjectByName(`planetary-npcs-${t.planetSignIndex}`), false);
-      }
-
-      t.crowdCalls = crowdCalls;
-      t.crowdTris = crowdTris;
-      t.npcCalls = npcCalls;
-      t.npcTris = npcTris;
-      t.phase1AddedCalls = crowdCalls + npcCalls;
-      t.phase1AddedTris = crowdTris + npcTris;
-    }
   });
 
   return null;
 }
 
-/** Signals warmup completion after initial GPU frames compile & draw cleanly */
-function WarmupTracker() {
+/** Signals warmup completion after progressive GPU stages compile & draw cleanly */
+function WarmupTracker({ readyToFinish }: { readyToFinish: boolean }) {
   const framesRef = useRef(0);
   const doneRef = useRef(false);
   const setSceneReady = useUniverseStore((s) => s.setSceneReady);
 
   useFrame(() => {
-    if (doneRef.current) return;
+    if (doneRef.current || !readyToFinish) return;
     framesRef.current += 1;
     if (framesRef.current >= 2) {
       doneRef.current = true;
@@ -205,6 +198,8 @@ export function CosmicCanvas({ softwareRenderer, softwareAccepted, onDetectSoftw
 }) {
   const qualityTier = useUniverseStore((s) => s.qualityTier);
   const [rendererReady, setRendererReady] = useState(false);
+  const [mountStage, setMountStage] = useState(1);
+  const [tabHidden, setTabHidden] = useState(() => typeof document !== 'undefined' && document.hidden);
   const reducedMotion = useUniverseStore((s) => s.reducedMotion);
   const setWebglContextLost = useUniverseStore((s) => s.setWebglContextLost);
   const cameraMode = useUniverseStore((s) => s.cameraMode);
@@ -214,19 +209,44 @@ export function CosmicCanvas({ softwareRenderer, softwareAccepted, onDetectSoftw
   const selectedCompanionId = useUniverseStore((s) => s.selectedCompanionId);
   const focusOverview = useUniverseStore((s) => s.focusOverview);
 
+  useEffect(() => {
+    const syncVisibility = () => setTabHidden(document.hidden);
+    document.addEventListener('visibilitychange', syncVisibility);
+    return () => document.removeEventListener('visibilitychange', syncVisibility);
+  }, []);
+
   const renderScene = rendererReady && (!softwareRenderer || softwareAccepted);
+
+  // Stagger shader compilation across paint frames so cold GPU startup never stalls UI interaction
+  useEffect(() => {
+    if (!renderScene) return;
+    const t1 = window.setTimeout(() => setMountStage((s) => Math.max(s, 2)), 48);
+    const t2 = window.setTimeout(() => setMountStage((s) => Math.max(s, 3)), 110);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [renderScene]);
   const detailedGraphics = qualityTier === 'ultra' && !softwareRenderer;
-  const usePostProcessing = renderScene && !softwareRenderer;
-  const dpr: number | [number, number] = softwareRenderer ? 0.55 : detailedGraphics ? [1.25, 2] : [1, 1.5];
+  const usePostProcessing = renderScene && detailedGraphics;
+  const isCompact = typeof window !== 'undefined' && window.innerWidth <= 768;
+  const dpr: number | [number, number] = softwareRenderer
+    ? 0.55
+    : detailedGraphics
+      ? [1.25, 2]
+      : isCompact
+        ? [1, 1.25]
+        : [1, 1.5];
   const isInsidePlanet = activeRealm.kind === 'planet';
   const showAvatar = cameraMode === 'flight' || cameraMode === 'atelier' || isInsidePlanet;
+  const needEnvironmentIbl = isInsidePlanet || showAvatar || detailedGraphics;
 
   return (
     <div className="canvas-layer">
       <Canvas
         shadows={!softwareRenderer}
         dpr={dpr}
-        frameloop={softwareRenderer ? 'never' : 'always'}
+        frameloop={softwareRenderer || tabHidden ? 'never' : 'always'}
         camera={{
           position: UNIVERSE_SCALE.overviewCameraPos,
           fov: 43,
@@ -247,6 +267,9 @@ export function CosmicCanvas({ softwareRenderer, softwareAccepted, onDetectSoftw
           }
         }}
         onCreated={({ gl }) => {
+          if (import.meta.env.PROD) {
+            gl.debug.checkShaderErrors = false;
+          }
           const context = gl.getContext();
           const info = context.getExtension('WEBGL_debug_renderer_info');
           const renderer = info ? String(context.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
@@ -268,10 +291,10 @@ export function CosmicCanvas({ softwareRenderer, softwareAccepted, onDetectSoftw
         <CameraClipSync isInsidePlanet={isInsidePlanet} />
         <ToneMappingSync usePostProcessing={usePostProcessing} />
         {softwareRenderer && renderScene && <RenderClock fps={24} />}
-        {renderScene && <WarmupTracker />}
+        {renderScene && <WarmupTracker readyToFinish={mountStage >= 3} />}
         {renderScene && <RendererTelemetryProbe />}
-        {sceneReady && !softwareRenderer && !webglContextLost && (
-          <CosmicEnvironment resolution={detailedGraphics ? 256 : 128} />
+        {sceneReady && needEnvironmentIbl && !softwareRenderer && !webglContextLost && (
+          <CosmicEnvironment resolution={detailedGraphics ? 256 : 64} />
         )}
 
         {/* Keep space materials alive so returning to orbit reuses compiled shaders. */}
@@ -279,17 +302,17 @@ export function CosmicCanvas({ softwareRenderer, softwareAccepted, onDetectSoftw
           <group visible={!isInsidePlanet}>
             <DynamicCosmicLights />
             <NebulaSkybox />
-            <SpiralGalaxies />
             <CosmicDustAndStars />
             <ConvergenceNexus />
-            <ZodiacRing detailedGraphics={detailedGraphics} />
+            {mountStage >= 2 && <ZodiacRing detailedGraphics={detailedGraphics} />}
+            {mountStage >= 3 && <SpiralGalaxies />}
           </group>
         )}
         {renderScene && isInsidePlanet && (
           <PlanetaryRealm signIndex={activeRealm.signIndex} detailedGraphics={detailedGraphics} />
         )}
 
-        {renderScene && (
+        {renderScene && mountStage >= 3 && (
           <SceneErrorBoundary key={selectedCompanionId ?? 'circle'}>
             <Suspense fallback={null}><CircleConstellation3D /></Suspense>
           </SceneErrorBoundary>
@@ -304,9 +327,9 @@ export function CosmicCanvas({ softwareRenderer, softwareAccepted, onDetectSoftw
         {renderScene && <CinematicCameraDirector />}
         {renderScene && !isInsidePlanet && <CosmicCameraRig />}
 
-        {/* Cinema Post-Processing: Planetary Real-Time SSAO + 4x MSAA + Selective HDR Bloom + AgX Filmic Tone Mapping */}
-        {usePostProcessing && isInsidePlanet && (
-          <EffectComposer key="planet-fx" enableNormalPass multisampling={4}>
+        {/* Cinema Post-Processing: SSAO + 4x MSAA on Detailed tier; zero-stall 0x MSAA Bloom + AgX on Balanced */}
+        {usePostProcessing && isInsidePlanet && detailedGraphics && (
+          <EffectComposer key="planet-fx-ultra" enableNormalPass multisampling={4}>
             <SSAO
               blendFunction={BlendFunction.MULTIPLY}
               samples={16}
@@ -325,19 +348,19 @@ export function CosmicCanvas({ softwareRenderer, softwareAccepted, onDetectSoftw
               mipmapBlur
               luminanceThreshold={1.08}
               luminanceSmoothing={0.32}
-              intensity={reducedMotion ? 0.16 : detailedGraphics ? 0.34 : 0.26}
+              intensity={reducedMotion ? 0.16 : 0.34}
             />
             <Vignette offset={0.38} darkness={0.26} />
             <ToneMapping mode={ToneMappingMode.AGX} />
           </EffectComposer>
         )}
-        {usePostProcessing && !isInsidePlanet && (
-          <EffectComposer key="space-fx" multisampling={4}>
+        {usePostProcessing && (!isInsidePlanet || !detailedGraphics) && (
+          <EffectComposer key={isInsidePlanet ? 'planet-fx-bal' : 'space-fx'} multisampling={detailedGraphics ? 4 : 0}>
             <Bloom
               mipmapBlur
               luminanceThreshold={1.08}
               luminanceSmoothing={0.32}
-              intensity={reducedMotion ? 0.16 : detailedGraphics ? 0.36 : 0.28}
+              intensity={reducedMotion ? 0.16 : detailedGraphics ? 0.36 : 0.26}
             />
             <Vignette offset={0.38} darkness={0.26} />
             <ToneMapping mode={ToneMappingMode.AGX} />

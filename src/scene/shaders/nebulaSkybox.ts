@@ -76,21 +76,20 @@ export const NEBULA_SKYBOX_FRAGMENT = /* glsl */ `
     float mwCore = exp(-galLat * galLat * 125.0);
 
     float wA = vnoise(dir * 3.4 + vec3(t, -t * 0.3, 1.3));
-    float wB = vnoise(dir * 3.7 + vec3(-2.7, t * 0.4, 4.1));
-    vec3 warp = vec3(wA - 0.5, wB - 0.5, (wA - wB) * 0.7);
+    vec3 warp = vec3(wA - 0.5, 0.5 - wA, (wA - 0.5) * 0.7);
 
     float nMacro = vnoise(dir * 5.8 + warp * 0.95);
     float nMid   = vnoise(dir * 13.5 + warp * 1.25 + vec3(5.3, -3.1, 2.7));
     float nFine  = vnoise(dir * 29.0 - warp * 0.90 + vec3(-4.1, 6.2, 1.8));
-    float nMicro = vnoise(dir * 62.0 + vec3(2.1, -4.3, 1.5));
+    float nMicro = hash31(floor(dir * 260.0));
 
-    float cloudFbm = 0.48 * nMacro + 0.30 * nMid + 0.15 * nFine + 0.07 * nMicro;
+    float cloudFbm = 0.50 * nMacro + 0.32 * nMid + 0.18 * nFine;
     float ridgeMid = 1.0 - abs(nMid * 2.0 - 1.0);
     float ridgeFin = 1.0 - abs(nFine * 2.0 - 1.0);
     float filaments = pow(clamp(0.58 * ridgeMid * ridgeMid + 0.42 * ridgeFin * ridgeFin, 0.0, 1.0), 2.5);
 
     // Crisp unresolved starlight shimmer inside Milky Way clouds
-    float microStars = pow(smoothstep(0.68, 0.96, nMicro), 3.0) * mwWide;
+    float microStars = pow(smoothstep(0.84, 0.995, nMicro), 2.5) * mwWide;
 
     // Dark molecular Great Rift silhouette lanes carving through the galactic equator
     float darkDust = smoothstep(0.36, 0.72, 0.52 * nMid + 0.48 * nFine);
