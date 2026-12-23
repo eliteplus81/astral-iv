@@ -3331,3 +3331,444 @@ html:not([data-theme="light"]) body #archive .library-intro .reply-check[open] .
   body .case-page,body .research-guide{padding-inline:5%}
   body .post .post-header{padding-inline:5%}
 }
+
+/* ==========================================================================
+   Customizable 3D Circular-Orb Avatar Agent & Aesthetic Speech Bubbles
+   ========================================================================== */
+.va-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.va-root{
+  --va-rim:#ffe49e;
+  --va-glow:rgba(218,72,118,.42);
+  --va-top:#c43165;
+  --va-deep:#24091b;
+  position:fixed;
+  right:max(1.3rem,env(safe-area-inset-right,0px));
+  bottom:max(1.3rem,env(safe-area-inset-bottom,0px));
+  z-index:42;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  pointer-events:none;
+  font-family:var(--ui);
+}
+.va-root>*{pointer-events:auto}
+@media(max-width:760px){
+  .va-root{
+    right:max(.85rem,env(safe-area-inset-right,0px));
+    bottom:calc(5.2rem + env(safe-area-inset-bottom,0px));
+    transition:bottom .24s cubic-bezier(.22,1,.36,1);
+  }
+  body:has(.replay-panel[open],.reply-check[open]) .va-root{
+    bottom:calc(.95rem + env(safe-area-inset-bottom,0px));
+  }
+}
+@media print{.va-root{display:none!important}}
+
+/* Circular 3D Orb Button */
+.va-orb{
+  position:relative;
+  width:3.9rem;height:3.9rem;
+  padding:0;border:0;border-radius:50%;
+  background:transparent;cursor:pointer;
+  display:grid;place-items:center;
+  box-shadow:
+    0 16px 34px -8px rgba(8,2,22,.72),
+    0 0 0 1.5px color-mix(in srgb,var(--va-rim) 55%,transparent),
+    0 8px 24px -6px var(--va-glow);
+  transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .24s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.va-orb:hover{
+  transform:translateY(-2.5px) scale(1.045);
+  box-shadow:
+    0 22px 42px -8px rgba(8,2,22,.80),
+    0 0 0 2px var(--va-rim),
+    0 10px 30px -4px var(--va-glow);
+}
+.va-orb:active{transform:scale(.95)}
+.va-orb:focus-visible{outline:3px solid var(--va-rim);outline-offset:4px}
+@media(max-width:760px){
+  .va-orb{width:3.55rem;height:3.55rem}
+}
+
+.va-orb-art{
+  width:100%;height:100%;border-radius:50%;overflow:hidden;display:block;
+}
+.va-face-svg{display:block;width:100%;height:100%}
+
+/* Subtle lifelike eye blink & speaking mouth cadence */
+.va-face-svg .va-eyes{transform-origin:60px 56px}
+.va-face-svg .va-mouth-talk{
+  opacity:0;transform-origin:60px 72.4px;transform:scaleY(.2);
+  transition:opacity .12s ease,transform .12s ease;
+}
+.va-face-svg .va-mouth-rest{transition:opacity .12s ease}
+@media(prefers-reduced-motion:no-preference){
+  .va-face-svg .va-eyes{animation:va-blink 5.6s infinite}
+  @keyframes va-blink{
+    0%,92%,100%{transform:scaleY(1)}
+    95.5%{transform:scaleY(.08)}
+  }
+  .va-root.is-speaking .va-face-svg .va-mouth-rest{opacity:0}
+  .va-root.is-speaking .va-face-svg .va-mouth-talk{
+    opacity:1;
+    animation:va-mouth-cadence .34s ease-in-out infinite alternate;
+  }
+  @keyframes va-mouth-cadence{
+    0%{transform:scale(1,.38)}
+    45%{transform:scale(1.06,1.08)}
+    100%{transform:scale(.92,.62)}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .va-root.is-speaking .va-face-svg .va-mouth-rest{opacity:0}
+  .va-root.is-speaking .va-face-svg .va-mouth-talk{opacity:1;transform:scaleY(.85)}
+}
+
+/* Acoustic speaking rings emerging from the orb */
+.va-orb-pulse{
+  position:absolute;inset:-4px;border-radius:50%;
+  border:2px solid var(--va-rim);
+  opacity:0;pointer-events:none;
+}
+@media(prefers-reduced-motion:no-preference){
+  .va-root.is-speaking .va-orb-pulse{
+    animation:va-acoustic 1.45s cubic-bezier(.16,1,.3,1) infinite;
+  }
+  @keyframes va-acoustic{
+    0%{transform:scale(.98);opacity:.78}
+    100%{transform:scale(1.42);opacity:0}
+  }
+}
+.va-orb-badge{
+  position:absolute;top:2px;right:2px;
+  width:.78rem;height:.78rem;border-radius:50%;
+  background:linear-gradient(155deg,#fff3ba,var(--va-rim));
+  border:2px solid #160c28;
+  box-shadow:0 2px 6px rgba(0,0,0,.5);
+}
+
+/* First-visit gentle whisper bubble emerging from the circular orb */
+.va-whisper{
+  position:absolute;
+  right:0;
+  bottom:calc(100% + .72rem);
+  width:max-content;
+  max-width:min(19.5rem,calc(100vw - 2rem));
+  padding:.58rem .95rem;
+  border-radius:1.2rem 1.2rem .35rem 1.2rem;
+  border:1px solid rgba(255,228,158,.46);
+  background:linear-gradient(155deg,rgba(36,23,66,.96),rgba(17,10,36,.98));
+  color:#fffaf2;
+  font:560 .86rem/1.35 var(--ui);
+  text-align:left;
+  white-space:normal;
+  cursor:pointer;
+  box-shadow:0 16px 36px -10px rgba(4,1,16,.76),inset 0 1px 0 rgba(255,255,255,.20);
+  transform-origin:calc(100% - 1.6rem) 100%;
+  animation:va-bubble-bloom .32s cubic-bezier(.16,1,.3,1) both;
+}
+.va-whisper::after{
+  content:"";position:absolute;right:1.35rem;bottom:-6px;
+  width:12px;height:12px;transform:rotate(45deg);
+  background:#150c2c;
+  border-right:1px solid rgba(255,228,158,.46);
+  border-bottom:1px solid rgba(255,228,158,.46);
+}
+html[data-theme="light"] .va-whisper{
+  background:linear-gradient(155deg,#ffffff,#f4effc);
+  color:#1b0f30;
+  border-color:rgba(90,18,54,.24);
+  box-shadow:0 14px 32px -10px rgba(34,14,64,.26),inset 0 1px 0 #fff;
+}
+html[data-theme="light"] .va-whisper::after{
+  background:#f6f1fd;
+  border-right-color:rgba(90,18,54,.24);
+  border-bottom-color:rgba(90,18,54,.24);
+}
+
+/* Main Sculpted Speech Bubble emerging directly out of the circular orb */
+.va-bubble{
+  position:absolute;
+  right:0;
+  bottom:calc(100% + .92rem);
+  width:min(22.5rem,calc(100vw - 1.7rem));
+  max-height:min(68dvh,31rem);
+  display:flex;
+  flex-direction:column;
+  border-radius:1.45rem 1.45rem .5rem 1.45rem;
+  border:1px solid rgba(255,228,158,.34);
+  background:linear-gradient(162deg,rgba(36,23,66,.97) 0%,rgba(17,10,34,.99) 100%);
+  color:#f5effc;
+  box-shadow:
+    0 28px 66px -14px rgba(3,0,14,.84),
+    0 6px 20px rgba(3,0,14,.40),
+    inset 0 1px 0 rgba(255,255,255,.20);
+  transform-origin:calc(100% - 1.9rem) 100%;
+  animation:va-bubble-bloom .26s cubic-bezier(.16,1,.3,1) both;
+}
+.va-bubble[hidden]{display:none!important}
+@keyframes va-bubble-bloom{
+  from{opacity:0;transform:translateY(10px) scale(.92)}
+  to{opacity:1;transform:none}
+}
+.va-bubble-tail{
+  position:absolute;
+  right:1.45rem;
+  bottom:-8px;
+  width:16px;height:16px;
+  transform:rotate(45deg);
+  border-radius:0 0 3px 0;
+  background:#140c29;
+  border-right:1px solid rgba(255,228,158,.34);
+  border-bottom:1px solid rgba(255,228,158,.34);
+  pointer-events:none;
+}
+@media(max-width:760px){
+  .va-bubble{
+    width:min(21.5rem,calc(100vw - 1.4rem));
+    max-height:min(62dvh,28rem);
+  }
+  .va-bubble-tail{right:1.25rem}
+}
+
+.va-bubble-head{
+  display:flex;align-items:center;justify-content:space-between;gap:.6rem;
+  padding:.72rem .85rem .62rem 1rem;
+  border-bottom:1px solid rgba(255,255,255,.12);
+  flex:none;
+}
+.va-bubble-id{display:flex;align-items:center;gap:.48rem;min-width:0}
+.va-bubble-id strong{
+  font:650 .98rem/1.2 var(--ui);color:#fffaf2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.va-status-dot{
+  width:.52rem;height:.52rem;border-radius:50%;flex:none;
+  background:var(--va-rim);
+  box-shadow:0 0 0 3px rgba(255,228,158,.18);
+}
+.va-root.is-speaking .va-status-dot{
+  background:#7cefd0;
+  box-shadow:0 0 0 4px rgba(124,239,208,.26);
+}
+.va-step-pill{
+  font:700 .72rem/1 var(--ui);letter-spacing:.05em;font-variant-numeric:tabular-nums;
+  padding:.22rem .52rem;border-radius:999px;
+  background:rgba(255,228,158,.16);color:#ffe49e;
+  border:1px solid rgba(255,228,158,.32);
+}
+.va-head-tools{display:flex;align-items:center;gap:.28rem;flex:none}
+.va-icon-btn{
+  width:2.05rem;height:2.05rem;border-radius:50%;padding:0;
+  display:grid;place-items:center;cursor:pointer;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.18);
+  color:#f5effc;
+  transition:background .16s ease,border-color .16s ease,color .16s ease;
+}
+.va-icon-btn:hover{background:rgba(255,255,255,.18);border-color:var(--va-rim);color:#fff}
+.va-icon-btn.is-active{
+  background:linear-gradient(155deg,#ffeba8,#f2be5c);
+  color:#1a0d2a;border-color:#fff2c6;
+}
+.va-icon-btn:focus-visible{outline:2.5px solid var(--va-rim);outline-offset:2px}
+
+.va-view-chat{
+  display:flex;flex-direction:column;gap:.72rem;
+  padding:.85rem 1rem .92rem;
+  overflow-y:auto;overscroll-behavior:contain;
+}
+.va-speech-body{display:grid;gap:.55rem}
+.va-speech-text{
+  margin:0;font:400 .95rem/1.52 var(--ui);color:#f4eefc;text-wrap:pretty;
+}
+.va-inline-draft{
+  margin:0;padding:.72rem .85rem;border-radius:.85rem;
+  background:rgba(12,7,26,.88);
+  border:1px solid rgba(255,228,158,.42);
+  color:#fffaf2;
+  font:400 1.02rem/1.46 var(--serif);
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.va-chips{display:flex;flex-wrap:wrap;gap:.42rem}
+.va-chip{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:2.15rem;padding:.38rem .78rem;border-radius:999px;
+  border:1px solid rgba(255,255,255,.24);
+  background:rgba(255,255,255,.09);
+  color:#fff9f2;
+  font:580 .83rem/1.2 var(--ui);
+  cursor:pointer;text-align:left;
+  transition:background .16s ease,border-color .16s ease,transform .16s ease;
+}
+.va-chip:hover{background:rgba(255,255,255,.18);border-color:var(--va-rim);transform:translateY(-1px)}
+.va-chip.is-primary,
+.va-chip[aria-pressed="true"]{
+  background:linear-gradient(155deg,#ffeba8,#f2be5c);
+  color:#1a0d2a;border-color:#fff2c6;font-weight:660;
+}
+.va-chip.is-primary:hover{background:#fff3c6;color:#120820}
+.va-chip-sm{min-height:1.95rem;padding:.28rem .65rem;font-size:.78rem}
+.va-chip:focus-visible{outline:2.5px solid var(--va-rim);outline-offset:2px}
+
+.va-ask-form{
+  display:flex;align-items:center;gap:.42rem;
+  padding-top:.15rem;
+}
+.va-ask-form input{
+  flex:1 1 auto;min-width:0;min-height:2.55rem;
+  padding:.48rem .8rem;border-radius:999px;
+  background:rgba(12,7,26,.88);
+  color:#fff9f2;
+  border:1px solid rgba(255,255,255,.24);
+  font:400 .88rem/1.3 var(--ui);
+}
+.va-ask-form input::placeholder{color:#beb3d4;opacity:1}
+.va-ask-form input:focus-visible{outline:2.5px solid var(--va-rim);outline-offset:1px;border-color:var(--va-rim)}
+.va-send-btn{
+  flex:none;width:2.55rem;height:2.55rem;border-radius:50%;border:0;
+  display:grid;place-items:center;cursor:pointer;
+  background:linear-gradient(155deg,#ffeba8,#f2be5c);
+  color:#1a0d2a;
+  transition:transform .16s ease,background .16s ease;
+}
+.va-send-btn:hover{background:#fff3c6;transform:scale(1.05)}
+.va-send-btn:focus-visible{outline:2.5px solid #fff;outline-offset:2px}
+
+/* Customization Studio inside the Speech Bubble */
+.va-view-custom{
+  display:grid;gap:.78rem;
+  padding:.85rem 1rem 1rem;
+  overflow-y:auto;overscroll-behavior:contain;
+}
+.va-view-custom[hidden]{display:none!important}
+.va-custom-preview{display:flex;align-items:center;gap:.82rem}
+.va-mini-orb{
+  width:4.25rem;height:4.25rem;flex:none;border-radius:50%;overflow:hidden;
+  box-shadow:0 10px 24px -6px rgba(0,0,0,.65),0 0 0 1.5px var(--va-rim);
+}
+.va-custom-intro{display:grid;gap:.35rem;flex:1 1 auto;min-width:0}
+.va-custom-intro label{font:640 .78rem/1.2 var(--ui);letter-spacing:.05em;text-transform:uppercase;color:#ffe29b}
+.va-custom-intro input{
+  width:100%;min-height:2.2rem;padding:.35rem .65rem;border-radius:.65rem;
+  background:rgba(12,7,26,.88);color:#fff9f2;border:1px solid rgba(255,255,255,.24);
+  font:550 .9rem/1.2 var(--ui);
+}
+.va-preset-row,.va-pill-row{display:flex;flex-wrap:wrap;gap:.34rem}
+.va-fieldset{
+  border:0;border-top:1px solid rgba(255,255,255,.11);
+  margin:0;padding:.58rem 0 0;display:grid;gap:.45rem;min-width:0;
+}
+.va-fieldset legend{
+  font:650 .76rem/1.2 var(--ui);letter-spacing:.06em;text-transform:uppercase;
+  color:#ffe29b;padding:0;margin-bottom:.1rem;
+}
+.va-swatch-row{display:flex;flex-wrap:wrap;gap:.48rem;align-items:center}
+.va-swatch{
+  width:1.85rem;height:1.85rem;border-radius:50%;padding:0;cursor:pointer;
+  border:2px solid rgba(255,255,255,.32);
+  box-shadow:0 4px 10px rgba(0,0,0,.38);
+  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
+}
+.va-swatch-sm .va-swatch{width:1.55rem;height:1.55rem}
+.va-swatch:hover{transform:scale(1.1)}
+.va-swatch[aria-pressed="true"]{
+  border-color:#fff;
+  box-shadow:0 0 0 2.5px #170e2e,0 0 0 4.5px var(--va-rim);
+  transform:scale(1.06);
+}
+.va-swatch:focus-visible{outline:2.5px solid var(--va-rim);outline-offset:3px}
+
+.va-toggle-row{
+  display:flex;align-items:center;gap:.55rem;cursor:pointer;
+  font:520 .88rem/1.3 var(--ui);color:#f4eefc;
+}
+.va-toggle-row input{width:1.1rem;height:1.1rem;accent-color:#ffe29b;margin:0}
+.va-select-label{display:grid;gap:.28rem;font:560 .8rem/1.2 var(--ui);color:#dcd3ee}
+.va-select-label select{
+  width:100%;min-height:2.25rem;padding:.38rem 2rem .38rem .65rem;border-radius:.65rem;
+  background-color:#120a24;color:#fff9f2;border:1px solid rgba(255,255,255,.24);
+  font:400 .84rem/1.2 var(--ui);
+}
+.va-sliders{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+.va-sliders label{display:grid;gap:.25rem;font:560 .78rem/1.2 var(--ui);color:#dcd3ee}
+.va-sliders input[type="range"]{width:100%;accent-color:#ffe29b;cursor:pointer}
+.va-voice-actions{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.15rem}
+
+/* Gentle Tour Spotlight Ring */
+.va-spotlight{
+  border-radius:1.25rem;
+  box-shadow:0 0 0 3px var(--va-rim,#ffe49e),0 0 0 8px rgba(255,228,158,.22)!important;
+  transition:box-shadow .28s ease;
+}
+
+/* Light Mode Crystal-Quartz Theme for Speech Bubble & Customization Studio */
+html[data-theme="light"] .va-orb{
+  box-shadow:
+    0 14px 30px -8px rgba(34,14,64,.36),
+    0 0 0 2px rgba(255,255,255,.92),
+    0 8px 22px -6px var(--va-glow);
+}
+html[data-theme="light"] .va-orb-badge{border-color:#ffffff}
+html[data-theme="light"] .va-bubble{
+  background:linear-gradient(162deg,rgba(255,255,255,.98) 0%,rgba(244,239,255,.97) 100%);
+  border:1px solid rgba(54,28,96,.18);
+  color:#1b0f30;
+  box-shadow:
+    0 26px 60px -14px rgba(34,14,68,.28),
+    0 6px 18px rgba(34,14,68,.09),
+    inset 0 1px 0 #ffffff;
+}
+html[data-theme="light"] .va-bubble-tail{
+  background:#f5f0fd;
+  border-right:1px solid rgba(54,28,96,.18);
+  border-bottom:1px solid rgba(54,28,96,.18);
+}
+html[data-theme="light"] .va-bubble-head{border-bottom-color:rgba(46,24,86,.12)}
+html[data-theme="light"] .va-bubble-id strong{color:#1b0f30}
+html[data-theme="light"] .va-status-dot{background:#8c1446;box-shadow:0 0 0 3px rgba(140,20,70,.16)}
+html[data-theme="light"] .va-root.is-speaking .va-status-dot{background:#0e7a62;box-shadow:0 0 0 4px rgba(14,122,98,.20)}
+html[data-theme="light"] .va-step-pill{background:rgba(140,20,70,.10);color:#751240;border-color:rgba(140,20,70,.24)}
+html[data-theme="light"] .va-icon-btn{
+  background:rgba(46,24,86,.06);border-color:rgba(46,24,86,.16);color:#201138;
+}
+html[data-theme="light"] .va-icon-btn:hover{background:rgba(140,20,70,.10);border-color:#8c1446;color:#751240}
+html[data-theme="light"] .va-icon-btn.is-active{
+  background:linear-gradient(155deg,#6b1540,#3c1652);color:#fffaf2;border-color:#5a1236;
+}
+html[data-theme="light"] .va-speech-text{color:#1d1033}
+html[data-theme="light"] .va-inline-draft{
+  background:#ffffff;color:#1b0f30;border-color:rgba(90,18,54,.26);
+}
+html[data-theme="light"] .va-chip{
+  background:rgba(255,255,255,.92);color:#201138;border-color:rgba(46,24,86,.20);
+}
+html[data-theme="light"] .va-chip:hover{background:#fff;border-color:#8c1446;color:#751240}
+html[data-theme="light"] .va-chip.is-primary,
+html[data-theme="light"] .va-chip[aria-pressed="true"]{
+  background:linear-gradient(155deg,#781744,#401858);
+  color:#fffaf2;border-color:#5c1238;
+}
+html[data-theme="light"] .va-chip.is-primary:hover{background:#5a1236;color:#fff}
+html[data-theme="light"] .va-ask-form input,
+html[data-theme="light"] .va-custom-intro input,
+html[data-theme="light"] .va-select-label select{
+  background-color:#ffffff;color:#1b0f30;border-color:rgba(46,24,86,.24);
+}
+html[data-theme="light"] .va-ask-form input::placeholder{color:#5c4d73}
+html[data-theme="light"] .va-send-btn{
+  background:linear-gradient(155deg,#781744,#401858);color:#fffaf2;
+}
+html[data-theme="light"] .va-custom-intro label,
+html[data-theme="light"] .va-fieldset legend{color:#751240}
+html[data-theme="light"] .va-fieldset{border-top-color:rgba(46,24,86,.12)}
+html[data-theme="light"] .va-toggle-row{color:#1d1033}
+html[data-theme="light"] .va-select-label,
+html[data-theme="light"] .va-sliders label{color:#45355e}
+html[data-theme="light"] .va-toggle-row input,
+html[data-theme="light"] .va-sliders input[type="range"]{accent-color:#781744}
+html[data-theme="light"] .va-swatch{border-color:rgba(30,14,56,.22)}
+html[data-theme="light"] .va-swatch[aria-pressed="true"]{
+  border-color:#1b0f30;box-shadow:0 0 0 2px #fff,0 0 0 4px #781744;
+}

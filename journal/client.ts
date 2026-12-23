@@ -6,6 +6,7 @@ import { resolveBirthDateToCore, ZODIAC_SIGNS } from '../src/framework/zodiac';
 
 import './browse';
 import { installConversation } from './conversation';
+import { installAvatarAgent } from './avatar';
 
 // Lesson headings must exist before building the table of contents.
 export function startJournal(installRecall?: () => void) {
@@ -1887,4 +1888,6 @@ export function startJournal(installRecall?: () => void) {
     window.addEventListener('astral-language', syncThemeUi);
     syncThemeUi();
   }
+
+  installAvatarAgent();
 }
