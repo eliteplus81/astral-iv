@@ -2893,6 +2893,39 @@ html:not([data-theme="light"]) body #answer:has(#locker-fact[hidden]) .task-trac
 html:not([data-theme="light"]) body #answer:has(#locker-fact:not([hidden]) #locker-review[hidden]) .task-track li:nth-child(2),
 html:not([data-theme="light"]) body #answer:has(#locker-review:not([hidden])) .task-track li:last-child{color:#ffe29b;border-color:#ffe29b}
 
+/* Every custom dropdown: one chevron, never tiled */
+body select{
+  -webkit-appearance:none;appearance:none;
+  background-repeat:no-repeat!important;
+  background-position:right .78rem center!important;
+  background-size:12px 8px!important;
+  padding-right:2.25rem;
+}
+body select::picker-icon{display:none}
+html:not([data-theme="light"]) body select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23fff4cc' d='M1.4 0L6 4.6 10.6 0 12 1.4 6 7.4 0 1.4z'/%3E%3C/svg%3E");
+}
+html[data-theme="light"] body select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23201138' d='M1.4 0L6 4.6 10.6 0 12 1.4 6 7.4 0 1.4z'/%3E%3C/svg%3E");
+}
+html[data-theme="light"] body #map :is(#core,.birthday select,.goal-guide .goal-choice){
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23fff4cc' d='M1.4 0L6 4.6 10.6 0 12 1.4 6 7.4 0 1.4z'/%3E%3C/svg%3E");
+}
+body #map #core{min-height:44px;border-radius:.7rem;padding-left:.75rem}
+
+/* No native disclosure triangles anywhere: generic vector chevron for remaining summaries */
+body details>summary{list-style:none}
+body details>summary::-webkit-details-marker{display:none}
+body details:not(.site-menu,.replay-panel,.reply-check,.deadline-editor,.article-contents,.other-way,.optional-section,.role-legend,.chapters,.book-more,.app-extra,.primer,.your-conversation,.worked,.personal-option,.photo-sources,.map-practice,.role-notes,.exterior-picker,.birth-link,.goal-guide,.moves details,.turning-point details)>summary::before{
+  content:"";display:inline-block;flex:none;width:.78em;height:.78em;margin-right:.45em;vertical-align:-.05em;
+  background:currentColor;transition:transform .22s ease;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 4l4 4-4 4' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 4l4 4-4 4' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+body details[open]:not(.site-menu,.replay-panel,.reply-check,.deadline-editor,.article-contents,.other-way,.optional-section,.role-legend,.chapters,.book-more,.app-extra,.primer,.your-conversation,.worked,.personal-option,.photo-sources,.map-practice,.role-notes,.exterior-picker,.birth-link,.goal-guide,.moves details,.turning-point details)>summary::before{
+  transform:rotate(90deg);
+}
+
 /* Light Mode polish on subpage elements */
 html[data-theme="light"] body .signature{background:rgba(248,245,255,.88);border-top:1px solid rgba(40,22,76,.12);color:#4c3d66}
 html[data-theme="light"] body .signature>a{color:#5a1236}
