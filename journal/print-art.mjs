@@ -183,20 +183,14 @@ export function seal(i) {
     <path d="${glyphs[i]}" transform="translate(10 10) scale(.8)" fill="none" stroke="var(--foil)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
   </svg></span>`;
 }
-// Thumbnails introduce the question. The interior photos illustrate specific passages.
-const thumbnails = {
-  'family-on-call':'gathering', 'connection-and-compatibility':'reunion',
-  'the-value-people-can-use':'listen', 'learning-and-creative-work':'chat',
-  'the-next-person-in-the-chain':'project', 'weighing-two-perspectives':'dinner',
-  'initiative-and-consistency':'field', 'when-refining-delays-the-decision':'proof'
-};
-export const libraryPhoto = key => thumbnails[key] ?? key;
+// Every article uses its own dedicated thumbnail; zero cross-article reuse.
+export const libraryPhoto = key => key;
 export function librarySeal(key) {
   const i=signs.indexOf(key.replace(/-exterior$/,''));
   return i<0?'':seal(i);
 }
-// Aries through Pisces, in Casebook order by Exterior.
-const sources=['team','room','street','cancer','teamwork','plan','the-tempo-flip','the-four-roles','gemini-exterior','proof','taurus-exterior','change'].map(k=>'print-'+k);
+// Aries through Pisces, in Casebook order by Exterior — each case has its own dedicated scene.
+const sources=signs.map(k=>'print-case-'+k);
 export const ornament = (index=0)=>`<svg class="printer-flower" viewBox="0 0 200 200" aria-hidden="true" focusable="false">${petal(100,100,98,8+index%5,'var(--petal)',index*13)}${rose(100,100,84,'var(--foil)')}${spark(100,100,46,'var(--foil)')}</svg>`;
 // Two intersecting circles for connection, scales for trade-offs,
 // a pen for work and practice, and an envelope for messages.
@@ -367,7 +361,7 @@ export function artDirection(page,route) {
   if(slug==='signs') {
     const signsPortal=cutoutPortal({
       id: 'signs-index',
-      src: '/art/print-folio-2.webp',
+      src: '/art/print-cover-signs-index.webp',
       alt: 'Understand my sign',
       plate: 'iris',
       variant: 'header',
@@ -380,13 +374,13 @@ export function artDirection(page,route) {
     page=page.replace('<div class="post-body">',m=>m+`<div class="printer-mark" aria-hidden="true">${index>=0?jewel(index):chapterInk(topic)}</div>`);
   }
   if(slug==='artwork') {
-    const samples=['signs','gathering','coffee'].map(id=>`<img alt="" width="320" height="200" src="/art/print-${id}.webp">`).join('');
+    const samples=['strip-1','strip-2','strip-3'].map(id=>`<img alt="" width="320" height="200" src="/art/print-${id}.webp">`).join('');
     page=page.replace('<main id="content" class="gallery">',m=>m+`<figure class="print-strip" aria-hidden="true">${samples}${ornament(0)}</figure>`);
   }
   if(slug==='casebook') {
     const casePortal=cutoutPortal({
       id: 'casebook-lead',
-      src: '/art/print-folio-3.webp',
+      src: '/art/print-cover-casebook.webp',
       alt: 'The group chat went quiet',
       plate: 'lagoon',
       variant: 'casebook',
@@ -397,7 +391,7 @@ export function artDirection(page,route) {
   if(slug==='plan') {
     const planPortal=cutoutPortal({
       id: 'plan-header',
-      src: '/art/print-folio-4.webp',
+      src: '/art/print-cover-plan.webp',
       alt: 'Work through a decision',
       plate: 'garden',
       variant: 'header',
@@ -423,6 +417,6 @@ function picture(id,index,alt='') {
 }
 export function casePicture(slug){
   const index=signs.indexOf(slug.replace('-exterior',''));
-  const id= index<0?'print-when-refining-delays-the-decision':sources[index];
+  const id= index<0?'print-case-learning':sources[index];
   return picture(id,index<0?0:index,'The Decision Casebook');
 }

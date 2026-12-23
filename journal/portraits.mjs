@@ -108,7 +108,7 @@ ${dualReading(i)}
 ${editPair(exteriorKey(i))}
 <aside class="portrait-tempo">${world(e)}<div><small>What ${e.name} offers</small><h3><a href="/${exteriorKey(i)}/">${items[exteriorKey(i)][0][0]}</a></h3></div></aside>
 </section>
-<section id="quiet" style="--quiet-art:url('${art(e.name)}')"><small>When nobody’s watching</small><h2>${t.quietTitle}</h2><p>${t.quiet}</p></section>
+<section id="quiet"><small>When nobody’s watching</small><h2>${t.quietTitle}</h2><p>${t.quiet}</p></section>
 <section id="close"><small>Relationships</small><h2>With someone close</h2>${i===2 ? "<p>Did a compliment sound like flirting? If they ask, try “I meant that as a compliment between friends. I wasn’t flirting.” If they simply said thanks, you can leave it there.</p>" : ""}<h3>What you might welcome from them</h3><p>${i===7 ? readingLabel(7) : t.friend}</p></section>
 <section id="work"><small>Work and creative life</small><h2>What you bring to a group</h2><p>${esc(moments.work[i][0])}</p>${[1,5,9].includes(i) ? '<p class="portrait-note">'+readingLabel(5)+'</p>' : ''}</section>
 <section id="pressure"><small>Under pressure</small><h2>What could go unsaid</h2><p>${esc(mirror?.tooSoft ?? t.pressure)}</p><h3>What might sound harsher than you meant</h3><p>${esc(mirror?.tooSharp ?? t.alternative)}</p></section>

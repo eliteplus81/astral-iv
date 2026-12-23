@@ -2,7 +2,7 @@
   "essays": {
     "friendship-after-a-move": {
       "group": "people",
-      "art": "connection-and-compatibility",
+      "art": "essay-friendship-after-a-move",
       "ref": "gap",
       "tags": "friendship move distance drifting friends long amizade distância mudança amigas amitié déménagement amistad mudanza distancia moving away moved city friend keeping touch lost contact night shifts afastamento contacto contato longe changement ville horaires éloignement amie lejos turnos ciudad",
       "title": [
@@ -141,7 +141,7 @@
     },
     "family-on-call": {
       "group": "people",
-      "art": "cancer-exterior",
+      "art": "essay-family-on-call",
       "ref": "help",
       "tags": "family favours on call siblings parents rides pressure boundaries família pais irmãos famille frères hermanas familia favores care duties responsibilities eldest daughter lifts caregiving sister brother father mother responsabilidades cuidados caronas boleias filha irmã mãe pai aînée charge soeur sœur trajets aidante hermana hija mayor madre padre",
       "title": [
@@ -294,7 +294,7 @@
     },
     "sharing-costs": {
       "group": "framework",
-      "art": "libra-exterior",
+      "art": "essay-sharing-costs",
       "ref": "help",
       "tags": "roommate rent split bill wedding gift shared expenses debt money flatmate dinheiro renda aluguel argent loyer colocation dinero alquiler gastos splitting bills flat roommates housemate costs gifts deposits repayment owes afford dividir contas despesas prenda presente casamento reembolso pagar partilha partager dépenses cadeau mariage remboursement facture colocataires compartir piso boda regalos deudas",
       "title": [
@@ -433,7 +433,7 @@
     },
     "invisible-work": {
       "group": "practice",
-      "art": "initiative-and-consistency",
+      "art": "essay-invisible-work",
       "ref": "advice",
       "tags": "credit meetings promotion unpaid office recognition workload invisible work trabalho reuniões reconhecimento reunião invisível travail réunion reconnaissance crédito reuniones trabajo job notes minutes overlooked extra tasks rota labour labor mérito tarefas carreira promoção actas atas notas escritório bureau mérite compte rendu tâches carrière equipo reconocimiento tareas oficina ascenso",
       "title": [

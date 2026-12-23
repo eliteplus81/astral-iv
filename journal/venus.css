@@ -432,7 +432,7 @@ body .photo-sources li:target{background:#fae8df}
 body .cover-stories>h2{text-transform:none;letter-spacing:.02em;font-size:1.08rem}
 body .portraits .portrait-banner h1,body .post .post-header h1{font:400 clamp(2.2rem,4.1vw,3.65rem)/1.07 var(--display);letter-spacing:-.022em;text-wrap:balance}
 body .portraits .portrait-banner h1 em,body .post .post-header h1 em{font-size:1em;color:#ffe2c5}
-body .portrait-copy #quiet{background:linear-gradient(108deg,#291721fb,#3f2031d9),var(--quiet-art) center/cover}
+body .portrait-copy #quiet{background:radial-gradient(circle at 88% 18%,color-mix(in srgb,var(--petal,#ea5141) 24%,transparent),transparent 52%),linear-gradient(125deg,color-mix(in srgb,var(--velvet,#291738) 92%,#0b0618),var(--velvet,#291738))}
 body .portrait-copy .daily-move{background:linear-gradient(95deg,#281626fa,#401a30dc),var(--sign-art) center/cover}
 body .portraits .sign-shelf a:hover{background:#f4d1bd}
 body .read-cover:focus-visible,body .print-photo a:focus-visible{outline:3px solid #ee9963}
@@ -2987,6 +2987,10 @@ body :is(.portrait-index,.planner>header,.research-guide>header)>.cutout-portal.
   box-shadow:0 24px 54px -16px rgba(6,18,34,.48),inset 0 1px 0 rgba(255,255,255,.16);
 }
 .casebook-portal-wrap .cutout-portal.portal-casebook{width:100%;max-width:25.5rem}
+.qp-media.is-cutout{
+  background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--foil,#ffe78d) 36%,var(--velvet,#30206a)),var(--velvet,#30206a) 68%,#0f0720 100%);
+}
+.qp-media.is-cutout img{object-fit:contain;padding:.55rem .55rem 0}
 
 @media(max-width:839px){
   body .portrait-banner,

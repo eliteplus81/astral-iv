@@ -61,7 +61,7 @@ const folioSpreads = [
 ];
 const folioStage = `<div class="folio-stage" data-slideshow="folio" data-interval="7500" data-print="vermillion" role="region" aria-roledescription="carousel" aria-label="${slideText(5)}">
   <div class="folio-viewport">
-    ${folioSpreads.map((s, i) => `<article class="cover-feature folio-slide" data-slide="${i}" data-plate="${s.print}" data-preview-img="/art/print-${s.id}.webp"${i === 0 ? ' data-active="true"' : ' hidden'}>
+    ${folioSpreads.map((s, i) => `<article class="cover-feature folio-slide" data-slide="${i}" data-plate="${s.print}" data-preview-img="/art/print-${s.cutout}.webp"${i === 0 ? ' data-active="true"' : ' hidden'}>
       ${cutoutPortal({ id: `folio-${i}`, src: `/art/print-${s.cutout}.webp`, alt: s.title, plate: s.print, variant: 'folio', lead: i === 0 })}
       <div class="folio-copy">
         <div class="folio-kicker"><span class="folio-index" translate="no">${s.num} / 04</span><span>${slideText(7)}</span><span class="gesture-cue">${slideText(15)}</span></div>
@@ -148,7 +148,7 @@ const signCarousel = `<section class="sign-carousel-band" aria-labelledby="carou
     </div>
   </header>
   <div class="sign-carousel-track" tabindex="0" role="region" aria-label="${slideText(6)}">
-    ${portraitList.map((s, i) => `<article class="sign-plate-card" data-print="${swatches[i % 4]}" data-preview-img="/art/${s.name.toLowerCase()}-exterior.webp">
+    ${portraitList.map((s, i) => `<article class="sign-plate-card" data-print="${swatches[i % 4]}" data-preview-img="/art/print-portrait-${s.name.toLowerCase()}.webp">
       <a class="sign-plate-main" draggable="false" href="/signs/${s.name.toLowerCase()}/">
         <div class="sign-plate-top">${seal(i)}<span class="sign-cutout-cameo" data-print="${swatches[i % 4]}" aria-hidden="true"><img draggable="false" src="/art/print-portrait-${s.name.toLowerCase()}.webp" width="120" height="106" alt="" loading="lazy" decoding="async"></span><span class="sign-plate-num" translate="no">${String(i + 1).padStart(2, '0')}</span></div>
         <strong>${s.name}</strong>
@@ -187,8 +187,8 @@ const extras = {
   'sharing-costs':['sharing-costs','dinner'],
   'invisible-work':['invisible-work','room'],
 };
-const work = ['project','shift','chat','teamwork','stage','cover-guest','cover-signs','folio-1','folio-2','folio-3','folio-4','cover-research','portrait-aries','portrait-taurus','portrait-gemini','portrait-cancer','portrait-leo','portrait-virgo','portrait-libra','portrait-scorpio','portrait-sagittarius','portrait-capricorn','portrait-aquarius','portrait-pisces','record','plans','listen','change','idea','field','practice'];
 const signs = read('./portraits.json').map(s=>s.name.toLowerCase());
+const work = signs.map(s=>'work-'+s);
 function supplement(slug) {
   const isPlan=slug==='plan';
   const p=i=>'<p>'+f(i)+'</p>';
@@ -216,15 +216,15 @@ export function addPhotography(page,route) {
       `<details class="photo-sources"${idx++ === 0 ? ' open' : ''}><summary><span>${name}</span> · ${rows.length}</summary><ul>${rows.join('')}</ul></details>`).join('');
   });
   if(slug==='research'){
-    for (const [id,pic] of Object.entries({texts:'research',needs:'second',listening:'listen',action:'practice',limits:'street'})){
+    for (const [id,pic] of Object.entries({texts:'research',needs:'second',listening:'research-listening',action:'practice',limits:'street'})){
       page=page.replace('<section id="'+id+'">',m=>m+photo(pic, false, label(2)));
     }
     return page;
   }
   if(slug==='plan'){
     const household = `<aside class="print-supplement household" hidden>
-      <div class="supplement-row">${photo('plan', false, checkRows[19][0])}<div class="supplement-copy"><h2>${checkRows[19][0]}</h2><p>${checkRows[20][0]}</p><p>${checkRows[21][0]}</p></div></div>
-      <div class="supplement-row">${photo('coffee', false, checkRows[22][0])}<div class="supplement-copy"><h3>${checkRows[22][0]}</h3><p>${checkRows[23][0]}</p></div></div></aside>`;
+      <div class="supplement-row">${photo('plan-chores', false, checkRows[19][0])}<div class="supplement-copy"><h2>${checkRows[19][0]}</h2><p>${checkRows[20][0]}</p><p>${checkRows[21][0]}</p></div></div>
+      <div class="supplement-row">${photo('plan-shared', false, checkRows[22][0])}<div class="supplement-copy"><h3>${checkRows[22][0]}</h3><p>${checkRows[23][0]}</p></div></div></aside>`;
     return page.replace('</main>','</main>'+supplement(slug)+household);
   }
   if(slug==='casebook')return page.replace('</main>','</main>'+supplement(slug));
@@ -241,14 +241,8 @@ export function addPhotography(page,route) {
       .replace('<section id="after"',photo(last, false, label(2))+'<section id="after"');
   }
   if(page.includes('id="explanation"')){
-    const photoBySubject = {
-      'disagree-without-leaving-it-open':'field', 'weighing-two-perspectives':'dinner',
-      'initiative-and-consistency':'plans', 'when-refining-delays-the-decision':'proof',
-      'the-tempo-flip':'the-tempo-flip', 'the-next-person-in-the-chain':'teamwork',
-      'the-quietest-person-already-decided':'breakfast', 'the-value-people-can-use':'the-value-people-can-use',
-    };
     const entry = contexts[slug];
-    const image = photo(photoBySubject[slug] ?? slug, false, entry ? entry[0][0] : label(2));
+    const image = photo(slug, false, entry ? entry[0][0] : label(2));
     const passage = entry
       ? `<section class="photo-context" id="closer-look">${image}<h2>${esc(entry[0][0])}</h2><p>${esc(entry[1][0])}</p></section>`
       : image;

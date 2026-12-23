@@ -1631,6 +1631,7 @@ export function startJournal(installRecall?: () => void) {
       qpDialog.dataset.print = item.print;
       qpImg.src = item.img;
       qpImg.alt = item.title;
+      qpImg.parentElement?.classList.toggle('is-cutout', /\/art\/print-(?:stage|cover-|folio-|portrait-)/.test(item.img));
       qpTitle.textContent = item.title;
       qpDesc.textContent = item.desc;
       qpOpen.href = item.href;

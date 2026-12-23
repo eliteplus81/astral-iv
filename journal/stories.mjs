@@ -498,19 +498,19 @@ const actions = [
   'Rotate the shifts',
   'Relight the house',
 ];
-// Pair a second work with each optional example instead of repeating its cover.
+// Pair a unique symbolic work with each optional example instead of repeating another page's cover.
 const companion = {
   'connection-and-compatibility': 'people',
-  'disagree-without-leaving-it-open': 'libra-exterior',
-  'initiative-and-consistency': 'turning-a-decision-into-a-chord',
-  'learning-and-creative-work': 'when-refining-delays-the-decision',
-  'the-four-roles': 'the-next-person-in-the-chain',
-  'the-next-person-in-the-chain': 'aquarius-exterior',
-  'the-tempo-flip': 'aries-exterior',
-  'the-value-people-can-use': 'capricorn-exterior',
-  'understanding-other-people': 'connection-and-compatibility',
+  'disagree-without-leaving-it-open': 'print-chat',
+  'initiative-and-consistency': 'print-field',
+  'learning-and-creative-work': 'print-record',
+  'the-four-roles': 'print-breakfast',
+  'the-next-person-in-the-chain': 'print-teamwork',
+  'the-tempo-flip': 'print-home',
+  'the-value-people-can-use': 'print-confidence',
+  'understanding-other-people': 'print-listen',
   'weighing-two-perspectives': 'choice',
-  'when-refining-delays-the-decision': 'the-four-roles',
+  'when-refining-delays-the-decision': 'print-project',
   'whose-view-is-missing': 'work',
 };
 function print(key, caption, style) {

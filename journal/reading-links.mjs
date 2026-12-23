@@ -15,7 +15,10 @@ function casePage(html, slug, title, back, url) {
   const start = html.indexOf('<details class="worked separate-case"');
   const end = html.indexOf('</details></div><details class="app-extra">',start);
   if(start<0 || end<0) throw Error('Missing case '+slug);
-  const exercise = html.slice(start,end).replace(/^[\s\S]*?<\/summary><a [^>]*>.*?<\/a>/,'');
+  const exercise = html
+    .slice(start, end)
+    .replace(/^[\s\S]*?<\/summary><a [^>]*>.*?<\/a>/, '')
+    .replace(/<figure class="print prelude"><img[^>]*><figcaption>([\s\S]*?)<\/figcaption><\/figure>/g, '<p class="case-prelude-note">$1</p>');
   const description = exercise.match(/<p>([^<]+)<\/p>/)?.[1] || title;
   const main = `<main id="content" class="post-main case-reading"><article data-story="${slug}">
     <div class="post-body"><div class="case-heading"><a href="/casebook/#cases">${back}</a>
