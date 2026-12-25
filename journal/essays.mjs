@@ -76,7 +76,7 @@ export function essayBody(slug,tools) {
   const essay = essays[slug];
   const section = (id,[title,...body]) => `<section id="${id}" class="essay-copy"><h2>${line(title)}</h2>${body.map(p).join('')}</section>`;
   return `<article class="post long-read" data-story="${slug}"><header class="post-header"><img class="scene" src="/art/${essay.art}.webp" alt="" fetchpriority="high">
-    <div class="opening"><h1>${line(essay.title)}</h1>${p(essay.intro)}${tools().replace('href="#decision">Try the exercise ↓','href="#start">'+label(8))}</div></header>
+    <div class="opening"><a class="return-library view-back" href="/#archive">← Back to guides</a><h1>${line(essay.title)}</h1>${p(essay.intro)}${tools().replace('href="#decision">Try the exercise ↓','href="#start">'+label(8))}</div></header>
     <div class="post-body">${section('start',essay.opening)}
     <aside class="essay-note">${label(3)}</aside>
     <div class="essay-copy">${essay.sections.map(s=>chapter(s.core)).join('')}</div>
@@ -87,5 +87,5 @@ export function essayBody(slug,tools) {
       <div id="replay" data-replay="${essay.sections[0].core}" data-own-first></div>
     </div>
     <nav class="essay-copy"><small>${label(6)}</small>${essay.sections.map(({core})=>`<a class="essay-source" href="/signs/${names[core].toLowerCase()}/#two-paths">${pair(core)}</a>`).join('')}</nav>
-    <a class="return-library" href="/#archive">← Back to library</a></div></article>`;
+    <a class="return-library" href="/#archive">← Back to guides</a></div></article>`;
 }

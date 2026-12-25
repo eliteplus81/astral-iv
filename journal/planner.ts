@@ -19,6 +19,7 @@ const paths: Record<string, Path> = {
       'They won’t take turns',
     ],
     outcome: (g, a, b, task) => {
+      const heading = task ? task.charAt(0).toUpperCase() + task.slice(1) : t('About the chores');
       const need = [
         t('I’d like us to get this done on time.'),
         t('I’d like us to share the work fairly.'),
@@ -27,7 +28,7 @@ const paths: Record<string, Path> = {
       if (b === 2) {
         return [
           t('Stop negotiating turns they already refused. State what you will cover and hold a boundary you control yourself.'),
-          (task || t('About the chores')) +
+          heading +
             '\n\n' +
             need +
             ' ' +
@@ -48,7 +49,7 @@ const paths: Record<string, Path> = {
           ? t('Ask for a time to talk before dividing the work.')
           : t('Agree on who will handle the task and when.'),
         [
-          (task || t('About the chores')) + '\n\n' + need,
+          heading + '\n\n' + need,
           a
             ? t('We’ve tried one way and it’s been hard to keep up.')
             : t('We haven’t decided who does what yet.'),
@@ -192,7 +193,7 @@ const paths: Record<string, Path> = {
         ),
       ];
     },
-    link: ['the-tempo-flip', 'What the Tempo Flip means in daily life'],
+    link: ['the-tempo-flip', 'What the change in pace means in daily life'],
   },
   capacity: {
     goal: [
@@ -806,6 +807,7 @@ if (picker) {
               : path.outcome(a, b, c, state.answers[3]?.trim());
         get('draft-label').textContent =
           id === 'trust' && c === 2 ? 'Private plan · do not send' : 'Your editable draft';
+        copy.textContent = id === 'trust' && c === 2 ? 'Copy my plan' : 'Copy reply';
       } else {
         const answers = Object.fromEntries(fields.map((f) => [f.id, f.value.trim()])) as Comparison;
         let result = compare(answers);

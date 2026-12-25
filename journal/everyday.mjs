@@ -57,7 +57,7 @@ export function conversationPage(page, slug, tools, signs) {
     </div>`}</details>`;
   const body = `<article class="post" data-story="${slug}" data-moment="${type}">
     <header class="post-header"><img class="scene" src="/art/${slug}.webp" fetchpriority="high" alt="${title}">
-    <div class="opening"><h1>${title}</h1><p>${intro}</p>${tools}</div></header>
+    <div class="opening"><a class="return-library view-back" href="/#archive">← Back to guides</a><h1>${title}</h1><p>${intro}</p>${tools}</div></header>
     <div class="post-body">
     ${explanation(slug)}<section class="thread"><h2>How it can sound in a message</h2><blockquote>${sent}</blockquote><p>${insight}</p><aside class="fact-turn">${esc(moments.frames[slug][0])}</aside></section>
     <section class="check-in"><h2>Before you reply</h2>
@@ -70,7 +70,7 @@ export function conversationPage(page, slug, tools, signs) {
     <details class="personal-option"><summary>Deep dive: map your message through the 4 signs</summary>${writer(index, undefined, false, { motive, questions: [first, second], reflection: reflect })}</details>
     <section class="after-note" id="apply"><h2>What happens next</h2><p>${end}</p>
     <aside class="actual-text"><small><span>${core}</span> · <span>Core</span> → <span>${exterior}</span> · <span>Exterior</span></small>
-    ${type === 'work' ? '<p>The 120° shift in Astral IV connects Core to Exterior, four signs ahead. Gemini may want to understand the problem. Libra may sound ready to agree. The missing word here is the verb that defines your part.</p>' : ''}<p>${reflect}</p><a href="/signs/${core.toLowerCase()}/#text-pattern">How your texts can be misread</a></aside>
+    ${type === 'work' ? '<p>The 120° shift connects Core to Exterior, four signs ahead. Gemini may want to understand the problem. Libra may sound ready to agree. The missing word here is the verb that defines your part.</p>' : ''}<p>${reflect}</p><a href="/signs/${core.toLowerCase()}/#text-pattern">How your texts can be misread</a></aside>
     <a href="/#map">Sign map</a> <a href="/plan/">Start my own situation</a></section>
     </div></article>`;
   return page.replace(/<title>[^]*?<\/title>/, '<title>' + title + ' | Astral IV Journal</title>')
@@ -96,14 +96,17 @@ export function creditFor(key) {
 export const gallery = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Artwork and credits | Astral IV Journal</title><meta name="description" content="Full photography and illustration credits, licenses, and original source links for every image in Venus in Drafts."><link rel="stylesheet" href="/field-notes/journal.css"></head><body>
   <header class="masthead"><a class="wordmark" href="/field-notes/">Astral IV Journal</a><a class="app-link" href="/">Open Astral IV</a></header>
-  <main id="content" class="gallery"><h1>Artwork and credits</h1>
+  <main id="content" class="gallery"><a class="return-library view-back" href="/field-notes/">← Back to check-in</a><h1>Artwork and credits</h1>
   <p>Every photograph and illustration used across Venus in Drafts is listed and credited here in one place so reading pages stay calm and uncluttered. Each entry links to its original creator and license below; no endorsement is implied.</p>
   <p>The same symbol follows a sign from its portrait to the conversation guide. Its place on the four-sign wheel shows which role it plays in that reading.</p><ul>${Object.entries(art).map(([id,a]) => {
-    const heading = a.title && !/^(Unsplash|Pexels) · /.test(a.title) ? a.title : [a.artist, a.date].filter(Boolean).join(' · ');
+    const rawHeading = a.title && !/^(Unsplash|Pexels) · /.test(a.title) ? a.title : [a.artist, a.date].filter(Boolean).join(' · ');
+    const heading = rawHeading.replace(/\s*\(Feature\)$/, '');
     const subline = a.artist ? [a.artist, a.date].filter(Boolean).join(' · ') : (a.id || '');
+    const creditPart = a.credit === 'CC BY 4.0' ? '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>' : esc(a.credit);
+    const colLine = a.collection && a.collection !== a.credit ? `${esc(a.collection)} · ${creditPart}` : creditPart;
     return `<li id="${id}"><img src="/art/${id}.webp" loading="lazy" alt="">
     <div translate="no" style="overflow-wrap:anywhere;min-width:0"><h2>${esc(heading)}</h2><p>${esc(subline)}</p>
-    <small>${esc(a.collection)} · ${a.credit === 'CC BY 4.0' ? '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>' : esc(a.credit)}</small></div>
+    <small>${colLine}</small></div>
     <a href="${esc(a.record)}">Source and credit</a> · <a href="${esc(a.source)}" target="_blank" rel="noopener noreferrer">Open the original image</a></li>`;
   }).join('')}</ul></main>
-  <footer class="footer"><a href="/field-notes/">Journal index</a></footer></body></html>`;
+  <footer class="footer"><a href="/field-notes/">Back to check-in</a><a href="/field-notes/#archive">Guides</a></footer></body></html>`;

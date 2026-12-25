@@ -39,7 +39,7 @@ export const casebook = `<!doctype html><html lang="en"><head>
 <header class="masthead"><a class="wordmark" href="/field-notes/">Astral IV Journal</a><a class="app-link" href="/">Open Astral IV</a></header>
 <main id="content" class="case-page">
 <a class="return-library view-back" href="/field-notes/">← Back to check-in</a>
-<header class="casebook-banner"><small>Interactive rehearsals · 14 real-life scenarios</small><p>Practice responding calmly when one new detail changes what’s fair—starting with a quiet group chat, then a 30-second sharing warm-up and 12 everyday scenarios below.</p></header>
+<header class="casebook-banner"><small>Interactive rehearsals · 15 real-life scenarios</small><p>Practice responding calmly when one new detail changes what’s fair—starting with a quiet group chat, then a 30-second sharing warm-up and 13 everyday scenarios below.</p></header>
 ${groupCase}
 <section id="sample">
 <header class="locker-intro"><span>A 30-second decision about sharing fairly</span><h2>The Last Locker</h2>
@@ -50,6 +50,7 @@ ${groupCase}
 <label><input type="radio" name="allocation">Give it to the team that asked first.</label>
 <label><input type="radio" name="allocation">Find out when each team needs it.</label></fieldset>
 <button type="button" id="unlock" disabled>Reveal a new fact →</button>
+<small id="unlock-hint" class="unlock-hint">Choose your first move above to reveal the new fact.</small>
 <div id="locker-fact" hidden><div class="locker-schedule" tabindex="-1"><p>Each team takes its gear home after practice. Their schedules just arrived.</p>
 <div><strong>Monday</strong>Robotics · full locker</div><div><strong>Friday</strong>Drama · full locker</div></div>
 <label for="draft">What would you tell both teams now?</label>
@@ -109,7 +110,7 @@ export function publish(html, route, origin, _mirrors) {
   } else if (conversations[route.slice(1,-1)]) {
     const slug = route.slice(1,-1);
     page = conversationPage(page, slug, readingTools(), names);
-    page = page.replace('</main>', '<a class="return-library" href="/#archive">← Back to library</a></main>');
+    page = page.replace('</main>', '<a class="return-library" href="/#archive">← Back to guides</a></main>');
   } else if (page.includes('class="post-body"')) {
     page = weave(
       articleEdition(
@@ -240,7 +241,7 @@ function articleEdition(page, route, index) {
       .replace(/<a class="back-link"[^]*?<\/a>/, '')
       .replace(' Exterior · ', ' Exterior · <em>');
     return `<header class="post-header${index >= 0 ? ' constellation' : ''}">${cover(route, index)}
-      <div class="opening">${index >= 0 ? copy.replace('</h1>', '</em></h1>') : copy}${index >= 0 ? '<div class="open-invite">Anyone can try this. ' + names[index] + ' describes the action in this example. <a href="/signs/' + names[index].toLowerCase() + '/">Born under ' + names[index] + '?</a></div>' : ''}${tools}</div></header>
+      <div class="opening"><a class="return-library view-back" href="/#archive">← Back to guides</a>${index >= 0 ? copy.replace('</h1>', '</em></h1>') : copy}${index >= 0 ? '<div class="open-invite">Anyone can try this. ' + names[index] + ' describes the action in this example. <a href="/signs/' + names[index].toLowerCase() + '/">Born under ' + names[index] + '?</a></div>' : ''}${tools}</div></header>
       ${index >= 0 ? readingMap(index) : ''}`;
   });
   // Establish the situation before asking readers to make a choice.
@@ -295,7 +296,7 @@ function articleEdition(page, route, index) {
           return `<a href="${path}"><img src="${thumb(path)}" loading="lazy" alt="${escape(title)}">${title}</a>`;
         },
       ) +
-      '<a class="return-library" href="/#archive">← Back to library</a>' +
+      '<a class="return-library" href="/#archive">← Back to guides</a>' +
       end,
   );
 }

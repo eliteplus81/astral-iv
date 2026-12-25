@@ -159,6 +159,32 @@ test('3D volumetric avatar agent covers sculpted + crystal orbs, 5-language natu
   const pureMeta = messageDraft('how do I say no without starting drama', (s) => s);
   assert.equal(pureMeta.kind, 'question');
   assert.equal(pureMeta.line, '');
+  const singleSentenceMeta = messageDraft(
+    "How do I tell my mom I can't host Thanksgiving this year because I'm burned out and need a quiet weekend?",
+    (s) => s,
+  );
+  assert.equal(singleSentenceMeta.kind, 'draft');
+  assert.match(singleSentenceMeta.line, /Thanksgiving/i);
+  assert.match(singleSentenceMeta.line, /burned out/i);
+  assert.match(singleSentenceMeta.line, /quiet weekend/i);
+  assert.doesNotMatch(singleSentenceMeta.line, /how do i|\?/i);
+  const bossBoundary = messageDraft(
+    'My boss keeps texting me at 9pm on Sundays. How do I set a boundary without looking lazy?',
+    (s) => s,
+  );
+  assert.equal(bossBoundary.kind, 'draft');
+  assert.match(bossBoundary.line, /9pm on Sundays/i);
+  assert.doesNotMatch(bossBoundary.line, /how do i|lazy/i);
+  const frSample = messageDraft(
+    'Il faut dire à Alex que je ne peux pas couvrir samedi soir, je suis à bout de souffle cette semaine, mais ok pour échanger vendredi prochain',
+    (s) => s,
+  );
+  assert.equal(frSample.kind, 'draft');
+  assert.match(frSample.line, /^Je ne peux pas couvrir samedi soir/i);
+  assert.doesNotMatch(frSample.line, /Il faut dire/i);
+  const emojiBullets = messageDraft("- Can't make dinner 😅\n- Tight budget this week", (s) => s);
+  assert.equal(emojiBullets.kind, 'draft');
+  assert.match(emojiBullets.line, /dinner\.\s*😅\s+Tight budget/i);
   assert.match(answerAvatarQuery('is my text private?', { kind: 'home' }, customCfg).text, /device/i);
   assert.match(answerAvatarQuery('how do I say no if they push back?', { kind: 'home' }, customCfg).text, /control yourself/i);
 });

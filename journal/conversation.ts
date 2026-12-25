@@ -621,21 +621,33 @@ export function installConversation() {
       quick.hidden = locked || !paused.hidden || !area.hidden || !check.querySelector<HTMLElement>('.pause')!.hidden ||
         !check.querySelector<HTMLElement>('.leave')!.hidden || more[1].getAttribute('aria-pressed') === 'true';
     };
+    const validation = document.createElement('p');
+    validation.className = 'draft-validation';
+    validation.setAttribute('role', 'alert');
+    validation.hidden = true;
+    quick.before(validation);
+    const clearValidation = () => {
+      validation.hidden = true;
+      validation.textContent = '';
+      goal.removeAttribute('aria-invalid');
+      goal.setCustomValidity('');
+    };
     quick.onclick = () => {
       if (locked) return;
       if (!own.hidden && !goal.value.trim()) {
+        validation.textContent = t('Write the part you want them to hear. Leave private context out.');
+        validation.hidden = false;
+        goal.setAttribute('aria-invalid', 'true');
         goal.focus();
-        goal.reportValidity();
         return;
       }
+      clearValidation();
       more[2].click();
       draft.focus({preventScroll:true});
       draft.scrollIntoView({block:'center'});
     };
-    const needGoal = () => goal.setCustomValidity(goal.value.trim() ? '' :
-      t('Write the part you want them to hear. Leave private context out.'));
-    quick.addEventListener('click', needGoal, true);
-    goal.addEventListener('input', () => goal.setCustomValidity(''));
+    goal.addEventListener('input', clearValidation);
+    panel.querySelector('.confirm button:last-child')!.addEventListener('click', clearValidation);
     panel.addEventListener('click', syncQuick);
     syncQuick();
     const shortcuts = document.createElement('div');

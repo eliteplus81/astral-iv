@@ -884,7 +884,7 @@ export function installAvatarAgent(): void {
 
   const voice = new AvatarVoice((active) => {
     root.classList.toggle('is-speaking', active);
-    speakBtn.classList.toggle('is-active', active || cfg.voiceEnabled);
+    speakBtn.classList.toggle('is-active', cfg.voiceEnabled);
   });
 
   const clearSpotlight = () => {
@@ -1669,13 +1669,6 @@ export function installAvatarAgent(): void {
   });
 
   speakBtn.addEventListener('click', () => {
-    if (root.classList.contains('is-speaking') && cfg.voiceEnabled) {
-      cfg = { ...cfg, voiceEnabled: false };
-      saveAvatarConfig(cfg);
-      voice.stop();
-      renderVisuals();
-      return;
-    }
     cfg = { ...cfg, voiceEnabled: !cfg.voiceEnabled };
     saveAvatarConfig(cfg);
     voiceToggle.checked = cfg.voiceEnabled;
@@ -1705,6 +1698,9 @@ export function installAvatarAgent(): void {
     const clean = nameInput.value.trim().slice(0, 24);
     cfg = { ...cfg, name: clean || DEFAULT_CONFIG.name };
     saveAvatarConfig(cfg);
+    for (const b of namePresets.querySelectorAll<HTMLButtonElement>('button')) {
+      b.setAttribute('aria-pressed', String(b.textContent === cfg.name));
+    }
     renderVisuals();
   });
 

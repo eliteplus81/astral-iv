@@ -186,7 +186,9 @@ function picker(host: Element) {
   }
   select.onchange = () => void change(select.value, true);
   label.append(code, select);
-  host.append(label);
+  const siteMenu = host.matches('.masthead') ? host.querySelector('.site-menu') : null;
+  if (siteMenu) siteMenu.before(label);
+  else host.append(label);
   sync(label);
 }
 function sync(label: Element) {

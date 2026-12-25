@@ -35,7 +35,7 @@ function page(title, description, body) {
 <main id="content" class="portraits">${body}</main></body></html>`;
 }
 const guide = `<details class="portrait-method"><summary>How to read a portrait</summary>
-<p>Venus in Drafts uses your birth sign as the Core of a symbolic portrait, built on the Astral IV four-sign method. A birth date can select a page here, but it can’t define your personality, predict a relationship, or tell you what someone secretly thinks.</p>
+<p>Venus in Drafts uses your birth sign as the Core of a symbolic portrait, built on our four-sign reflection method. A birth date can select a page here, but it can’t define your personality, predict a relationship, or tell you what someone secretly thinks.</p>
 <p>Look for a pattern that recurs across different parts of your life. Give the exceptions equal attention. Being drawn to someone’s qualities, a piece of music or a particular place doesn’t change the four signs in your reading.</p>
 <p>The four signs describe one person. Core is the private motive. The two Balance perspectives bring different concerns into view, with no fixed priority. Exterior is the genuine way your motive can become visible to someone else.</p></details>`;
 const patternTags = [
@@ -126,7 +126,7 @@ ${SITUATIONS.map(({ id, label }) => {
   return `<details class="portrait-situation"><summary>${esc(label)}</summary><p>${esc(item[0])}</p></details>`;
 }).join('')}
 <h3>Behind this reading</h3>
-<details><summary>Why these four signs?</summary><p>Start at ${t.name} on the wheel. Three places forward gives ${a.name}. Three back gives ${b.name}. They sit opposite each other and share ${t.name}’s ${core.modality.toLowerCase()} rhythm. Here, cardinal means starting something, fixed means sustaining it and mutable means adapting it. Both perspectives share your inner rhythm. Your ${e.name} Exterior has a ${e.modality.toLowerCase()} rhythm.</p><p>Move four places forward from ${t.name}, a turn of 120°, and you reach ${e.name}. Both belong to ${core.element}. Astral IV uses that shared element to link your private motive with its outward expression.</p><a href="/#map?core=${t.name}">See ${t.name} on the sign map →</a></details>
+<details><summary>Why these four signs?</summary><p>Start at ${t.name} on the wheel. Three places forward gives ${a.name}. Three back gives ${b.name}. They sit opposite each other and share ${t.name}’s ${core.modality.toLowerCase()} rhythm. Here, cardinal means starting something, fixed means sustaining it and mutable means adapting it. Both perspectives share your inner rhythm. Your ${e.name} Exterior has a ${e.modality.toLowerCase()} rhythm.</p><p>Move four places forward from ${t.name}, a turn of 120°, and you reach ${e.name}. Both belong to ${core.element}. Venus in Drafts uses that shared element to link your private motive with its outward expression.</p><a href="/#map?core=${t.name}">See ${t.name} on the sign map →</a></details>
 <details><summary>When someone else shows ${t.name} outwardly</summary>
 <p>For you, ${t.name} describes a private question. For a person with ${other} ${pair.name} Core, ${t.name} is the Exterior. What stays a private question for you often shows up openly in how they approach ${core.sells.toLowerCase()}.</p>
 <p>${t.echo}</p><p>Recognizing something familiar in another person can start a conversation. How they treat you over time tells you more about a relationship than a shared sign.</p><a href="${pathFor(pair.name)}">Read the ${pair.name} portrait →</a></details>

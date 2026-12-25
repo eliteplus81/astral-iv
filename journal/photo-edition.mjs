@@ -25,7 +25,9 @@ export const groupCase = `<section class="group-case" id="group-chat"><h1>${word
   <div class="check-choices">${[14,15].map(i=>`<button type="button" aria-pressed="false">${word(i)}</button>`).join('')}</div>
   <div class="group-reveal" hidden tabindex="-1">
     <p>${word(16)}</p><p>${word(17)}</p><p>${word(18)}</p>
-    <blockquote>${word(19)}</blockquote><strong>${word(20)}</strong>
+    <blockquote>${word(19)}</blockquote>
+    <div class="group-copy-row"><button type="button" class="group-copy">Copy reply</button><small class="group-copy-status" role="status"></small></div>
+    <strong>${word(20)}</strong>
   </div></section>`;
 const replyCheck = `<details class="reply-check"><summary>${checkRows[0][0]}</summary>
   <h2>${checkRows[1][0]}</h2>
@@ -133,12 +135,13 @@ const optionalPatterns = `<details class="patterns-optional">
   ${signCarousel}
 </details>`;
 export const coverIntro = `<div class="library-intro"><div>
-  <h1><span>${f(0)}</span> <em>${f(1)}</em></h1>${cover}
+  <h1><span>${f(0)}</span> <em>${f(1)}</em></h1>
   <div class="hero-summary"><span class="therapy-kicker">${slideText(27)}</span><p class="hero-lead">${f(2)}</p></div>
   <div class="quick-paths"><div data-replay="" data-own-first></div>${replyCheck}</div>
   ${replyCompanion}
   <div class="hero-secondary-row"><button type="button" class="demo-start" hidden>${label(7)}</button></div>
   ${therapyCheckIn}
+  ${cover}
   </div>
   <section class="cover-stories">
   ${editionDesks}
@@ -176,7 +179,7 @@ export function addPhotography(page,route) {
     }
     let idx = 0;
     return `<h2>${label(0)}</h2><p>${label(1)}</p>` + Array.from(groups,([name,rows])=>
-      `<details class="photo-sources"${idx++ === 0 ? ' open' : ''}><summary><span>${name}</span> · ${rows.length}</summary><ul>${rows.join('')}</ul></details>`).join('');
+      `<details class="photo-sources"${idx++ === 0 ? ' open' : ''}><summary><span class="source-group-title"><span>${name}</span><small translate="no"> · ${rows.length}</small></span></summary><ul>${rows.join('')}</ul></details>`).join('');
   });
   if(slug==='research'){
     const researchAlts = {

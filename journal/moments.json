@@ -221,86 +221,86 @@
   "actions": [
     [
       "Before picking a time for everyone, send two that work for you. Leave the choice open until someone answers.",
-      "Antes de marcar a hora para todos, sugira duas que lhe convenham. Espere pela resposta antes de decidir.",
+      "Antes de marcares a hora para todos, sugere duas que te convenham. Espera pela resposta antes de decidires.",
       "Antes de marcar o horário de todo mundo, sugira dois que funcionem pra você. Espere a resposta antes de decidir.",
-      "Avant de fixer l’heure pour tout le monde, proposez deux créneaux qui vous conviennent. Attendez une réponse avant de trancher.",
+      "Avant de fixer l’heure pour tout le monde, propose deux créneaux qui te conviennent. Attends une réponse avant de trancher.",
       "Antes de fijar la hora para todos, propón dos que te vengan bien. Espera a que alguien responda antes de decidir."
     ],
     [
       "Read your last yes. If you only meant this week, put those two words back in.",
-      "Releia o último sim. Se queria dizer «esta semana», volte a incluir essas palavras.",
+      "Relê o teu último sim. Se querias dizer «esta semana», volta a incluir essas palavras.",
       "Releia seu último sim. Se era só por esta semana, diga isso.",
-      "Relisez votre dernier oui. Si vous pensiez « cette semaine », ajoutez ces deux mots.",
+      "Relis ton dernier oui. Si tu pensais « cette semaine », ajoute ces deux mots.",
       "Relee tu último sí. Si solo querías decir «esta semana», vuelve a incluir esas dos palabras."
     ],
     [
       "Find the verb they might be counting on. Does “I’ll look” mean you’ll check the prices or book the tickets?",
-      "Procure o verbo que pode ter criado uma expectativa. «Vou ver» significa consultar os preços ou comprar os bilhetes?",
+      "Procura o verbo que pode ter criado uma expectativa. «Vou ver» significa consultar os preços ou comprar os bilhetes?",
       "Procure o verbo que criou a expectativa. “Vou ver” significa conferir os preços ou comprar as passagens?",
-      "Repérez le verbe qui a pu créer une attente. « Je regarde », ça veut dire vérifier les prix ou réserver les billets ?",
+      "Repère le verbe qui a pu créer une attente. « Je regarde », ça veut dire vérifier les prix ou réserver les billets ?",
       "Busca el verbo que pudo crear una expectativa. ¿«Lo miro» significa consultar los precios o reservar los billetes?"
     ],
     [
       "Try changing “You never call” to the invitation you wish you’d received. Would a ten-minute call tonight be enough?",
-      "Transforme «Nunca me ligas» no convite que gostaria de receber. Bastariam dez minutos ao telefone esta noite?",
+      "Transforma «Nunca me ligas» no convite que gostarias de receber. Bastariam dez minutos ao telefone esta noite?",
       "Troque “Você nunca me liga” pelo convite que gostaria de receber. Dez minutos no telefone hoje à noite bastariam?",
-      "Remplacez « Tu ne m’appelles jamais » par l’invitation que vous auriez aimé recevoir. Dix minutes au téléphone ce soir suffiraient-elles ?",
+      "Remplace « Tu ne m’appelles jamais » par l’invitation que tu aurais aimé recevoir. Dix minutes au téléphone ce soir suffiraient-elles ?",
       "Cambia «Nunca me llamas» por la invitación que te habría gustado recibir. ¿Te bastaría con hablar diez minutos esta noche?"
     ],
     [
       "Replace “You were amazing” with the moment you’re still thinking about. What did they do that you want them to know you noticed?",
-      "Troque «Estiveste incrível» pelo momento que ainda recorda. Que gesto quer mostrar que reparou?",
+      "Troca «Estiveste incrível» pelo momento que ainda recordas. Que gesto queres mostrar que reparaste?",
       "Troque “Você arrasou” pela cena que ficou na memória. Que gesto você quer mostrar que percebeu?",
-      "Remplacez « Tu as été formidable » par le moment qui vous revient. Quel geste aimeriez-vous lui dire que vous avez remarqué ?",
+      "Remplace « Tu as été formidable » par le moment qui te revient. Quel geste aimerais-tu lui dire que tu as remarqué ?",
       "Cambia «Estuviste genial» por el momento que sigues recordando. ¿Qué gesto quieres que sepa que notaste?"
     ],
     [
       "Before offering a fix, ask “Do you want ideas or would it help if I just listened?” Let the answer change what you do next.",
-      "Antes de sugerir uma solução, pergunte «Queres ideias ou preferes que te ouça?» Deixe a resposta orientar o passo seguinte.",
+      "Antes de sugerires uma solução, pergunta «Queres ideias ou preferes que te ouça?» Deixa a resposta orientar o passo seguinte.",
       "Antes de sugerir uma solução, pergunte “Quer ideias ou prefere que eu só te escute?” Deixe a resposta guiar o próximo passo.",
-      "Avant de proposer une solution, demandez « Tu veux des idées ou tu préfères que je t’écoute ? » Laissez la réponse guider la suite.",
+      "Avant de proposer une solution, demande « Tu veux des idées ou tu préfères que je t’écoute ? » Laisse la réponse guider la suite.",
       "Antes de proponer una solución, pregunta «¿Quieres ideas o prefieres que te escuche?». Deja que la respuesta guíe tu siguiente paso."
     ],
     [
       "Take “whatever works” out of the group chat. What would you suggest if you knew nobody would be offended?",
-      "Retire «por mim tanto faz» da conversa de grupo. O que proporia se soubesse que ninguém ficaria ofendido?",
+      "Retira «por mim tanto faz» da conversa de grupo. O que proporias se soubesses que ninguém ficaria ofendido?",
       "Tire o “por mim tanto faz” da conversa do grupo. O que você sugeriria se soubesse que ninguém ia se ofender?",
-      "Retirez « comme vous voulez » du message au groupe. Que proposeriez-vous si vous saviez que personne ne se vexerait ?",
+      "Retire « comme vous voulez » du message au groupe. Que proposerais-tu si tu savais que personne ne se vexerait ?",
       "Quita el «me da igual» del mensaje al grupo. ¿Qué propondrías si supieras que nadie se ofendería?"
     ],
     [
       "Separate what you saw from what you fear it means. “You left early” can become a question before it becomes a conclusion.",
-      "Separe o que viu do que receia que signifique. «Saíste cedo» pode dar origem a uma pergunta antes de se tornar uma conclusão.",
+      "Separa o que viste do que receias que signifique. «Saíste cedo» pode dar origem a uma pergunta antes de se tornar uma conclusão.",
       "Separe o que você viu do que teme que isso signifique. “Você saiu cedo” pode virar uma pergunta antes de virar uma conclusão.",
-      "Séparez le fait de ce que vous craignez. « Tu es parti tôt » peut ouvrir une question avant de devenir une conclusion.",
+      "Sépare le fait de ce que tu crains. « Tu es parti tôt » peut ouvrir une question avant de devenir une conclusion.",
       "Separa lo que viste de lo que temes que signifique. «Te fuiste temprano» puede dar pie a una pregunta antes de convertirse en una conclusión."
     ],
     [
       "Put a label on the trip idea before someone pays a deposit. Are you dreaming, checking dates or ready to book?",
-      "Antes de alguém pagar um sinal, esclareça em que ponto vai a viagem. É um sonho, uma consulta de datas ou já se pode reservar?",
+      "Antes de alguém pagar um sinal, esclarece em que ponto vai a viagem. É um sonho, uma consulta de datas ou já se pode reservar?",
       "Antes que alguém pague um sinal, diga em que pé está a viagem. É um sonho, uma ideia de datas ou já dá pra reservar?",
-      "Avant que quelqu’un verse un acompte, précisez où en est le voyage. Vous rêvez, vous comparez les dates ou vous êtes prêts à réserver ?",
+      "Avant que quelqu’un verse un acompte, précise où en est le voyage. Tu rêves, tu compares les dates ou tu es prêt à réserver ?",
       "Antes de que alguien deje una señal, aclara en qué punto está el viaje. ¿Estás soñando, mirando fechas o ya quieres reservar?"
     ],
     [
       "If you can’t take the shift, say that first. Offer to ask around only if you really have time to do it.",
-      "Se não puder fazer o turno, diga-o primeiro. Só se ofereça para procurar alguém se tiver tempo.",
+      "Se não puderes fazer o turno, diz isso primeiro. Só te ofereças para procurar alguém se tiveres tempo.",
       "Se não puder cobrir o turno, diga isso primeiro. Só se ofereça pra procurar alguém se tiver tempo.",
-      "Si vous ne pouvez pas assurer le service, dites-le d’abord. Proposez de chercher quelqu’un uniquement si vous en avez le temps.",
+      "Si tu ne peux pas assurer le service, dis-le d’abord. Propose de chercher quelqu’un uniquement si tu en as le temps.",
       "Si no puedes cubrir el turno, dilo primero. Ofrécete a buscar a alguien solo si tienes tiempo."
     ],
     [
       "Before explaining the pattern, name what happened today. Would you want to hear the new house rule before an apology for the mess?",
-      "Antes de explicar o padrão, diga o que aconteceu hoje. Preferia ouvir uma nova regra da casa antes de um pedido de desculpa pela desarrumação?",
+      "Antes de explicares o padrão, diz o que aconteceu hoje. Preferias ouvir uma nova regra da casa antes de um pedido de desculpa pela desarrumação?",
       "Antes de explicar o padrão, diga o que aconteceu hoje. Você gostaria de ouvir a nova regra da casa antes de um pedido de desculpa pela bagunça?",
-      "Avant d’expliquer ce qui se répète, nommez ce qui s’est passé aujourd’hui. Aimeriez-vous entendre une nouvelle règle de vie avant des excuses pour le désordre ?",
+      "Avant d’expliquer ce qui se répète, nomme ce qui s’est passé aujourd’hui. Aimerais-tu entendre une nouvelle règle de vie avant des excuses pour le désordre ?",
       "Antes de explicar lo que se repite, nombra lo que pasó hoy. ¿Te gustaría oír la nueva norma de la casa antes de una disculpa por el desorden?"
     ],
     [
-      "Before cancelling your own plans to keep someone company, ask if they actually want a visit tonight.",
-      "Antes de cancelar os seus planos para fazer companhia a alguém, pergunte se gostaria de receber uma visita esta noite.",
+      "Before canceling your own plans to keep someone company, ask if they actually want a visit tonight.",
+      "Antes de cancelares os teus planos para fazeres companhia a alguém, pergunta se gostaria de receber uma visita esta noite.",
       "Antes de cancelar seus planos pra fazer companhia a alguém, pergunte se a pessoa quer uma visita hoje à noite.",
-      "Avant d’annuler vos projets pour tenir compagnie à quelqu’un, demandez-lui si une visite lui ferait plaisir ce soir.",
+      "Avant d’annuler tes projets pour tenir compagnie à quelqu’un, demande-lui si une visite lui ferait plaisir ce soir.",
       "Antes de cancelar tus planes para hacerle compañía a alguien, pregúntale si le apetece recibir una visita esta noche."
     ]
   ],
@@ -321,9 +321,9 @@
     ],
     [
       "The signs are symbolic prompts. They can’t tell you what someone thinks or predict how they’ll respond. Check the reading against what was actually said.",
+      "Os signos são pistas simbólicas. Não revelam o que alguém pensa nem prevêem a resposta. Compara a leitura com o que foi dito.",
       "Os signos são pistas simbólicas. Não revelam o que alguém pensa nem preveem a resposta. Compare a leitura com o que foi dito.",
-      "Os signos são pistas simbólicas. Não revelam o que alguém pensa nem preveem a resposta. Compare a leitura com o que foi dito.",
-      "Les signes sont des repères symboliques. Ils ne révèlent ni les pensées ni les réactions à venir. Comparez cette lecture aux mots réellement échangés.",
+      "Les signes sont des repères symboliques. Ils ne révèlent ni les pensées ni les réactions à venir. Compare cette lecture aux mots réellement échangés.",
       "Los signos son pistas simbólicas. No revelan lo que alguien piensa ni predicen su respuesta. Contrasta la lectura con lo que se dijo."
     ],
     [
@@ -335,7 +335,7 @@
     ],
     [
       "The center shows the action. Tap a symbol to see the intention or one of the two checks behind it.",
-      "O centro mostra a ação. Toque num símbolo para ver a intenção ou uma das duas perspetivas.",
+      "O centro mostra a acção. Toca num símbolo para veres a intenção ou uma das duas perspectivas.",
       "O centro mostra a ação. Toque em um símbolo para ver a intenção ou uma das duas perspectivas.",
       "Le centre représente l’action. Touchez un symbole pour explorer l’intention ou l’un des deux points de vue.",
       "El centro muestra la acción. Toca un símbolo para explorar la intención o una de las dos perspectivas."
@@ -355,15 +355,15 @@
       "Tu mensaje en la práctica"
     ],
     [
-      "These images illustrate the reading. The symbols mark roles in Astral IV, not a map of the sky.",
-      "As imagens ilustram a leitura. Os símbolos representam papéis no Astral IV e não um mapa do céu.",
-      "As imagens ilustram a leitura. Os símbolos representam papéis no Astral IV e não um mapa do céu.",
-      "Ces images illustrent la lecture. Les symboles désignent les rôles dans Astral IV, indépendamment de la position des astres.",
-      "Estas imágenes ilustran la lectura. Los símbolos representan funciones en Astral IV, no un mapa del cielo."
+      "These images illustrate the reading. The symbols mark roles in Venus in Drafts, not a map of the sky.",
+      "As imagens ilustram a leitura. Os símbolos representam papéis em Venus in Drafts e não um mapa do céu.",
+      "As imagens ilustram a leitura. Os símbolos representam papéis em Venus in Drafts e não um mapa do céu.",
+      "Ces images illustrent la lecture. Les symboles désignent les rôles dans Venus in Drafts, indépendamment de la position des astres.",
+      "Estas imágenes ilustran la lectura. Los símbolos representan funciones en Venus in Drafts, no un mapa del cielo."
     ],
     [
       "Describe one action you could take",
-      "Descreva uma ação possível",
+      "Descreve uma acção possível",
       "Descreva algo que você pode fazer",
       "Décrivez une action possible",
       "Describe una acción posible"
@@ -391,7 +391,7 @@
     ],
     [
       "When you spot a problem, you may already be thinking about who will have to fix it. That can make it hard to leave a small error alone. Before stepping in, ask who’s responsible and whether they want your help.",
-      "Quando deteta um problema, talvez já esteja a pensar em quem terá de o resolver. Por isso, pode custar-lhe ignorar um pequeno erro. Antes de intervir, pergunte quem é responsável e se quer ajuda.",
+      "Quando detectas um problema, talvez já estejas a pensar em quem terá de o resolver. Por isso, pode custar-te ignorar um pequeno erro. Antes de intervires, pergunta quem é responsável e se quer ajuda.",
       "Quando percebe um problema, talvez você já esteja pensando em quem vai ter que resolver. Por isso é difícil deixar passar um errinho. Antes de entrar em cena, pergunte quem cuida disso e se a pessoa quer ajuda.",
       "Quand vous repérez un problème, vous pensez peut-être déjà à la personne qui devra le résoudre. Difficile alors de laisser passer une petite erreur. Avant d’intervenir, demandez qui s’en charge et si votre aide serait utile.",
       "Cuando detectas un problema, quizá ya piensas en quién tendrá que resolverlo. Por eso cuesta dejar pasar un pequeño error. Antes de intervenir, pregunta quién se encarga y si quiere ayuda."

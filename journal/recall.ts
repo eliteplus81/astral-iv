@@ -488,9 +488,9 @@ export function installRecall() {
         const start = panel.querySelector('[data-go=exit-drill]')!;
         start.classList.add('start-case');
         const study = document.createElement('h3');
-        study.textContent = 'Or practise sign meanings';
+        study.textContent = 'Or practice sign meanings';
         launch.before(start, study);
-        if (!reviewed.size) label.textContent = 'Practise the framework';
+        if (!reviewed.size) label.textContent = 'Practice the framework';
       }
       panel.querySelector('.recall-launch')!.after(reviewPanel(signs));
       panel.querySelector('.role-key .pair-study')!.after(buildComparison(current, signs));
@@ -545,7 +545,7 @@ export function installRecall() {
   }
 
   function addReturnLink(n: number, roleIndex: number) {
-    panel.insertAdjacentHTML('beforeend', button('roles', 'Practise what each sign means'));
+    panel.insertAdjacentHTML('beforeend', button('roles', 'Practice what each sign means'));
     jump('roles', () => studyRoles(roleIndex, true));
     const slot = document.createElement('aside');
     slot.className = 'return-practice';
@@ -800,7 +800,7 @@ export function installRecall() {
     if (resumeStage !== undefined) challenge.textContent = 'Continue my case';
     challenge.setAttribute('aria-haspopup', 'dialog');
     challenge.insertAdjacentHTML('beforebegin', '<a class="learn-link" href="/the-four-roles/">Try a conversation first</a>');
-    challenge.insertAdjacentHTML('afterend', button('study-roles', 'Practise sign meanings'));
+    challenge.insertAdjacentHTML('afterend', button('study-roles', 'Practice sign meanings'));
     const rolesButton = host.querySelector<HTMLButtonElement>('[data-go=study-roles]')!;
     rolesButton.className = 'open-roles';
     rolesButton.setAttribute('aria-haspopup', 'dialog');
@@ -906,7 +906,7 @@ export function installRecall() {
         ' for the checks and four forward for the action. Give the stronger evidence more weight. There’s no fixed split.</p>' +
         button('start', 'Hide prompts and try') +
         button('skip', 'Test me on a different sign') +
-        button('roles', 'Practise what each sign means') +
+        button('roles', 'Practice what each sign means') +
         button('mix', 'Test sign meanings');
       jump('mix', () => studyRoles(index, true, true));
       jump('roles', () => studyRoles(index, true));
@@ -1000,7 +1000,7 @@ export function installRecall() {
     trigger.className = 'practice-memory';
     trigger.setAttribute('aria-haspopup', 'dialog');
     trigger.textContent =
-      host.id === 'after-locker' ? 'Practise the framework →' : 'Practise from memory →';
+      host.id === 'after-locker' ? 'Practice the framework →' : 'Practice from memory →';
     trigger.onclick = () => {
       index = place?.id === 'result' && chosen >= 0 ? chosen : Math.max(0, signs.indexOf(core));
       step = 0;
@@ -1029,7 +1029,7 @@ export function installRecall() {
         button(
           'study-this',
           exterior < 0
-            ? 'Practise all twelve signs'
+            ? 'Practice all twelve signs'
             : 'Practise ' + signs[sign] + ' in different roles',
         );
       const open = disclosure.querySelector('button')!;

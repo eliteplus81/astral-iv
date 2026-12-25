@@ -260,7 +260,7 @@ export function startJournal(installRecall?: () => void) {
       if (mapPlay) mapPlay.setAttribute('aria-label', t(mapTimer ? 'Pause slideshow' : 'Play slideshow'));
     });
     // Interactive drag-to-spin, horizontal swipe & trackpad wheel directly on the zodiac wheel
-    let wheelDrag: { id: number; mode: 'touch' | 'pointer'; startX: number; startY: number; lastX: number; lastAngle: number; accum: number; swipeAccum: number; useLinear: boolean; moved: boolean } | null = null;
+    let wheelDrag: { id: number; mode: 'touch' | 'pointer'; startX: number; startY: number; lastX: number; lastAngle: number; accum: number; swipeAccum: number; useLinear: boolean; startIndex: number; locked: 'spin' | 'y' | null; moved: boolean } | null = null;
     let wheelRecentTouchUntil = 0;
     let wheelScrollCooldownUntil = 0;
     let wheelScrollAccum = 0;
@@ -281,13 +281,20 @@ export function startJournal(installRecall?: () => void) {
       const p = wheelPolar(x, y);
       wheelDrag = {
         id, mode, startX: x, startY: y, lastX: x, lastAngle: p.angle,
-        accum: 0, swipeAccum: 0, useLinear: p.distRatio < 0.34, moved: false,
+        accum: 0, swipeAccum: 0, useLinear: p.distRatio < 0.42, startIndex: core.selectedIndex, locked: null, moved: false,
       };
     };
     const moveWheel = (x: number, y: number, pointerId?: number) => {
-      if (!wheelDrag) return false;
-      const dist = Math.hypot(x - wheelDrag.startX, y - wheelDrag.startY);
-      if (!wheelDrag.moved && dist >= 9) {
+      if (!wheelDrag || wheelDrag.locked === 'y') return false;
+      const dx = x - wheelDrag.startX;
+      const dy = y - wheelDrag.startY;
+      const dist = Math.hypot(dx, dy);
+      if (!wheelDrag.locked && dist >= 9) {
+        if (wheelDrag.mode === 'touch' && wheelDrag.useLinear && Math.abs(dy) > Math.abs(dx) * 1.1) {
+          wheelDrag.locked = 'y';
+          return false;
+        }
+        wheelDrag.locked = 'spin';
         wheelDrag.moved = true;
         chart.classList.add('is-spinning');
         if (pointerId !== undefined) {
@@ -319,12 +326,17 @@ export function startJournal(installRecall?: () => void) {
       }
       return true;
     };
-    const endWheel = () => {
+    const endWheel = (cancelled = false) => {
       if (!wheelDrag) return;
-      const wasMoved = wheelDrag.moved;
+      const { moved, startIndex } = wheelDrag;
       wheelDrag = null;
       chart.classList.remove('is-spinning');
-      if (wasMoved) suppressNodeClickUntil = performance.now() + 280;
+      if (cancelled && moved && core.selectedIndex !== startIndex) {
+        core.selectedIndex = startIndex;
+        rememberMap(false);
+      } else if (moved) {
+        suppressNodeClickUntil = performance.now() + 280;
+      }
     };
     chart.addEventListener('touchstart', (e) => {
       if (e.touches.length !== 1) return;
@@ -341,11 +353,11 @@ export function startJournal(installRecall?: () => void) {
     chart.addEventListener('touchend', () => {
       if (wheelDrag?.mode === 'touch') {
         wheelRecentTouchUntil = performance.now() + 450;
-        endWheel();
+        endWheel(false);
       }
     });
     chart.addEventListener('touchcancel', () => {
-      if (wheelDrag?.mode === 'touch') endWheel();
+      if (wheelDrag?.mode === 'touch') endWheel(true);
     });
     chart.addEventListener('pointerdown', (e) => {
       if (!e.isPrimary) return;
@@ -357,13 +369,13 @@ export function startJournal(installRecall?: () => void) {
       if (!wheelDrag || wheelDrag.mode !== 'pointer' || wheelDrag.id !== e.pointerId) return;
       moveWheel(e.clientX, e.clientY, e.pointerType === 'touch' ? undefined : e.pointerId);
     });
-    const endWheelPointer = (e: PointerEvent) => {
+    const endWheelPointer = (cancelled: boolean) => (e: PointerEvent) => {
       if (!wheelDrag || wheelDrag.mode !== 'pointer' || wheelDrag.id !== e.pointerId) return;
       try { if (chart.hasPointerCapture?.(e.pointerId)) chart.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
-      endWheel();
+      endWheel(cancelled);
     };
-    chart.addEventListener('pointerup', endWheelPointer);
-    chart.addEventListener('pointercancel', endWheelPointer);
+    chart.addEventListener('pointerup', endWheelPointer(false));
+    chart.addEventListener('pointercancel', endWheelPointer(true));
     chart.addEventListener('wheel', (e) => {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.2 || Math.abs(e.deltaX) < 5) return;
       e.preventDefault();
@@ -498,20 +510,35 @@ export function startJournal(installRecall?: () => void) {
     const feedback = document.getElementById('locker-feedback')!;
     const reveal = answer.querySelector<HTMLButtonElement>('#locker-compare')!;
     const selected = () => choices.findIndex((item) => item.checked);
+    const unlockHint = document.getElementById('unlock-hint');
+    const trackSteps = answer.querySelectorAll<HTMLLIElement>('.task-track li');
+    const syncLockerTrack = (stepIdx: number) => {
+      trackSteps.forEach((li, i) => {
+        li.toggleAttribute('data-current', i === stepIdx);
+        if (i === stepIdx) li.setAttribute('aria-current', 'step');
+        else li.removeAttribute('aria-current');
+      });
+    };
     solution.hidden = true;
     unlock.disabled = selected() < 0;
+    if (unlockHint) unlockHint.hidden = !unlock.disabled;
+    syncLockerTrack(0);
     choices.forEach(
       (item) =>
         (item.onchange = () => {
           unlock.disabled = false;
+          if (unlockHint) unlockHint.hidden = true;
           afterLocker.hidden = review.hidden = solution.hidden = fact.hidden = true;
           solution.open = false;
           unlock.hidden = false;
+          syncLockerTrack(0);
         }),
     );
     unlock.onclick = () => {
       unlock.hidden = true;
+      if (unlockHint) unlockHint.hidden = true;
       fact.hidden = false;
+      syncLockerTrack(1);
       fact.querySelector<HTMLElement>('.locker-schedule')!.focus();
     };
     reveal.onclick = () => {
@@ -527,6 +554,7 @@ export function startJournal(installRecall?: () => void) {
       ][index];
       afterLocker.hidden = review.hidden = solution.hidden = false;
       solution.open = true;
+      syncLockerTrack(2);
       review.querySelector('h2')!.focus();
     };
     copy.disabled = true;
@@ -843,17 +871,32 @@ export function startJournal(installRecall?: () => void) {
   }
   const group = document.querySelector<HTMLElement>('.group-case');
   if (group) {
-    const buttons = group.querySelectorAll('button');
+    const buttons = group.querySelectorAll('.check-choices button');
     const reveal = group.querySelector<HTMLElement>('.group-reveal')!;
-    buttons.forEach((button,i)=> button.onclick=()=>{
+    const groupCopy = group.querySelector<HTMLButtonElement>('.group-copy');
+    const groupCopyStatus = group.querySelector<HTMLElement>('.group-copy-status');
+    const groupQuote = reveal.querySelector('blockquote');
+    buttons.forEach((button,i)=> (button as HTMLButtonElement).onclick=()=>{
       buttons.forEach((other,j)=>other.setAttribute('aria-pressed',String(i===j)));
       const points = reveal.querySelectorAll('p');
       points[1].hidden=i!==0;
       points[2].hidden=i!==1;
       reveal.hidden=false;
+      if (groupCopyStatus) groupCopyStatus.textContent = '';
       reveal.focus({preventScroll:true});
       reveal.scrollIntoView({block:'nearest'});
     });
+    if (groupCopy && groupQuote) {
+      groupCopy.onclick = async () => {
+        const line = (groupQuote.textContent || '').trim().replace(/^[“«"]|[”»"]$/g, '');
+        try {
+          await navigator.clipboard.writeText(line);
+          if (groupCopyStatus) groupCopyStatus.textContent = t('Reply copied');
+        } catch {
+          if (groupCopyStatus) groupCopyStatus.textContent = t('Use Copy on your device');
+        }
+      };
+    }
   }
   const deadlineForm = document.querySelector<HTMLFormElement>('.deadline-editor form');
   if (deadlineForm) {
@@ -985,7 +1028,11 @@ export function startJournal(installRecall?: () => void) {
   }
   function openReplay() {
     const panel = document.querySelector<HTMLDetailsElement>('.library-intro .replay-panel, #replay .replay-panel');
-    if (!panel || !['#replay','#friendship','#space'].includes(location.hash)) return;
+    if (!panel) return;
+    if (!['#replay','#friendship','#space'].includes(location.hash)) {
+      if (location.pathname === '/' && panel.open) panel.open = false;
+      return;
+    }
     panel.open = true;
     if (location.hash === '#replay') {
       requestAnimationFrame(() => panel.scrollIntoView({block:'start'}));
@@ -996,6 +1043,8 @@ export function startJournal(installRecall?: () => void) {
     requestAnimationFrame(() => panel.scrollIntoView({block:'start'}));
   }
   window.addEventListener('hashchange', openReplay);
+  window.addEventListener('popstate', openReplay);
+  window.addEventListener('pageshow', openReplay);
   openReplay();
 
   // Keep navigation out of the task. Same-page links must also close the menu.
@@ -1225,10 +1274,9 @@ export function startJournal(installRecall?: () => void) {
       clearDrag();
       if (g.locked === 'x') {
         opts?.onDragChange?.(false);
+        if (cancelled) return;
         if (Math.abs(dx) > 10) suppressClickUntil = performance.now() + 300;
-        const passed = cancelled
-          ? Math.abs(dx) >= 42
-          : Math.abs(dx) >= 36 || (Math.abs(dx) >= 18 && Math.abs(dx) / dt >= 0.25);
+        const passed = Math.abs(dx) >= 36 || (Math.abs(dx) >= 18 && Math.abs(dx) / dt >= 0.25);
         if (passed) onStep(dx < 0 ? 1 : -1);
       }
     };
@@ -1738,18 +1786,18 @@ export function startJournal(installRecall?: () => void) {
       const dy = Math.max(0, t0.clientY - dismissDrag.startY);
       qpDialog.style.setProperty('--sheet-y', `${dy}px`);
     }, { passive: false });
-    const endTouchDismiss = (e: TouchEvent) => {
+    const endTouchDismiss = (cancelled: boolean) => (e: TouchEvent) => {
       if (!dismissDrag || dismissDrag.mode !== 'touch') return;
       const t0 = Array.from(e.changedTouches).find((item) => item.identifier === dismissDrag!.id);
       const dy = (t0 ? t0.clientY : dismissDrag.lastY) - dismissDrag.startY;
       dismissDrag = null;
       dismissTouchUntil = performance.now() + 450;
       qpDialog.classList.remove('is-dismissing');
-      if (dy > 52) closePreview();
+      if (!cancelled && dy > 52) closePreview();
       else qpDialog.style.removeProperty('--sheet-y');
     };
-    handleTarget.addEventListener('touchend', endTouchDismiss);
-    handleTarget.addEventListener('touchcancel', endTouchDismiss);
+    handleTarget.addEventListener('touchend', endTouchDismiss(false));
+    handleTarget.addEventListener('touchcancel', endTouchDismiss(true));
     handleTarget.addEventListener('pointerdown', (e) => {
       if (!e.isPrimary) return;
       if (e.pointerType === 'touch' && performance.now() < dismissTouchUntil) return;
@@ -1766,17 +1814,17 @@ export function startJournal(installRecall?: () => void) {
       const dy = Math.max(0, e.clientY - dismissDrag.startY);
       qpDialog.style.setProperty('--sheet-y', `${dy}px`);
     });
-    const endPointerDismiss = (e: PointerEvent) => {
+    const endPointerDismiss = (cancelled: boolean) => (e: PointerEvent) => {
       if (!dismissDrag || dismissDrag.mode !== 'pointer' || dismissDrag.id !== e.pointerId) return;
       const dy = (e.clientY || dismissDrag.lastY) - dismissDrag.startY;
       dismissDrag = null;
       qpDialog.classList.remove('is-dismissing');
       try { if (handleTarget.hasPointerCapture?.(e.pointerId)) handleTarget.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
-      if (dy > 52) closePreview();
+      if (!cancelled && dy > 52) closePreview();
       else qpDialog.style.removeProperty('--sheet-y');
     };
-    handleTarget.addEventListener('pointerup', endPointerDismiss);
-    handleTarget.addEventListener('pointercancel', endPointerDismiss);
+    handleTarget.addEventListener('pointerup', endPointerDismiss(false));
+    handleTarget.addEventListener('pointercancel', endPointerDismiss(true));
 
     window.addEventListener('astral-language', () => {
       if (!qpDialog.open) return;
@@ -1873,7 +1921,8 @@ export function startJournal(installRecall?: () => void) {
     const syncThemeUi = () => {
       const mode = getTheme();
       const nextLabel = mode === 'light' ? t('Dark mode') : t('Light mode');
-      const fullLabel = `${t('Switch color theme')}: ${nextLabel}`;
+      const sep = document.documentElement.lang === 'fr' ? ' : ' : ': ';
+      const fullLabel = `${t('Switch color theme')}${sep}${nextLabel}`;
       themeToggle.setAttribute('aria-checked', String(mode === 'light'));
       themeToggle.setAttribute('aria-label', fullLabel);
       themeToggle.title = nextLabel;

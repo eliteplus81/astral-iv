@@ -335,7 +335,7 @@ export function primer(key) {
     ? '<p><em>The Open Chord</em> is a fictional story. Mara promised jobs, Idris promised free access to recordings and Solene offers funding with a paywall. You can follow the dilemma without playing the game.</p>'
     : '';
   return `<details class="primer"><summary>${fiction ? 'New to the story?' : 'How do the four roles connect to the signs?'}</summary>${intro}
- <p>Astral IV uses zodiac signs as prompts for thinking through a choice. You can try any example without knowing your sign.</p>
+ <p>Venus in Drafts uses zodiac signs as prompts for thinking through a choice. You can try any example without knowing your sign.</p>
  <dl><div><dt>Core</dt><dd>What do I want, and why?</dd></div><div><dt>Check 1</dt><dd>What would get me closer to that goal?</dd></div><div><dt>Check 2</dt><dd>What limits or other people’s needs could change my choice?</dd></div><div><dt>Exterior</dt><dd>What will I actually do or say?</dd></div></dl>
  <p>The two checks together are called <b>Balance</b>. Give more weight to the stronger evidence. On the <a href="/#map">sign map</a>, start at the Core. Count three places in either direction for the checks and four forward for the Exterior.</p>
  <p>The <b>Tempo Flip</b> is the difference between the pace of your private thinking and the pace others see. A sign can suggest a question. It can’t predict someone’s behavior.</p>
