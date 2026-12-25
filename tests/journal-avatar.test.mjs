@@ -133,6 +133,11 @@ test('3D volumetric avatar agent covers sculpted + crystal orbs, 5-language natu
   assert.ok(answerAvatarQuery('My family expects me on call all day', { kind: 'home' }, customCfg).actions?.some((a) => a.run === 'go:/family-on-call/'));
   assert.ok(answerAvatarQuery('Three late replies in a row, partner texting less', { kind: 'home' }, customCfg).actions?.some((a) => a.run === 'go:/scorpio-exterior/'));
   assert.match(answerAvatarQuery('Are you AI or ChatGPT?', { kind: 'home' }, customCfg).text, /Not AI at all/i);
+  assert.match(answerAvatarQuery('Is this therapy? What is the main focus?', { kind: 'home' }, customCfg).text, /self-guided communication therapy.*not a substitute for licensed clinical therapy/i);
+  const grounded = answerAvatarQuery('I feel anxious and spiraling about this text', { kind: 'home' }, customCfg);
+  assert.equal(grounded.tourStep, 1);
+  assert.equal(grounded.tourTotal, 3);
+  assert.match(grounded.text, /shoulders/i);
   assert.match(answerAvatarQuery('is my text private?', { kind: 'home' }, customCfg).text, /device/i);
   assert.match(answerAvatarQuery('how do I say no if they push back?', { kind: 'home' }, customCfg).text, /control yourself/i);
 });

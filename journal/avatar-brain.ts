@@ -209,16 +209,49 @@ export function buildSignReply(coreIndex: number, birthdayNote?: string): Avatar
   };
 }
 
+export function getGroundingSteps(): AvatarReply[] {
+  return [
+    {
+      tourStep: 1,
+      tourTotal: 3,
+      text: t('Take ten slow seconds—drop your shoulders and unclench your jaw. Urgency in your chest does not mean anyone needs a reply this minute.'),
+      actions: [
+        { label: t('Next: check what’s real'), run: 'ground:1', primary: true },
+        { label: t('Open “Do I need to reply?”'), run: 'act:open-check' },
+      ],
+    },
+    {
+      tourStep: 2,
+      tourTotal: 3,
+      text: t('Ask yourself one honest question: is someone actually waiting on a concrete time or plan—or am I texting just to quiet discomfort?'),
+      actions: [
+        { label: t('Next: pick one calm move'), run: 'ground:2', primary: true },
+        { label: t('Open “Do I need to reply?”'), run: 'act:open-check' },
+      ],
+    },
+    {
+      tourStep: 3,
+      tourTotal: 3,
+      text: t('You only have two healthy moves right now: send one short, clear boundary line, or leave the thread closed until morning. Which feels lighter?'),
+      actions: [
+        { label: t('Write a clearer message'), run: 'act:open-drafter', primary: true },
+        { label: t('Say no cleanly'), run: 'go:/plan/#decline' },
+        { label: t('I’ll pause for tonight'), run: 'act:close' },
+      ],
+    },
+  ];
+}
+
 export function getOnboardingSteps(cfg: AvatarConfig): AvatarReply[] {
   const name = cfg.name || 'Vesper';
   return [
     {
       tourStep: 1,
       tourTotal: 4,
-      text: t('Hey — I’m {name}. Everything here runs locally with zero AI and zero tracking. Whenever a text feels tangled, I’ll help you decide whether to send it at all, or find one calm line that sounds like you.').replace('{name}', name),
+      text: t('Hey — I’m {name}. Venus in Drafts is a private, self-guided communication therapy space (zero AI, zero tracking). Whenever a text or boundary feels heavy, I’ll help you pause, ground yourself, or find one calm line.').replace('{name}', name),
       actions: [
         { label: t('Show me the two doors'), run: 'tour:1', primary: true },
-        { label: t('Customize me'), run: 'open:customize' },
+        { label: t('30-second grounding pause'), run: 'ground:0' },
       ],
     },
     {
@@ -259,7 +292,8 @@ export function getPresetTopicsMenu(ctx: PageContext): AvatarReply {
   return {
     text: t('Everything I do is built in—no AI required. Tap any topic below, or type a birthday, a sign, a rough note, or a request like “dark mode” or “switch to French.”'),
     actions: [
-      { label: t('Explain this page'), run: 'act:summarize-page', primary: true },
+      { label: t('30-second grounding pause'), run: 'ground:0', primary: true },
+      { label: t('Explain this page'), run: 'act:summarize-page' },
       { label: t('Write a clearer message'), run: 'act:open-drafter' },
       { label: t('Do I need to reply?'), run: 'act:open-check' },
       { label: t('Check my sign / birthday'), run: 'preset:sign-help' },
@@ -538,165 +572,165 @@ type PresetGuide = {
 const PRESET_GUIDES: readonly PresetGuide[] = [
   {
     route: '/friendship-after-a-move/',
-    label: 'Read: Friendship after a move',
+    label: 'When a friendship loses its usual time and place',
     reply: 'Long-distance friendships rarely fade from lack of care—they just lose their automatic routine. One honest, low-pressure invitation works better than apologizing for being busy.',
     keywords: /\b(?:moved away|long distance|drifting apart|losing touch|far away|another city|different city|mudanca|mudança|demenagement|mudanza|amizade a distancia|amitie a distance)\b/i,
   },
   {
     route: '/family-on-call/',
-    label: 'Read: Family on call',
+    label: 'How did I become the person everyone calls?',
     reply: 'Being the dependable one in the family easily turns into being on call 24/7. You can love them and still state clearly when you’re free to talk—and when you’re not.',
     keywords: /\b(?:family|mom|mum|mother|dad|father|parents|sister|brother|sibling|familia|famille|mae|mãe|pai|mere|pere|madre|padre|hermana|hermano|irma|irmã|irmao|soeur|frere)\b/i,
     secondary: { label: 'Say no to a request', run: 'go:/plan/#decline' },
   },
   {
     route: '/sharing-costs/',
-    label: 'Read: Sharing costs',
+    label: 'When everyone says the price is fine',
     reply: 'When everyone nods that a price is “fine,” the person feeling stretched goes silent. Naming your actual budget early keeps resentment out of the evening.',
     keywords: /\b(?:split(?:ting)? (?:the )?bill|dinner bill|expensive|price|sharing cost|afford|group trip|dividir (?:a )?conta|preco|preço|addition|partager les frais|compartir gastos|caro|presupuesto|orcamento|orçamento)\b/i,
-    secondary: { label: 'Read: Birthday dinner budget', run: 'go:/maras-ledger-and-idris-tape/' },
+    secondary: { label: 'The birthday dinner I can’t afford', run: 'go:/maras-ledger-and-idris-tape/' },
   },
   {
     route: '/maras-ledger-and-idris-tape/',
-    label: 'Read: Birthday dinner budget',
+    label: 'The birthday dinner I can’t afford',
     reply: 'Group birthday dinners get awkward fast when deposits or pricey menus go unspoken. State what you can happily spend—or offer a part of the night you can join.',
     keywords: /\b(?:birthday dinner|deposit|restaurant|broke|budget|jantar de aniversario|diner d anniversaire|cena de cumpleanos|mara|idris)\b/i,
   },
   {
     route: '/invisible-work/',
-    label: 'Read: Invisible work',
+    label: 'The work that disappears when you do it well',
     reply: 'When you quietly absorb the extra logistics so everything runs smoothly, people stop noticing there’s work being done. Make the real effort visible without keeping score.',
     keywords: /\b(?:invisible work|mental load|unappreciated|taken for granted|doing everything|quietly fixing|trabalho invisivel|charge mentale|trabajo invisible)\b/i,
     secondary: { label: 'Open Chores planner', run: 'go:/plan/#chores' },
   },
   {
     route: '/the-open-chord/',
-    label: 'Read: Mixed signals & dating',
+    label: 'Did my “maybe” sound like a no?',
     reply: 'An upbeat “maybe soon!” often hides genuine hesitation. Look at concrete follow-through—or offer one clear day and let their answer tell you the rest.',
     keywords: /\b(?:dating|crush|mixed signals|flirt|second date|text(?:ing)? first|maybe soon|encontro|rendez vous|cita|salir|flert|paquera)\b/i,
   },
   {
     route: '/the-quietest-person-already-decided/',
-    label: 'Read: Quiet group chat',
+    label: 'Left on read in the group chat',
     reply: 'In a quiet group chat, silence usually isn’t cruelty—it’s polite hesitation. Stop chasing consensus; propose one clean time and let whoever’s in join.',
     keywords: /\b(?:group chat|left on read|ignored|nobody replied|no one replied|seen|read receipt|grupo silencioso|visualizado|vu\b|visto|groupe|chat grupal)\b/i,
     secondary: { label: 'Open Casebook', run: 'go:/casebook/' },
   },
   {
     route: '/turning-a-decision-into-a-chord/',
-    label: 'Read: Long voice notes & tone',
+    label: 'My voice note sounded angry',
     reply: 'A five-minute voice note or sharp text dumps your processing onto someone else’s afternoon. Pause, pull out the single request, and send just that.',
     keywords: /\b(?:voice note|voicemail|audio message|angry text|rude tone|harsh tone|mensagem de voz|nota de voz|message vocal|vocal)\b/i,
   },
   {
     route: '/how-to-take-an-l-with-dignity/',
-    label: 'Read: Owning a misstep cleanly',
+    label: 'I made a joke and it hurt',
     reply: 'When a joke lands badly or you slip up, skip the defensive essay. Name what missed, own the impact in one calm line, and give them room.',
     keywords: /\b(?:bad joke|awkward joke|embarrassed|take an l|dignity|messed up|foot in mouth|piada|blague|broma|vergonha|verguenza)\b/i,
     secondary: { label: 'Open Repairing Trust', run: 'go:/plan/#trust' },
   },
   {
     route: '/the-120-degree-shift/',
-    label: 'Read: When helping sounds like taking over',
+    label: 'When “I can look” becomes “I’ll do it”',
     reply: 'Jumping in to polish someone’s slides feels helpful from inside—yet from outside it can land like an uninvited takeover. Ask before touching their scope.',
     keywords: /\b(?:coworker|colleague|slides|deck|taking over|micromanag|offered help|uninvited|colega|collegue|equipa|equipe)\b/i,
   },
   {
     route: '/when-refining-delays-the-decision/',
-    label: 'Read: Stopping the endless draft loop',
+    label: 'Do I really need to send another text?',
     reply: 'Rewriting a three-line text ten times rarely makes it kinder—it just delays the moment of hitting send. Check clarity once, then send or close the draft.',
     keywords: /\b(?:perfectionis|over-?edit|revising|rewriting|stuck drafting|procrastinat|cant hit send|can t hit send|never good enough|perfeccion|revisando|reecrire)\b/i,
     secondary: { label: 'Write a clearer message', run: 'act:open-drafter' },
   },
   {
     route: '/understanding-other-people/',
-    label: 'Read: When a friend cancels again',
+    label: 'Do we need the same amount of contact?',
     reply: 'When someone cancels twice, guessing their motive only wears you out. Name the pattern gently and let them propose the next concrete day.',
     keywords: /\b(?:cancel(?:led|ed|s)?|flak(?:y|ed)|reschedul|bailed|stood up|cancelou|annule|cancelo|desmarcou)\b/i,
   },
   {
     route: '/connection-and-compatibility/',
-    label: 'Read: Listening without fixing',
+    label: 'Did they want advice or company?',
     reply: 'Sometimes someone venting doesn’t want a five-step plan—they just want company. Asking “Do you want comfort or ideas right now?” saves both of you.',
     keywords: /\b(?:compatib|listen(?:ing)?|vent(?:ing)?|unsolicited advice|fixing|support|ouvir|escutar|ecouter|escuchar|compatibil)\b/i,
   },
   {
     route: '/weighing-two-perspectives/',
-    label: 'Read: Choosing between two real options',
+    label: 'What to do when the right answer comes too late',
     reply: 'When two offers both look good on paper—like higher pay vs. a calmer commute—separate what excites you from what actually fits your real week.',
     keywords: /\b(?:job offer|two jobs|salary|commute|career|tough choice|between two|emprego|salario|emploi|trabajo|sueldo|oferta)\b/i,
     secondary: { label: 'Compare options in Planner', run: 'go:/plan/#own' },
   },
   {
     route: '/disagree-without-leaving-it-open/',
-    label: 'Read: Disagreeing without leaving it open',
+    label: 'How to say no without leaving the door open',
     reply: 'Softening a no with “maybe next time” invites a second round of pressure. Disagree warmly, state your limit once, and close the door cleanly.',
     keywords: /\b(?:disagree|overtime|weekend shift|extra work|unpaid|pushy|discordar|desacuerdo|desaccord|horas extra)\b/i,
     secondary: { label: 'Say no cleanly', run: 'go:/plan/#decline' },
   },
   {
     route: '/learning-and-creative-work/',
-    label: 'Read: Active recall & creative blocks',
+    label: 'What can you recall before the exam?',
     reply: 'Re-reading notes feels smooth, yet real memory builds when you close the page and recall one concrete line from scratch. Try the built-in recall quiz there.',
     keywords: /\b(?:study|exam|test|blank(?:ing)?|memory|recall|memoriz|creativ|estudar|exame|prova|examen|etudier|estudiar|memoria|memoire)\b/i,
   },
   {
     route: '/whose-view-is-missing/',
-    label: 'Read: Speaking up in meetings',
+    label: 'Did I cut them off?',
     reply: 'In fast meetings, the quietest angle is often the one that spots the flaw. One calm question—“What haven’t we checked yet?”—opens space without fighting for airtime.',
     keywords: /\b(?:meeting|interrupted|cut off|talked over|unheard|reuniao|reunião|reunion)\b/i,
   },
   {
     route: '/the-next-person-in-the-chain/',
-    label: 'Read: Clean teamwork handoffs',
+    label: 'When both people think it’s the other’s turn',
     reply: 'A good handoff leaves the next person ready to move without hunting for context—editable files, one decision noted, and what still needs checking.',
     keywords: /\b(?:handoff|hand off|editable|teamwork|collaborat|delegat|repassar|passar tarefa|delegar)\b/i,
   },
   {
     route: '/initiative-and-consistency/',
-    label: 'Read: Changing a shared routine',
+    label: 'If I stop reaching out, will we drift?',
     reply: 'Improving a shared routine quietly surprises the people relying on the old rhythm. Give a short heads-up before changing how things run.',
     keywords: /\b(?:routine|supplier|change process|heads up|rotina|rutina)\b/i,
   },
   {
     route: '/the-value-people-can-use/',
-    label: 'Read: Making an offer people can use',
+    label: 'How to be honest without sounding harsh',
     reply: 'People rarely say yes to vague goodwill—they say yes to something specific and immediately usable. Name the exact help you’re offering and when.',
     keywords: /\b(?:client|customer|pitch|offer useful|proposal|cliente|proposta|propuesta)\b/i,
   },
   {
     route: '/the-tempo-flip/',
-    label: 'Read: Rushing vs. slowing down',
+    label: 'Did my answer feel sudden to them?',
     reply: 'When one person decides fast and the other thinks slowly, urgency feels like pressure and caution feels like rejection. Name the clock out loud.',
     keywords: /\b(?:rush(?:ed|ing)?|too fast|too slow|pace|tempo|apressad|pressa|rythme|ritmo|prisa)\b/i,
   },
   {
     route: '/cancer-exterior/',
-    label: 'Read: Showing up for a grieving friend',
+    label: 'Can I check in without asking for a reply?',
     reply: '“Let me know if you need anything” puts the work back on someone who is exhausted. Offer one small concrete thing they can accept with a single yes—like dropping off soup.',
     keywords: /\b(?:grief|grieving|bereaved|loss|soup|funeral|luto|deuil|duelo)\b/i,
   },
   {
     route: '/scorpio-exterior/',
-    label: 'Read: Three late replies in a row',
+    label: 'When their replies get shorter: facts vs. assumptions',
     reply: 'Three slow replies can feel like a hidden verdict. Before writing a whole story in your head, check in plainly about the week instead of testing their silence.',
     keywords: /\b(?:text(?:ing|s)? less|late replies|slow repl|distant|pulling away|cold text|demora(?:ndo)? para responder|repond moins|tarda en responder)\b/i,
   },
   {
     route: '/libra-exterior/',
-    label: 'Read: Double-booking & honest resets',
+    label: 'How your preference disappears when you try to be flexible',
     reply: 'Double-booking someone hurts less when you own it the second you notice and offer a clear new slot instead of juggling both poorly.',
     keywords: /\b(?:double[- ]book|two people|tuesday at six|overlapping plans|compromisso duplo|doble cita)\b/i,
   },
   {
     route: '/leo-exterior/',
-    label: 'Read: Sharing credit fairly',
+    label: 'Did I make room for their good news?',
     reply: 'Naming who actually built the work on slide one costs nothing and builds lasting trust. If your contribution got glossed over, add it calmly in the recap.',
     keywords: /\b(?:credit|first slide|recognition|took credit|credito|crédito|reconhecimento|reconnaissance|reconocimiento)\b/i,
   },
   {
     route: '/aquarius-exterior/',
-    label: 'Read: Fair schedules & rotations',
+    label: 'Why am I always the one making plans?',
     reply: 'If the same person always closes on Fridays, goodwill runs dry fast. Move the conversation from personal favors to a visible rotation everyone shares.',
     keywords: /\b(?:rota|shift|schedule|friday night|unfair turns|escala|turnos|planning)\b/i,
   },
@@ -965,7 +999,20 @@ export function answerAvatarQuery(
     return buildSignReply(mentionedSign);
   }
 
-  // ── 5. CORE APP FAQs & TOOLS (Zero AI, Privacy, PWA, Swipe, 4-Sign, Reply Check, Planner, Casebook) ──
+  // ── 5. CORE APP FAQs & TOOLS (Therapy scope, Grounding, Zero AI, Privacy, PWA, 4-Sign, Reply Check, Planner) ──
+  if (/\b(?:therapy|therapist|counsel|clinical|mental health|what is this app|main focus|what is venus|terapia|terapeuta|therapie|therapeute)\b/i.test(f)) {
+    return {
+      text: t('Venus in Drafts is a private, self-guided communication therapy space grounded in behavioral psychology—not a substitute for licensed clinical therapy. Start with a 30-second grounding pause, a boundary check, or a clearer draft.'),
+      actions: [
+        { label: t('30-second grounding pause'), run: 'ground:0', primary: true },
+        { label: t('Write a clearer message'), run: 'act:open-drafter' },
+        { label: t('Read the research'), run: 'go:/research/' },
+      ],
+    };
+  }
+  if (/\b(?:ground|breathe|anxious|anxiety|spiral|overwhelmed|panic|stressed|crying|guilty|guilt|nervous|freaking out|ansios|ansiedad|angoiss|sobrecarreg|agobiad|culpa|respir)\b/i.test(f)) {
+    return getGroundingSteps()[0];
+  }
   if (/\b(?:are you ai|use ai|chatgpt|llm|openai|gemini|claude|robot|bot|usa ia|inteligencia artificial|utilise l ia)\b/i.test(f)) {
     return {
       text: t('Not AI at all—every answer, sign reading, draft pattern, and coaching step here is 100% hand-crafted and preset right inside the app. Zero servers, zero tracking, instant replies.'),

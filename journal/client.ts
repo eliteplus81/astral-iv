@@ -1889,5 +1889,25 @@ export function startJournal(installRecall?: () => void) {
     syncThemeUi();
   }
 
+  // Therapy Check-In interactive doors on homepage
+  document.querySelectorAll<HTMLButtonElement>('[data-checkin]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.checkin;
+      const drafter = document.querySelector<HTMLDetailsElement>('.library-intro .replay-panel');
+      const check = document.querySelector<HTMLDetailsElement>('.library-intro .reply-check');
+      if (target === 'reply-check' && check) {
+        if (drafter) drafter.open = false;
+        check.open = true;
+        check.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+        check.querySelector<HTMLButtonElement>('.check-choice')?.focus();
+      } else if (target === 'drafter' && drafter) {
+        if (check) check.open = false;
+        drafter.open = true;
+        drafter.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+        drafter.querySelectorAll<HTMLTextAreaElement>('.own-words textarea')[1]?.focus();
+      }
+    });
+  });
+
   installAvatarAgent();
 }

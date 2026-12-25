@@ -89,38 +89,20 @@ const folioStage = `<div class="folio-stage" data-slideshow="folio" data-interva
     </div>
   </div>
 </div>`;
-const draftSlipDeck = `<aside class="draft-slip-deck" data-slideshow="slip" data-interval="5800" role="region" aria-roledescription="carousel" aria-label="${slideText(27)}">
-  <div class="draft-slip-head">
-    <span class="draft-slip-badge">${slideText(27)}</span>
-    <div class="slide-controls">
-      <button type="button" class="slide-btn" data-slide-prev aria-label="${slideText(0)}">←</button>
-      <button type="button" class="slide-btn" data-slide-next aria-label="${slideText(1)}">→</button>
-      <button type="button" class="slide-btn slide-toggle" data-slide-toggle data-state="playing" aria-pressed="false" aria-label="${slideText(2)}">${playPauseIcons}</button>
-    </div>
+const therapyCheckIn = `<section class="therapy-checkin" aria-labelledby="checkin-title">
+  <div class="checkin-head">
+    <h2 id="checkin-title">${slideText(33)}</h2>
+    <p>${slideText(34)}</p>
   </div>
-  <div class="draft-slip-slides">
-    <a class="draft-slip-card" draggable="false" data-slide="0" data-plate="lagoon" data-active="true" href="/casebook/">
-      <strong>${esc(word(12))}</strong>
-      <p>${esc(word(13))}</p>
-      <span>${slideText(30)} →</span>
-    </a>
-    <a class="draft-slip-card" draggable="false" data-slide="1" data-plate="garden" href="/plan/" hidden>
-      <strong>${slideText(33)}</strong>
-      <p>${slideText(34)}</p>
-      <span>${slideText(14)} →</span>
-    </a>
-    <a class="draft-slip-card" draggable="false" data-slide="2" data-plate="iris" href="/research/" hidden>
-      <strong>${slideText(35)}</strong>
-      <p>${slideText(36)}</p>
-      <span>What the research says →</span>
-    </a>
+  <div class="checkin-grid">
+    <button type="button" class="checkin-pill" data-checkin="reply-check" data-plate="vermillion"><span>${slideText(54)}</span></button>
+    <button type="button" class="checkin-pill" data-checkin="drafter" data-plate="iris"><span>${slideText(55)}</span></button>
+    <a class="checkin-pill" href="/plan/#decline" data-plate="garden"><span>${slideText(56)}</span></a>
+    <a class="checkin-pill" href="/plan/#capacity" data-plate="lagoon"><span>${slideText(57)}</span></a>
+    <a class="checkin-pill" href="/plan/#trust" data-plate="vermillion"><span>${slideText(58)}</span></a>
+    <a class="checkin-pill" href="/plan/#own" data-plate="iris"><span>${slideText(59)}</span></a>
   </div>
-  <div class="slide-dots" role="tablist" aria-label="${slideText(27)}">
-    <button type="button" class="slide-dot" data-slide-to="0" aria-selected="true" aria-label="01"><i></i></button>
-    <button type="button" class="slide-dot" data-slide-to="1" aria-selected="false" aria-label="02"><i></i></button>
-    <button type="button" class="slide-dot" data-slide-to="2" aria-selected="false" aria-label="03"><i></i></button>
-  </div>
-</aside>`;
+</section>`;
 const replyCompanion = `<aside class="reply-companion" aria-label="${slideText(8)}">
   ${ornament(2)}
   <span class="companion-kicker">${slideText(28)}</span>
@@ -161,21 +143,21 @@ const signCarousel = `<section class="sign-carousel-band" aria-labelledby="carou
     </article>`).join('')}
   </div>
 </section>`;
-const editionDesks = `<section class="edition-desks" aria-label="${slideText(12)}">
-  <a class="desk-tile" data-print="vermillion" href="/#archive"><span class="desk-mark" aria-hidden="true">${deskIcons.library}</span><strong>Browse the library</strong><p>${slideText(37)}</p></a>
-  <a class="desk-tile" data-print="iris" href="/#map"><span class="desk-mark" aria-hidden="true">${deskIcons.map}</span><strong>Explore your sign map</strong><p>${slideText(38)}</p></a>
-  <a class="desk-tile" data-print="garden" href="/plan/"><span class="desk-mark" aria-hidden="true">${deskIcons.plan}</span><strong>Work through a decision</strong><p>${slideText(39)}</p></a>
-  <a class="desk-tile" data-print="lagoon" href="/research/"><span class="desk-mark" aria-hidden="true">${deskIcons.research}</span><strong>What the research says</strong><p>${slideText(40)}</p></a>
-</section>`;
+const editionDesks = `<section class="edition-desks" aria-label="${slideText(38)}">
+  <a class="desk-tile" data-print="vermillion" href="/#archive"><span class="desk-mark" aria-hidden="true">${deskIcons.library}</span><strong>${slideText(60)}</strong><p>${slideText(37)}</p></a>
+  <a class="desk-tile" data-print="garden" href="/casebook/"><span class="desk-mark" aria-hidden="true">${deskIcons.plan}</span><strong>${slideText(61)}</strong><p>${slideText(39)}</p></a>
+  <a class="desk-tile" data-print="lagoon" href="/research/"><span class="desk-mark" aria-hidden="true">${deskIcons.research}</span><strong>${slideText(62)}</strong><p>${slideText(40)}</p></a>
+</section>
+<p class="therapy-scope">${slideText(36)}</p>`;
 export const coverIntro = `<div class="library-intro"><div>
   <h1><span>${f(0)}</span> <em>${f(1)}</em></h1>${cover}
-  <p>${f(2)}</p>
+  <div class="hero-summary"><span class="therapy-kicker">${slideText(27)}</span><p class="hero-lead">${f(2)}</p></div>
   <div class="quick-paths"><div data-replay="" data-own-first></div>${replyCheck}</div>
   ${replyCompanion}
   <div class="hero-secondary-row"><a class="read-cover" href="/#archive">${f(3)}</a><button type="button" class="demo-start" hidden>${label(7)}</button></div>
-  ${draftSlipDeck}
+  ${therapyCheckIn}
   </div>
-  <section class="cover-stories"><h2>${f(4)}</h2>
+  <section class="cover-stories"><header class="stories-head"><h2>${f(4)}</h2><p class="section-lead">${slideText(35)}</p></header>
   ${folioStage}
   ${signCarousel}
   ${editionDesks}</section>

@@ -4,6 +4,7 @@ import {
   APP_LOCALES,
   answerAvatarQuery,
   getContextBrief,
+  getGroundingSteps,
   getOnboardingSteps,
   getPresetTopicsMenu,
   summarizeCurrentPage,
@@ -25,6 +26,7 @@ export {
   APP_LOCALES,
   answerAvatarQuery,
   getContextBrief,
+  getGroundingSteps,
   getOnboardingSteps,
   getPresetTopicsMenu,
   summarizeCurrentPage,
@@ -895,9 +897,9 @@ export function installAvatarAgent(): void {
     quickBar.replaceChildren();
     const presets: [string, string][] = [
       [t('This page'), 'preset:this-page'],
+      [t('Ground me'), 'ground:0'],
       [t('Draft'), 'act:open-drafter'],
       [t('Reply?'), 'act:open-check'],
-      [t('My sign'), 'preset:sign-help'],
       [t('Topics'), 'preset:topics'],
     ];
     for (const [label, run] of presets) {
@@ -1391,6 +1393,12 @@ export function installAvatarAgent(): void {
     }
     if (cmd.startsWith('act:spin-sign:')) {
       spinMapToSign(cmd.slice(14));
+      return;
+    }
+    if (cmd.startsWith('ground:')) {
+      const idx = Number(cmd.slice(7)) || 0;
+      const steps = getGroundingSteps();
+      setMode('bubble', steps[Math.min(steps.length - 1, Math.max(0, idx))], true);
       return;
     }
     if (cmd.startsWith('tour:')) {

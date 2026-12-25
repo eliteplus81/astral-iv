@@ -743,35 +743,129 @@ body .venus-cover .cover-credits a{display:inline-block;background:none;color:#7
 .cover-plate-link span{color:var(--cherry);font-weight:600;text-decoration:underline;text-underline-offset:.2em}
 .cover-plate-link:hover strong{color:var(--cherry)}
 
-/* 3. Left-Column Press Draft Slip Deck (fills dead vertical space below hero links) */
-.draft-slip-deck{
-  width:100%;margin-top:1rem;padding:1rem 1.15rem;border-radius:1.1rem;
-  background:#fffdf8;border:1px solid #d9b9c2;
-  box-shadow:0 12px 30px #3a142d12,inset 0 0 0 3px #fff9ef,inset 0 0 0 4px #eed7cd;
-  color:var(--ink);display:grid;gap:.65rem;
+/* 3. Self-Guided Therapy Identity Kicker & Emotional Check-In Card */
+.hero-summary{display:grid;gap:.75rem;margin:.9rem 0 1.2rem;justify-items:start}
+.hero-summary .hero-lead{margin:0!important;font:430 clamp(1.02rem,1.32vw,1.16rem)/1.52 var(--ui);max-width:44ch;color:#dcd4ee;text-wrap:pretty}
+html[data-theme="light"] .hero-summary .hero-lead{color:#3d2f58}
+@media(max-width:760px){
+  .hero-summary{justify-items:center;margin:.55rem auto .85rem;gap:.55rem}
+  .hero-summary .hero-lead{font-size:.96rem;line-height:1.48;max-width:34ch}
 }
-.draft-slip-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
-.draft-slip-badge{display:inline-flex;align-items:center;gap:.4rem;font:700 .74rem/1 var(--ui);letter-spacing:.09em;text-transform:uppercase;color:var(--cherry)}
-.draft-slip-badge::before{content:"";width:.48rem;height:.48rem;border-radius:50%;background:var(--cherry)}
-.draft-slip-card{display:grid;gap:.35rem;text-decoration:none;color:var(--ink);padding:.35rem 0}
-.draft-slip-card[data-plate="lagoon"],
-.draft-slip-card[data-plate="garden"],
-.draft-slip-card[data-plate="iris"]{border-left:0}
-.draft-slip-card strong{font:400 1.55rem/1.08 var(--display);color:var(--ink);letter-spacing:-.015em}
-.draft-slip-card p{margin:0;font:400 .94rem/1.48 var(--ui);color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.draft-slip-card span{font:650 .9rem/1.3 var(--ui);color:var(--cherry);margin-top:.1rem}
-.draft-slip-card:hover strong,.draft-slip-card:hover span{color:#551a32;text-decoration:underline;text-underline-offset:.2em}
-.draft-slip-deck .slide-dots .slide-dot{min-height:1.2rem;padding:0;width:2.2rem;height:.38rem;border:0;background:#e4ced4}
-.draft-slip-deck .slide-dots .slide-dot[aria-selected="true"]{background:#d4b3be}
-.draft-slip-deck .slide-dots .slide-dot i{height:100%;background:var(--cherry)}
-@media(prefers-reduced-motion:no-preference){
-  .draft-slip-card[data-active="true"]{animation:slip-in .24s cubic-bezier(.16,1,.3,1) both}
-  @keyframes slip-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.therapy-kicker{
+  display:inline-flex;align-items:center;gap:.48rem;
+  margin:0;padding:.38rem .88rem;border-radius:999px;
+  background:rgba(255,228,158,.12);
+  border:1px solid rgba(255,228,158,.30);
+  color:#ffe6a3;
+  font:640 .77rem/1.25 var(--ui);letter-spacing:.03em;
+  width:fit-content;max-width:100%;
+}
+.therapy-kicker::before{
+  content:"";width:.46rem;height:.46rem;border-radius:50%;flex:none;
+  background:radial-gradient(circle at 35% 30%,#fffdf4,#ffe49e);
+  box-shadow:0 0 0 3px rgba(255,228,158,.20);
+}
+html[data-theme="light"] .therapy-kicker{
+  background:rgba(122,22,70,.08);
+  border-color:rgba(122,22,70,.22);
+  color:#751240!important;
+}
+html[data-theme="light"] .therapy-kicker::before{
+  background:radial-gradient(circle at 35% 30%,#df4f86,#8c1446);
+  box-shadow:0 0 0 3px rgba(140,20,70,.14);
+}
+.therapy-checkin{
+  width:100%;margin-top:1.15rem;padding:1.15rem 1.25rem;border-radius:1.25rem;
+  background:linear-gradient(158deg,rgba(40,24,74,.92),rgba(20,12,42,.95));
+  border:1px solid rgba(255,228,158,.26);
+  box-shadow:0 18px 40px -12px rgba(4,0,16,.62),inset 0 1px 0 rgba(255,244,218,.18);
+  color:#f6f0fd;display:grid;gap:.82rem;text-align:left;
+}
+.checkin-head{display:grid;gap:.24rem}
+.checkin-head h2{
+  margin:0;font:400 clamp(1.38rem,2vw,1.68rem)/1.12 var(--display);
+  color:#fffaf2;letter-spacing:-.015em;
+}
+.checkin-head p{margin:0!important;font:400 .9rem/1.44 var(--ui)!important;color:#d6cce8!important;max-width:none!important}
+.checkin-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.52rem;
+}
+.checkin-pill{
+  display:flex;align-items:center;gap:.55rem;width:100%;min-height:2.75rem;
+  padding:.58rem .85rem;border-radius:.92rem;
+  border:1px solid rgba(255,240,210,.20);
+  background:linear-gradient(165deg,rgba(255,255,255,.11),rgba(255,255,255,.04));
+  color:#fffaf2;text-decoration:none;text-align:left;cursor:pointer;
+  font:580 .88rem/1.28 var(--ui);
+  box-shadow:0 6px 14px -6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);
+  transition:transform .16s ease,border-color .16s ease,background .16s ease;
+}
+.checkin-pill::before{
+  content:"";width:.5rem;height:.5rem;border-radius:50%;flex:none;
+  background:#ff9db8;box-shadow:0 0 0 3px rgba(255,157,184,.18);
+}
+.checkin-pill[data-plate="iris"]::before{background:#bfa0ff;box-shadow:0 0 0 3px rgba(191,160,255,.18)}
+.checkin-pill[data-plate="garden"]::before{background:#5be3bd;box-shadow:0 0 0 3px rgba(91,227,189,.18)}
+.checkin-pill[data-plate="lagoon"]::before{background:#7ad0ff;box-shadow:0 0 0 3px rgba(122,208,255,.18)}
+.checkin-pill:hover{
+  transform:translateY(-1.5px);
+  border-color:rgba(255,228,158,.65);
+  background:linear-gradient(165deg,rgba(255,228,158,.18),rgba(255,255,255,.08));
+  color:#ffffff;
+}
+.checkin-pill:focus-visible{outline:2.5px solid #ffe49e;outline-offset:2px}
+html[data-theme="light"] .therapy-checkin{
+  background:linear-gradient(160deg,#ffffff 0%,#f7f2ff 100%);
+  border-color:rgba(68,36,114,.18);
+  box-shadow:0 18px 38px -14px rgba(34,14,68,.18),inset 0 1px 0 #ffffff;
+  color:#1b0f30;
+}
+html[data-theme="light"] .checkin-head h2{color:#1b0f30}
+html[data-theme="light"] .checkin-head p{color:#4d3e66!important}
+html[data-theme="light"] .checkin-pill{
+  background:linear-gradient(165deg,#ffffff,#f3edfc);
+  border-color:rgba(56,28,96,.18);color:#201138;
+  box-shadow:0 5px 12px -5px rgba(34,14,68,.14),inset 0 1px 0 #ffffff;
+}
+html[data-theme="light"] .checkin-pill::before{background:#b61d56}
+html[data-theme="light"] .checkin-pill[data-plate="iris"]::before{background:#5f35b8}
+html[data-theme="light"] .checkin-pill[data-plate="garden"]::before{background:#0d7a62}
+html[data-theme="light"] .checkin-pill[data-plate="lagoon"]::before{background:#186ca3}
+html[data-theme="light"] .checkin-pill:hover{border-color:#8c1446;background:#ffffff;color:#751240}
+@media(max-width:480px){
+  .checkin-grid{grid-template-columns:1fr}
 }
 
-/* Writing Rule: opening Write a clearer message or Do I need to reply clears cover slideshow & slips */
-#archive .library-intro:has(.replay-panel[open]) :is(.venus-cover-stage,.draft-slip-deck,.hero-secondary-row,.reply-companion,.cover-stories){display:none!important}
-#archive .library-intro:has(.reply-check[open]) :is(.venus-cover-stage,.draft-slip-deck,.hero-secondary-row,.cover-stories){display:none!important}
+.stories-head{display:grid;gap:.5rem;margin:0 0 1.45rem;justify-items:center;text-align:center}
+.stories-head h2{margin:0!important}
+.section-lead{
+  margin:0!important;font:400 clamp(.98rem,1.25vw,1.08rem)/1.52 var(--ui)!important;
+  color:#d6cce8;max-width:58ch!important;text-wrap:pretty;
+}
+html[data-theme="light"] .section-lead{color:#4b3d64}
+@media(max-width:760px){
+  .therapy-kicker{font-size:.73rem;padding:.32rem .72rem;text-align:center}
+}
+.therapy-scope{
+  margin:1.25rem auto 0!important;padding:.72rem 1.1rem;border-radius:.9rem;
+  text-align:center;font:480 .84rem/1.45 var(--ui)!important;
+  color:#d4cae6;max-width:none!important;
+  border:1px solid rgba(255,228,158,.18);
+  background:rgba(255,255,255,.04);
+}
+html[data-theme="light"] .therapy-scope{
+  color:#4d3e66;border-color:rgba(56,28,96,.16);background:rgba(244,238,255,.65);
+}
+.ed-nav .nav-group{
+  display:block;font:700 .7rem/1.2 var(--ui);letter-spacing:.09em;text-transform:uppercase;
+  color:var(--gold,#ffe49e);opacity:.86;padding:.55rem .25rem .2rem;
+}
+.ed-nav .nav-group:first-child{padding-top:.1rem}
+html[data-theme="light"] .ed-nav .nav-group{color:#751240}
+
+/* Writing Rule: opening Write a clearer message or Do I need to reply clears cover slideshow & check-in */
+#archive .library-intro:has(.replay-panel[open]) :is(.hero-summary,.therapy-kicker,.venus-cover-stage,.therapy-checkin,.draft-slip-deck,.hero-secondary-row,.reply-companion,.cover-stories){display:none!important}
+#archive .library-intro:has(.reply-check[open]) :is(.hero-summary,.therapy-kicker,.venus-cover-stage,.therapy-checkin,.draft-slip-deck,.hero-secondary-row,.cover-stories){display:none!important}
 
 /* 4. Expanded "Do I need to reply?" — Fix 0px horizontal padding + balanced 2-column desktop spread */
 .reply-companion{display:none}
@@ -896,9 +990,9 @@ body #archive .cover-stories .sign-carousel-head h2:after{content:none}
 .sign-plate-card strong{font:400 1.7rem/1.05 var(--display);color:var(--velvet)}
 .sign-plate-card p{margin:0;font:400 .93rem/1.48 var(--ui);color:var(--ink)}
 
-/* 7. 4-Desk Editorial Strip */
+/* 7. 3-Door Deeper-Work Strip */
 .edition-desks{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.9rem;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.95rem;
   margin-top:1.25rem;padding-top:1.6rem;border-top:1px solid var(--rule);
 }
 .desk-tile{
@@ -1997,9 +2091,12 @@ html:not([data-theme="light"]) body #archive .library-intro .reply-check[open] .
 
 /* Dark Mode Folio, 12-Sign Collector Cards, Bento Desks & Library */
 html:not([data-theme="light"]) body #archive .cover-stories>h2,
+html:not([data-theme="light"]) body #archive .cover-stories .stories-head h2,
 html:not([data-theme="light"]) body #archive .cover-stories .sign-carousel-head h2{color:#fff9f2;text-shadow:0 6px 24px rgba(4,1,14,.5)}
 html:not([data-theme="light"]) body #archive .cover-stories>h2:before,
-html:not([data-theme="light"]) body #archive .cover-stories>h2:after{background:#ffe296}
+html:not([data-theme="light"]) body #archive .cover-stories>h2:after,
+html:not([data-theme="light"]) body #archive .cover-stories .stories-head h2:before,
+html:not([data-theme="light"]) body #archive .cover-stories .stories-head h2:after{background:#ffe296}
 @media(min-width:960px){
   .folio-stage .folio-slide .print-photo{transform:perspective(1200px) rotateX(var(--rx,1.2deg)) rotateY(var(--ry,3.8deg))}
 }
@@ -2290,6 +2387,7 @@ html[data-theme="light"] .cover-plate-bar .slide-dot[aria-selected="true"]{
 
 /* Light Mode 12-Sign Collector Cards & /signs/ Shelf (Iridescent Quartz Glass Vitrines) */
 html[data-theme="light"] body #archive .cover-stories>h2,
+html[data-theme="light"] body #archive .cover-stories .stories-head h2,
 html[data-theme="light"] body #archive .cover-stories .sign-carousel-head h2{color:#1b0e30}
 html[data-theme="light"] .sign-carousel-head small,
 html[data-theme="light"] .carousel-all-link{color:#8c1446}
@@ -2442,7 +2540,7 @@ body .masthead .site-menu{flex:0 0 auto}
   .folio-tab-thumb{width:2.5rem;height:1.85rem}
   .folio-tab strong{font-size:.78rem}
   .sign-carousel-track{grid-auto-columns:minmax(13.5rem,74vw);gap:.75rem}
-  .edition-desks{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+  .edition-desks{grid-template-columns:1fr;gap:.65rem}
   .desk-tile{padding:.95rem}
   body{padding-bottom:calc(4.55rem + env(safe-area-inset-bottom,0px))}
   .app-tab-bar{padding:.28rem .32rem;border-radius:1.2rem}
