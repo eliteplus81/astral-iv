@@ -67,6 +67,6 @@ export const research = signs => `<!doctype html><html lang="en"><head><meta cha
 <header><small>${text('research')}</small><h1>${text('journal')}</h1><p>${text('intro')}</p></header>
 <div class="research-layout"><nav>${Object.keys(groups).map((id,i)=>`<a href="#${id}"><span aria-hidden="true">0${i+1}</span><b>${text(id)}</b></a>`).join('')}<a href="#symbols"><span aria-hidden="true">06</span><b>${terms[7][0]}</b></a></nav>
 <div>${groupsHtml}<section id="framework"><h2>${text('frame')}</h2><p>${text('rule')}</p><a href="/#map">Explore your sign map</a></section>
-<section id="symbols"><h2>${terms[7][0]}</h2><p>${terms[8][0]}</p>
-${signs.map(s=>`<article class="symbol-entry"><h3>${seal(s.index)} <a href="/signs/${s.name.toLowerCase()}/">${s.name}</a></h3>${category(s)}<p>${definitions[s.index][0]}</p>${roleContext(s.index)}</article>`).join('')}</section></div></div>
+<details class="symbols-appendix" id="symbols"><summary>${terms[7][0]}</summary><p>${terms[8][0]}</p>
+${signs.map(s=>`<article class="symbol-entry"><h3>${seal(s.index)} <a href="/signs/${s.name.toLowerCase()}/">${s.name}</a></h3>${category(s)}<p>${definitions[s.index][0]}</p>${roleContext(s.index)}</article>`).join('')}</details></div></div>
 </main></body></html>`;

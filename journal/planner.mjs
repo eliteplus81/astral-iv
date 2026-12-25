@@ -1,18 +1,17 @@
 import { note } from './evidence.mjs';
-import { writer } from './reader.mjs';
 export const planner = `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Make your own plan | Astral IV Journal</title>
-<meta name="description" content="Use the four roles to work through your own situation, compare two perspectives and draft a next step in your own words.">
+<title>Boundaries and decisions | Astral IV Journal</title>
+<meta name="description" content="Set a clear boundary, repair trust, or compare two options calmly—leaving with one message you can send and a backup step you control.">
 <link rel="stylesheet" href="/field-notes/journal.css"></head>
 <body><a class="skip" href="#content">Skip to content</a>
 <header class="masthead"><a class="wordmark" href="/field-notes/">Astral IV Journal</a><a class="app-link" href="/">Open Astral IV</a></header>
 <main id="content" class="planner">
-<header><a class="return-library" href="/#archive">← Back to library</a>
+<header><a class="return-library" href="/field-notes/">← Back to check-in</a>
 <h1 id="planner-title">Work through a decision</h1>
-<p>If you already know your answer, pick a situation for help saying it. If you’re torn, compare what each choice gives you and what it costs.</p></header>
-<details class="personal-option"><summary>Try it on your own message</summary>${writer(2)}</details>
+<p>If you already know your answer, pick a situation for help saying it. If you’re torn, compare what each choice gives you and what it costs.</p>
+<a class="plan-alt-link" href="/#replay">Need to rewrite a specific text instead? Write a clearer message →</a></header>
 <noscript>Enable JavaScript to draft a plan here, or <a href="/the-four-roles/">read a worked example</a>.</noscript>
 <div id="workshop" hidden><label class="plan-picker" for="situation">Situation<select id="situation">
 <option value="own">My own situation</option><option value="decline">Say no to a request</option>
@@ -22,7 +21,7 @@ export const planner = `<!doctype html>
 <option value="event">Postponing an event</option>
 </select></label>
 <div class="plan-grid">
-<section><div id="quick-no" hidden>
+<section><div id="preset-starters" class="preset-starters" hidden></div><div id="quick-no" hidden>
 
 <fieldset id="no-lines"><legend>Choose your reply</legend>
 <label><input type="radio" name="tone" value="0" checked>Thanks for asking, but I can’t take this on.</label>

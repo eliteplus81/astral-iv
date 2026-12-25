@@ -137,6 +137,7 @@ test('3D volumetric avatar agent covers sculpted + crystal orbs, 5-language natu
   const grounded = answerAvatarQuery('I feel anxious and spiraling about this text', { kind: 'home' }, customCfg);
   assert.equal(grounded.tourStep, 1);
   assert.equal(grounded.tourTotal, 3);
+  assert.equal(grounded.breathing, true);
   assert.match(grounded.text, /shoulders/i);
   assert.match(answerAvatarQuery('is my text private?', { kind: 'home' }, customCfg).text, /device/i);
   assert.match(answerAvatarQuery('how do I say no if they push back?', { kind: 'home' }, customCfg).text, /control yourself/i);

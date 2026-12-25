@@ -705,9 +705,10 @@ export function installAvatarAgent(): void {
 
   let cfg = loadAvatarConfig();
   let mode: 'closed' | 'bubble' | 'customize' = 'closed';
+  let activeQuickTab: 'this-page' | 'ground' | 'topics' | '' = 'this-page';
   let currentReply: AvatarReply = getContextBrief(detectPageContext(location.pathname, location.hash, document), cfg);
   let activeSpotlight: HTMLElement | null = null;
-  let whisperTimer = 0;
+  let breathTimer = 0;
 
   const root = document.createElement('aside');
   root.id = 'venus-avatar-root';
@@ -741,6 +742,10 @@ export function installAvatarAgent(): void {
       <div class="va-view-chat" id="va-view-chat">
         <div class="va-quick-bar" id="va-quick-bar" role="toolbar" aria-label="Quick presets"></div>
         <div class="va-speech-scroll" id="va-speech-scroll">
+          <div class="va-breath-widget" id="va-breath-widget" hidden>
+            <div class="va-breath-ring" aria-hidden="true"><span id="va-breath-sec" translate="no">10s</span></div>
+            <span class="va-breath-phase" id="va-breath-phase"></span>
+          </div>
           <div class="va-speech-body">
             <p class="va-speech-text" id="va-speech-text" aria-live="polite"></p>
             <blockquote class="va-inline-draft" id="va-inline-draft" translate="no" data-personal hidden></blockquote>
@@ -748,8 +753,8 @@ export function installAvatarAgent(): void {
           <div class="va-chips" id="va-chips"></div>
         </div>
         <form class="va-ask-form" id="va-ask-form" autocomplete="off">
-          <label class="va-sr" for="va-ask-input">Ask a question, drop a birthday, or paste rough notes</label>
-          <input id="va-ask-input" type="text" maxlength="260" placeholder="Ask anything, drop a birthday, or paste notes…">
+          <label class="va-sr" for="va-ask-input">Ask a question or paste rough notes</label>
+          <input id="va-ask-input" type="text" maxlength="260" placeholder="Ask, ground, or paste rough notes…">
           <button type="submit" class="va-send-btn" aria-label="Send">
             <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9H14.5M10 4.5L14.5 9L10 13.5"/></svg>
           </button>
@@ -842,6 +847,9 @@ export function installAvatarAgent(): void {
   const viewCustom = root.querySelector<HTMLElement>('#va-view-custom')!;
   const quickBar = root.querySelector<HTMLElement>('#va-quick-bar')!;
   const speechScroll = root.querySelector<HTMLElement>('#va-speech-scroll')!;
+  const breathWidget = root.querySelector<HTMLElement>('#va-breath-widget')!;
+  const breathSec = root.querySelector<HTMLElement>('#va-breath-sec')!;
+  const breathPhase = root.querySelector<HTMLElement>('#va-breath-phase')!;
   const speechText = root.querySelector<HTMLElement>('#va-speech-text')!;
   const inlineDraft = root.querySelector<HTMLElement>('#va-inline-draft')!;
   const chipsEl = root.querySelector<HTMLElement>('#va-chips')!;
@@ -851,7 +859,6 @@ export function installAvatarAgent(): void {
   const orbArt = root.querySelector<HTMLElement>('#va-orb-art')!;
   const orbBadge = root.querySelector<HTMLElement>('#va-orb-badge')!;
   const whisperBtn = root.querySelector<HTMLButtonElement>('#va-whisper')!;
-  const whisperText = root.querySelector<HTMLElement>('#va-whisper-text')!;
 
   const miniOrb = root.querySelector<HTMLElement>('#va-mini-orb')!;
   const nameInput = root.querySelector<HTMLInputElement>('#va-name-input')!;
@@ -895,21 +902,53 @@ export function installAvatarAgent(): void {
 
   const renderQuickBar = () => {
     quickBar.replaceChildren();
-    const presets: [string, string][] = [
-      [t('This page'), 'preset:this-page'],
-      [t('Ground me'), 'ground:0'],
-      [t('Draft'), 'act:open-drafter'],
-      [t('Reply?'), 'act:open-check'],
-      [t('Topics'), 'preset:topics'],
+    const presets: [string, string, 'this-page' | 'ground' | 'topics' | ''][] = [
+      [t('This page'), 'preset:this-page', 'this-page'],
+      [t('Ground me'), 'ground:0', 'ground'],
+      [t('Draft'), 'act:open-drafter', ''],
+      [t('Reply?'), 'act:open-check', ''],
+      [t('Topics'), 'preset:topics', 'topics'],
     ];
-    for (const [label, run] of presets) {
+    for (const [label, run, tabId] of presets) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'va-quick-pill';
+      b.className = `va-quick-pill${tabId && tabId === activeQuickTab ? ' is-active' : ''}`;
       b.textContent = label;
+      b.setAttribute('aria-pressed', String(Boolean(tabId && tabId === activeQuickTab)));
       b.onclick = () => void executeAction(run);
       quickBar.append(b);
     }
+  };
+
+  const stopBreathing = () => {
+    window.clearInterval(breathTimer);
+    breathTimer = 0;
+    breathWidget.hidden = true;
+    breathWidget.classList.remove('is-breathing');
+  };
+
+  const startBreathing = () => {
+    stopBreathing();
+    breathWidget.hidden = false;
+    breathWidget.classList.add('is-breathing');
+    let sec = 10;
+    const syncPhase = () => {
+      breathSec.textContent = sec > 0 ? `${sec}s` : '✓';
+      if (sec >= 7) breathPhase.textContent = t('Breathe in slowly…');
+      else if (sec >= 5) breathPhase.textContent = t('Hold gently…');
+      else if (sec >= 1) breathPhase.textContent = t('Long, slow exhale…');
+      else breathPhase.textContent = t('Shoulders down. Ready when you are.');
+    };
+    syncPhase();
+    breathTimer = window.setInterval(() => {
+      sec -= 1;
+      syncPhase();
+      if (sec <= 0) {
+        window.clearInterval(breathTimer);
+        breathTimer = 0;
+        breathWidget.classList.remove('is-breathing');
+      }
+    }, 1000);
   };
 
   const renderVisuals = () => {
@@ -1111,6 +1150,9 @@ export function installAvatarAgent(): void {
       chipsEl.append(btn);
     }
     setSpotlight(reply.spotlight);
+    if (reply.breathing) startBreathing();
+    else stopBreathing();
+    renderQuickBar();
     speechScroll.scrollTop = 0;
     if (shouldSpeak) voice.speak(reply.draft ? `${reply.text} ${reply.draft}` : reply.text, cfg);
   };
@@ -1118,8 +1160,8 @@ export function installAvatarAgent(): void {
   const setMode = (next: 'closed' | 'bubble' | 'customize', reply?: AvatarReply, speakNow = true) => {
     mode = next;
     whisperBtn.hidden = true;
-    window.clearTimeout(whisperTimer);
     if (next === 'closed') {
+      stopBreathing();
       bubble.hidden = true;
       orbBtn.setAttribute('aria-expanded', 'false');
       root.classList.remove('is-open');
@@ -1260,10 +1302,12 @@ export function installAvatarAgent(): void {
       return;
     }
     if (cmd === 'preset:this-page') {
+      activeQuickTab = 'this-page';
       setMode('bubble', getContextBrief(detectPageContext(location.pathname, location.hash, document), cfg), true);
       return;
     }
     if (cmd === 'preset:topics') {
+      activeQuickTab = 'topics';
       setMode('bubble', getPresetTopicsMenu(detectPageContext(location.pathname, location.hash, document)), true);
       return;
     }
@@ -1396,6 +1440,7 @@ export function installAvatarAgent(): void {
       return;
     }
     if (cmd.startsWith('ground:')) {
+      activeQuickTab = 'ground';
       const idx = Number(cmd.slice(7)) || 0;
       const steps = getGroundingSteps();
       setMode('bubble', steps[Math.min(steps.length - 1, Math.max(0, idx))], true);
@@ -1703,6 +1748,14 @@ export function installAvatarAgent(): void {
     }
   });
 
+  // Allow homepage Check-In ("Take a 30-sec grounding breath") to open Vesper directly onto Step 1 breathing pause
+  window.addEventListener('venus-open-grounding', () => {
+    cfg = { ...cfg, onboarded: true };
+    saveAvatarConfig(cfg);
+    activeQuickTab = 'ground';
+    setMode('bubble', getGroundingSteps()[0], true);
+  });
+
   renderVisuals();
 
   // Apply deferred cross-page search or sign spin if triggered by user command
@@ -1718,17 +1771,4 @@ export function installAvatarAgent(): void {
       window.setTimeout(() => spinMapToSign(pendingSign), 180);
     }
   } catch { /* ignore */ }
-
-  // First-visit gentle whisper bubble emerging from the circular orb (non-blocking)
-  if (!cfg.onboarded && location.pathname === '/' && !location.hash) {
-    whisperTimer = window.setTimeout(() => {
-      if (mode !== 'closed') return;
-      if (document.querySelector('.replay-panel[open], .reply-check[open], dialog[open]')) return;
-      whisperText.textContent = t('Hey, I’m {name} · Tap for a quick tour').replace('{name}', cfg.name);
-      whisperBtn.hidden = false;
-      window.setTimeout(() => {
-        if (!whisperBtn.hidden) whisperBtn.hidden = true;
-      }, 9000);
-    }, 1400);
-  }
 }

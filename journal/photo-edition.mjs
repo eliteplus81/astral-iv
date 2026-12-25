@@ -34,8 +34,23 @@ const replyCheck = `<details class="reply-check"><summary>${checkRows[0][0]}</su
     <h3>${checkRows[title][0]}</h3><p>${checkRows[copy][0]}</p>
     ${i===1?deadlineEditor:i<2?'<button class="check-write" type="button">Write a clearer message</button>':'<button class="check-finish" type="button">I’ll leave it here</button>'}
   </section>`).join('')}
-  <button class="check-space" type="button">They asked for space</button></details>`;
-export const photoRows = [...decisionWords,...checkRows,...Object.values(contexts).flat(),...features,...Object.values(details),...labels,...slideshow];
+  <button class="check-space" type="button">They asked for space</button>
+  <section class="check-closure" tabindex="-1" hidden>
+    <h3>${labels[9][0]}</h3>
+    <p>${labels[10][0]}</p>
+    <button type="button" class="check-closure-done">${labels[11][0]}</button>
+  </section></details>`;
+const deadFeatures = new Set([3, 4, 6, 8, 10, 11, 12, 13, 15]);
+const deadSlides = new Set([5, 14, 26, 30, 31, 32, 35, 54, 55]);
+export const photoRows = [
+  ...decisionWords,
+  ...checkRows,
+  ...Object.values(contexts).flat(),
+  ...features.filter((_, i) => !deadFeatures.has(i)),
+  ...Object.values(details),
+  ...labels,
+  ...slideshow.filter((_, i) => !deadSlides.has(i)),
+];
 const esc = s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;');
 const f = i=>esc(features[i][0]);
 const label = i=>esc(labels[i][0]);
@@ -53,54 +68,18 @@ const deskIcons = {
   plan: '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M10 4V16M4 8.2L10 6L16 8.2"/><path d="M4.5 13.5A2.5 2.5 0 0 0 9.5 13.5L7 8.2Z" fill="none"/><path d="M10.5 13.5A2.5 2.5 0 0 0 15.5 13.5L13 8.2Z" fill="none"/></svg>',
   research: '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M2.5 10C4.6 6.7 7.1 5.2 10 5.2C12.9 5.2 15.4 6.7 17.5 10C15.4 13.3 12.9 14.8 10 14.8C7.1 14.8 4.6 13.3 2.5 10Z"/><circle cx="10" cy="10" r="2.4"/></svg>',
 };
-const folioSpreads = [
-  { id: 'breakfast', cutout: 'folio-1', print: 'vermillion', num: '01', title: f(5), copy: f(6), path: '/family-on-call/', cta: f(10) },
-  { id: 'confidence', cutout: 'folio-2', print: 'iris', num: '02', title: f(7), copy: f(8), path: '/signs/', cta: f(9) },
-  { id: 'sharing-costs', cutout: 'folio-3', print: 'lagoon', num: '03', title: esc(word(12)), copy: esc(word(13)), path: '/casebook/', cta: slideText(30) },
-  { id: 'plan', cutout: 'folio-4', print: 'garden', num: '04', title: slideText(31), copy: slideText(32), path: '/plan/', cta: slideText(14) },
-];
-const folioStage = `<div class="folio-stage" data-slideshow="folio" data-interval="7500" data-print="vermillion" role="region" aria-roledescription="carousel" aria-label="${slideText(5)}">
-  <div class="folio-viewport">
-    ${folioSpreads.map((s, i) => `<article class="cover-feature folio-slide" data-slide="${i}" data-plate="${s.print}" data-preview-img="/art/print-${s.cutout}.webp"${i === 0 ? ' data-active="true"' : ' hidden'}>
-      ${cutoutPortal({ id: `folio-${i}`, src: `/art/print-${s.cutout}.webp`, alt: s.title, plate: s.print, variant: 'folio', lead: i === 0 })}
-      <div class="folio-copy">
-        <div class="folio-kicker"><span class="folio-index" translate="no">${s.num} / 04</span><span>${slideText(26)}</span><span class="gesture-cue">${slideText(15)}</span></div>
-        <h3>${s.title}</h3>
-        <p>${s.copy}</p>
-        <div class="folio-actions">
-          <a class="folio-cta" href="${s.path}">${s.cta}</a>
-          <button type="button" class="preview-pill is-light" data-preview-trigger data-preview-group="folio">${slideText(16)}</button>
-        </div>
-      </div>
-    </article>`).join('')}
-  </div>
-  <div class="folio-rail">
-    <div class="folio-tabs" role="tablist" aria-label="${slideText(5)}">
-      ${folioSpreads.map((s, i) => `<button type="button" class="folio-tab" data-slide-to="${i}" data-plate="${s.print}" aria-selected="${i === 0 ? 'true' : 'false'}">
-        <img class="folio-tab-thumb cutout-thumb" draggable="false" src="/art/print-${s.cutout}.webp" width="76" height="52" alt="" loading="lazy" decoding="async">
-        <span class="folio-tab-copy"><span class="folio-tab-num" translate="no">${s.num}</span><strong>${s.title}</strong></span>
-        <i class="folio-progress" aria-hidden="true"></i>
-      </button>`).join('')}
-    </div>
-    <div class="slide-controls">
-      <button type="button" class="slide-btn" data-slide-prev aria-label="${slideText(0)}">←</button>
-      <button type="button" class="slide-btn" data-slide-next aria-label="${slideText(1)}">→</button>
-      <button type="button" class="slide-btn slide-toggle" data-slide-toggle data-state="playing" aria-pressed="false" aria-label="${slideText(2)}">${playPauseIcons}</button>
-    </div>
-  </div>
-</div>`;
 const therapyCheckIn = `<section class="therapy-checkin" aria-labelledby="checkin-title">
   <div class="checkin-head">
     <h2 id="checkin-title">${slideText(33)}</h2>
     <p>${slideText(34)}</p>
   </div>
   <div class="checkin-grid">
-    <button type="button" class="checkin-pill" data-checkin="reply-check" data-plate="vermillion"><span>${slideText(54)}</span></button>
-    <button type="button" class="checkin-pill" data-checkin="drafter" data-plate="iris"><span>${slideText(55)}</span></button>
-    <a class="checkin-pill" href="/plan/#decline" data-plate="garden"><span>${slideText(56)}</span></a>
+    <button type="button" class="checkin-pill" data-checkin="ground" data-plate="garden"><span>${slideText(7)}</span></button>
+    <a class="checkin-pill" href="/plan/#decline" data-plate="vermillion"><span>${slideText(56)}</span></a>
     <a class="checkin-pill" href="/plan/#capacity" data-plate="lagoon"><span>${slideText(57)}</span></a>
     <a class="checkin-pill" href="/plan/#trust" data-plate="vermillion"><span>${slideText(58)}</span></a>
     <a class="checkin-pill" href="/plan/#own" data-plate="iris"><span>${slideText(59)}</span></a>
+    <a class="checkin-pill" href="/casebook/" data-plate="garden"><span>${slideText(13)}</span></a>
   </div>
 </section>`;
 const replyCompanion = `<aside class="reply-companion" aria-label="${slideText(8)}">
@@ -131,9 +110,9 @@ const signCarousel = `<section class="sign-carousel-band" aria-labelledby="carou
   <div class="sign-carousel-track" tabindex="0" role="region" aria-label="${slideText(6)}">
     ${portraitList.map((s, i) => `<article class="sign-plate-card" data-print="${swatches[i % 4]}" data-preview-img="/art/print-portrait-${s.name.toLowerCase()}.webp">
       <a class="sign-plate-main" draggable="false" href="/signs/${s.name.toLowerCase()}/">
-        <div class="sign-plate-top">${seal(i)}<span class="sign-cutout-cameo" data-print="${swatches[i % 4]}" aria-hidden="true"><img draggable="false" src="/art/print-portrait-${s.name.toLowerCase()}.webp" width="120" height="106" alt="" loading="lazy" decoding="async"></span><span class="sign-plate-num" translate="no">${String(i + 1).padStart(2, '0')}</span></div>
-        <strong>${s.name}</strong>
-        <span class="sign-pattern-tag">${slideText(42 + i)}</span>
+        <div class="sign-plate-top">${seal(i)}<span class="sign-cutout-cameo" data-print="${swatches[i % 4]}" aria-hidden="true"><img draggable="false" src="/art/print-portrait-${s.name.toLowerCase()}.webp" width="120" height="106" alt="" ${i < 6 ? 'loading="eager"' : 'loading="lazy"'} decoding="async"></span><span class="sign-plate-num" translate="no">${String(i + 1).padStart(2, '0')}</span></div>
+        <strong class="pattern-lead-title">${slideText(42 + i)}</strong>
+        <span class="sign-pattern-tag">${s.name}</span>
         <p>${esc(fieldworkData.portraits[i][0])}</p>
       </a>
       <div class="sign-plate-foot">
@@ -154,11 +133,10 @@ export const coverIntro = `<div class="library-intro"><div>
   <div class="hero-summary"><span class="therapy-kicker">${slideText(27)}</span><p class="hero-lead">${f(2)}</p></div>
   <div class="quick-paths"><div data-replay="" data-own-first></div>${replyCheck}</div>
   ${replyCompanion}
-  <div class="hero-secondary-row"><a class="read-cover" href="/#archive">${f(3)}</a><button type="button" class="demo-start" hidden>${label(7)}</button></div>
+  <div class="hero-secondary-row"><button type="button" class="demo-start" hidden>${label(7)}</button></div>
   ${therapyCheckIn}
   </div>
-  <section class="cover-stories"><header class="stories-head"><h2>${f(4)}</h2><p class="section-lead">${slideText(35)}</p></header>
-  ${folioStage}
+  <section class="cover-stories">
   ${signCarousel}
   ${editionDesks}</section>
 </div>`;
@@ -171,11 +149,10 @@ const extras = {
 };
 const signs = read('./portraits.json').map(s=>s.name.toLowerCase());
 const work = signs.map(s=>'work-'+s);
-function supplement(slug) {
-  const isPlan=slug==='plan';
-  const p=i=>'<p>'+f(i)+'</p>';
-  return `<aside class="print-supplement"><div class="supplement-row">${photo(isPlan ? slug : 'team', false, f(isPlan?11:16))}<div class="supplement-copy"><h2>${f(isPlan?11:16)}</h2>${isPlan?p(12)+p(13):p(17)}</div></div>
-    <div class="supplement-row">${photo(isPlan?'coffee':'proof', false, f(isPlan?14:18))}<div class="supplement-copy"><h3>${f(isPlan?14:18)}</h3>${isPlan?p(15):p(19)+p(20)}</div></div></aside>`;
+function supplement() {
+  const p = i => '<p>' + f(i) + '</p>';
+  return `<aside class="print-supplement"><div class="supplement-row">${photo('team', false, f(16))}<div class="supplement-copy"><h2>${f(16)}</h2>${p(17)}</div></div>
+    <div class="supplement-row">${photo('proof', false, f(18))}<div class="supplement-copy"><h3>${f(18)}</h3>${p(19)+p(20)}</div></div></aside>`;
 }
 export function addPhotography(page,route) {
   const slug=route.slice(1,-1);
@@ -211,12 +188,9 @@ export function addPhotography(page,route) {
     return page;
   }
   if(slug==='plan'){
-    const household = `<aside class="print-supplement household" hidden>
-      <div class="supplement-row">${photo('plan-chores', false, checkRows[19][0])}<div class="supplement-copy"><h2>${checkRows[19][0]}</h2><p>${checkRows[20][0]}</p><p>${checkRows[21][0]}</p></div></div>
-      <div class="supplement-row">${photo('plan-shared', false, checkRows[22][0])}<div class="supplement-copy"><h3>${checkRows[22][0]}</h3><p>${checkRows[23][0]}</p></div></div></aside>`;
-    return page.replace('</main>','</main>'+supplement(slug)+household);
+    return page;
   }
-  if(slug==='casebook')return page.replace('</main>','</main>'+supplement(slug));
+  if(slug==='casebook')return page.replace('</main>','</main>'+supplement());
   if(slug==='signs')return page.replace('<div class="portrait-copy">',m=>m+`<section class="essay-copy signs-editorial-spread">${photo('signs', false, label(5))}<div class="signs-editorial-copy"><h2>${label(5)}</h2><p>${label(3)}</p><p>${label(4)}</p></div></section>`);
   if(slug.startsWith('signs/')){
     const sign=slug.slice(6);

@@ -65,6 +65,7 @@ try {
       for (const [key, value] of Object.entries(dictionary)) {
         if (key.endsWith(' | Astral IV Journal')) {
           dictionary[key.replace(' | Astral IV Journal',' | Venus in Drafts')] = value.split(' | ')[0] + ' | Venus in Drafts';
+          delete dictionary[key];
         }
       }
       await writeFile(target, JSON.stringify(dictionary));
@@ -126,7 +127,7 @@ try {
     await mkdir(dirname(target), { recursive: true });
     const extArrowSvg = '<svg class="inline-ext-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M4.5 11.5L11.5 4.5M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     let branded = publish(html, route, journalOrigin, mirrors)
-      .replaceAll('Astral IV Journal — What I meant and how it sounded', 'Venus in Drafts — A journal of everyday conversations')
+      .replaceAll('Astral IV Journal — What I meant and how it sounded', 'Venus in Drafts — Self-guided communication therapy')
       .replaceAll('Astral IV Journal','Venus in Drafts')
       .replaceAll('Journal index','Library')
       .replaceAll('<span aria-hidden="true">↗</span>', extArrowSvg)
@@ -169,7 +170,7 @@ try {
     JSON.stringify({
       name: 'Venus in Drafts',
       short_name: 'Venus',
-      description: 'A journal of everyday conversations, message replay, and twelve sign portraits.',
+      description: 'Private, self-guided communication therapy for anxious texts, clear boundaries, and hard conversations.',
       start_url: '/',
       display: 'standalone',
       background_color: '#fffaf2',

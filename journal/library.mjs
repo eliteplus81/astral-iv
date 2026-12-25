@@ -25,7 +25,7 @@ const groups = {
     'initiative-and-consistency',
     'the-value-people-can-use',
   ],
-  signs: ['Four signs', 'the-four-roles', 'the-twelve-signs', 'the-tempo-flip'],
+  signs: ['How you sound', 'the-four-roles', 'the-twelve-signs', 'the-tempo-flip'],
   conversations: ['Conversations', ...Object.keys(conversations)],
 };
 const lead = [
@@ -52,7 +52,7 @@ export function library(html, atlas) {
  <div id="archive">
  ${coverIntro}
  <div class="shelf">
- <header class="shelf-heading"><h2>The library</h2> <form class="archive-search" role="search" hidden><label for="journal-search">Search Venus in Drafts</label><input type="search" placeholder="Try “Gemini” or “say no”" id="journal-search" autocomplete="off"></form></header>
+ <header class="shelf-heading"><h2>Reflection guides</h2> <form class="archive-search" role="search" hidden><label for="journal-search">Search Venus in Drafts</label><input type="search" placeholder="Try “say no”, “left on read”, or “guilt”" id="journal-search" autocomplete="off"></form></header>
  <p class="library-tip">Who keeps a friendship going after a move? Who fronts the money for a group gift? Sometimes the hardest part of a conversation is an arrangement nobody remembers making.</p>${guideLink}<div class="topics" hidden><label for="topic">Topic</label><select id="topic" aria-label="Filter by topic">${Object.entries(
    { all: ['All articles'], ...groups, saved: ['Saved'] },
  )

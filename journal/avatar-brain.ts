@@ -41,6 +41,8 @@ export type AvatarReply = {
   actions?: AvatarAction[];
   /** Optional immediate live command executed automatically when this reply is triggered from user input. */
   execute?: string;
+  /** Optional interactive 10-second breathing visual ring for grounding Step 1. */
+  breathing?: boolean;
   tourStep?: number;
   tourTotal?: number;
   spotlight?: string;
@@ -214,6 +216,7 @@ export function getGroundingSteps(): AvatarReply[] {
     {
       tourStep: 1,
       tourTotal: 3,
+      breathing: true,
       text: t('Take ten slow seconds—drop your shoulders and unclench your jaw. Urgency in your chest does not mean anyone needs a reply this minute.'),
       actions: [
         { label: t('Next: check what’s real'), run: 'ground:1', primary: true },

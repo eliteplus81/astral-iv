@@ -937,11 +937,39 @@ export function startJournal(installRecall?: () => void) {
       openEditor();
       panel.querySelector<HTMLButtonElement>('.space-first')!.click();
     };
+    const closure = replyCheck.querySelector<HTMLElement>('.check-closure');
+    const closureDone = replyCheck.querySelector<HTMLButtonElement>('.check-closure-done');
+    const checkChoices = replyCheck.querySelector<HTMLElement>('.check-choices');
+    const checkSpace = replyCheck.querySelector<HTMLButtonElement>('.check-space');
     replyCheck.querySelectorAll<HTMLButtonElement>('.check-finish').forEach(button=>button.onclick=()=>{
-      replyCheck.open=false;
-      replyCheck.querySelector('summary')!.focus();
+      if (closure) {
+        results.forEach(r => r.hidden = true);
+        if (checkChoices) checkChoices.hidden = true;
+        if (checkSpace) checkSpace.hidden = true;
+        closure.hidden = false;
+        closure.focus({ preventScroll: true });
+        closure.scrollIntoView({ block: 'nearest' });
+      } else {
+        replyCheck.open = false;
+        replyCheck.querySelector('summary')!.focus();
+      }
     });
-    panel.addEventListener('toggle',()=>{ if(panel.open) replyCheck.open=false; });
+    if (closureDone) {
+      closureDone.onclick = () => {
+        replyCheck.open = false;
+        replyCheck.querySelector('summary')!.focus();
+      };
+    }
+    panel.addEventListener('toggle',()=>{
+      if(panel.open) {
+        replyCheck.open=false;
+        if (location.pathname === '/' && !['#replay','#friendship','#space'].includes(location.hash)) {
+          history.replaceState(history.state, '', '#replay');
+        }
+      } else if (location.pathname === '/' && location.hash === '#replay') {
+        history.replaceState(history.state, '', location.pathname + location.search);
+      }
+    });
     replyCheck.addEventListener('toggle',()=>{
       if(replyCheck.open) {
         panel.open=false;
@@ -949,6 +977,9 @@ export function startJournal(installRecall?: () => void) {
       } else {
         results.forEach(result=>result.hidden=true);
         options.forEach(button=>button.setAttribute('aria-pressed','false'));
+        if (closure) closure.hidden = true;
+        if (checkChoices) checkChoices.hidden = false;
+        if (checkSpace) checkSpace.hidden = false;
       }
     });
   }
@@ -1024,8 +1055,8 @@ export function startJournal(installRecall?: () => void) {
     const byId = (id:string) => document.getElementById(id)!;
     const field = (id:string) => byId(id) as HTMLInputElement;
     const wrap = byId('workshop');
-    const personal = planner.querySelector<HTMLElement>('.personal-option')!;
-    wrap.after(personal);
+    const personal = planner.querySelector<HTMLElement>('.personal-option');
+    if (personal) wrap.after(personal);
     const study = planner.querySelector<HTMLElement>('.plan-study')!;
     study.append(planner.querySelector('.sample-link')!);
     const goal = field('goal'), first = field('first');
@@ -1761,9 +1792,9 @@ export function startJournal(installRecall?: () => void) {
       const path = location.pathname;
       let active = 'home';
       if (path === '/plan/') active = 'plan';
+      else if (path === '/casebook/' || path.startsWith('/casebook/')) active = 'casebook';
       else if (path !== '/') active = 'archive';
-      else if (hash === '#map' || hash === '#reading') active = 'map';
-      else if (hash === '#archive') active = 'archive';
+      else if (hash === '#archive' || hash === '#map' || hash === '#reading') active = 'archive';
       else if (hash === '#replay' || hash === '#friendship' || hash === '#space') active = 'replay';
       appDock.querySelectorAll<HTMLAnchorElement>('[data-dock]').forEach((a) => {
         if (a.dataset.dock === active) a.setAttribute('aria-current', 'page');
@@ -1893,6 +1924,10 @@ export function startJournal(installRecall?: () => void) {
   document.querySelectorAll<HTMLButtonElement>('[data-checkin]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.checkin;
+      if (target === 'ground') {
+        window.dispatchEvent(new CustomEvent('venus-open-grounding'));
+        return;
+      }
       const drafter = document.querySelector<HTMLDetailsElement>('.library-intro .replay-panel');
       const check = document.querySelector<HTMLDetailsElement>('.library-intro .reply-check');
       if (target === 'reply-check' && check) {

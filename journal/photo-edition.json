@@ -285,11 +285,11 @@
       "¿Qué acordamos?"
     ],
     [
-      "A journal of everyday conversations",
-      "Uma revista de conversas do dia-a-dia",
-      "Uma revista de conversas do dia a dia",
-      "Une revue des conversations du quotidien",
-      "Una revista de conversaciones cotidianas"
+      "Self-guided communication therapy",
+      "Terapia autoguiada de comunicação",
+      "Terapia autoguiada de comunicação",
+      "Thérapie autoguidée de communication",
+      "Terapia autoguiada de comunicación"
     ],
     [
       "Try a sample rewrite",
@@ -306,18 +306,25 @@
       "Ilustraciones del mapa y del cielo"
     ],
     [
-      "Everyday photographs",
-      "Fotografias do quotidiano",
-      "Fotos do dia a dia",
-      "Photos du quotidien",
-      "Fotos de la vida cotidiana"
+      "You’re done for right now",
+      "Por agora, já chega",
+      "Por agora, está feito",
+      "Tu peux t’arrêter là",
+      "Por ahora, es suficiente"
     ],
     [
-      "When does a question sound like a promise?",
-      "Quando é que uma pergunta soa a promessa?",
-      "Quando uma pergunta parece uma promessa?",
-      "Quand une question ressemble-t-elle à une promesse ?",
-      "¿Cuándo parece una promesa una pregunta?"
+      "Nothing was sent. Put your phone down, take one slow breath, and come back only if something concrete changes.",
+      "Nada foi enviado. Pousa o telemóvel, respira fundo devagar e volta só se algo concreto mudar.",
+      "Nada foi enviado. Coloque o celular de lado, respire devagar e volte só se algo concreto mudar.",
+      "Rien n’a été envoyé. Pose ton téléphone, respire lentement et ne reviens que si un fait concret change.",
+      "Nada se ha enviado. Deja el móvil, respira despacio y vuelve solo si cambia algo concreto."
+    ],
+    [
+      "Back to check-in",
+      "Voltar ao início",
+      "Voltar ao início",
+      "Retour à l’accueil",
+      "Volver al inicio"
     ]
   ],
   "slideshow": [
@@ -371,11 +378,11 @@
       "Entiende tus patrones emocionales"
     ],
     [
-      "From this issue",
-      "Desta edição",
-      "Desta edição",
-      "Dans ce numéro",
-      "De esta edición"
+      "Take a 30-sec grounding breath",
+      "Pausa de respiração (30 s)",
+      "Pausa de respiração (30 s)",
+      "Respirer 30 secondes",
+      "Respirar 30 segundos"
     ],
     [
       "Leave room for silence",
@@ -413,11 +420,11 @@
       "Explora las cuatro secciones"
     ],
     [
-      "Read the case",
-      "Ler o caso",
-      "Ler o caso",
-      "Lire le cas",
-      "Leer el caso"
+      "Practice a quiet group chat",
+      "Praticar um grupo silencioso",
+      "Praticar um grupo silencioso",
+      "S’entraîner sur un groupe muet",
+      "Practicar un chat silencioso"
     ],
     [
       "Open the planner",
@@ -462,32 +469,32 @@
       "Arrastra la rueda para girar"
     ],
     [
-      "Home",
+      "Check-in",
       "Início",
       "Início",
       "Accueil",
       "Inicio"
     ],
     [
-      "Library",
-      "Biblioteca",
-      "Biblioteca",
-      "Bibliothèque",
-      "Biblioteca"
+      "Guides",
+      "Guias",
+      "Guias",
+      "Guides",
+      "Guías"
     ],
     [
-      "Map",
-      "Mapa",
-      "Mapa",
-      "Carte",
-      "Mapa"
+      "Practice",
+      "Praticar",
+      "Praticar",
+      "Pratiquer",
+      "Practicar"
     ],
     [
-      "Plan",
-      "Plano",
-      "Plano",
-      "Plan",
-      "Plan"
+      "Boundaries",
+      "Limites",
+      "Limites",
+      "Limites",
+      "Límites"
     ],
     [
       "Reply",

@@ -1012,11 +1012,11 @@ export function installConversation() {
       demo.onclick = () => {
         refreshDemo();
         if (demo.hidden) return;
-        original.value = t('I can take a look.');
-        goal.value = t('I can review the slides but I can’t redo them tonight.');
+        original.value = '';
+        goal.value = t('Need to tell Alex I can’t cover Saturday night, I’m exhausted from this week, still happy to swap next Friday');
         goal.dispatchEvent(new Event('input',{bubbles:true}));
         panel.classList.add('demo-mode');
-        prompt.textContent = 'Here’s a work example. You offered to review the slides, but your colleague thinks you’ll redo them. Try drafting a reply.';
+        prompt.textContent = 'Here’s a rough third-person note. Tap “Draft my reply” to see it become a calm, sendable first-person boundary.';
         useOwn.hidden = false;
         (panel as HTMLDetailsElement).open = true;
         quick.focus({preventScroll:true});

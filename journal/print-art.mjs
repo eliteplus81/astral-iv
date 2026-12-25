@@ -129,19 +129,13 @@ export const cover = `<div class="venus-cover-stage" data-slideshow="cover" data
  <circle cx="238" cy="402" r="10" fill="url(#bead-gold)" opacity=".85"/>
 </svg>
 </figure>
-<div class="cover-plate-bar">
- <div class="cover-plate-captions">
-  <span class="gesture-cue">Swipe or drag</span>
-  <a class="cover-plate-link" data-slide-meta="0" href="/#archive"><strong>Say what you actually meant</strong> <span>Browse all 35 guides</span></a>
-  <a class="cover-plate-link" data-slide-meta="1" href="/family-on-call/" hidden><strong>Always the one holding everything together?</strong> <span>Read the essay</span></a>
-  <a class="cover-plate-link" data-slide-meta="2" href="/signs/" hidden><strong>How your sign lens shapes how you sound</strong> <span>Read the twelve portraits</span></a>
- </div>
+<div class="cover-plate-bar is-minimal">
  <div class="slide-controls">
   <button type="button" class="slide-btn" data-slide-prev aria-label="Previous slide">←</button>
   <div class="slide-dots" role="tablist" aria-label="Cover plates">
-   <button type="button" class="slide-dot has-thumb" data-slide-to="0" aria-selected="true" aria-label="01"><img class="dot-thumb" src="/art/print-stage.webp" width="28" height="28" alt="" loading="lazy" decoding="async"><span translate="no">01</span><i></i></button>
-   <button type="button" class="slide-dot has-thumb" data-slide-to="1" aria-selected="false" aria-label="02"><img class="dot-thumb" src="/art/print-cover-guest.webp" width="28" height="28" alt="" loading="lazy" decoding="async"><span translate="no">02</span><i></i></button>
-   <button type="button" class="slide-dot has-thumb" data-slide-to="2" aria-selected="false" aria-label="03"><img class="dot-thumb" src="/art/print-cover-signs.webp" width="28" height="28" alt="" loading="lazy" decoding="async"><span translate="no">03</span><i></i></button>
+   <button type="button" class="slide-dot has-thumb" data-slide-to="0" aria-selected="true" aria-label="01"><img class="dot-thumb" src="/art/print-stage.webp" width="28" height="28" alt="" decoding="async"><span translate="no">01</span><i></i></button>
+   <button type="button" class="slide-dot has-thumb" data-slide-to="1" aria-selected="false" aria-label="02"><img class="dot-thumb" src="/art/print-cover-guest.webp" width="28" height="28" alt="" decoding="async"><span translate="no">02</span><i></i></button>
+   <button type="button" class="slide-dot has-thumb" data-slide-to="2" aria-selected="false" aria-label="03"><img class="dot-thumb" src="/art/print-cover-signs.webp" width="28" height="28" alt="" decoding="async"><span translate="no">03</span><i></i></button>
   </div>
   <button type="button" class="slide-btn" data-slide-next aria-label="Next slide">→</button>
   <button type="button" class="slide-btn slide-toggle" data-slide-toggle data-state="playing" aria-pressed="false" aria-label="Pause slideshow">${playPauseIcons}</button>

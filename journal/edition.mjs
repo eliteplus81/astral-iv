@@ -31,14 +31,14 @@ const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
 
 export const casebook = `<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Decision Casebook | Astral IV Journal</title>
-<meta property="og:title" content="The group chat went quiet | Venus in Drafts"><meta property="og:description" content="Three friends read your dinner invitation. Nobody answered. See what changes when the restaurant needs a headcount, then try The Last Locker.">
-<meta name="description" content="Three friends read your dinner invitation. Nobody answered. See what changes when the restaurant needs a headcount, then try The Last Locker.">
+<title>Practice real conversations | Astral IV Journal</title>
+<meta property="og:title" content="The group chat went quiet | Venus in Drafts"><meta property="og:description" content="Three friends read your dinner invitation. Nobody answered. Rehearse a calm reply, then try a 30-second fairness warm-up below.">
+<meta name="description" content="Three friends read your dinner invitation. Nobody answered. Rehearse a calm reply, then try a 30-second fairness warm-up below.">
 <link rel="stylesheet" href="/field-notes/journal.css"></head>
 <body><a class="skip" href="#content">Skip to content</a>
 <header class="masthead"><a class="wordmark" href="/field-notes/">Astral IV Journal</a><a class="app-link" href="/">Open Astral IV</a></header>
 <main id="content" class="case-page">
-<header class="casebook-banner"><small>The Decision Casebook · 14 interactive scenarios</small><p>See how one new fact changes what you should say—starting with a quiet group chat, then The Last Locker and 12 everyday work and friendship cases below.</p></header>
+<header class="casebook-banner"><small>Interactive rehearsals · 14 real-life scenarios</small><p>Practice responding calmly when one new detail changes what’s fair—starting with a quiet group chat, then a 30-second sharing warm-up and 12 everyday scenarios below.</p></header>
 ${groupCase}
 <section id="sample">
 <header class="locker-intro"><span>A 30-second decision about sharing fairly</span><h2>The Last Locker</h2>
@@ -65,14 +65,9 @@ ${groupCase}
 <h3>How the four roles helped</h3><p><b>Libra</b> asks what terms both teams can accept. <b>Capricorn</b> checks timing. <b>Cancer</b> checks whether anyone’s gear would be left without a home. Since both teams take it home, timing carries more weight. <b>Aquarius</b> changes the booking rule.</p>
 <p>If either team needs overnight storage, reopen the arrangement before the next booking.</p></details>
 <div id="after-locker" hidden><a href="/plan/" class="locker-next">Work through my own decision →</a></div>
-</section>${caseIndex}<details class="book-more"><summary>More about the workbook</summary><section class="book-intro"><div class="book-cover"><img src="/art/open-chord.webp" width="1536" height="1024" alt=""><span>Venus in Drafts</span><strong>The Decision<br>Casebook</strong></div>
-<div><h2>The Decision Casebook</h2>
-<p>The separate workbook covers twelve everyday dilemmas, from sharing credit to setting a deadline. Each one gives you a decision, the cost of making it and words you can use.</p>
-<p>A 17-page fillable PDF with a four-sign reference, one case for each outward action and two reusable worksheets. Print it or type directly into the file.</p>
-
-${checkout ? `<a class="purchase" href="${escape(checkout)}">View price and buy the PDF <svg class="inline-ext-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M4.5 11.5L11.5 4.5M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : '<p class="availability">All 14 interactive cases here are free to try in your browser. No account or purchase is needed—a printable PDF edition is planned for later.</p>'}</div></section></details>
+</section>${caseIndex}${checkout ? `<details class="book-more"><summary>More about the workbook</summary><section class="book-intro"><div class="book-cover"><img src="/art/open-chord.webp" width="1536" height="1024" alt=""><span>Venus in Drafts</span><strong>The Decision<br>Casebook</strong></div><div><h2>The Decision Casebook</h2><p>The separate workbook covers twelve everyday dilemmas, from sharing credit to setting a deadline. Each one gives you a decision, the cost of making it and words you can use.</p><a class="purchase" href="${escape(checkout)}">View price and buy the PDF <svg class="inline-ext-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M4.5 11.5L11.5 4.5M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section></details>` : ''}
 </main>
-<footer class="footer"><a href="/field-notes/">Journal index</a><a href="/">Astral IV</a></footer></body></html>`;
+<footer class="footer"><a href="/field-notes/">Back to check-in</a><a href="/field-notes/#archive">Guides</a></footer></body></html>`;
 
 function readingMap(index) {
   const core = (index + 8) % 12;
@@ -173,12 +168,12 @@ export function publish(html, route, origin, _mirrors) {
       </div>
     </dialog>`
     : '';
-  const appDock = `<nav class="app-tab-bar" aria-label="Journal">
-    <a${active('/', route === '/')} data-dock="home"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 9.2L10 3.8L16.5 9.2V16.2H12.2V12H7.8V16.2H3.5Z"/></svg><span>Home</span></a>
-    <a href="/#archive" data-dock="archive"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 5.2C5.7 4.4 8.2 4.6 10 5.8C11.8 4.6 14.3 4.4 16.5 5.2V15.4C14.3 14.6 11.8 14.8 10 16C8.2 14.8 5.7 14.6 3.5 15.4Z"/><path d="M10 5.8V16"/></svg><span>Library</span></a>
-    <a href="/#map" data-dock="map"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.8"/><circle cx="10" cy="10" r="2.2"/><path d="M10 3.2V5.4M10 14.6V16.8M3.2 10H5.4M14.6 10H16.8"/></svg><span>Map</span></a>
-    <a${active('/plan/', route === '/plan/')} data-dock="plan"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 4V16M4 8.2L10 6L16 8.2"/><path d="M4.5 13.5A2.5 2.5 0 0 0 9.5 13.5L7 8.2Z"/><path d="M10.5 13.5A2.5 2.5 0 0 0 15.5 13.5L13 8.2Z"/></svg><span>Plan</span></a>
+  const appDock = `<nav class="app-tab-bar" aria-label="Sessions and tools">
+    <a${active('/', route === '/')} data-dock="home"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 9.2L10 3.8L16.5 9.2V16.2H12.2V12H7.8V16.2H3.5Z"/></svg><span>Check-in</span></a>
     <a href="/#replay" data-dock="replay"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5.5H16V13.5H8.2L4 16.5Z"/></svg><span>Reply</span></a>
+    <a${active('/plan/', route === '/plan/')} data-dock="plan"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 4V16M4 8.2L10 6L16 8.2"/><path d="M4.5 13.5A2.5 2.5 0 0 0 9.5 13.5L7 8.2Z"/><path d="M10.5 13.5A2.5 2.5 0 0 0 15.5 13.5L13 8.2Z"/></svg><span>Boundaries</span></a>
+    <a${active('/casebook/', route === '/casebook/')} data-dock="casebook"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.8"/><circle cx="10" cy="10" r="2.2"/><path d="M10 3.2V5.4M10 14.6V16.8M3.2 10H5.4M14.6 10H16.8"/></svg><span>Practice</span></a>
+    <a href="/#archive" data-dock="archive"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 5.2C5.7 4.4 8.2 4.6 10 5.8C11.8 4.6 14.3 4.4 16.5 5.2V15.4C14.3 14.6 11.8 14.8 10 16C8.2 14.8 5.7 14.6 3.5 15.4Z"/><path d="M10 5.8V16"/></svg><span>Guides</span></a>
   </nav>`;
   page = page.replace('</body>', '<div class="signature"><a href="/" translate="no"><span>Venus <i>in</i> Drafts</span></a><span>Built on Astral IV</span></div>' + quickPreviewDialog + appDock + '</body>');
   if (route !== '/artwork/') {

@@ -575,12 +575,78 @@ if (picker) {
     }
     get('quick-no').hidden = !quick;
     get(quick ? 'quick-tools' : 'result-tools').prepend(sendCopy);
-    get('planner-title').textContent = quick ? 'Say no to a request' : 'Work through a decision';
-    get('planner-title').nextElementSibling!.textContent = quick
-      ? 'Choose the reply that matches your decision. You can copy it straight away. A deadline or a backup plan stays in your private notes.'
-      : path
-        ? 'Choose what applies to you. Your answers shape the draft, and you can change the wording before you copy it.'
-        : 'What do you want to protect? Add one way to do it. You can compare it with a second option or with waiting.';
+    const titleMap: Record<string, [string, string]> = {
+      decline: [
+        'Say no without over-explaining',
+        'Pick the calm line that fits. You can copy it straight away—your private reasons and pushback plan stay only with you.',
+      ],
+      capacity: [
+        'Protect your energy when stretched thin',
+        'Start with one calm boundary line below, or tailor the details underneath to build your full backup step.',
+      ],
+      trust: [
+        'Repair trust cleanly, on their timeline',
+        'Pick a grounded starting line below, or tailor the repair underneath—never promise more than you can genuinely keep.',
+      ],
+      chores: [
+        'Set a fair boundary at home',
+        'Clarify what is shared—and if they will not take turns, define the exact boundary you control yourself.',
+      ],
+      own: [
+        'Untangle a hard choice',
+        'Start with what you want to protect, compare option A against option B (or waiting), and keep a fallback you control.',
+      ],
+    };
+    const [headTitle, headSub] = titleMap[selector.value] || [
+      'Work through a decision',
+      'Choose what applies to you. Your answers shape the draft, and you can change the wording before you copy it.',
+    ];
+    get('planner-title').textContent = t(headTitle);
+    get('planner-title').nextElementSibling!.textContent = t(headSub);
+
+    // Instant-relief copyable starter cards for capacity & trust so overwhelmed users get immediate words
+    const starterHost = get('preset-starters');
+    const starterLines: Record<string, string[]> = {
+      capacity: [
+        'I’m at capacity this week, so I won’t be able to take this on.',
+        'I want to give my current commitments real focus—I can revisit this next week.',
+        'I can leave quick comments by Thursday, though I can’t own the full handoff.',
+      ],
+      trust: [
+        'I didn’t keep my promise and I’m sorry I hurt you. I’m taking care of my part today—you don’t owe me a reply.',
+        'What I said earlier was hurtful. I was wrong, and I’m ready to listen whenever you’re open to talking.',
+      ],
+    };
+    const presetStarters = starterLines[selector.value];
+    starterHost.replaceChildren();
+    starterHost.hidden = !presetStarters;
+    if (presetStarters) {
+      const heading = document.createElement('strong');
+      heading.textContent = t('Need words right now? Tap a line to load it into your draft:');
+      starterHost.append(heading);
+      const grid = document.createElement('div');
+      grid.className = 'starter-cards';
+      for (const line of presetStarters) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'starter-card';
+        b.textContent = t(line);
+        b.onclick = () => {
+          const textLine = t(line);
+          draft.value = state.text = textLine;
+          draft.readOnly = false;
+          suggested = textLine;
+          state.edited = true;
+          state.stale = false;
+          get('workshop').classList.add('reviewing');
+          refresh(false);
+          copy.disabled = false;
+          get('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+        grid.append(b);
+      }
+      starterHost.append(grid);
+    }
     get('decision-fields').hidden = quick;
     get('timing').hidden = !!path;
     get('step-box').hidden = quick || !!path;
@@ -944,5 +1010,8 @@ if (picker) {
     } catch { /* Storage unavailable. Leave the regular planner usable. */ }
   }
   restoreEntry();
+  if (['#decline', '#capacity', '#trust', '#chores', '#own', '#event'].includes(location.hash)) {
+    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
+  }
   if (sessions.has('own')) remember();
 }
