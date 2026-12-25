@@ -4171,8 +4171,17 @@ html[data-theme="light"] .therapy-kicker{color:#5d0c30!important}
 html[data-theme="light"] .task-track li,
 html[data-theme="light"] .case-track li{color:#3f2e5d!important}
 html[data-theme="light"] #prev:disabled,
-html[data-theme="light"] #next:disabled,
-html[data-theme="light"] #unlock:disabled{color:#493866!important;opacity:.78}
+html[data-theme="light"] #next:disabled{color:#493866!important;opacity:.78}
+html[data-theme="light"] #unlock:disabled{
+  background:#ebe4f5!important;color:#4a3966!important;
+  border:1px solid rgba(68,36,114,.22)!important;opacity:1!important;
+}
+.reply-check:has(.check-closure:not([hidden]))>h2{display:none!important}
+@media(max-width:760px){
+  body .masthead .site-menu summary{min-height:2.75rem!important;padding:.4rem .78rem!important}
+  body a.view-back{min-height:2.75rem!important;padding:.5rem 1rem!important}
+  .book-preview-btn{min-height:2.75rem!important;padding:.45rem .95rem!important}
+}
 @media(max-width:760px){
   .therapy-kicker{justify-content:center;text-align:center;line-height:1.38;padding:.34rem .82rem}
   .therapy-kicker::before{display:none}
@@ -4282,8 +4291,16 @@ html[data-theme="light"] body #map .choose{box-shadow:none!important;padding:.95
 html[data-theme="light"] body #map .map-prompt{border-top-color:rgba(68,36,114,.14)!important}
 html[data-theme="light"] body #map .map-prompt small{color:#6b0d37!important}
 html[data-theme="light"] body #map #reading :is(h2,h3,strong,b){color:#1b0f30!important}
+html[data-theme="light"] body #map #reading h2 em{color:#8a133d!important}
 html[data-theme="light"] body #map #reading :is(p,li,small){color:#382659!important}
 html[data-theme="light"] body #map #reading :is(a,summary){color:#6b0d37!important}
+html[data-theme="light"] body #map #reading button.practice-memory{
+  color:#6b0d37!important;background:#faf5ff!important;
+  border:1px solid rgba(107,13,55,.28)!important;
+}
+html[data-theme="light"] body #map #reading button.practice-memory:hover{
+  background:#f1e6fc!important;border-color:#6b0d37!important;
+}
 html[data-theme="light"] body #map a#my-portrait{
   background:linear-gradient(155deg,#8a133d,#630c2c)!important;
   color:#fffaf2!important;border:1px solid #590a26!important;

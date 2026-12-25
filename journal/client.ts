@@ -1701,6 +1701,7 @@ export function startJournal(installRecall?: () => void) {
     qpNext.addEventListener('click', () => renderPreview(activeIdx + 1, 1));
     qpClose.addEventListener('click', closePreview);
     qpOpen.addEventListener('click', closePreview);
+    window.addEventListener('hashchange', closePreview);
     qpDialog.addEventListener('click', (e) => {
       if (e.target === qpDialog) closePreview();
     });
@@ -1942,6 +1943,17 @@ export function startJournal(installRecall?: () => void) {
         drafter.querySelector<HTMLTextAreaElement>('textarea[id$="-meant"]')?.focus();
       }
     });
+  });
+
+  // Escape closes focus sheets (Write a clearer message / Do I need to reply?) cleanly
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (document.querySelector('dialog[open]') || document.querySelector('#venus-avatar-root.is-open')) return;
+    const sheet = document.querySelector<HTMLDetailsElement>('.library-intro .replay-panel[open], .library-intro .reply-check[open]');
+    if (!sheet) return;
+    e.preventDefault();
+    sheet.open = false;
+    sheet.querySelector<HTMLElement>(':scope > summary')?.focus();
   });
 
   installAvatarAgent();

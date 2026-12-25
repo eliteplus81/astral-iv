@@ -64,7 +64,7 @@ export const research = signs => `<!doctype html><html lang="en"><head><meta cha
 <link rel="stylesheet" href="/field-notes/journal.css"></head><body><a class="skip" href="#content">Skip to content</a>
 <header class="masthead"><a class="wordmark" href="/field-notes/">Astral IV Journal</a><a class="app-link" href="/">Open Astral IV</a></header>
 <main id="content" class="research-guide">
-<header><small>${text('research')}</small><h1>${text('journal')}</h1><p>${text('intro')}</p></header>
+<header><a class="return-library view-back" href="/field-notes/">← Back to check-in</a><small>${text('research')}</small><h1>${text('journal')}</h1><p>${text('intro')}</p></header>
 <div class="research-layout"><nav>${Object.keys(groups).map((id,i)=>`<a href="#${id}"><span aria-hidden="true">0${i+1}</span><b>${text(id)}</b></a>`).join('')}<a href="#symbols"><span aria-hidden="true">06</span><b>${terms[7][0]}</b></a></nav>
 <div>${groupsHtml}<section id="framework"><h2>${text('frame')}</h2><p>${text('rule')}</p><a href="/#map">Explore your sign map</a></section>
 <details class="symbols-appendix" id="symbols"><summary>${terms[7][0]}</summary><p>${terms[8][0]}</p>

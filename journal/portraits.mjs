@@ -56,10 +56,10 @@ export function portraitPages(
       '12 communication patterns',
       'Explore all twelve Core signs through private motivations, relationships, work and life under pressure.',
       `
-<header class="portrait-index"><h1>12 communication patterns</h1>
+<header class="portrait-index"><a class="return-library view-back" href="/field-notes/">← Back to check-in</a><h1>12 communication patterns</h1>
 <p>${note("portrait")}</p>
 <p class="birth-explainer">We use zodiac signs as plain-language reflection prompts—not horoscopes—to compare what you meant privately (Core), what you weigh first (Balance), and how your words sound to others (Exterior).</p>
-<details class="birth-link" hidden><summary>Find my sign by birthday</summary><form id="portrait-birth"><label>Month<select id="birth-month" required><option value="">Month</option></select></label><label>Day<select id="birth-day" required disabled><option value="">Day</option></select></label><button>Find my portrait</button></form><p class="birth-answer" role="status">Only month and day are used, on this device.</p></details>
+<details class="birth-link" hidden><summary>Find my sign by birthday</summary><form id="portrait-birth"><label>Month<select id="birth-month" aria-label="Birth month" required><option value="">Month</option></select></label><label>Day<select id="birth-day" aria-label="Birth day" required disabled><option value="">Day</option></select></label><button>Find my portrait</button></form><p class="birth-answer" role="status">Only month and day are used, on this device.</p></details>
 <details class="exterior-picker"><summary>Browse by how your texts land</summary><nav aria-label="Choose your Exterior">${signs.map((s) => `<a href="/${s.name.toLowerCase()}-exterior/">${s.name}</a>`).join('')}</nav></details></header>
 <nav class="sign-shelf" aria-label="Choose your birth sign">${signs.map((s) => `<a href="${pathFor(s.name)}">${world(s)}<span><strong>${s.name}</strong><em class="sign-pattern-tag">${patternTags[s.index]}</em>${fieldwork.portraits[s.index][0]}</span></a>`).join('')}</nav>
 <div class="portrait-copy">${guide}</div>`,
