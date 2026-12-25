@@ -53,7 +53,7 @@ export function portraitPages(
   pages.set(
     '/signs/',
     page(
-      'Understand my sign',
+      '12 communication patterns',
       'Explore all twelve Core signs through private motivations, relationships, work and life under pressure.',
       `
 <header class="portrait-index"><h1>12 communication patterns</h1>

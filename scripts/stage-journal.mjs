@@ -190,6 +190,35 @@ try {
   const type = join(root, 'journal','type');
   for (const font of await readdir(type)) await copyFile(join(type,font),join(staticFiles,'fonts',font));
   await copyFile(join(root,'journal','venus.svg'),join(staticFiles,'favicon.svg'));
+  // Emit a crisp 16x16 32-bit RGBA favicon.ico (burgundy orb + warm gold star) so /favicon.ico never 404s.
+  {
+    const w = 16, h = 16, hdr = 6, dir = 16, dib = 40, xor = w * h * 4, and = h * 4;
+    const ico = Buffer.alloc(hdr + dir + dib + xor + and);
+    ico.writeUInt16LE(0, 0); ico.writeUInt16LE(1, 2); ico.writeUInt16LE(1, 4);
+    ico[6] = w; ico[7] = h; ico[8] = 0; ico[9] = 0;
+    ico.writeUInt16LE(1, 10); ico.writeUInt16LE(32, 12);
+    ico.writeUInt32LE(dib + xor + and, 14); ico.writeUInt32LE(hdr + dir, 18);
+    let o = hdr + dir;
+    ico.writeUInt32LE(dib, o); ico.writeInt32LE(w, o + 4); ico.writeInt32LE(h * 2, o + 8);
+    ico.writeUInt16LE(1, o + 12); ico.writeUInt16LE(32, o + 14);
+    ico.writeUInt32LE(xor + and, o + 20);
+    o += dib;
+    for (let y = h - 1; y >= 0; y--) {
+      for (let x = 0; x < w; x++) {
+        const dx = x - 7.5, dy = y - 7.5, r = Math.hypot(dx, dy);
+        const star = Math.abs(dx) + Math.abs(dy) <= 4.1 && (Math.abs(dx) <= 1.6 || Math.abs(dy) <= 1.6 || Math.abs(dx) + Math.abs(dy) <= 2.9);
+        let R = 0, G = 0, B = 0, A = 0;
+        if (r <= 7.6) {
+          A = r > 6.7 ? Math.max(0, Math.round((7.6 - r) * 280)) : 255;
+          if (r > 6.1) { R = 248; G = 212; B = 132; }
+          else if (star) { R = 255; G = 244; B = 204; }
+          else { R = 156; G = 23; B = 71; }
+        }
+        ico[o++] = B; ico[o++] = G; ico[o++] = R; ico[o++] = A;
+      }
+    }
+    await writeFile(join(staticFiles, 'favicon.ico'), ico);
+  }
   await copyFile(join(root,'journal','illustrated-cover.png'),join(staticFiles,'illustrated-cover.png'));
   await copyFile(join(root,'journal','venus-share.png'),join(staticFiles,'venus-share.png'));
   await copyFile(join(root,'journal','orbit.svg'),join(staticFiles,'orbit.svg'));

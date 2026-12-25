@@ -640,6 +640,7 @@ if (picker) {
           state.stale = false;
           get('workshop').classList.add('reviewing');
           refresh(false);
+          get('reason').textContent = t('Only the reply goes on your clipboard. Your reasons stay in your notes.');
           copy.disabled = false;
           get('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
         };

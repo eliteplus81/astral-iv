@@ -730,9 +730,9 @@
     [
       "Stretched too thin",
       "Sem energia nem margem",
-      "Sobrecarregada demais",
+      "Sem margem nem energia",
       "À bout de ressources",
-      "Sobrepasada de límite"
+      "Al límite de energía"
     ],
     [
       "Need to repair trust",
@@ -743,10 +743,10 @@
     ],
     [
       "Stuck on a hard choice",
-      "Presa numa escolha difícil",
-      "Travada numa escolha difícil",
-      "Bloquée sur un choix",
-      "Atascada en una decisión"
+      "Em dúvida numa escolha difícil",
+      "Em dúvida numa escolha difícil",
+      "Hésitation sur un choix",
+      "Sin saber qué elegir"
     ],
     [
       "35 reflection guides",

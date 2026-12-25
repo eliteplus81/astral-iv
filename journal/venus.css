@@ -3788,6 +3788,21 @@ html:not([data-theme="light"]) body #archive .library-intro .reply-check[open] .
   border-bottom:1px solid rgba(255,240,210,.09);
   -webkit-overflow-scrolling:touch;
 }
+@media(max-width:480px){
+  .va-quick-bar{flex-wrap:wrap;row-gap:.28rem;padding:.44rem .68rem}
+}
+@media(max-width:760px){
+  body .planner>header{padding:1rem 5.5% 1.25rem;row-gap:.42rem}
+  body .planner>header>.cutout-portal.portal-header{width:min(48%,10.5rem);max-width:10.5rem;margin:0 auto .15rem}
+  body .planner>header h1{font-size:clamp(1.85rem,7.8vw,2.35rem);line-height:1.06;margin:.15rem 0}
+  body .planner>header p{font-size:.94rem;line-height:1.45;margin:.1rem 0}
+  .casebook-banner{padding:.75rem 1rem;margin-bottom:.7rem}
+  .casebook-banner p{font-size:.9rem;line-height:1.44}
+  .casebook-portal-wrap{padding:.55rem .75rem;margin-bottom:.7rem}
+  .casebook-portal-wrap .cutout-portal.portal-casebook{max-width:min(54%,11.2rem)}
+  .group-case h1{margin-top:.35rem;font-size:clamp(1.85rem,7.8vw,2.3rem)}
+  .group-case p{margin-bottom:.85rem}
+}
 .va-quick-bar::-webkit-scrollbar{display:none}
 .va-quick-pill{
   flex:0 0 auto;
