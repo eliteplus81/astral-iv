@@ -4095,3 +4095,317 @@ html[data-theme="light"] .va-swatch{border-color:rgba(30,14,56,.22)}
 html[data-theme="light"] .va-swatch[aria-pressed="true"]{
   border-color:#1b0f30;box-shadow:0 0 0 2px #fff,0 0 0 4px #781744,inset 0 2px 3px rgba(255,255,255,.45);
 }
+
+/* ============================================================================
+   FRESH MULTI-AGENT CONSENSUS POLISH
+   Light/Dark Parity · WCAG AA Contrast · Zero Orb Overlap · Calm Hierarchy
+   ============================================================================ */
+
+/* 1. Optional Symbolic Patterns Disclosure on / (keeps homepage 100% therapy-first) */
+.patterns-optional{
+  margin-top:1.45rem;
+  border-radius:1.35rem;
+  border:1px solid rgba(255,240,210,.16);
+  background:linear-gradient(155deg,rgba(36,22,68,.55),rgba(20,12,40,.65));
+  overflow:hidden;
+}
+.patterns-optional>summary{
+  list-style:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:1.1rem 1.35rem;
+}
+.patterns-optional>summary::-webkit-details-marker{display:none}
+.patterns-optional>summary::before{display:none!important}
+.patterns-optional>summary::after{
+  content:"";width:.62rem;height:.62rem;flex:none;
+  border-right:2px solid #ffe49e;border-bottom:2px solid #ffe49e;
+  transform:rotate(45deg);transition:transform .2s ease;
+}
+.patterns-optional[open]>summary::after{transform:rotate(-135deg)}
+.patterns-opt-copy{display:grid;gap:.24rem}
+.patterns-opt-copy strong{font:600 1.06rem/1.3 var(--ui);color:#fff9f2}
+.patterns-opt-copy small{font:430 .88rem/1.45 var(--ui);color:#d7cee6}
+.patterns-optional .sign-carousel-band{margin:0;padding:.4rem 1.2rem 1.35rem;border-top:1px solid rgba(255,240,210,.12)}
+.patterns-optional .sign-carousel-head{margin-bottom:.85rem}
+.patterns-optional .sign-carousel-head h2,
+.patterns-optional .sign-carousel-head .sign-carousel-sub{display:none}
+html[data-theme="light"] .patterns-optional{
+  background:linear-gradient(155deg,#ffffff,#f4edfd);
+  border-color:rgba(68,36,114,.18);
+  box-shadow:0 12px 26px -14px rgba(34,14,68,.16);
+}
+html[data-theme="light"] .patterns-optional>summary::after{border-color:#6b0d37}
+html[data-theme="light"] .patterns-opt-copy strong{color:#1e1036}
+html[data-theme="light"] .patterns-opt-copy small{color:#412d66}
+html[data-theme="light"] .patterns-optional .sign-carousel-band{border-top-color:rgba(68,36,114,.12)}
+
+/* 2. Back-to-Check-in Links on /#archive & /#map + Inline Sample Button inside Drafter */
+body a.view-back{
+  display:inline-flex;align-items:center;gap:.35rem;
+  padding:.42rem .92rem;border-radius:999px;margin-bottom:.9rem;
+  font:560 .9rem/1.25 var(--ui);text-decoration:none;
+}
+html[data-theme="light"] body a.view-back{
+  background:linear-gradient(155deg,#ffffff,#efe7fb);
+  color:#4e1240;border:1px solid rgba(68,36,114,.22);
+  box-shadow:0 6px 14px -8px rgba(34,14,68,.20);
+}
+html[data-theme="light"] body a.view-back:hover{border-color:#781744;color:#781744;background:#fff}
+.inline-demo-btn{
+  display:inline-flex;align-items:center;gap:.35rem;
+  margin:0 0 .85rem;padding:.38rem .85rem;border-radius:999px;cursor:pointer;
+  background:rgba(255,228,158,.14);color:#ffe49e;border:1px solid rgba(255,228,158,.36);
+  font:560 .86rem/1.25 var(--ui);transition:background .15s,border-color .15s;
+}
+.inline-demo-btn:hover{background:rgba(255,228,158,.24);border-color:#ffe49e}
+.inline-demo-btn[hidden]{display:none!important}
+html[data-theme="light"] .inline-demo-btn{
+  background:#f5ecff;color:#68103a;border-color:rgba(104,16,58,.28);
+}
+html[data-theme="light"] .inline-demo-btn:hover{background:#ece0fc;border-color:#68103a}
+
+/* 3. H1 + M5 + L2 + L3: WCAG AA Contrast Fixes in Light Mode */
+html[data-theme="light"] .sign-carousel-sub{color:#3a265f!important}
+html[data-theme="light"] .carousel-all-link{color:#6b0d37!important}
+html[data-theme="light"] .therapy-kicker{color:#5d0c30!important}
+html[data-theme="light"] .task-track li,
+html[data-theme="light"] .case-track li{color:#3f2e5d!important}
+html[data-theme="light"] #prev:disabled,
+html[data-theme="light"] #next:disabled,
+html[data-theme="light"] #unlock:disabled{color:#493866!important;opacity:.78}
+@media(max-width:760px){
+  .therapy-kicker{justify-content:center;text-align:center;line-height:1.38;padding:.34rem .82rem}
+  .therapy-kicker::before{display:none}
+  .venus-cover-stage .cover-plate-bar.is-minimal .slide-btn{display:none}
+  .venus-cover-stage .cover-plate-bar.is-minimal{padding:.32rem .55rem;margin-top:.35rem}
+  .venus-cover-stage{max-width:16rem;margin-inline:auto}
+}
+
+/* 4. H2: Full Light-Mode Surface Parity for Write a Clearer Message (details.replay-panel) */
+html[data-theme="light"] body .replay-panel[open]{
+  background:linear-gradient(162deg,#ffffff 0%,#f7f2fe 100%)!important;
+  color:#1d1033!important;
+  border:1px solid rgba(68,36,114,.18)!important;
+  box-shadow:0 24px 52px -18px rgba(34,14,68,.22),inset 0 1px 0 #ffffff!important;
+}
+html[data-theme="light"] body .replay-panel[open]>summary{color:#6b0d37!important}
+html[data-theme="light"] body .replay-panel[open]>summary::after{
+  background:rgba(107,13,55,.09)!important;border-color:rgba(107,13,55,.24)!important;color:#6b0d37!important;
+}
+html[data-theme="light"] body .replay-panel[open]>summary:hover::after{background:rgba(107,13,55,.16)!important}
+html[data-theme="light"] body .replay-panel[open] :is(p,label,small,li,span,dd,dt){color:#2b1c47!important}
+html[data-theme="light"] body .replay-panel[open] :is(b,strong,summary,[data-example]){color:#6b0d37!important}
+html[data-theme="light"] body .replay-panel[open] textarea,
+html[data-theme="light"] body .replay-panel[open] input[type="text"],
+html[data-theme="light"] body .replay-panel[open] select{
+  background:#ffffff!important;color:#1b0f30!important;
+  border:1.5px solid rgba(68,36,114,.26)!important;
+  box-shadow:inset 0 2px 6px rgba(34,14,68,.06)!important;
+}
+html[data-theme="light"] body .replay-panel[open] textarea::placeholder,
+html[data-theme="light"] body .replay-panel[open] input::placeholder{color:#5f4f78!important}
+html[data-theme="light"] body .replay-panel[open] .task-track li{color:#5e4e7a!important;border-top-color:rgba(68,36,114,.20)!important}
+html[data-theme="light"] body .replay-panel[open] .task-track li[data-current]{color:#6b0d37!important;border-top-color:#821949!important}
+html[data-theme="light"] body .replay-panel[open] .draft-now,
+html[data-theme="light"] body .replay-panel[open] .copy:not(:disabled),
+html[data-theme="light"] body .replay-panel[open] .recipient-check button:first-of-type,
+html[data-theme="light"] body .replay-panel[open] .pending-request{
+  background:linear-gradient(155deg,#8c184c,#52185c)!important;
+  color:#fffaf2!important;border-color:#66123a!important;
+  box-shadow:0 10px 22px -8px rgba(107,13,55,.42),inset 0 1px 0 rgba(255,255,255,.26)!important;
+}
+html[data-theme="light"] body .replay-panel[open] .copy:disabled{
+  background:#ebe4f5!important;color:#5a4a73!important;border-color:rgba(68,36,114,.2)!important;
+}
+html[data-theme="light"] body .replay-panel[open] button.keep-private,
+html[data-theme="light"] body .replay-panel[open] button.clear,
+html[data-theme="light"] body .replay-panel[open] .recipient-check button:last-child,
+html[data-theme="light"] body .replay-panel[open] .check button:not(.draft-now):not(.copy):not(.space-first):not(.edit-intent){
+  background:#ffffff!important;color:#271546!important;border:1px solid rgba(68,36,114,.24)!important;
+  text-decoration:none!important;
+}
+html[data-theme="light"] body .replay-panel[open] .check button:is(.space-first,.edit-intent),
+html[data-theme="light"] body .replay-panel[open] button.use-personal{color:#6b0d37!important}
+html[data-theme="light"] body .replay-panel[open] .choose-lines,
+html[data-theme="light"] body .replay-panel[open] .tone-choices,
+html[data-theme="light"] body .replay-panel[open] .earlier-reply,
+html[data-theme="light"] body .replay-panel[open] .reply-insight,
+html[data-theme="light"] body .replay-panel[open] .recipient-check{
+  background:#f3ecfc!important;color:#1d1033!important;border:1px solid rgba(68,36,114,.20)!important;
+}
+html[data-theme="light"] body .replay-panel[open] .choose-lines :is(summary,label,p,span),
+html[data-theme="light"] body .replay-panel[open] .tone-choices :is(p,blockquote),
+html[data-theme="light"] body .replay-panel[open] .earlier-reply :is(p,blockquote){color:#1d1033!important}
+html[data-theme="light"] body .replay-panel[open] .choose-lines input:not(:checked)+span{color:#62527d!important}
+/* L4: Clean keep-private button without mixed underline, plus Light-mode closed replay summary chevron on portraits */
+body .replay-panel[open] button.keep-private{text-decoration:none!important}
+html[data-theme="light"] .portraits .replay-panel:not([open])>summary,
+html[data-theme="light"] .post .replay-panel:not([open])>summary{
+  background:linear-gradient(155deg,#ffffff,#f3ecfc)!important;
+  color:#4f1240!important;border:1px solid rgba(68,36,114,.22)!important;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.portraits .replay-panel:not([open])>summary::after,
+.post .replay-panel:not([open])>summary::after{
+  content:"";width:.52rem;height:.52rem;flex:none;margin-left:.6rem;
+  border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;
+  transform:rotate(45deg);
+}
+
+/* 5. H3 + M3: Light-Mode Parity for "Before you reply" Companion & #map Sign Atlas + Wheel Fit */
+html[data-theme="light"] .reply-companion{
+  background:linear-gradient(160deg,#ffffff 0%,#f4edfd 100%)!important;
+  color:#1d1033!important;border:1px solid rgba(68,36,114,.18)!important;
+  box-shadow:0 18px 36px -16px rgba(34,14,68,.18),inset 0 1px 0 #ffffff!important;
+}
+html[data-theme="light"] .reply-companion .companion-kicker{color:#6b0d37!important}
+html[data-theme="light"] .reply-companion h3{color:#1b0f30!important}
+html[data-theme="light"] .reply-companion p{color:#392957!important}
+html[data-theme="light"] .reply-companion .companion-links a{color:#6b0d37!important;border-color:rgba(107,13,55,.22)!important}
+
+html[data-theme="light"] body #map{
+  background:radial-gradient(circle at 62% 44%,#fcfaff 0%,#efe6fb 56%,#e4d7f7 100%)!important;
+  color:#1d1033!important;
+}
+html[data-theme="light"] body #map :is(h1,h2,h3,dd,b,strong){color:#1b0f30!important}
+html[data-theme="light"] body #map :is(p,label,dt,small,#date-result,#map-question){color:#382659!important}
+html[data-theme="light"] body #map #lookup,
+html[data-theme="light"] body #map .choose,
+html[data-theme="light"] body #map .legend>div{
+  background:rgba(255,255,255,.92)!important;border:1px solid rgba(68,36,114,.18)!important;
+  box-shadow:0 14px 30px -14px rgba(34,14,68,.16)!important;
+}
+html[data-theme="light"] body #map .choose{box-shadow:none!important}
+html[data-theme="light"] body #map .map-prompt{border-top-color:rgba(68,36,114,.14)!important}
+html[data-theme="light"] body #map .map-prompt small{color:#6b0d37!important}
+html[data-theme="light"] body #map #core,
+html[data-theme="light"] body #map .birthday select{
+  background-color:#ffffff!important;color:#1b0f30!important;border-color:rgba(68,36,114,.28)!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23301b52' d='M1.4 0L6 4.6 10.6 0 12 1.4 6 7.4 0 1.4z'/%3E%3C/svg%3E")!important;
+}
+html[data-theme="light"] body #map .astrolabe svg{stroke:rgba(68,36,114,.42)!important}
+html[data-theme="light"] body #map .orbit-node{color:#261347!important}
+html[data-theme="light"] body #map .orbit-node span{
+  background:rgba(255,255,255,.84)!important;color:#261347!important;
+  padding:.1rem .38rem;border-radius:999px;
+}
+html[data-theme="light"] body #map .orbit-node[aria-pressed="true"] span{
+  background:#6b0d37!important;color:#fffaf2!important;
+}
+html[data-theme="light"] body #map a,
+html[data-theme="light"] body #map summary{color:#6b0d37!important}
+/* M3 + Mobile #map wheel fit: prevent Capricorn touching card border and Libra/Cancer clipping */
+body #map .astrolabe{max-width:min(82vw,29rem)!important;margin:1.25rem auto 2.2rem!important}
+@media(min-width:960px){
+  body #map .atlas-top{column-gap:clamp(2.2rem,4.5vw,4.5rem)!important;align-items:center}
+  body #map .astrolabe{max-width:min(38vw,28rem)!important;margin:.6rem auto 2.2rem!important}
+}
+@media(max-width:760px){
+  body #map .astrolabe{max-width:min(76vw,19.5rem)!important;margin:1.25rem auto 2.4rem!important}
+  body #map .orbit-node span{font-size:.72rem!important}
+}
+
+/* 6. M6: Light-Mode Cohesion for /plan/, /signs/, /research/, reply-check & Dark Archive Select Chevron */
+html[data-theme="light"] body .planner>header{
+  background:linear-gradient(140deg,#eef6f1 0%,#dfeee5 56%,#d5e8dc 100%)!important;
+  color:#113020!important;border:1px solid rgba(18,74,46,.16)!important;
+}
+html[data-theme="light"] body .planner>header :is(h1,h2){color:#0e2c1c!important}
+html[data-theme="light"] body .planner>header p{color:#204531!important}
+html[data-theme="light"] body .planner>header a.return-library{
+  background:rgba(255,255,255,.82)!important;color:#113e28!important;border:1px solid rgba(17,62,40,.22)!important;
+}
+html[data-theme="light"] body .planner>header .plan-alt-link{color:#124d31!important}
+html[data-theme="light"] body .portrait-index{
+  background:linear-gradient(140deg,#f5effe 0%,#ebe1fa 60%,#e2d5f7 100%)!important;
+  color:#1d1033!important;border:1px solid rgba(68,36,114,.16)!important;
+}
+html[data-theme="light"] body .portrait-index :is(h1,h2,summary){color:#1b0f30!important}
+html[data-theme="light"] body .portrait-index p{color:#382659!important}
+html[data-theme="light"] body .research-guide>header{
+  background:linear-gradient(140deg,#eef5fa 0%,#e0edf7 60%,#d5e6f4 100%)!important;
+  color:#10293d!important;border:1px solid rgba(16,60,96,.16)!important;
+}
+html[data-theme="light"] body .research-guide>header :is(h1,h2){color:#0c2336!important}
+html[data-theme="light"] body .research-guide>header p{color:#1f4059!important}
+html[data-theme="light"] #situation,
+html[data-theme="light"] #result textarea,
+html[data-theme="light"] .planner select,
+html[data-theme="light"] .planner input,
+html[data-theme="light"] .planner textarea{
+  background-color:#ffffff!important;color:#1b0f30!important;border-color:rgba(68,36,114,.24)!important;
+}
+html[data-theme="light"] #copy-reply:not(:disabled),
+html[data-theme="light"] #view-result,
+html[data-theme="light"] #unlock:not(:disabled),
+html[data-theme="light"] button.copy-portrait-mirror{
+  background:linear-gradient(155deg,#8c184c,#52185c)!important;
+  color:#fffaf2!important;border-color:#66123a!important;
+}
+html[data-theme="light"] .check-closure{
+  background:linear-gradient(155deg,#ffffff,#f2f9f7)!important;
+  border-color:rgba(15,107,88,.24)!important;
+}
+html[data-theme="dark"] #archive .topics select{
+  appearance:none;-webkit-appearance:none;padding-right:2.4rem!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23ffe49e' d='M1.4 0L6 4.6 10.6 0 12 1.4 6 7.4 0 1.4z'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:right .9rem center!important;
+}
+
+/* 7. L5: Mobile Menu Backdrop Scrim */
+@media(max-width:760px){
+  .masthead .site-menu[open]::before{
+    content:"";position:fixed;inset:0;z-index:40;
+    background:rgba(10,5,24,.48);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  }
+  .masthead .site-menu[open] .ed-nav{position:relative;z-index:45}
+}
+
+/* 8. H4 + M1 + M4: Zero Orb Overlap + Sticky Customize Footer + 1-Row Vesper Pills + User Echo */
+.va-user-echo{
+  margin:0 0 .45rem;padding:.38rem .7rem;border-radius:.85rem;align-self:flex-end;max-width:92%;
+  background:rgba(255,228,158,.14);border:1px solid rgba(255,228,158,.24);
+  color:#ffeab5;font:460 .82rem/1.38 var(--ui);
+}
+html[data-theme="light"] .va-user-echo{
+  background:#f1e8fc;border-color:rgba(104,16,58,.20);color:#4f1240;
+}
+.va-view-custom{
+  display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important;gap:0!important;
+}
+.va-custom-scroll{
+  flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  display:grid;gap:.74rem;padding:.85rem 1rem .9rem;
+}
+.va-custom-footer{
+  flex:none;display:flex;align-items:center;justify-content:flex-end;gap:.55rem;
+  padding:.65rem 1rem;border-top:1px solid rgba(255,240,210,.14);
+  background:rgba(18,10,36,.88);backdrop-filter:blur(8px);
+}
+html[data-theme="light"] .va-custom-footer{
+  background:rgba(248,244,255,.94);border-top-color:rgba(68,36,114,.14);
+}
+.va-quick-bar{
+  flex-wrap:nowrap!important;justify-content:space-between;gap:.2rem!important;padding:.44rem .58rem!important;
+}
+.va-quick-pill{
+  padding:.18rem .38rem!important;font-size:.69rem!important;min-height:1.68rem!important;
+}
+/* Compact unobtrusive docked orb + hide while typing in forms + safe scroll/gutter clearance */
+.va-root{right:14px;bottom:16px}
+.va-orb{width:3.1rem!important;height:3.1rem!important}
+body:has(input:focus,textarea:focus,select:focus,.replay-panel[open],.reply-check[open]) .va-root:not(.is-open){
+  opacity:0!important;pointer-events:none!important;transform:scale(.82)!important;
+}
+@media(min-width:1024px){
+  .portraits .sign-shelf{padding-right:4.2rem}
+}
+@media(max-width:760px){
+  .va-root{right:8px!important;bottom:80px!important}
+  .va-orb{width:2.75rem!important;height:2.75rem!important}
+  main{padding-bottom:8.5rem!important}
+  .preset-starters .starter-card,
+  .therapy-checkin .checkin-pill,
+  .group-case .check-choices button{padding-right:1rem}
+}
+

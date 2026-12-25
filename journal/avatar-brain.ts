@@ -1013,8 +1013,17 @@ export function answerAvatarQuery(
       ],
     };
   }
-  if (/\b(?:ground|breathe|anxious|anxiety|spiral|overwhelmed|panic|stressed|crying|guilty|guilt|nervous|freaking out|ansios|ansiedad|angoiss|sobrecarreg|agobiad|culpa|respir)\b/i.test(f)) {
+  if (/\b(?:ground|breathe|anxious|anxiety|spiral\w*|overwhelm\w*|panic\w*|stressed|crying|guilty|guilt|nervous|freaking out|ansios\w*|ansiedad\w*|angoiss\w*|sobrecarreg\w*|agobiad\w*|culpa|respir\w*|paniqu\w*)\b/i.test(f)) {
     return getGroundingSteps()[0];
+  }
+  if (/\b(?:left (?:me )?on read|read receipt|no reply|didn['’]?t reply|hasn['’]?t replied|haven['’]?t replied|visto e não respondeu|visualizou e não|vu sans réponse|dejó en visto|en visto)\b/i.test(f)) {
+    return {
+      text: t('If nobody is actually waiting on a plan, you’re allowed to pause. “Do I need to reply?” walks you through three honest checks so silence feels calm, not guilty.'),
+      actions: [
+        { label: t('Open “Do I need to reply?”'), run: 'act:open-check', primary: true },
+        { label: t('30-second grounding pause'), run: 'ground:0' },
+      ],
+    };
   }
   if (/\b(?:are you ai|use ai|chatgpt|llm|openai|gemini|claude|robot|bot|usa ia|inteligencia artificial|utilise l ia)\b/i.test(f)) {
     return {

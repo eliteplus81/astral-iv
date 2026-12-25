@@ -41,7 +41,7 @@ const replyCheck = `<details class="reply-check"><summary>${checkRows[0][0]}</su
     <button type="button" class="check-closure-done">${labels[11][0]}</button>
   </section></details>`;
 const deadFeatures = new Set([3, 4, 6, 8, 10, 11, 12, 13, 15]);
-const deadSlides = new Set([5, 14, 26, 30, 31, 32, 35, 54, 55]);
+const deadSlides = new Set([5, 13, 14, 26, 30, 31, 32, 35, 54, 55, 59]);
 export const photoRows = [
   ...decisionWords,
   ...checkRows,
@@ -78,8 +78,6 @@ const therapyCheckIn = `<section class="therapy-checkin" aria-labelledby="checki
     <a class="checkin-pill" href="/plan/#decline" data-plate="vermillion"><span>${slideText(56)}</span></a>
     <a class="checkin-pill" href="/plan/#capacity" data-plate="lagoon"><span>${slideText(57)}</span></a>
     <a class="checkin-pill" href="/plan/#trust" data-plate="vermillion"><span>${slideText(58)}</span></a>
-    <a class="checkin-pill" href="/plan/#own" data-plate="iris"><span>${slideText(59)}</span></a>
-    <a class="checkin-pill" href="/casebook/" data-plate="garden"><span>${slideText(13)}</span></a>
   </div>
 </section>`;
 const replyCompanion = `<aside class="reply-companion" aria-label="${slideText(8)}">
@@ -128,6 +126,12 @@ const editionDesks = `<section class="edition-desks" aria-label="${slideText(38)
   <a class="desk-tile" data-print="lagoon" href="/research/"><span class="desk-mark" aria-hidden="true">${deskIcons.research}</span><strong>${slideText(62)}</strong><p>${slideText(40)}</p></a>
 </section>
 <p class="therapy-scope">${slideText(36)}</p>`;
+const optionalPatterns = `<details class="patterns-optional">
+  <summary>
+    <span class="patterns-opt-copy"><strong>${slideText(6)}</strong><small>${slideText(29)}</small></span>
+  </summary>
+  ${signCarousel}
+</details>`;
 export const coverIntro = `<div class="library-intro"><div>
   <h1><span>${f(0)}</span> <em>${f(1)}</em></h1>${cover}
   <div class="hero-summary"><span class="therapy-kicker">${slideText(27)}</span><p class="hero-lead">${f(2)}</p></div>
@@ -137,8 +141,8 @@ export const coverIntro = `<div class="library-intro"><div>
   ${therapyCheckIn}
   </div>
   <section class="cover-stories">
-  ${signCarousel}
-  ${editionDesks}</section>
+  ${editionDesks}
+  ${optionalPatterns}</section>
 </div>`;
 export const coverDescription=f(2);
 const extras = {

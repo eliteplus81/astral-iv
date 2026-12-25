@@ -705,7 +705,7 @@ export function installAvatarAgent(): void {
 
   let cfg = loadAvatarConfig();
   let mode: 'closed' | 'bubble' | 'customize' = 'closed';
-  let activeQuickTab: 'this-page' | 'ground' | 'topics' | '' = 'this-page';
+  let activeQuickTab: 'this-page' | 'ground' | 'draft' | 'check' | 'topics' | '' = 'this-page';
   let currentReply: AvatarReply = getContextBrief(detectPageContext(location.pathname, location.hash, document), cfg);
   let activeSpotlight: HTMLElement | null = null;
   let breathTimer = 0;
@@ -742,8 +742,9 @@ export function installAvatarAgent(): void {
       <div class="va-view-chat" id="va-view-chat">
         <div class="va-quick-bar" id="va-quick-bar" role="toolbar" aria-label="Quick presets"></div>
         <div class="va-speech-scroll" id="va-speech-scroll">
+          <p class="va-user-echo" id="va-user-echo" translate="no" data-personal hidden></p>
           <div class="va-breath-widget" id="va-breath-widget" hidden>
-            <div class="va-breath-ring" aria-hidden="true"><span id="va-breath-sec" translate="no">10s</span></div>
+            <div class="va-breath-ring" aria-hidden="true"><span id="va-breath-sec" translate="no">30s</span></div>
             <span class="va-breath-phase" id="va-breath-phase"></span>
           </div>
           <div class="va-speech-body">
@@ -762,60 +763,62 @@ export function installAvatarAgent(): void {
       </div>
 
       <div class="va-view-custom" id="va-view-custom" hidden>
-        <div class="va-custom-preview">
-          <div class="va-mini-orb" id="va-mini-orb"></div>
-          <div class="va-custom-intro">
-            <label for="va-name-input">Name</label>
-            <input id="va-name-input" type="text" maxlength="24" autocomplete="off" translate="no">
-            <div class="va-preset-row" id="va-name-presets"></div>
+        <div class="va-custom-scroll">
+          <div class="va-custom-preview">
+            <div class="va-mini-orb" id="va-mini-orb"></div>
+            <div class="va-custom-intro">
+              <label for="va-name-input">Name</label>
+              <input id="va-name-input" type="text" maxlength="24" autocomplete="off" translate="no">
+              <div class="va-preset-row" id="va-name-presets"></div>
+            </div>
           </div>
+
+          <fieldset class="va-fieldset">
+            <legend>3D orb form</legend>
+            <div class="va-pill-row" id="va-form-pills"></div>
+          </fieldset>
+
+          <fieldset class="va-fieldset" id="va-skin-group">
+            <legend>Skin tone</legend>
+            <div class="va-swatch-row" id="va-skin-swatches"></div>
+          </fieldset>
+
+          <fieldset class="va-fieldset" id="va-hair-group">
+            <legend>Hair style &amp; shade</legend>
+            <div class="va-pill-row" id="va-hair-styles"></div>
+            <div class="va-swatch-row va-swatch-sm" id="va-hair-colors"></div>
+          </fieldset>
+
+          <fieldset class="va-fieldset">
+            <legend>Orb aura</legend>
+            <div class="va-swatch-row" id="va-aura-swatches"></div>
+          </fieldset>
+
+          <fieldset class="va-fieldset">
+            <legend>Communication style</legend>
+            <div class="va-pill-row" id="va-style-pills"></div>
+          </fieldset>
+
+          <fieldset class="va-fieldset va-voice-box">
+            <legend>Voice (5 app languages)</legend>
+            <label class="va-toggle-row">
+              <input type="checkbox" id="va-voice-toggle">
+              <span>Speak responses aloud</span>
+            </label>
+            <label class="va-select-label" for="va-voice-select">
+              <span>Voice</span>
+              <select id="va-voice-select"></select>
+            </label>
+            <div class="va-sliders">
+              <label><span>Pitch</span><input type="range" id="va-pitch" min="0.82" max="1.26" step="0.02"></label>
+              <label><span>Pace</span><input type="range" id="va-rate" min="0.82" max="1.22" step="0.02"></label>
+            </div>
+          </fieldset>
         </div>
-
-        <fieldset class="va-fieldset">
-          <legend>3D orb form</legend>
-          <div class="va-pill-row" id="va-form-pills"></div>
-        </fieldset>
-
-        <fieldset class="va-fieldset" id="va-skin-group">
-          <legend>Skin tone</legend>
-          <div class="va-swatch-row" id="va-skin-swatches"></div>
-        </fieldset>
-
-        <fieldset class="va-fieldset" id="va-hair-group">
-          <legend>Hair style &amp; shade</legend>
-          <div class="va-pill-row" id="va-hair-styles"></div>
-          <div class="va-swatch-row va-swatch-sm" id="va-hair-colors"></div>
-        </fieldset>
-
-        <fieldset class="va-fieldset">
-          <legend>Orb aura</legend>
-          <div class="va-swatch-row" id="va-aura-swatches"></div>
-        </fieldset>
-
-        <fieldset class="va-fieldset">
-          <legend>Communication style</legend>
-          <div class="va-pill-row" id="va-style-pills"></div>
-        </fieldset>
-
-        <fieldset class="va-fieldset va-voice-box">
-          <legend>Voice (5 app languages)</legend>
-          <label class="va-toggle-row">
-            <input type="checkbox" id="va-voice-toggle">
-            <span>Speak responses aloud</span>
-          </label>
-          <label class="va-select-label" for="va-voice-select">
-            <span>Voice</span>
-            <select id="va-voice-select"></select>
-          </label>
-          <div class="va-sliders">
-            <label><span>Pitch</span><input type="range" id="va-pitch" min="0.82" max="1.26" step="0.02"></label>
-            <label><span>Pace</span><input type="range" id="va-rate" min="0.82" max="1.22" step="0.02"></label>
-          </div>
-          <div class="va-voice-actions">
-            <button type="button" class="va-chip" id="va-test-voice">Test voice</button>
-            <button type="button" class="va-chip is-primary" id="va-done-custom">Done</button>
-          </div>
-        </fieldset>
+        <div class="va-custom-footer">
+          <button type="button" class="va-chip" id="va-test-voice">Test voice</button>
+          <button type="button" class="va-chip is-primary" id="va-done-custom">Done</button>
+        </div>
       </div>
       ${tailSvg}
     </div>
@@ -847,6 +850,7 @@ export function installAvatarAgent(): void {
   const viewCustom = root.querySelector<HTMLElement>('#va-view-custom')!;
   const quickBar = root.querySelector<HTMLElement>('#va-quick-bar')!;
   const speechScroll = root.querySelector<HTMLElement>('#va-speech-scroll')!;
+  const userEcho = root.querySelector<HTMLElement>('#va-user-echo')!;
   const breathWidget = root.querySelector<HTMLElement>('#va-breath-widget')!;
   const breathSec = root.querySelector<HTMLElement>('#va-breath-sec')!;
   const breathPhase = root.querySelector<HTMLElement>('#va-breath-phase')!;
@@ -902,19 +906,19 @@ export function installAvatarAgent(): void {
 
   const renderQuickBar = () => {
     quickBar.replaceChildren();
-    const presets: [string, string, 'this-page' | 'ground' | 'topics' | ''][] = [
+    const presets: [string, string, 'this-page' | 'ground' | 'draft' | 'check' | 'topics'][] = [
       [t('This page'), 'preset:this-page', 'this-page'],
       [t('Ground me'), 'ground:0', 'ground'],
-      [t('Draft'), 'act:open-drafter', ''],
-      [t('Reply?'), 'act:open-check', ''],
+      [t('Draft'), 'act:open-drafter', 'draft'],
+      [t('Reply?'), 'act:open-check', 'check'],
       [t('Topics'), 'preset:topics', 'topics'],
     ];
     for (const [label, run, tabId] of presets) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = `va-quick-pill${tabId && tabId === activeQuickTab ? ' is-active' : ''}`;
+      b.className = `va-quick-pill${tabId === activeQuickTab ? ' is-active' : ''}`;
       b.textContent = label;
-      b.setAttribute('aria-pressed', String(Boolean(tabId && tabId === activeQuickTab)));
+      b.setAttribute('aria-pressed', String(tabId === activeQuickTab));
       b.onclick = () => void executeAction(run);
       quickBar.append(b);
     }
@@ -931,13 +935,18 @@ export function installAvatarAgent(): void {
     stopBreathing();
     breathWidget.hidden = false;
     breathWidget.classList.add('is-breathing');
-    let sec = 10;
+    let sec = 30;
     const syncPhase = () => {
       breathSec.textContent = sec > 0 ? `${sec}s` : '✓';
-      if (sec >= 7) breathPhase.textContent = t('Breathe in slowly…');
-      else if (sec >= 5) breathPhase.textContent = t('Hold gently…');
-      else if (sec >= 1) breathPhase.textContent = t('Long, slow exhale…');
-      else breathPhase.textContent = t('Shoulders down. Ready when you are.');
+      if (sec <= 0) {
+        breathPhase.textContent = t('Shoulders down. Ready when you are.');
+        return;
+      }
+      // Three gentle 10-second cycles (4s inhale · 2s hold · 4s exhale)
+      const cycleTick = ((sec - 1) % 10) + 1;
+      if (cycleTick >= 7) breathPhase.textContent = t('Breathe in slowly…');
+      else if (cycleTick >= 5) breathPhase.textContent = t('Hold gently…');
+      else breathPhase.textContent = t('Long, slow exhale…');
     };
     syncPhase();
     breathTimer = window.setInterval(() => {
@@ -1124,8 +1133,15 @@ export function installAvatarAgent(): void {
     populateVoices();
   };
 
-  const renderReply = (reply: AvatarReply, shouldSpeak = true) => {
+  const renderReply = (reply: AvatarReply, shouldSpeak = true, echoQuery?: string) => {
     currentReply = reply;
+    if (echoQuery) {
+      userEcho.textContent = `“${echoQuery}”`;
+      userEcho.hidden = false;
+    } else {
+      userEcho.textContent = '';
+      userEcho.hidden = true;
+    }
     speechText.textContent = reply.text;
     if (reply.draft) {
       inlineDraft.textContent = reply.draft;
@@ -1475,6 +1491,7 @@ export function installAvatarAgent(): void {
       return;
     }
     if (cmd === 'act:open-drafter') {
+      activeQuickTab = 'draft';
       const panel = document.querySelector<HTMLDetailsElement>('.replay-panel');
       if (!panel) {
         location.assign('/#replay');
@@ -1482,12 +1499,13 @@ export function installAvatarAgent(): void {
       }
       panel.open = true;
       panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      const goal = panel.querySelectorAll<HTMLTextAreaElement>('.own-words textarea')[1];
+      const goal = panel.querySelector<HTMLTextAreaElement>('textarea[id$="-meant"]');
       goal?.focus();
       setMode('bubble', getContextBrief(detectPageContext(location.pathname, location.hash, document), cfg), true);
       return;
     }
     if (cmd === 'act:open-check') {
+      activeQuickTab = 'check';
       const check = document.querySelector<HTMLDetailsElement>('.reply-check');
       if (!check) {
         location.assign('/');
@@ -1504,7 +1522,7 @@ export function installAvatarAgent(): void {
       const panel = document.querySelector<HTMLDetailsElement>('.replay-panel');
       if (panel) {
         panel.open = true;
-        const goal = panel.querySelectorAll<HTMLTextAreaElement>('.own-words textarea')[1];
+        const goal = panel.querySelector<HTMLTextAreaElement>('textarea[id$="-meant"]');
         if (goal) {
           goal.value = t('Need to tell Sarah I can’t make dinner Saturday, budget is tight, still want to catch up next week');
           goal.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1536,7 +1554,7 @@ export function installAvatarAgent(): void {
       const panel = document.querySelector<HTMLDetailsElement>('.replay-panel');
       if (panel) {
         panel.open = true;
-        const goal = panel.querySelectorAll<HTMLTextAreaElement>('.own-words textarea')[1];
+        const goal = panel.querySelector<HTMLTextAreaElement>('textarea[id$="-meant"]');
         if (goal) {
           goal.value = currentReply.draft;
           goal.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1674,9 +1692,10 @@ export function installAvatarAgent(): void {
     const q = askInput.value.trim();
     if (!q) return;
     askInput.value = '';
+    activeQuickTab = '';
     const ctx = detectPageContext(location.pathname, location.hash, document);
     const reply = answerAvatarQuery(q, ctx, cfg, document);
-    renderReply(reply, true);
+    renderReply(reply, true, q);
     if (reply.execute) {
       void executeAction(reply.execute);
     }

@@ -480,15 +480,34 @@ function stripDirectiveWrapper(text: string, lang: string): { body: string; wrap
   return { body: s, wrapped: false, ask: false };
 }
 
+const appMetaQuestionRe = /(?:(?:,\s*|\s+(?:and|so|but|e|et|y)\s+|;\s*|\.\s+)|\b)(?:how (?:do|can|should|would) i (?:say|tell|ask|text|reply|respond|decline|refuse|handle|phrase|write|let|explain)|what (?:do|can|should|would) i (?:say|text|reply|respond|write|tell)|(?:can you )?help me (?:say|tell|write|reply|respond|decline|refuse)|como (?:posso|devo|faço para|é que posso) (?:dizer|falar|recusar|responder|escrever)|comment (?:puis-je |je peux |je dois )?(?:dire|refuser|répondre|expliquer|formuler)|¿?cómo (?:puedo |debo |le )?(?:digo|decir|rechazar|responder|escribir))\b[^.!?]*[?？]?/iu;
+const refusalMetaRe = /\b(?:say no|decline|refuse|turn (?:it |them |her |him )?down|dizer (?:que )?não|recusar|dire non|refuser|decir (?:que )?no|rechazar)\b/iu;
+const burnoutTailRe = /\b(?:exhausted|overwhelmed|burned? out|burnt out|stretched(?: too)? thin|drained|swamped|at capacity|too tired|no energy|wiped out)\b/i;
+
 function extractFromBackground(sentence: string): { text: string; extracted: boolean } {
   if (!isBackgroundLead(sentence)) return { text: sentence, extracted: false };
-  const split = sentence.match(/^(.+?)(?:,\s*(?:but|and|so|though|however|yet)\s+|;\s*|\s+[—–-]\s+|,\s+|\s+(?:but|however|though|mas|mais|pero)\s+|\s+and\s+(?=(?:i(?:['’]|\s)|we\s|my\s|can['’]?t\b|don['’]?t\b|won['’]?t\b)))(.+)$/iu);
+  const metaMatch = sentence.match(appMetaQuestionRe);
+  const wantsNo = Boolean(metaMatch && refusalMetaRe.test(metaMatch[0]));
+  const cleanedSentence = metaMatch
+    ? sentence.slice(0, metaMatch.index).trim().replace(/[,;—–-]+$/, '').trim()
+    : sentence;
+  const split = cleanedSentence.match(/^(.+?)(?:,\s*(?:but|and|so|though|however|yet)\s+|;\s*|\s+[—–-]\s+|,\s+|\s+(?:but|however|though|mas|mais|pero)\s+|\s+and\s+(?=(?:i(?:['’]|\s)|we\s|my\s|can['’]?t\b|don['’]?t\b|won['’]?t\b)))(.+)$/iu);
+  const lead = split ? split[1] : cleanedSentence;
+  const tail = split ? split[2].trim() : '';
+  const req = lead.match(/\b(?:keeps?\s+volunteering|volunteered|volunteering|signed|signing|keeps?\s+asking|asked|asking|wants?|wanted|expects?|expected)\s+me\s+(?:up\s+)?to\s+([^,.;!?—–-]+)$/i);
+  if (req && (wantsNo || (tail && burnoutTailRe.test(tail)))) {
+    const task = req[1].trim();
+    const burnout = tail && burnoutTailRe.test(tail)
+      ? tail.replace(/^i am\b/i, 'I’m').replace(/^i'm\b/i, 'I’m').replace(/[.!?]+$/, '')
+      : '';
+    if (burnout && !/\b(?:can['’]?t|cannot|won['’]?t|unable)\b/i.test(burnout)) {
+      return { text: `${burnout} right now, so I won’t be able to ${task}.`, extracted: true };
+    }
+    if (!tail) return { text: `I won’t be able to ${task}.`, extracted: true };
+  }
   if (!split) return { text: '', extracted: true };
-  const [, lead, tailRaw] = split;
-  const tail = tailRaw.trim();
   const actionable = /^(?:i(?:['’]|\s)|we\s|my\s|can['’]?t\b|cannot\b|won['’]?t\b|don['’]?t\b|didn['’]?t\b|only\b|not\b|no\b|free\b|busy\b|happy\b|able\b|unable\b|still\b|budget\b|need\b|want\b|eu\s|posso\b|não\b|je\s|j['’]|puedo\b|no\s)/iu;
   if (!actionable.test(tail)) return { text: '', extracted: true };
-  const req = lead.match(/\b(?:asked|asking|wants?|wanted|expects?|expected)\s+me\s+to\s+([^,.;!?—–-]+)$/i);
   if (req) {
     const task = req[1].trim();
     const anaphora = tail.match(/^(?:i\s+)?(can['’]?t|cannot|won['’]?t)\s+(?:do|handle|take on|manage|make)\s+(?:that|it)\b(.*)$/i);
@@ -542,6 +561,7 @@ function expandRoughNotes(text: string, lang: string): { line: string; expanded:
 function isRawThirdPersonNote(text: string): boolean {
   const s = text.trim();
   if (!s) return false;
+  if (appMetaQuestionRe.test(s) || /\b(?:without starting drama|without sounding (?:mean|rude|harsh|cold|guilty|awkward))\b/i.test(s)) return true;
   if (isBackgroundLead(s) || matchEnAsk(s) || matchEnTell(s) || matchEnHeader(s) || ptTellRe.test(s) || ptAskRe.test(s) || frTellRe.test(s) || frAskRe.test(s) || esTellRe.test(s) || esAskRe.test(s)) return true;
   if (/^(?:(?:i\s+)?(?:need to|want to|wanna|have to|should|ought to|must|going to|gonna|trying to|meant to|wanted to)\s+(?:tell|let|ask|remind|text|message|email|ping|explain|talk to|speak to|write to|reply to|respond to|update|inform|say to)\b|(?:tell|text|message|email|dm|ping|remind|update|inform|ask)\s+(?:her|him|them|my\b|our\b|the\b)|let\s+\S+(?:\s+\S+)?\s+know\b|(?:explain|write|reply|respond|talk|speak)\s+to\s+|need to\b|want to\b|should i\b|how (?:do|can|should) i\b|note to self\b|remember to\b|don['’]t forget to\b|queria que\b|preciso (?:de )?(?:dizer|falar|avisar|perguntar)\b|diz(?:er)? (?:a|à|ao|para|pra)\b|dire à\b|dis à\b|je dois (?:dire|parler|écrire|prévenir)\b|decirle\b|dile\b|necesito (?:decir|hablar|avisar|preguntar)\b)/iu.test(s)) return true;
   if (/^(?:would rather|can['’]?t|cannot|won['’]?t|don['’]?t|not available|unable to|happy to|still want|free |busy )\b/i.test(s)) return true;
@@ -574,7 +594,8 @@ function baseDraft(input:string, t:(s:string)=>string) {
     if (wrapped.wrapped) {
       fromNotes = true;
       hadWrapper = true;
-      return wrapped.body ? [wrapped.body] : [];
+      const cleanBody = wrapped.body.replace(appMetaQuestionRe, '').trim().replace(/[,;—–-]+$/, '').trim();
+      return cleanBody ? [cleanBody] : [];
     }
     const extracted = extractFromBackground(sentence);
     if (extracted.extracted) {
@@ -583,6 +604,11 @@ function baseDraft(input:string, t:(s:string)=>string) {
       return extracted.text ? [extracted.text] : [];
     }
     if (narration.test(sentence)) return [];
+    if (appMetaQuestionRe.test(sentence)) {
+      fromNotes = true;
+      const stripped = sentence.replace(appMetaQuestionRe, '').trim().replace(/[,;—–-]+$/, '').trim();
+      return stripped ? [stripped] : [];
+    }
     return [sentence];
   });
   let text = kept.map(item => hadBullet || hasLines ? polishFirstPersonFragment(item, lang) : item).join(' ');

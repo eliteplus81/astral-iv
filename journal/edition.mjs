@@ -95,7 +95,7 @@ export function publish(html, route, origin, _mirrors) {
     `</span>` +
     `</button>`;
   const nav =
-    themeBtn + `<details class="site-menu"><summary>Menu</summary><nav class="ed-nav" aria-label="Journal"><span class="nav-group">Start a session</span><a class="start-message" href="/#replay">Write a clearer message</a><a${active('/plan/', route === '/plan/')}>Work through a decision</a><a href="/casebook/">Try the group chat case</a><span class="nav-group">Reflect &amp; learn</span><a${active('/#archive', route === '/')}>Browse the library</a><a${active('/signs/', route.startsWith('/signs/'))}>12 communication patterns</a><a href="/#map">Explore your sign map</a><span class="nav-group">Evidence &amp; credits</span><a${active('/research/', route === '/research/')}>What the research says</a><a${active('/artwork/', route === '/artwork/')}>Artwork and credits</a></nav></details>`;
+    themeBtn + `<details class="site-menu"><summary>Menu</summary><nav class="ed-nav" aria-label="Journal"><span class="nav-group">Start a session</span><a class="start-message" href="/#replay">Write a clearer message</a><a${active('/plan/', route === '/plan/')}>Boundaries and decisions</a><a${active('/casebook/', route === '/casebook/')}>Practice real conversations</a><span class="nav-group">Reflect &amp; learn</span><a${active('/#archive', route === '/')}>Reflection guides</a><a${active('/signs/', route.startsWith('/signs/'))}>12 communication patterns</a><a href="/#map">Your sign map</a><span class="nav-group">Evidence &amp; credits</span><a${active('/research/', route === '/research/')}>Psychology &amp; honest limits</a><a${active('/artwork/', route === '/artwork/')}>Artwork and credits</a></nav></details>`;
   const mark = '<img src="/favicon.svg" alt="" width="40" height="40"><span translate="no">Venus <i>in</i> Drafts</span>';
 
   let page = html
@@ -157,7 +157,7 @@ export function publish(html, route, origin, _mirrors) {
         </div>
       </div>
       <div class="qp-body" id="qp-body">
-        <figure class="qp-media"><img id="qp-img" draggable="false" src="/art/print-folio-1.webp" width="700" height="420" alt="" decoding="async"></figure>
+        <figure class="qp-media"><img id="qp-img" draggable="false" src="/art/print-portrait-aries.webp" width="700" height="420" alt="" decoding="sync"></figure>
         <div class="qp-copy">
           <h3 id="qp-title"></h3>
           <p id="qp-desc"></p>
@@ -175,7 +175,7 @@ export function publish(html, route, origin, _mirrors) {
     <a${active('/casebook/', route === '/casebook/')} data-dock="casebook"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.8"/><circle cx="10" cy="10" r="2.2"/><path d="M10 3.2V5.4M10 14.6V16.8M3.2 10H5.4M14.6 10H16.8"/></svg><span>Practice</span></a>
     <a href="/#archive" data-dock="archive"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 5.2C5.7 4.4 8.2 4.6 10 5.8C11.8 4.6 14.3 4.4 16.5 5.2V15.4C14.3 14.6 11.8 14.8 10 16C8.2 14.8 5.7 14.6 3.5 15.4Z"/><path d="M10 5.8V16"/></svg><span>Guides</span></a>
   </nav>`;
-  page = page.replace('</body>', '<div class="signature"><a href="/" translate="no"><span>Venus <i>in</i> Drafts</span></a><span>Built on Astral IV</span></div>' + quickPreviewDialog + appDock + '</body>');
+  page = page.replace('</body>', '<div class="signature"><a href="/" translate="no"><span>Venus <i>in</i> Drafts</span></a><span>Self-guided communication therapy</span></div>' + quickPreviewDialog + appDock + '</body>');
   if (route !== '/artwork/') {
     page = page.replace('</body>', '<div class="credit-link"><a href="/artwork/">Artwork and credits</a></div></body>');
   }

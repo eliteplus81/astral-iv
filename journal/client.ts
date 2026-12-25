@@ -1884,7 +1884,7 @@ export function startJournal(installRecall?: () => void) {
       syncThemeUi();
     };
     if (!document.documentElement.dataset.theme) {
-      document.documentElement.dataset.theme = 'dark';
+      document.documentElement.dataset.theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     }
     let eclipseWave: HTMLDivElement | null = null;
     let eclipseTimer = 0;
@@ -1939,7 +1939,7 @@ export function startJournal(installRecall?: () => void) {
         if (check) check.open = false;
         drafter.open = true;
         drafter.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
-        drafter.querySelectorAll<HTMLTextAreaElement>('.own-words textarea')[1]?.focus();
+        drafter.querySelector<HTMLTextAreaElement>('textarea[id$="-meant"]')?.focus();
       }
     });
   });

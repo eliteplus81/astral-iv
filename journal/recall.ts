@@ -808,7 +808,7 @@ export function installRecall() {
     if (map) {
       const practice = document.createElement('details');
       practice.className = 'map-practice';
-      practice.innerHTML = '<summary>Practise with another situation</summary>';
+      practice.innerHTML = '<summary>Practice with another situation</summary>';
       host.querySelector('.birthday')?.after(practice);
       if (!practice.parentElement) host.append(practice);
       practice.append(host.querySelector('.goal-guide')!, challenge.previousElementSibling!,challenge,rolesButton);

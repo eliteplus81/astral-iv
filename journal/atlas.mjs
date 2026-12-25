@@ -53,6 +53,7 @@ export function atlas(names, exercises, values, escape) {
   return `<section id="map" aria-labelledby="map-title">
     <div class="atlas-top">
       <div class="atlas-intro">
+        <a class="return-library view-back" href="/">← Back to check-in</a>
         <h2 id="map-title">Your sign map</h2>
         <p>Pick any sign or drag the wheel—no birth chart required. Each lens compares what you meant privately (Core), what you weigh first (Balance), and how your words sound to others (Exterior).</p>
         <form hidden id="lookup">

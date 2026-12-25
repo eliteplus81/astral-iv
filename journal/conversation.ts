@@ -483,7 +483,7 @@ export function installConversation() {
       lens.removeAttribute('open');
       put('');
       ownButton.click();
-      own.querySelector('textarea')!.focus();
+      goal.focus();
     });
     const check = panel.querySelector<HTMLElement>('.check')!;
     const options = panel.querySelector<HTMLElement>('.next-options')!;
@@ -867,8 +867,13 @@ export function installConversation() {
     prompt.className = 'start-prompt';
     prompt.textContent = 'Start with the part you want them to hear. The draft can reuse your words. Put anything just for you in the private note.';
     examples.before(progress,prompt);
-    own.querySelectorAll('label')[0].textContent = 'What did you send? (optional)';
-    own.querySelectorAll('label')[1].textContent = 'What did you mean to say?';
+    const saidLabel = own.querySelectorAll('label')[0];
+    const meantLabel = own.querySelectorAll('label')[1];
+    saidLabel.textContent = 'What did you send? (optional)';
+    meantLabel.textContent = 'What did you mean to say?';
+    // Put the required message intent FIRST visually and in Tab order so users
+    // who haven't sent anything yet never type into the optional box by mistake.
+    own.prepend(meantLabel, goal);
     const sample = host.closest('.essay-reply')?.querySelector('blockquote');
     if (sample) {
       original.removeAttribute('placeholder');
@@ -878,7 +883,7 @@ export function installConversation() {
     } else goal.placeholder = 'I can help find someone, but I can’t cover Saturday.';
     privateNote.querySelector('summary')!.textContent = 'Private note · never added to your reply';
     privateNote.querySelector('label')!.textContent = 'What feels hard to say out loud?';
-    goal.after(privateNote);
+    original.after(privateNote);
     panel.querySelector(':scope > div > small')!.textContent = 'Nothing is sent. Check the draft before copying it. Your text clears when you leave this page.';
     const context = document.createElement('details');
     context.className = 'context-options';
@@ -990,6 +995,11 @@ export function installConversation() {
       if(edit.textContent!==editText) edit.textContent=editText;
     };
     const demo = document.querySelector<HTMLButtonElement>('.demo-start');
+    const inlineDemo = document.createElement('button');
+    inlineDemo.type = 'button';
+    inlineDemo.className = 'inline-demo-btn';
+    inlineDemo.textContent = 'Try a sample rewrite';
+    meantLabel.before(inlineDemo);
     const useOwn = document.createElement('button');
     useOwn.textContent = 'Use my own message';
     useOwn.type = 'button';
@@ -1007,20 +1017,28 @@ export function installConversation() {
         ![original,goal,other,draft].some(f=>f.value.trim());
       clear.hidden = empty && panel.querySelector<HTMLElement>('.confirm')!.hidden;
       if (demo) demo.hidden = locked || !empty;
+      inlineDemo.hidden = locked || !empty || panel.classList.contains('demo-mode');
     };
+    const runDemoSample = () => {
+      refreshDemo();
+      if (locked) return;
+      original.value = '';
+      goal.value = t('Need to tell Alex I can’t cover Saturday night, I’m exhausted from this week, still happy to swap next Friday');
+      goal.dispatchEvent(new Event('input',{bubbles:true}));
+      panel.classList.add('demo-mode');
+      prompt.textContent = 'Here’s a rough third-person note. Tap “Draft my reply” to see it become a calm, sendable first-person boundary.';
+      useOwn.hidden = false;
+      inlineDemo.hidden = true;
+      (panel as HTMLDetailsElement).open = true;
+      quick.focus({preventScroll:true});
+      panel.scrollIntoView({block:'start'});
+    };
+    inlineDemo.onclick = runDemoSample;
     if (demo) {
       demo.onclick = () => {
         refreshDemo();
         if (demo.hidden) return;
-        original.value = '';
-        goal.value = t('Need to tell Alex I can’t cover Saturday night, I’m exhausted from this week, still happy to swap next Friday');
-        goal.dispatchEvent(new Event('input',{bubbles:true}));
-        panel.classList.add('demo-mode');
-        prompt.textContent = 'Here’s a rough third-person note. Tap “Draft my reply” to see it become a calm, sendable first-person boundary.';
-        useOwn.hidden = false;
-        (panel as HTMLDetailsElement).open = true;
-        quick.focus({preventScroll:true});
-        panel.scrollIntoView({block:'start'});
+        runDemoSample();
       };
       useOwn.onclick = () => {
         if (locked) return;

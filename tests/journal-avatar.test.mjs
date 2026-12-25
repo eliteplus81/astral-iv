@@ -139,6 +139,26 @@ test('3D volumetric avatar agent covers sculpted + crystal orbs, 5-language natu
   assert.equal(grounded.tourTotal, 3);
   assert.equal(grounded.breathing, true);
   assert.match(grounded.text, /shoulders/i);
+  const panicRead = answerAvatarQuery(
+    "I'm panicking because my sister left me on read after I said no to babysitting",
+    { kind: 'home' },
+    customCfg,
+  );
+  assert.equal(panicRead.breathing, true);
+
+  // Meta-question guardrail: never echo app-directed "how do I say no..." as a sendable text
+  const { messageDraft } = await server.ssrLoadModule('/journal/reply.ts');
+  const thanksgiving = messageDraft(
+    'My sister keeps volunteering me to host Thanksgiving and I am exhausted, how do I say no without starting drama',
+    (s) => s,
+  );
+  assert.equal(thanksgiving.kind, 'draft');
+  assert.match(thanksgiving.line, /exhausted/i);
+  assert.match(thanksgiving.line, /host Thanksgiving/i);
+  assert.doesNotMatch(thanksgiving.line, /how do i|drama/i);
+  const pureMeta = messageDraft('how do I say no without starting drama', (s) => s);
+  assert.equal(pureMeta.kind, 'question');
+  assert.equal(pureMeta.line, '');
   assert.match(answerAvatarQuery('is my text private?', { kind: 'home' }, customCfg).text, /device/i);
   assert.match(answerAvatarQuery('how do I say no if they push back?', { kind: 'home' }, customCfg).text, /control yourself/i);
 });
