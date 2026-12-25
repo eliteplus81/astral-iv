@@ -217,7 +217,7 @@ export function getGroundingSteps(): AvatarReply[] {
       tourStep: 1,
       tourTotal: 3,
       breathing: true,
-      text: t('Take ten slow seconds—drop your shoulders and unclench your jaw. Urgency in your chest does not mean anyone needs a reply this minute.'),
+      text: t('Take thirty slow seconds—drop your shoulders and unclench your jaw. Urgency in your chest does not mean anyone needs a reply this minute.'),
       actions: [
         { label: t('Next: check what’s real'), run: 'ground:1', primary: true },
         { label: t('Open “Do I need to reply?”'), run: 'act:open-check' },

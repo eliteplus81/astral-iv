@@ -38,6 +38,7 @@ export const casebook = `<!doctype html><html lang="en"><head>
 <body><a class="skip" href="#content">Skip to content</a>
 <header class="masthead"><a class="wordmark" href="/field-notes/">Astral IV Journal</a><a class="app-link" href="/">Open Astral IV</a></header>
 <main id="content" class="case-page">
+<a class="return-library view-back" href="/field-notes/">← Back to check-in</a>
 <header class="casebook-banner"><small>Interactive rehearsals · 14 real-life scenarios</small><p>Practice responding calmly when one new detail changes what’s fair—starting with a quiet group chat, then a 30-second sharing warm-up and 12 everyday scenarios below.</p></header>
 ${groupCase}
 <section id="sample">
