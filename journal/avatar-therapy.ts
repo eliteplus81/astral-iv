@@ -290,11 +290,11 @@ export function getTherapyStudioMenu(name: string, loc?: AppLocale): AvatarReply
       `Soy ${safeName}. Cuando un mensaje o conversación te pesa, lo trabajamos paso a paso aquí—para saber siempre si conviene pausar, qué decir y qué sigue bajo tu control.`,
     ], loc),
     why: L([
-      'Swipe the 8 guided cards below to open any exercise inside this bubble, or type a messy note, a birthday, or a question in the box. Everything runs privately on your device with hand-crafted steps—nothing is sent to AI or any server.',
-      'Desliza os 8 cartões abaixo para abrir qualquer exercício aqui dentro, ou escreve uma nota solta, um aniversário ou uma pergunta. Tudo corre de forma privada no teu dispositivo com passos criados à mão—nada sai para IA nem servidores.',
-      'Deslize os 8 cartões abaixo para abrir qualquer exercício aqui dentro, ou escreva uma nota solta, aniversário ou pergunta. Tudo roda com privacidade no seu aparelho, com passos criados à mão—nada vai para IA ou servidores.',
-      'Glisse les 8 cartes ci-dessous pour ouvrir un exercice dans cette bulle, ou tape une note en vrac, une date ou une question. Tout fonctionne en privé sur ton appareil avec des étapes conçues à la main—sans IA ni serveur.',
-      'Desliza las 8 tarjetas de abajo para abrir cualquier ejercicio aquí dentro, o escribe notas sueltas, un cumpleaños o una pregunta. Todo funciona en privado en tu dispositivo con pasos creados a mano—sin IA ni servidores.',
+      'Swipe the 8 guided cards above to open any exercise inside this bubble, or type a messy note, a birthday, or a question in the box below. Everything runs privately on your device with hand-crafted steps—nothing is sent to AI or any server.',
+      'Desliza os 8 cartões acima para abrir qualquer exercício aqui dentro, ou escreve uma nota solta, um aniversário ou uma pergunta na caixa abaixo. Tudo corre de forma privada no teu dispositivo com passos criados à mão—nada sai para IA nem servidores.',
+      'Deslize os 8 cartões acima para abrir qualquer exercício aqui dentro, ou escreva uma nota solta, aniversário ou pergunta na caixa abaixo. Tudo roda com privacidade no seu aparelho, com passos criados à mão—nada vai para IA ou servidores.',
+      'Glisse les 8 cartes ci-dessus pour ouvrir un exercice dans cette bulle, ou tape une note en vrac, une date ou une question ci-dessous. Tout fonctionne en privé sur ton appareil avec des étapes conçues à la main—sans IA ni serveur.',
+      'Desliza las 8 tarjetas de arriba para abrir cualquier ejercicio aquí dentro, o escribe notas sueltas, un cumpleaños o una pregunta abajo. Todo funciona en privado en tu dispositivo con pasos creados a mano—sin IA ni servidores.',
     ], loc),
     actions: [
       { label: L(['30-sec grounding breath', 'Pausa de 30s para respirar', 'Pausa de 30s para respirar', 'Pause calme de 30 s', 'Pausa de 30 s para respirar'], loc), run: 'tx:ground:0', primary: true },

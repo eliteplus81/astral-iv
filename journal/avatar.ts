@@ -1584,12 +1584,21 @@ export function installAvatarAgent(): void {
         sourceNote: activeDraftSource,
       });
       if (result) {
+        const nextReply: AvatarReply = isTransform
+          ? {
+              ...result.reply,
+              stage: result.reply.stage || currentReply.stage,
+              fallback: result.reply.fallback || currentReply.fallback,
+              tourStep: result.reply.tourStep ?? currentReply.tourStep,
+              tourTotal: result.reply.tourTotal ?? currentReply.tourTotal,
+            }
+          : result.reply;
         if (!isTransform) activeTherapyCmd = cmd;
         if (cmd === 'tx:draft:soft') activeToneMode = 'soft';
         else if (cmd === 'tx:draft:firm') activeToneMode = 'firm';
         else if (cmd === 'tx:draft:ask') activeToneMode = 'ask';
         else if (cmd === 'tx:draft:reset') activeToneMode = 'base';
-        setMode('bubble', result.reply, true, isTransform);
+        setMode('bubble', nextReply, true, isTransform);
         if (cmd === 'tx:draft:0' || cmd === 'tx:draft:private') {
           window.setTimeout(() => askInput.focus(), 60);
         }
