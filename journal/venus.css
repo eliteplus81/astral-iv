@@ -4756,14 +4756,14 @@ html[data-theme="light"] .therapy-kicker{
   body .masthead .language-control{display:inline-flex;align-items:center}
   body .masthead .language-control span,
   body .masthead .site-menu summary{
-    position:relative;min-height:2rem!important;height:2rem!important;
-    padding:.18rem .52rem!important;font-size:.76rem!important;
+    position:relative;min-height:2.1rem!important;height:2.1rem!important;
+    padding:.18rem .56rem!important;font-size:.76rem!important;
     display:inline-flex!important;align-items:center!important;justify-content:center!important;
     border-width:1px!important;
   }
-  body .masthead .language-control span::after,
-  body .masthead .site-menu summary::after{
-    content:"";position:absolute;inset:-6px -2px;
+  body .masthead .language-control span::before,
+  body .masthead .site-menu summary::before{
+    content:"";position:absolute;inset:-6px -2px;pointer-events:auto;
   }
 }
 
@@ -4864,7 +4864,8 @@ html[data-theme="light"] .therapy-kicker{
   /* /#map: 1-line title + compact card so spinning zodiac wheel sits clearly in view */
   body #map .atlas-top{padding-top:.75rem!important;gap:.75rem!important}
   body #map #map-title{
-    font-size:clamp(1.85rem,7.6vw,2.2rem)!important;line-height:1.06!important;margin:.1rem 0 .35rem!important;
+    font-size:clamp(1.85rem,7.6vw,2.2rem)!important;line-height:1.06!important;
+    margin:.1rem 0 .35rem!important;max-width:none!important;white-space:nowrap!important;
   }
   body #map .atlas-intro>p{
     font-size:.9rem!important;line-height:1.42!important;margin:0 0 .65rem!important;
