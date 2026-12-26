@@ -191,7 +191,7 @@ export const STUDIO_UI = {
   whyLabel: ['Why:', 'Porquê:', 'Por quê:', 'Pourquoi :', 'Por qué:'] as L5,
   howLabel: ['How it works:', 'Como funciona:', 'Como funciona:', 'Fonctionnement :', 'Cómo funciona:'] as L5,
   fallbackLabel: ['Next you control:', 'O que controlas:', 'O que você controla:', 'Ce que tu contrôles :', 'Lo que tú controlas:'] as L5,
-  studioSub: ['Private · On-device', 'Privado · No dispositivo', 'Privado · No aparelho', 'Privé · Sur l’appareil', 'Privado · En tu equipo'] as L5,
+  studioSub: ['Guided communication studio', 'Estúdio de comunicação guiada', 'Estúdio de comunicação guiada', 'Studio de communication guidée', 'Estudio de comunicación guiada'] as L5,
   copyShort: ['Copy', 'Copiar', 'Copiar', 'Copier', 'Copiar'] as L5,
   copiedShort: ['Copied', 'Copiado', 'Copiado', 'Copié', 'Copiado'] as L5,
   listenShort: ['Listen', 'Ouvir', 'Ouvir', 'Écouter', 'Escuchar'] as L5,
@@ -291,11 +291,11 @@ export function getTherapyStudioMenu(name: string, loc?: AppLocale): AvatarReply
       `Soy ${safeName}. Cuando un mensaje o conversación te pesa, lo trabajamos paso a paso aquí—para saber siempre si conviene pausar, qué decir y qué sigue bajo tu control.`,
     ], loc),
     why: L([
-      'Swipe the 8 guided cards above to open any exercise inside this bubble, or type a messy note, a birthday, or a question in the box below. Everything runs privately on your device with hand-crafted steps—nothing is sent to AI or any server.',
-      'Desliza os 8 cartões acima para abrir qualquer exercício aqui dentro, ou escreve uma nota solta, um aniversário ou uma pergunta na caixa abaixo. Tudo corre de forma privada no teu dispositivo com passos criados à mão—nada sai para IA nem servidores.',
-      'Deslize os 8 cartões acima para abrir qualquer exercício aqui dentro, ou escreva uma nota solta, aniversário ou pergunta na caixa abaixo. Tudo roda com privacidade no seu aparelho, com passos criados à mão—nada vai para IA ou servidores.',
-      'Glisse les 8 cartes ci-dessus pour ouvrir un exercice dans cette bulle, ou tape une note en vrac, une date ou une question ci-dessous. Tout fonctionne en privé sur ton appareil avec des étapes conçues à la main—sans IA ni serveur.',
-      'Desliza las 8 tarjetas de arriba para abrir cualquier ejercicio aquí dentro, o escribe notas sueltas, un cumpleaños o una pregunta abajo. Todo funciona en privado en tu dispositivo con pasos creados a mano—sin IA ni servidores.',
+      'Swipe the 8 guided cards above to start an exercise right here, or type a rough note, birthday, or question below. Every step is hand-written and stays privately on your device.',
+      'Desliza os 8 cartões acima para começar um exercício aqui dentro, ou escreve uma nota solta, um aniversário ou uma pergunta abaixo. Cada passo é escrito à mão e fica em privado no teu dispositivo.',
+      'Deslize os 8 cartões acima para começar um exercício aqui dentro, ou escreva uma nota solta, aniversário ou pergunta abaixo. Cada passo é escrito à mão e fica em privado no seu aparelho.',
+      'Glisse les 8 cartes ci-dessus pour lancer un exercice ici, ou tape une note en vrac, une date ou une question ci-dessous. Chaque étape est écrite à la main et reste en privé sur ton appareil.',
+      'Desliza las 8 tarjetas de arriba para abrir un ejercicio aquí dentro, o escribe notas sueltas, un cumpleaños o una pregunta abajo. Cada paso está escrito a mano y se queda en privado en tu dispositivo.',
     ], loc),
     actions: [
       { label: L(['30-sec grounding breath', 'Pausa de 30s para respirar', 'Pausa de 30s para respirar', 'Pause calme de 30 s', 'Pausa de 30 s para respirar'], loc), run: 'tx:ground:0', primary: true },
@@ -1028,11 +1028,11 @@ export function transformInlineDraft(
 
 function runDrafter(sub: string, loc?: AppLocale): AvatarReply {
   const stageEditor = L([
-    'Message Drafter · Live On-Device Editor',
-    'Rascunho · Editor Privado no Dispositivo',
-    'Rascunho · Editor Privado no Aparelho',
-    'Brouillon · Éditeur Privé sur l’Appareil',
-    'Borrador · Editor Privado en el Dispositivo',
+    'Message Drafter · Private Editor',
+    'Rascunho · Editor Privado',
+    'Rascunho · Editor Privado',
+    'Brouillon · Éditeur Privé',
+    'Borrador · Editor Privado',
   ], loc);
   if (sub.startsWith('tpl:')) {
     const key = sub.slice(4);
@@ -1094,11 +1094,11 @@ function runDrafter(sub: string, loc?: AppLocale): AvatarReply {
       'Pega tus notas sueltas en la caja de abajo (incluso en tercera persona, ej. “Decirle a Sara que no puedo cenar el sábado, presupuesto ajustado”) y las convierto en un mensaje claro aquí—o parte de una plantilla:',
     ], loc),
     why: L([
-      'How this works: I strip framing phrases (“I need to tell…”, “How do I say…”) and keep every day, boundary, and condition you gave—locally on your device with zero AI—so you can tweak the tone and copy only when it feels right.',
-      'Como funciona: retiro as expressões de rascunho (“Preciso dizer…”) e mantenho cada dia, limite e condição que deste—tudo no teu dispositivo, sem IA—para ajustares o tom e copiares só quando estiver certo.',
-      'Como funciona: eu removo as expressões de rascunho (“Preciso dizer…”) e mantenho cada dia, limite e condição que você deu—localmente, sem IA—para você ajustar o tom e copiar só quando sentir firmeza.',
-      'Comment ça marche : je retire les tournures de brouillon (« Il faut dire… ») tout en gardant chaque date et limite—en local, sans IA—pour que tu ajustes le ton et copies seulement quand c’est juste.',
-      'Cómo funciona: quito los rodeos de borrador (“Cómo le digo…”) y mantengo cada fecha, límite y condición que diste—en local, sin IA—para que ajustes el tono y copies solo cuando te encaje.',
+      'Removes framing phrases (“I need to tell…”, “How do I say…”) while keeping every day, boundary, and condition you gave, so you can adjust the tone and copy only when it feels right.',
+      'Retira as expressões de rascunho (“Preciso dizer…”) mantendo cada dia, limite e condição que deste, para ajustares o tom e copiares só quando estiver certo.',
+      'Remove as expressões de rascunho (“Preciso dizer…”) mantendo cada dia, limite e condição que você deu, para ajustar o tom e copiar só quando sentir firmeza.',
+      'Retire les tournures de brouillon (« Il faut dire… ») tout en gardant chaque date et limite, pour ajuster le ton et copier seulement quand c’est juste.',
+      'Quita los rodeos de borrador (“Cómo le digo…”) manteniendo cada fecha, límite y condición que diste, para ajustar el tono y copiar solo cuando te encaje.',
     ], loc),
     actions: [
       { label: L(['Decline dinner (budget)', 'Recusar jantar (orçamento)', 'Recusar jantar (orçamento)', 'Décliner un dîner (budget)', 'Declinar cena (presupuesto)'], loc), run: 'tx:draft:tpl:dinner', primary: true },

@@ -43,7 +43,7 @@ const replyCheck = `<details class="reply-check"><summary>${checkRows[0][0]}</su
     <button type="button" class="check-closure-done">${labels[11][0]}</button>
   </section></details>`;
 const deadFeatures = new Set([3, 4, 6, 8, 10, 11, 12, 13, 15]);
-const deadSlides = new Set([5, 13, 14, 26, 30, 31, 32, 35, 54, 55, 59]);
+const deadSlides = new Set([5, 13, 14, 26, 27, 28, 30, 31, 32, 35, 54, 55, 59]);
 export const photoRows = [
   ...decisionWords,
   ...checkRows,
@@ -70,20 +70,20 @@ const deskIcons = {
   plan: '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M10 4V16M4 8.2L10 6L16 8.2"/><path d="M4.5 13.5A2.5 2.5 0 0 0 9.5 13.5L7 8.2Z" fill="none"/><path d="M10.5 13.5A2.5 2.5 0 0 0 15.5 13.5L13 8.2Z" fill="none"/></svg>',
   research: '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M2.5 10C4.6 6.7 7.1 5.2 10 5.2C12.9 5.2 15.4 6.7 17.5 10C15.4 13.3 12.9 14.8 10 14.8C7.1 14.8 4.6 13.3 2.5 10Z"/><circle cx="10" cy="10" r="2.4"/></svg>',
 };
+const checkinChev = '<svg class="checkin-chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8L6 12.5"/></svg>';
 const therapyCheckIn = `<section class="therapy-checkin" aria-labelledby="checkin-title">
   <div class="checkin-head">
     <h2 id="checkin-title">${slideText(33)}</h2>
   </div>
   <div class="checkin-grid">
-    <button type="button" class="checkin-pill" data-checkin="ground" data-plate="garden"><span>${slideText(7)}</span></button>
-    <a class="checkin-pill" href="/plan/#decline" data-checkin="decline" data-plate="vermillion"><span>${slideText(56)}</span></a>
-    <a class="checkin-pill" href="/plan/#capacity" data-checkin="capacity" data-plate="lagoon"><span>${slideText(57)}</span></a>
-    <a class="checkin-pill" href="/plan/#trust" data-checkin="trust" data-plate="vermillion"><span>${slideText(58)}</span></a>
+    <button type="button" class="checkin-pill" data-checkin="ground" data-plate="garden"><span>${slideText(7)}</span>${checkinChev}</button>
+    <a class="checkin-pill" href="/plan/#decline" data-checkin="decline" data-plate="vermillion"><span>${slideText(56)}</span>${checkinChev}</a>
+    <a class="checkin-pill" href="/plan/#capacity" data-checkin="capacity" data-plate="lagoon"><span>${slideText(57)}</span>${checkinChev}</a>
+    <a class="checkin-pill" href="/plan/#trust" data-checkin="trust" data-plate="vermillion"><span>${slideText(58)}</span>${checkinChev}</a>
   </div>
 </section>`;
 const replyCompanion = `<aside class="reply-companion" aria-label="${slideText(8)}">
   ${ornament(2)}
-  <span class="companion-kicker">${slideText(28)}</span>
   <h3>${slideText(8)}</h3>
   <p>${slideText(9)}</p>
   <nav class="companion-links" aria-label="${slideText(12)}">
@@ -134,7 +134,7 @@ const optionalPatterns = `<details class="patterns-optional">
 </details>`;
 export const coverIntro = `<div class="library-intro"><div>
   <h1><span>${f(0)}</span> <em>${f(1)}</em></h1>
-  <div class="hero-summary"><span class="therapy-kicker">${slideText(27)}</span><p class="hero-lead">${f(2)}</p></div>
+  <div class="hero-summary"><p class="hero-lead">${f(2)}</p></div>
   <div class="quick-paths"><div data-replay="" data-own-first></div>${replyCheck}</div>
   ${replyCompanion}
   <div class="hero-secondary-row"><button type="button" class="demo-start" hidden>${label(7)}</button></div>

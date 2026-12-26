@@ -318,7 +318,7 @@ export function getOnboardingSteps(cfg: AvatarConfig): AvatarReply[] {
 
 export function getPresetTopicsMenu(ctx: PageContext): AvatarReply {
   return {
-    text: t('Everything I do is built in—no AI required. Tap any topic below, or type a birthday, a sign, a rough note, or a request like “dark mode” or “switch to French.”'),
+    text: t('Every guide, draft pattern, and exercise here is built right into the app. Tap any topic below, or type a birthday, a sign, a rough note, or a request like “dark mode” or “switch to French.”'),
     actions: [
       { label: t('30-second grounding pause'), run: 'tx:ground:0', primary: true },
       { label: t('Do I need to reply?'), run: 'tx:check:0' },
@@ -1061,7 +1061,7 @@ export function answerAvatarQuery(
   }
   if (/\b(?:artwork|photo|photos|picture|pictures|credit|credits|source|photographer|imagem|imagens|fotos|creditos)\b/i.test(f)) {
     return {
-      text: t('Every photograph in Venus in Drafts is a real non-AI photo, with all attributions kept together on one clean Artwork & Credits page.'),
+      text: t('Every photograph in Venus in Drafts is a credited real-world photograph, with all attributions kept together on one clean Artwork & Credits page.'),
       actions: [{ label: t('Open Artwork & Credits'), run: 'go:/artwork/', primary: true }],
     };
   }

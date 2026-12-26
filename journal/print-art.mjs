@@ -1,6 +1,6 @@
 // Original dimensional ornaments. All photographic layers use the credited local archive.
 const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
-const spark=(x,y,size,fill)=>`<path transform="translate(${x} ${y}) scale(${size/50})" fill="${fill}" d="M0-50Q2-4 37 0Q2 4 0 50Q-2 4-37 0Q-2-4 0-50Z"/>`;
+const spark=(x,y,size,fill)=>`<g transform="translate(${x} ${y}) scale(${size/50})"><circle r="15" fill="${fill}" opacity=".94"/><circle r="27" fill="none" stroke="${fill}" stroke-width="2.2" opacity=".52"/><circle cx="-4" cy="-5" r="4.2" fill="#fffdf8" opacity=".62"/></g>`;
 const petal=(x,y,r,n,color,angle=0)=>`<g transform="translate(${x} ${y}) rotate(${angle}) scale(${r/100})" fill="${color}" stroke="rgba(255,244,214,.42)" stroke-width="1.3">${repeat(n,i=>`<ellipse cy="-48" rx="${152/n}" ry="52" transform="rotate(${i*360/n})"/>`)}</g>`;
 const rose=(x,y,r,color)=>`<g transform="translate(${x} ${y}) scale(${r/100})" fill="none" stroke="${color}" stroke-width="1.7" opacity=".88">${repeat(5,i=>repeat(5,j=>`<ellipse cy="-42" rx="${25+j*2.6}" ry="${50+j*1.8}" transform="rotate(${72*i+j*3})"/>`))}</g>`;
 const stars=(n,w,h)=>repeat(n,i=>`<circle cx="${(i*117.3+61)%w}" cy="${(i*71.2+23)%h}" r="${1.1+i%4*.55}" fill="#fff4c9" opacity="${(.55+(i%4)*.12).toFixed(2)}"/>`);

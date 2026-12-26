@@ -60,7 +60,7 @@ const LEGACY_STORAGE_KEY = 'venus.avatar.v1';
 
 export const DEFAULT_CONFIG: AvatarConfig = {
   name: 'Vesper',
-  form: 'crystal',
+  form: 'sculpted',
   skin: 'caramel',
   hair: 'waves',
   hairColor: 'ink',
@@ -227,28 +227,23 @@ export function renderAvatarSvg(cfg: AvatarConfig, idSuffix = 'orb'): string {
           <stop offset="50%" stop-color="${aura.rim}" stop-opacity="0.95"/>
           <stop offset="100%" stop-color="${aura.rim}" stop-opacity="0"/>
         </linearGradient>
-        <filter id="${p}-glow" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="4"/>
-        </filter>
         <clipPath id="${p}-clip"><circle cx="60" cy="60" r="56.5"/></clipPath>
       </defs>
       <circle cx="60" cy="60" r="57.5" fill="url(#${p}-bg)"/>
       <g clip-path="url(#${p}-clip)">
-        <!-- Volumetric internal celestial plasma ribbons -->
-        <ellipse cx="66" cy="70" rx="42" ry="26" transform="rotate(-18 66 70)" fill="${aura.hi}" opacity="0.34" filter="url(#${p}-glow)"/>
-        <circle cx="54" cy="54" r="35" fill="url(#${p}-core)" opacity="0.58"/>
+        <!-- Volumetric internal celestial bands -->
+        <ellipse cx="66" cy="70" rx="42" ry="26" transform="rotate(-18 66 70)" fill="${aura.hi}" opacity="0.22"/>
+        <circle cx="54" cy="54" r="35" fill="url(#${p}-core)" opacity="0.52"/>
         <!-- Sculpted tilted golden orbital latitude rings -->
         <ellipse cx="60" cy="62" rx="45" ry="15" transform="rotate(-16 60 62)" fill="none" stroke="${aura.rim}" stroke-width="1.35" opacity="0.55"/>
         <ellipse cx="60" cy="60" rx="34" ry="34" fill="none" stroke="#ffffff" stroke-width="0.9" opacity="0.22"/>
-        <!-- Luminous 3D floating inner pearl core -->
+        <!-- Sculpted 3D inner pearl core -->
         <circle cx="60" cy="59" r="24" fill="url(#${p}-bg)" stroke="${aura.rim}" stroke-width="1.25" opacity="0.94"/>
-        <circle cx="53" cy="51" r="15" fill="url(#${p}-core)" opacity="0.50"/>
-        <!-- Expressive starlight crescent eyes (sculptural & serene, not smiley emoji) -->
+        <circle cx="53" cy="51" r="15" fill="url(#${p}-core)" opacity="0.46"/>
+        <!-- Serene sculpted oval eyes -->
         <g class="va-eyes">
-          <ellipse cx="50.5" cy="55.5" rx="3.4" ry="4.4" fill="#fffdf6" filter="url(#${p}-glow)" opacity="0.52"/>
-          <ellipse cx="69.5" cy="55.5" rx="3.4" ry="4.4" fill="#fffdf6" filter="url(#${p}-glow)" opacity="0.52"/>
-          <path d="M50.5 51.6 C51.6 54.4, 52.8 55.2, 54.0 55.8 C52.6 56.4, 51.5 57.4, 50.5 59.6 C49.5 57.4, 48.4 56.4, 47.0 55.8 C48.2 55.2, 49.4 54.4, 50.5 51.6 Z" fill="#fffdf7"/>
-          <path d="M69.5 51.6 C70.6 54.4, 71.8 55.2, 73.0 55.8 C71.6 56.4, 70.5 57.4, 69.5 59.6 C68.5 57.4, 67.4 56.4, 66.0 55.8 C67.2 55.2, 68.4 54.4, 69.5 51.6 Z" fill="#fffdf7"/>
+          <ellipse cx="50.5" cy="55.5" rx="2.9" ry="3.8" fill="#fffdf7"/>
+          <ellipse cx="69.5" cy="55.5" rx="2.9" ry="3.8" fill="#fffdf7"/>
         </g>
         <!-- Serene luminous golden voice-arc at rest -->
         <path class="va-mouth-rest" d="M51.5 68.5 Q60 73.2 68.5 68.5" fill="none" stroke="${aura.rim}" stroke-width="2.1" stroke-linecap="round"/>
@@ -741,7 +736,6 @@ export function installAvatarAgent(): void {
           <button type="button" class="va-back-btn" id="va-back-btn" hidden aria-label="All sessions" title="All sessions">
             <svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 4.2L6.5 9L11.5 13.8"/></svg>
           </button>
-          <span class="va-status-dot" id="va-status-dot" aria-hidden="true"></span>
           <div class="va-title-stack">
             <div class="va-title-row">
               <strong id="va-bubble-title" translate="no"></strong>
@@ -880,12 +874,9 @@ export function installAvatarAgent(): void {
     </button>
 
     <button type="button" class="va-orb" id="va-orb" aria-expanded="false" aria-controls="va-bubble" aria-label="Open personal guide">
-      <span class="va-orb-pulse" aria-hidden="true"></span>
-      <span class="va-orb-pulse va-orb-pulse-2" aria-hidden="true"></span>
       <span class="va-orb-bezel" aria-hidden="true">
         <span class="va-orb-art" id="va-orb-art"></span>
       </span>
-      <span class="va-orb-badge" id="va-orb-badge" hidden aria-hidden="true"></span>
     </button>
   `;
 
@@ -893,7 +884,6 @@ export function installAvatarAgent(): void {
 
   const bubble = root.querySelector<HTMLElement>('#va-bubble')!;
   const backBtn = root.querySelector<HTMLButtonElement>('#va-back-btn')!;
-  const statusDot = root.querySelector<HTMLElement>('#va-status-dot')!;
   const titleEl = root.querySelector<HTMLElement>('#va-bubble-title')!;
   const stageSub = root.querySelector<HTMLElement>('#va-stage-sub')!;
   const stepPill = root.querySelector<HTMLElement>('#va-step-pill')!;
@@ -934,7 +924,6 @@ export function installAvatarAgent(): void {
   const askInput = root.querySelector<HTMLInputElement>('#va-ask-input')!;
   const orbBtn = root.querySelector<HTMLButtonElement>('#va-orb')!;
   const orbArt = root.querySelector<HTMLElement>('#va-orb-art')!;
-  const orbBadge = root.querySelector<HTMLElement>('#va-orb-badge')!;
   const whisperBtn = root.querySelector<HTMLButtonElement>('#va-whisper')!;
 
   const miniOrb = root.querySelector<HTMLElement>('#va-mini-orb')!;
@@ -1138,7 +1127,6 @@ export function installAvatarAgent(): void {
     root.dataset.aura = cfg.aura;
     const aura = AURA_PALETTES[cfg.aura];
     root.style.setProperty('--va-rim', aura.rim);
-    root.style.setProperty('--va-glow', aura.glow);
     root.style.setProperty('--va-top', aura.top);
     root.style.setProperty('--va-deep', aura.deep);
     orbArt.innerHTML = renderAvatarSvg(cfg, 'orb');
@@ -1149,7 +1137,6 @@ export function installAvatarAgent(): void {
     orbBtn.setAttribute('aria-label', t('Ask {name}').replace('{name}', cfg.name));
     speakBtn.classList.toggle('is-active', cfg.voiceEnabled);
     speakBtn.setAttribute('aria-pressed', String(cfg.voiceEnabled));
-    orbBadge.hidden = cfg.onboarded || mode !== 'closed';
     askInput.placeholder = L(STUDIO_UI.placeholder);
     inlineDraft.setAttribute('aria-label', L(STUDIO_UI.editHint));
     backBtn.setAttribute('aria-label', L(STUDIO_UI.backToDeck));
@@ -1337,7 +1324,6 @@ export function installAvatarAgent(): void {
     currentReply = reply;
     const isDeck = Boolean(reply.showDeck);
     backBtn.hidden = isDeck;
-    statusDot.hidden = !isDeck;
     if (echoQuery) {
       userEcho.textContent = `“${echoQuery}”`;
       userEcho.hidden = false;
@@ -1500,7 +1486,6 @@ export function installAvatarAgent(): void {
     if (isCustom) {
       stepPill.hidden = true;
       backBtn.hidden = true;
-      statusDot.hidden = false;
       stageSub.hidden = true;
       progressTrack.hidden = true;
       titleEl.textContent = cfg.name;
