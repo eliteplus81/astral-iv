@@ -742,7 +742,10 @@ export function installAvatarAgent(): void {
             <svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 4.2L6.5 9L11.5 13.8"/></svg>
           </button>
           <span class="va-status-dot" aria-hidden="true"></span>
-          <strong id="va-bubble-title" translate="no"></strong>
+          <div class="va-title-stack">
+            <strong id="va-bubble-title" translate="no"></strong>
+            <span class="va-stage-sub" id="va-stage-sub" hidden></span>
+          </div>
           <span class="va-step-pill" id="va-step-pill" hidden></span>
         </div>
         <div class="va-head-tools">
@@ -756,13 +759,10 @@ export function installAvatarAgent(): void {
             <svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5L13.5 13.5M13.5 4.5L4.5 13.5"/></svg>
           </button>
         </div>
+        <span class="va-head-progress" id="va-progress-track" hidden aria-hidden="true"><span class="va-progress-fill" id="va-progress-fill"></span></span>
       </header>
 
       <div class="va-view-chat" id="va-view-chat">
-        <div class="va-stage-bar" id="va-stage-bar" hidden>
-          <span class="va-stage-label" id="va-stage-label"></span>
-          <span class="va-progress-track" id="va-progress-track" hidden aria-hidden="true"><span class="va-progress-fill" id="va-progress-fill"></span></span>
-        </div>
         <div class="va-speech-scroll" id="va-speech-scroll">
           <p class="va-user-echo" id="va-user-echo" translate="no" data-personal hidden></p>
           <div class="va-breath-widget" id="va-breath-widget" hidden>
@@ -770,7 +770,10 @@ export function installAvatarAgent(): void {
             <span class="va-breath-phase" id="va-breath-phase"></span>
           </div>
           <div class="va-speech-body">
-            <p class="va-speech-text" id="va-speech-text" aria-live="polite"></p>
+            <div class="va-speech-text" id="va-speech-text" aria-live="polite">
+              <p class="va-speech-lead" id="va-speech-lead"></p>
+              <p class="va-speech-sub" id="va-speech-sub" hidden></p>
+            </div>
             <div class="va-deck-wrap" id="va-deck-wrap" hidden>
               <div class="va-deck" id="va-deck" role="region" aria-label="Therapy sessions"></div>
               <div class="va-deck-meta">
@@ -778,9 +781,8 @@ export function installAvatarAgent(): void {
                 <span class="va-deck-hint" id="va-deck-hint"></span>
               </div>
             </div>
-            <div class="va-why-card" id="va-why-card" hidden>
-              <span class="va-note-label" id="va-why-label"></span>
-              <p class="va-note-text" id="va-why-text"></p>
+            <div class="va-why-note" id="va-why-card" hidden>
+              <p class="va-note-text"><strong class="va-note-lead" id="va-why-label"></strong> <span id="va-why-text"></span></p>
             </div>
             <div class="va-draft-card" id="va-draft-card" hidden>
               <div class="va-draft-head">
@@ -794,9 +796,8 @@ export function installAvatarAgent(): void {
               <div class="va-tone-seg" id="va-tone-seg" role="group" aria-label="Tone"></div>
               <p class="va-tone-explain" id="va-tone-explain" hidden></p>
             </div>
-            <div class="va-fallback-card" id="va-fallback-card" hidden>
-              <span class="va-note-label" id="va-fallback-label"></span>
-              <p class="va-note-text" id="va-fallback-text"></p>
+            <div class="va-fallback-note" id="va-fallback-card" hidden>
+              <p class="va-note-text"><strong class="va-note-lead" id="va-fallback-label"></strong> <span id="va-fallback-text"></span></p>
             </div>
           </div>
           <div class="va-choice-list" id="va-chips"></div>
@@ -891,14 +892,13 @@ export function installAvatarAgent(): void {
   const bubble = root.querySelector<HTMLElement>('#va-bubble')!;
   const backBtn = root.querySelector<HTMLButtonElement>('#va-back-btn')!;
   const titleEl = root.querySelector<HTMLElement>('#va-bubble-title')!;
+  const stageSub = root.querySelector<HTMLElement>('#va-stage-sub')!;
   const stepPill = root.querySelector<HTMLElement>('#va-step-pill')!;
   const speakBtn = root.querySelector<HTMLButtonElement>('#va-speak-btn')!;
   const customBtn = root.querySelector<HTMLButtonElement>('#va-custom-btn')!;
   const closeBtn = root.querySelector<HTMLButtonElement>('#va-close-btn')!;
   const viewChat = root.querySelector<HTMLElement>('#va-view-chat')!;
   const viewCustom = root.querySelector<HTMLElement>('#va-view-custom')!;
-  const stageBar = root.querySelector<HTMLElement>('#va-stage-bar')!;
-  const stageLabel = root.querySelector<HTMLElement>('#va-stage-label')!;
   const progressTrack = root.querySelector<HTMLElement>('#va-progress-track')!;
   const progressFill = root.querySelector<HTMLElement>('#va-progress-fill')!;
   const speechScroll = root.querySelector<HTMLElement>('#va-speech-scroll')!;
@@ -906,7 +906,8 @@ export function installAvatarAgent(): void {
   const breathWidget = root.querySelector<HTMLElement>('#va-breath-widget')!;
   const breathSec = root.querySelector<HTMLElement>('#va-breath-sec')!;
   const breathPhase = root.querySelector<HTMLElement>('#va-breath-phase')!;
-  const speechText = root.querySelector<HTMLElement>('#va-speech-text')!;
+  const speechLead = root.querySelector<HTMLElement>('#va-speech-lead')!;
+  const speechSub = root.querySelector<HTMLElement>('#va-speech-sub')!;
   const whyCard = root.querySelector<HTMLElement>('#va-why-card')!;
   const whyLabel = root.querySelector<HTMLElement>('#va-why-label')!;
   const whyText = root.querySelector<HTMLElement>('#va-why-text')!;
@@ -1139,7 +1140,9 @@ export function installAvatarAgent(): void {
     root.style.setProperty('--va-deep', aura.deep);
     orbArt.innerHTML = renderAvatarSvg(cfg, 'orb');
     miniOrb.innerHTML = renderAvatarSvg(cfg, 'mini');
-    titleEl.textContent = cfg.name;
+    if (mode !== 'bubble' || currentReply.showDeck || !currentReply.stage) {
+      titleEl.textContent = cfg.name;
+    }
     orbBtn.setAttribute('aria-label', t('Ask {name}').replace('{name}', cfg.name));
     speakBtn.classList.toggle('is-active', cfg.voiceEnabled);
     speakBtn.setAttribute('aria-pressed', String(cfg.voiceEnabled));
@@ -1318,6 +1321,15 @@ export function installAvatarAgent(): void {
     'tx:draft:reset',
   ]);
 
+  const splitLeadAndSub = (raw: string): [string, string] => {
+    const clean = raw.trim().replace(/\s*:\s*$/, '');
+    const m = clean.match(/^(.+?[.!?])(?:\s+)(.+)$/u);
+    if (m && m[1].length >= 10 && m[1].length <= 125 && m[2].length >= 12) {
+      return [m[1], m[2]];
+    }
+    return [clean, ''];
+  };
+
   const renderReply = (reply: AvatarReply, shouldSpeak = true, echoQuery?: string, preserveOriginal = false) => {
     currentReply = reply;
     const isDeck = Boolean(reply.showDeck);
@@ -1329,10 +1341,34 @@ export function installAvatarAgent(): void {
       userEcho.textContent = '';
       userEcho.hidden = true;
     }
-    speechText.textContent = reply.text;
 
-    if (reply.stage) {
-      stageLabel.textContent = reply.stage;
+    const [lead, sub] = splitLeadAndSub(reply.text);
+    speechLead.textContent = lead;
+    if (sub) {
+      speechSub.textContent = sub;
+      speechSub.hidden = false;
+    } else {
+      speechSub.textContent = '';
+      speechSub.hidden = true;
+    }
+
+    // Integrate session orientation right into the single clean bubble header (zero second header bar!)
+    if (isDeck) {
+      titleEl.textContent = cfg.name;
+      stageSub.textContent = L(STUDIO_UI.studioSub);
+      stageSub.hidden = false;
+      progressTrack.hidden = true;
+    } else if (reply.stage) {
+      const parts = reply.stage.split(/\s*·\s*/).filter((p) => !/^(?:step|passo|étape|paso)\s+\d+/i.test(p));
+      titleEl.textContent = parts[0] || cfg.name;
+      const detail = parts.slice(1).join(' · ');
+      if (detail) {
+        stageSub.textContent = detail;
+        stageSub.hidden = false;
+      } else {
+        stageSub.textContent = '';
+        stageSub.hidden = true;
+      }
       if (reply.tourStep && reply.tourTotal && reply.tourTotal > 1) {
         const pct = Math.min(100, Math.max(8, Math.round((reply.tourStep / reply.tourTotal) * 100)));
         progressFill.style.width = `${pct}%`;
@@ -1340,9 +1376,11 @@ export function installAvatarAgent(): void {
       } else {
         progressTrack.hidden = true;
       }
-      stageBar.hidden = false;
     } else {
-      stageBar.hidden = true;
+      titleEl.textContent = cfg.name;
+      stageSub.textContent = '';
+      stageSub.hidden = true;
+      progressTrack.hidden = true;
     }
 
     if (reply.why) {
@@ -1408,10 +1446,15 @@ export function installAvatarAgent(): void {
         return true;
       });
       chipsEl.hidden = visibleActions.length === 0;
+      // Neutral multi-option decision menus render with equal calm weight inside one grouped card;
+      // reserve strong primary fill strictly for genuine single-step progression CTAs (breathing / draft next step / 1-2 step flow).
+      const isEqualChoiceMenu = !reply.draft && !reply.breathing && visibleActions.length >= 3;
+      chipsEl.classList.toggle('is-grouped', visibleActions.length >= 2);
       for (const act of visibleActions) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `va-choice-row${act.primary ? ' is-primary' : ''}`;
+        const showPrimary = Boolean(act.primary) && !isEqualChoiceMenu;
+        btn.className = `va-choice-row${showPrimary ? ' is-primary' : ''}`;
         const labelSpan = document.createElement('span');
         labelSpan.textContent = act.label;
         const chev = document.createElement('span');
@@ -1452,6 +1495,10 @@ export function installAvatarAgent(): void {
     customBtn.classList.toggle('is-active', isCustom);
     if (isCustom) {
       stepPill.hidden = true;
+      backBtn.hidden = true;
+      stageSub.hidden = true;
+      progressTrack.hidden = true;
+      titleEl.textContent = cfg.name;
       clearSpotlight();
       renderCustomizer();
     } else {
