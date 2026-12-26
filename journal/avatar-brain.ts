@@ -3,6 +3,17 @@ import { getArchetypeByCore, resolveBirthDateToCore, ZODIAC_SIGNS } from '../src
 import { getPoliteAmbiguityMirror } from '../src/framework/politeAmbiguity';
 import { validateBirthDate } from '../src/framework/birthDate';
 import { messageDraft } from './reply';
+import {
+  buildInlineDraftReply,
+  getTherapyStudioMenu,
+  L,
+  runTherapyCommand,
+  STUDIO_UI,
+  tryInlineDraftFromNotes,
+  type QuickTabId,
+} from './avatar-therapy';
+
+export { getTherapyStudioMenu, L, runTherapyCommand, STUDIO_UI, type QuickTabId };
 
 export type AppLocale = 'en' | 'pt-BR' | 'pt-PT' | 'fr' | 'es';
 export const APP_LOCALES: readonly AppLocale[] = ['en', 'pt-BR', 'pt-PT', 'fr', 'es'];
@@ -41,8 +52,10 @@ export type AvatarReply = {
   actions?: AvatarAction[];
   /** Optional immediate live command executed automatically when this reply is triggered from user input. */
   execute?: string;
-  /** Optional interactive 10-second breathing visual ring for grounding Step 1. */
+  /** Optional interactive 30-second breathing visual ring for grounding Step 1. */
   breathing?: boolean;
+  /** Marks draft as a private self-controlled plan (not meant to be copied/sent). */
+  privateDraft?: boolean;
   tourStep?: number;
   tourTotal?: number;
   spotlight?: string;
@@ -204,7 +217,9 @@ export function buildSignReply(coreIndex: number, birthdayNote?: string): Avatar
     text: `${headline}${body}`,
     draft: t(mirror.cleanRewrite),
     actions: [
-      { label: t('Open {sign} portrait').replace('{sign}', coreName), run: `go:/signs/${slug}/`, primary: true },
+      { label: L(STUDIO_UI.copyDraft), run: 'act:copy-inline-draft', primary: true },
+      { label: L(['Next pattern →', 'Padrão seguinte →', 'Próximo padrão →', 'Schéma suivant →', 'Siguiente patrón →']), run: `tx:pattern:sign:${(coreIndex + 1) % 12}` },
+      { label: t('Open {sign} portrait').replace('{sign}', coreName), run: `go:/signs/${slug}/` },
       { label: t('Spin map to {sign}').replace('{sign}', coreName), run: `act:spin-sign:${arch.core.name}` },
       { label: t('Read {sign} exterior').replace('{sign}', extName), run: `go:/${extSlug}-exterior/` },
     ],
@@ -220,7 +235,8 @@ export function getGroundingSteps(): AvatarReply[] {
       text: t('Take thirty slow seconds—drop your shoulders and unclench your jaw. Urgency in your chest does not mean anyone needs a reply this minute.'),
       actions: [
         { label: t('Next: check what’s real'), run: 'ground:1', primary: true },
-        { label: t('Open “Do I need to reply?”'), run: 'act:open-check' },
+        { label: L(['Body anchor (5-4-3-2-1)', 'Ancorar o corpo', 'Ancorar o corpo', 'Ancrage corporel', 'Anclar el cuerpo']), run: 'tx:ground:1' },
+        { label: t('Open “Do I need to reply?”'), run: 'tx:check:0' },
       ],
     },
     {
@@ -229,7 +245,7 @@ export function getGroundingSteps(): AvatarReply[] {
       text: t('Ask yourself one honest question: is someone actually waiting on a concrete time or plan—or am I texting just to quiet discomfort?'),
       actions: [
         { label: t('Next: pick one calm move'), run: 'ground:2', primary: true },
-        { label: t('Open “Do I need to reply?”'), run: 'act:open-check' },
+        { label: t('Open “Do I need to reply?”'), run: 'tx:check:0' },
       ],
     },
     {
@@ -237,9 +253,9 @@ export function getGroundingSteps(): AvatarReply[] {
       tourTotal: 3,
       text: t('You only have two healthy moves right now: send one short, clear boundary line, or leave the thread closed until morning. Which feels lighter?'),
       actions: [
-        { label: t('Write a clearer message'), run: 'act:open-drafter', primary: true },
-        { label: t('Say no cleanly'), run: 'go:/plan/#decline' },
-        { label: t('I’ll pause for tonight'), run: 'act:close' },
+        { label: t('Write a clearer message'), run: 'tx:draft:0', primary: true },
+        { label: t('Say no cleanly'), run: 'tx:bound:decline' },
+        { label: t('I’ll pause for tonight'), run: 'tx:check:wait' },
       ],
     },
   ];
@@ -295,13 +311,15 @@ export function getPresetTopicsMenu(ctx: PageContext): AvatarReply {
   return {
     text: t('Everything I do is built in—no AI required. Tap any topic below, or type a birthday, a sign, a rough note, or a request like “dark mode” or “switch to French.”'),
     actions: [
-      { label: t('30-second grounding pause'), run: 'ground:0', primary: true },
+      { label: t('30-second grounding pause'), run: 'tx:ground:0', primary: true },
+      { label: t('Do I need to reply?'), run: 'tx:check:0' },
+      { label: t('Write a clearer message'), run: 'tx:draft:0' },
+      { label: t('Say no & refusal backup'), run: 'tx:bound:0' },
+      { label: L(['Repair trust calmly', 'Reparar confiança', 'Reparar confiança', 'Réparer la confiance', 'Reparar la confianza']), run: 'tx:repair:0' },
+      { label: L(['Untangle a hard choice', 'Destrinçar uma escolha', 'Desembaraçar uma escolha', 'Démêler un choix', 'Aclarar una decisión']), run: 'tx:decide:0' },
+      { label: t('Try The Last Locker'), run: 'tx:rehearse:locker:0' },
+      { label: t('Check my sign / birthday'), run: 'tx:pattern:0' },
       { label: t('Explain this page'), run: 'act:summarize-page' },
-      { label: t('Write a clearer message'), run: 'act:open-drafter' },
-      { label: t('Do I need to reply?'), run: 'act:open-check' },
-      { label: t('Check my sign / birthday'), run: 'preset:sign-help' },
-      { label: t('Say no & refusal backup'), run: 'go:/plan/#decline' },
-      { label: t('Try The Last Locker'), run: 'go:/casebook/#sample' },
       { label: t('Switch color theme'), run: 'act:toggle-theme' },
       { label: t('5 app languages'), run: 'preset:languages' },
       { label: t('Customize my look & voice'), run: 'open:customize' },
@@ -395,9 +413,9 @@ export function getContextBrief(ctx: PageContext, cfg: AvatarConfig): AvatarRepl
         return {
           text: t('{sign} often texts {polite} — {reading} Want to try rewriting a line of your own?').replace('{sign}', t(arch.core.name)).replace('{polite}', t(mirror.politeLine)).replace('{reading}', t(mirror.outsideReading)),
           actions: [
-            { label: t('Jump to the mirror & exercise'), run: 'act:jump-exercise', primary: true },
+            { label: L(['Practice this pattern here', 'Praticar este padrão aqui', 'Praticar este padrão aqui', 'Pratiquer ce schéma ici', 'Practicar este patrón aquí']), run: `tx:pattern:sign:${idx}`, primary: true },
+            { label: t('Jump to the mirror & exercise'), run: 'act:jump-exercise' },
             { label: t('Read {sign} exterior').replace('{sign}', t(arch.exterior.name)), run: `go:/${SIGN_ALIASES[arch.exterior.index].slug}-exterior/` },
-            { label: t('Explore my sign map'), run: 'go:/#map' },
           ],
         };
       }
@@ -421,16 +439,17 @@ export function getContextBrief(ctx: PageContext, cfg: AvatarConfig): AvatarRepl
       return {
         text: t('One clean sentence beats a long apology. Pick the line that fits, keep your private reasons to yourself, and jot down what you’ll do if they push back.'),
         actions: [
-          { label: t('Focus my fallback step'), run: 'act:focus-fallback', primary: true },
-          { label: t('Compare two options instead'), run: 'go:/plan/#own' },
+          { label: L(['Build my no right here', 'Construir o meu não aqui', 'Montar meu não aqui', 'Préparer mon non ici', 'Preparar mi no aquí']), run: 'tx:bound:decline', primary: true },
+          { label: t('Focus my fallback step'), run: 'act:focus-fallback' },
         ],
       };
     case 'plan-chores':
       return {
         text: t('When you’re still sending reminders, the work isn’t actually shared. Pick what’s really happening—even “They won’t take turns”—for a boundary you control yourself.'),
         actions: [
-          { label: t('Walk me through this'), run: 'act:coach-plan', primary: true },
-          { label: t('Try The Last Locker'), run: 'go:/casebook/#sample' },
+          { label: L(['Build chores boundary here', 'Criar limite aqui', 'Montar limite aqui', 'Poser ma limite ici', 'Crear límite aquí']), run: 'tx:bound:chores', primary: true },
+          { label: t('Walk me through this'), run: 'act:coach-plan' },
+          { label: t('Try The Last Locker'), run: 'tx:rehearse:locker:0' },
         ],
       };
     case 'plan-capacity':
@@ -439,8 +458,12 @@ export function getContextBrief(ctx: PageContext, cfg: AvatarConfig): AvatarRepl
       return {
         text: t('Answer the three short prompts and your editable message builds itself below—along with a self-controlled backup step if they push back or stay quiet.'),
         actions: [
-          { label: t('Walk me through this'), run: 'act:coach-plan', primary: true },
-          { label: t('Compare my own options'), run: 'go:/plan/#own' },
+          {
+            label: L(['Do this right here in chat', 'Fazer aqui no balão', 'Fazer aqui no balão', 'Le faire ici dans la bulle', 'Hacerlo aquí en la burbuja']),
+            run: ctx.kind === 'plan-trust' ? 'tx:repair:0' : ctx.kind === 'plan-capacity' ? 'tx:bound:capacity' : 'tx:bound:event',
+            primary: true,
+          },
+          { label: t('Walk me through this'), run: 'act:coach-plan' },
         ],
       };
     case 'plan-own':
@@ -527,15 +550,17 @@ export function getContextBrief(ctx: PageContext, cfg: AvatarConfig): AvatarRepl
       return {
         text: tonePick(
           cfg.style,
-          t('Hey — I’m {name}. If a text is looping in your head, we can decide whether to send it at all, shape rough notes into one calm line, or jump straight to anything in the app.').replace('{name}', name),
-          t('I’m {name}. Paste rough notes for a clean first-person reply, or ask for any page, sign, birthday, language, or theme.').replace('{name}', name),
-          t('Hi, I’m {name}. Pick where you want to start—take the quick 4-step tour, draft a tricky message, or tap “All topics” to see everything I can do.').replace('{name}', name),
+          t('Hey — I’m {name}. Everything you need runs right here: calm your nerves, decide whether to reply, shape rough notes into one clean text, set a boundary, or rehearse a tough chat.').replace('{name}', name),
+          t('I’m {name}. Paste rough notes for a clean first-person reply, or tap any therapy session right inside this bubble.').replace('{name}', name),
+          t('Hi, I’m {name}. Pick any session below—breathe, check if you should reply, draft a message, build a boundary, or repair trust right here.').replace('{name}', name),
         ),
         actions: [
-          { label: t('Start intro tour'), run: 'tour:0', primary: true },
-          { label: t('Write a clearer message'), run: 'act:open-drafter' },
-          { label: t('Do I need to reply?'), run: 'act:open-check' },
-          { label: t('Browse all topics'), run: 'preset:topics' },
+          { label: L(['30-sec grounding breath', 'Respirar 30 segundos', 'Respirar 30 segundos', 'Pause calme de 30 s', 'Pausa de 30 s']), run: 'tx:ground:0', primary: true },
+          { label: t('Do I need to reply?'), run: 'tx:check:0' },
+          { label: t('Write a clearer message'), run: 'tx:draft:0' },
+          { label: L(['Say no / boundary', 'Dizer não / limite', 'Dizer não / limite', 'Dire non / limite', 'Decir no / límite']), run: 'tx:bound:0' },
+          { label: L(['Repair trust', 'Reparar confiança', 'Reparar confiança', 'Réparer la confiance', 'Reparar confianza']), run: 'tx:repair:0' },
+          { label: L(STUDIO_UI.studioMenu), run: 'tx:menu' },
         ],
       };
   }
@@ -971,18 +996,11 @@ export function answerAvatarQuery(
   if (looksLikeDraftRequest) {
     const res = messageDraft(input, t);
     if (res.kind === 'draft' && res.line) {
-      return {
-        text: t('Here’s a calmer first-person version that keeps every limit intact—give the details one quick check before sending:'),
-        draft: res.line,
-        actions: [
-          { label: t('Copy draft'), run: 'act:copy-inline-draft', primary: true },
-          { label: t('Open in Message Drafter'), run: 'act:send-to-drafter' },
-        ],
-      };
+      return buildInlineDraftReply(res.line);
     }
     return {
       text: t('That still reads like background notes rather than a text. Give me the one day, limit, or offer you actually want them to hear, and I’ll shape it for you.'),
-      actions: [{ label: t('Open Message Drafter'), run: 'act:open-drafter', primary: true }],
+      actions: [{ label: t('Open Message Drafter'), run: 'tx:draft:0', primary: true }],
     };
   }
 
@@ -1007,9 +1025,10 @@ export function answerAvatarQuery(
     return {
       text: t('Venus in Drafts is a private, self-guided communication studio grounded in behavioral psychology. Start with a 30-second grounding breath, a boundary plan, or a clearer draft.'),
       actions: [
-        { label: t('30-second grounding pause'), run: 'ground:0', primary: true },
-        { label: t('Write a clearer message'), run: 'act:open-drafter' },
-        { label: t('Read the research'), run: 'go:/research/' },
+        { label: t('30-second grounding pause'), run: 'tx:ground:0', primary: true },
+        { label: t('Do I need to reply?'), run: 'tx:check:0' },
+        { label: t('Write a clearer message'), run: 'tx:draft:0' },
+        { label: L(STUDIO_UI.studioMenu), run: 'tx:menu' },
       ],
     };
   }
@@ -1020,8 +1039,8 @@ export function answerAvatarQuery(
     return {
       text: t('If nobody is actually waiting on a plan, you’re allowed to pause. “Do I need to reply?” walks you through three honest checks so silence feels calm, not guilty.'),
       actions: [
-        { label: t('Open “Do I need to reply?”'), run: 'act:open-check', primary: true },
-        { label: t('30-second grounding pause'), run: 'ground:0' },
+        { label: L(['Check if I need to reply', 'Verificar se devo responder', 'Checar se devo responder', 'Vérifier si je dois répondre', 'Ver si debo responder']), run: 'tx:check:silence', primary: true },
+        { label: t('30-second grounding pause'), run: 'tx:ground:0' },
       ],
     };
   }
@@ -1062,8 +1081,8 @@ export function answerAvatarQuery(
     return {
       text: t('If nobody is actually waiting on a plan, you’re allowed to pause. “Do I need to reply?” walks you through three honest checks so silence feels calm, not guilty.'),
       actions: [
-        { label: t('Open “Do I need to reply?”'), run: 'act:open-check', primary: true },
-        { label: t('Say no cleanly'), run: 'go:/plan/#decline' },
+        { label: t('Open “Do I need to reply?”'), run: 'tx:check:0', primary: true },
+        { label: t('Say no cleanly'), run: 'tx:bound:decline' },
       ],
     };
   }
@@ -1071,7 +1090,8 @@ export function answerAvatarQuery(
     return {
       text: t('The four-sign map isn’t fortune-telling—it’s a practical lens: Core is your motive, two Balance signs test benefit vs. real limits, and Exterior is how your text lands from their side. Drop a birthday (like “Oct 14”) to see yours right now!'),
       actions: [
-        { label: t('Explore your sign map'), run: 'go:/#map', primary: true },
+        { label: L(['Explore 12 patterns here', 'Explorar os 12 padrões aqui', 'Explorar os 12 padrões aqui', 'Explorer les 12 schémas ici', 'Explorar los 12 patrones aquí']), run: 'tx:pattern:0', primary: true },
+        { label: t('Explore your sign map'), run: 'go:/#map' },
         { label: t('Read the 12 portraits'), run: 'go:/signs/' },
       ],
     };
@@ -1079,13 +1099,19 @@ export function answerAvatarQuery(
   if (/\b(?:chore|roommate|housemate|dishes|laundry|fair|turn|tarefa|menage|tarea)\b/i.test(f)) {
     return {
       text: t('If you’re still sending reminders, the chores aren’t truly shared. In Planner → Chores, you can pick “They won’t take turns” for a boundary you control yourself.'),
-      actions: [{ label: t('Open Chores planner'), run: 'go:/plan/#chores', primary: true }],
+      actions: [
+        { label: L(['Build chores boundary here', 'Criar limite de tarefas aqui', 'Montar limite de tarefas aqui', 'Poser ma limite ici', 'Crear límite de tareas aquí']), run: 'tx:bound:chores', primary: true },
+        { label: t('Open Chores planner'), run: 'go:/plan/#chores' },
+      ],
     };
   }
   if (/\b(?:trust|sorry|apolog|repair|hurt|secret|confian|desculp|excuse|perdon)\b/i.test(f) && !/\b(?:joke|piada|blague|broma)\b/i.test(f)) {
     return {
       text: t('Real repair names what you did, owns the impact without excuses, states one step you control, and leaves them free to answer on their own timeline.'),
-      actions: [{ label: t('Open Repairing Trust'), run: 'go:/plan/#trust', primary: true }],
+      actions: [
+        { label: L(['Start trust repair here', 'Iniciar reparação aqui', 'Iniciar reparo aqui', 'Réparer ici pas à pas', 'Iniciar reparación aquí']), run: 'tx:repair:0', primary: true },
+        { label: t('Open Repairing Trust'), run: 'go:/plan/#trust' },
+      ],
     };
   }
   if (/\b(?:locker|casebook|case|exercise|practice|quiz|hint|walk me through|next step|exercicio|exercice|ejercicio)\b/i.test(f)) {
@@ -1094,28 +1120,51 @@ export function answerAvatarQuery(
     return {
       text: t('Every exercise trains one skill: pausing when a single new fact shifts what’s fair. Start with The Last Locker (30 seconds) or let me walk you through the exercise right here.'),
       actions: [
+        { label: L(['Play The Last Locker here', 'Jogar “O Último Cacifo” aqui', 'Jogar “O Último Armário” aqui', 'Jouer « Le dernier casier » ici', 'Jugar “La última taquilla” aquí']), run: 'tx:rehearse:locker:0', primary: true },
         ...(onPlan
-          ? [{ label: t('Walk me through this'), run: 'act:coach-plan', primary: true }]
+          ? [{ label: t('Walk me through this'), run: 'act:coach-plan' }]
           : onLocker
-            ? [{ label: t('Focus The Last Locker'), run: 'act:focus-locker', primary: true }]
+            ? [{ label: t('Focus The Last Locker'), run: 'act:focus-locker' }]
             : ctx.hasExercise
-              ? [{ label: t('Jump to the exercise'), run: 'act:jump-exercise', primary: true }]
-              : [{ label: t('Try The Last Locker'), run: 'go:/casebook/#sample', primary: true }]),
+              ? [{ label: t('Jump to the exercise'), run: 'act:jump-exercise' }]
+              : []),
         ...(ctx.hasRecall ? [{ label: t('Start closed-book practice'), run: 'act:open-recall' }] : []),
-        { label: t('Open Planner'), run: 'go:/plan/' },
+        { label: L(['More 30s rehearsals', 'Mais ensaios de 30s', 'Mais ensaios de 30s', 'Autres mises en situation', 'Más ensayos de 30 s']), run: 'tx:rehearse:0' },
       ],
     };
   }
 
+  // ── 5b. CONSTRAINT-BEARING FREEFORM NOTES & META-QUESTIONS ("How do I tell my mom I can't host Thanksgiving...") ──
+  const freeformDraft = tryInlineDraftFromNotes(input);
+  if (freeformDraft) {
+    return freeformDraft;
+  }
+
   // ── 6. COMPLETE PRESET ESSAY & REAL-LIFE SITUATION ROUTER (All 35+ verified slugs!) ──
+  const guideRehearsalMap: Record<string, string> = {
+    '/sharing-costs/': 'tx:rehearse:dinner:0',
+    '/maras-ledger-and-idris-tape/': 'tx:rehearse:dinner:0',
+    '/the-quietest-person-already-decided/': 'tx:rehearse:group:0',
+    '/family-on-call/': 'tx:rehearse:family:0',
+    '/scorpio-exterior/': 'tx:rehearse:short:0',
+    '/invisible-work/': 'tx:bound:chores',
+    '/disagree-without-leaving-it-open/': 'tx:bound:decline',
+    '/how-to-take-an-l-with-dignity/': 'tx:repair:1:joke',
+    '/weighing-two-perspectives/': 'tx:decide:1:two',
+    '/the-120-degree-shift/': 'tx:bound:cap:scope',
+  };
   for (const guide of PRESET_GUIDES) {
     if (guide.keywords.test(f)) {
+      const inBubbleRun = guideRehearsalMap[guide.route];
       return {
         text: t(guide.reply),
         actions: [
-          { label: t(guide.label), run: `go:${guide.route}`, primary: true },
+          ...(inBubbleRun
+            ? [{ label: L(['Practice this right here', 'Praticar isto aqui', 'Praticar isso aqui', 'Pratiquer ici maintenant', 'Practicar esto aquí']), run: inBubbleRun, primary: true }]
+            : []),
+          { label: t(guide.label), run: `go:${guide.route}`, primary: !inBubbleRun },
           ...(guide.secondary ? [{ label: t(guide.secondary.label), run: guide.secondary.run }] : []),
-          { label: t('Write a clearer message'), run: 'act:open-drafter' },
+          { label: t('Write a clearer message'), run: 'tx:draft:0' },
         ],
       };
     }
@@ -1126,8 +1175,9 @@ export function answerAvatarQuery(
     return {
       text: t('A clean no works best in one calm sentence without a list of excuses. If they push back, repeat your limit once and move to a next step you control yourself.'),
       actions: [
-        { label: t('Say no to a request'), run: 'go:/plan/#decline', primary: true },
-        { label: t('Set a work boundary'), run: 'go:/plan/#capacity' },
+        { label: t('Say no to a request'), run: 'tx:bound:decline', primary: true },
+        { label: t('Set a work boundary'), run: 'tx:bound:capacity' },
+        { label: L(['Handle pushback', 'Lidar com insistência', 'Lidar com insistência', 'Gérer l’insistance', 'Manejar insistencia']), run: 'tx:bound:pushback' },
       ],
     };
   }
@@ -1136,29 +1186,29 @@ export function answerAvatarQuery(
     return {
       text: t('In Planner, compare Option A against Option B (or waiting), check what helps vs. what fits your week, and add a self-controlled fallback in case they say no.'),
       actions: [
-        { label: isEvent ? t('Plan an event boundary') : t('Open Planner'), run: isEvent ? 'go:/plan/#event' : 'go:/plan/', primary: true },
-        { label: t('Walk me through this'), run: 'act:coach-plan' },
+        { label: isEvent ? t('Plan an event boundary') : L(['Untangle choice right here', 'Destrinçar escolha aqui', 'Desembaraçar escolha aqui', 'Démêler ce choix ici', 'Aclarar decisión aquí']), run: isEvent ? 'tx:bound:event' : 'tx:decide:0', primary: true },
+        { label: t('Open Planner'), run: isEvent ? 'go:/plan/#event' : 'go:/plan/' },
       ],
     };
   }
   if (/\b(?:draft|write|text|message|reply|rascunho|mensagem|escrever|ecrire|redactar|escribir)\b/i.test(f)) {
     return {
-      text: t('Ready whenever you are—either open the full Message Drafter below, or paste your rough third-person notes right here and I’ll turn them into one clean first-person text.'),
+      text: t('Ready whenever you are—paste your rough third-person notes right below and I’ll turn them into one clean first-person text right here, or pick a starter template.'),
       actions: [
-        { label: t('Write a clearer message'), run: 'act:open-drafter', primary: true },
-        { label: t('Try a messy note example'), run: 'act:sample-note' },
+        { label: t('Write a clearer message'), run: 'tx:draft:0', primary: true },
+        { label: L(['Decline dinner template', 'Modelo recusar jantar', 'Modelo recusar jantar', 'Modèle décliner dîner', 'Plantilla declinar cena']), run: 'tx:draft:tpl:dinner' },
       ],
     };
   }
 
-  // ── 7. ZERO DEAD ENDS: Smart Library Search + Drafting + All Topics Fallback ──
+  // ── 7. ZERO DEAD ENDS: Full In-Bubble Therapy Studio + Library Search Fallback ──
   const cleanSearch = input.slice(0, 60);
   return {
-    text: t('I didn’t spot a single preset shortcut for that—but I can search all 35 guides for “{query}”, turn rough notes into a draft, or show everything I can do here.').replace('{query}', cleanSearch),
+    text: t('I didn’t spot a single preset shortcut for that—but you can open any therapy session right here, turn rough notes into a draft, or search all 35 guides for “{query}”.').replace('{query}', cleanSearch),
     actions: [
-      { label: t('Search Library for this'), run: `act:search:${cleanSearch}`, primary: true },
-      { label: t('Write a clearer message'), run: 'act:open-drafter' },
-      { label: t('Browse all topics'), run: 'preset:topics' },
+      { label: L(STUDIO_UI.studioMenu), run: 'tx:menu', primary: true },
+      { label: t('Write a clearer message'), run: 'tx:draft:0' },
+      { label: t('Search Library for this'), run: `act:search:${cleanSearch}` },
     ],
   };
 }

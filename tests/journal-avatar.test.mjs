@@ -188,3 +188,131 @@ test('3D volumetric avatar agent covers sculpted + crystal orbs, 5-language natu
   assert.match(answerAvatarQuery('is my text private?', { kind: 'home' }, customCfg).text, /device/i);
   assert.match(answerAvatarQuery('how do I say no if they push back?', { kind: 'home' }, customCfg).text, /control yourself/i);
 });
+
+test('Full in-bubble avatar therapy studio runs all 8 modalities without leaving the bubble across all 5 languages', async (t) => {
+  const server = await createServer({
+    configFile: false,
+    server: { middlewareMode: true, watch: null, ws: false },
+    optimizeDeps: { noDiscovery: true, include: [] },
+  });
+  t.after(() => server.close());
+
+  const {
+    DEFAULT_CONFIG,
+    answerAvatarQuery,
+    runTherapyCommand,
+    getTherapyStudioMenu,
+    APP_LOCALES,
+  } = await server.ssrLoadModule('/journal/avatar.ts');
+
+  // 1. Studio menu exposes all 8 in-bubble therapy flows in every hand-selected language
+  for (const locale of APP_LOCALES) {
+    const menu = getTherapyStudioMenu('Vesper', locale);
+    assert.ok(menu.text.includes('Vesper'));
+    for (const prefix of ['tx:ground:', 'tx:check:', 'tx:draft:', 'tx:bound:', 'tx:repair:', 'tx:decide:', 'tx:rehearse:', 'tx:pattern:']) {
+      assert.ok(menu.actions?.some((a) => a.run.startsWith(prefix)), `${locale} studio menu missing ${prefix}`);
+    }
+  }
+
+  // 2. Module 1 — 4-step somatic grounding & spiral reset
+  const g0 = runTherapyCommand('tx:ground:0', { locale: 'en' });
+  assert.equal(g0?.tab, 'ground');
+  assert.equal(g0?.reply.breathing, true);
+  assert.equal(g0?.reply.tourTotal, 4);
+  const g1 = runTherapyCommand('tx:ground:1', { locale: 'en' });
+  assert.match(g1?.reply.text || '', /feet flat|floor/i);
+  const g2 = runTherapyCommand('tx:ground:2', { locale: 'en' });
+  assert.ok(g2?.reply.actions?.some((a) => a.run === 'tx:check:anxious'));
+
+  // 3. Module 2 — In-bubble "Do I need to reply?" including permission NOT to send & space lock
+  const cSilence = runTherapyCommand('tx:check:silence', { locale: 'en' });
+  assert.match(cSilence?.reply.text || '', /permission NOT to send/i);
+  const cSpace = runTherapyCommand('tx:check:space', { locale: 'en' });
+  assert.equal(cSpace?.reply.privateDraft, true);
+  assert.ok(!cSpace?.reply.actions?.some((a) => a.run === 'act:copy-inline-draft'));
+
+  // 4. Module 3 — In-bubble freeform drafting (including constraint-bearing meta-questions!) + live tone transforms
+  const metaDraft = answerAvatarQuery(
+    "How do I tell my mom I can't host Thanksgiving this year because I'm burned out and need a quiet weekend?",
+    { kind: 'home' },
+    DEFAULT_CONFIG,
+  );
+  assert.ok(metaDraft.draft);
+  assert.match(metaDraft.draft || '', /Thanksgiving/i);
+  assert.doesNotMatch(metaDraft.draft || '', /how do i/i);
+  assert.ok(metaDraft.actions?.some((a) => a.run === 'tx:draft:soft'));
+  assert.ok(metaDraft.actions?.some((a) => a.run === 'tx:draft:firm'));
+
+  const softened = runTherapyCommand('tx:draft:soft', {
+    locale: 'en',
+    currentDraft: metaDraft.draft,
+    originalDraft: metaDraft.draft,
+  });
+  assert.ok(softened?.reply.draft && softened.reply.draft !== metaDraft.draft);
+  const asked = runTherapyCommand('tx:draft:ask', {
+    locale: 'en',
+    currentDraft: 'I can cover Monday morning.',
+    originalDraft: 'I can cover Monday morning.',
+  });
+  assert.match(asked?.reply.draft || '', /\?$/);
+  const reset = runTherapyCommand('tx:draft:reset', {
+    locale: 'en',
+    currentDraft: softened?.reply.draft,
+    originalDraft: metaDraft.draft,
+  });
+  assert.equal(reset?.reply.draft, metaDraft.draft);
+
+  // 5. Module 4 — Boundaries, chores refusal self-controlled fallback & pushback script
+  const choresRefuse = runTherapyCommand('tx:bound:chores:refuse', { locale: 'en' });
+  assert.match(choresRefuse?.reply.text || '', /stop sending reminders/i);
+  assert.match(choresRefuse?.reply.draft || '', /my own share/i);
+  const pushback = runTherapyCommand('tx:bound:pushback', { locale: 'en' });
+  assert.ok(pushback?.reply.draft);
+  assert.match(pushback?.reply.draft || '', /still not able/i);
+
+  // 6. Module 5 — 3-step Trust Repair & Space Protocol
+  const repOpen = runTherapyCommand('tx:repair:3:promise:act:open', { locale: 'en' });
+  assert.match(repOpen?.reply.draft || '', /didn’t keep my promise/i);
+  assert.match(repOpen?.reply.draft || '', /ready to listen/i);
+  const repSpace = runTherapyCommand('tx:repair:3:secret:check:space', { locale: 'en' });
+  assert.equal(repSpace?.reply.privateDraft, true);
+  assert.match(repSpace?.reply.draft || '', /won’t contact them/i);
+
+  // 7. Module 6 — Hard Choice Untangler with self-controlled fallback
+  const decLimit = runTherapyCommand('tx:decide:2:guilt:limit', { locale: 'en' });
+  assert.match(decLimit?.reply.text || '', /Self-controlled fallback/i);
+  assert.ok(decLimit?.reply.draft);
+
+  // 8. Module 7 — Interactive Rehearsals (The Last Locker 3-step shift + Quiet Group Chat + Dinner Split)
+  const lock0 = runTherapyCommand('tx:rehearse:locker:0', { locale: 'en' });
+  assert.equal(lock0?.reply.tourStep, 1);
+  const lock1 = runTherapyCommand('tx:rehearse:locker:1:track', { locale: 'en' });
+  assert.match(lock1?.reply.text || '', /space.*time/i);
+  const lock2 = runTherapyCommand('tx:rehearse:locker:2', { locale: 'en' });
+  assert.ok(lock2?.reply.draft);
+  const group1 = runTherapyCommand('tx:rehearse:group:1:retreat', { locale: 'en' });
+  assert.ok(group1?.reply.draft);
+
+  // 9. Module 8 — 12-Sign Patterns & Polite Ambiguity Mirror cycling inside the bubble
+  const pat6 = runTherapyCommand('tx:pattern:sign:6', { locale: 'en' });
+  assert.equal(pat6?.reply.tourStep, 7);
+  assert.equal(pat6?.reply.tourTotal, 12);
+  assert.ok(pat6?.reply.draft);
+  assert.ok(pat6?.reply.actions?.some((a) => a.run === 'tx:pattern:sign:7'));
+
+  // 10. Strict 5-language orthography & register check (pt-PT 1945+tu vs pt-BR você vs fr tu vs es tú)
+  const ptPt = runTherapyCommand('tx:ground:2', { locale: 'pt-PT' });
+  assert.match(ptPt?.reply.text || '', /\bSepara\b/);
+  assert.doesNotMatch(ptPt?.reply.text || '', /\bvocê\b/i);
+  const ptPtLocker = runTherapyCommand('tx:rehearse:locker:1:track', { locale: 'pt-PT' });
+  assert.match(ptPtLocker?.reply.text || '', /\bfacto\b/);
+  const ptBr = runTherapyCommand('tx:ground:2', { locale: 'pt-BR' });
+  assert.match(ptBr?.reply.text || '', /você/);
+  const ptBrLocker = runTherapyCommand('tx:rehearse:locker:1:track', { locale: 'pt-BR' });
+  assert.match(ptBrLocker?.reply.text || '', /\bfato\b/);
+  const frCheck = runTherapyCommand('tx:check:0', { locale: 'fr' });
+  assert.match(frCheck?.reply.text || '', /\bvérifie\b/);
+  assert.match(frCheck?.reply.text || '', / :/);
+  const esMenu = getTherapyStudioMenu('Vesper', 'es');
+  assert.match(esMenu.text, /¿Qué quieres/);
+});

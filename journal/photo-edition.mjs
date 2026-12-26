@@ -76,9 +76,9 @@ const therapyCheckIn = `<section class="therapy-checkin" aria-labelledby="checki
   </div>
   <div class="checkin-grid">
     <button type="button" class="checkin-pill" data-checkin="ground" data-plate="garden"><span>${slideText(7)}</span></button>
-    <a class="checkin-pill" href="/plan/#decline" data-plate="vermillion"><span>${slideText(56)}</span></a>
-    <a class="checkin-pill" href="/plan/#capacity" data-plate="lagoon"><span>${slideText(57)}</span></a>
-    <a class="checkin-pill" href="/plan/#trust" data-plate="vermillion"><span>${slideText(58)}</span></a>
+    <a class="checkin-pill" href="/plan/#decline" data-checkin="decline" data-plate="vermillion"><span>${slideText(56)}</span></a>
+    <a class="checkin-pill" href="/plan/#capacity" data-checkin="capacity" data-plate="lagoon"><span>${slideText(57)}</span></a>
+    <a class="checkin-pill" href="/plan/#trust" data-checkin="trust" data-plate="vermillion"><span>${slideText(58)}</span></a>
   </div>
 </section>`;
 const replyCompanion = `<aside class="reply-companion" aria-label="${slideText(8)}">

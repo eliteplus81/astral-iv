@@ -2,11 +2,15 @@ import { t } from '../src/locale';
 import {
   APP_LANGUAGE_LABELS,
   APP_LOCALES,
+  L,
+  STUDIO_UI,
   answerAvatarQuery,
   getContextBrief,
   getGroundingSteps,
   getOnboardingSteps,
   getPresetTopicsMenu,
+  getTherapyStudioMenu,
+  runTherapyCommand,
   summarizeCurrentPage,
   type AppLocale,
   type AuraId,
@@ -17,6 +21,7 @@ import {
   type HairStyleId,
   type OrbFormId,
   type PageContext,
+  type QuickTabId,
   type SkinToneId,
   type StyleId,
 } from './avatar-brain';
@@ -24,11 +29,15 @@ import {
 export {
   APP_LANGUAGE_LABELS,
   APP_LOCALES,
+  L,
+  STUDIO_UI,
   answerAvatarQuery,
   getContextBrief,
   getGroundingSteps,
   getOnboardingSteps,
   getPresetTopicsMenu,
+  getTherapyStudioMenu,
+  runTherapyCommand,
   summarizeCurrentPage,
   type AppLocale,
   type AuraId,
@@ -39,6 +48,7 @@ export {
   type HairStyleId,
   type OrbFormId,
   type PageContext,
+  type QuickTabId,
   type SkinToneId,
   type StyleId,
 };
@@ -705,7 +715,10 @@ export function installAvatarAgent(): void {
 
   let cfg = loadAvatarConfig();
   let mode: 'closed' | 'bubble' | 'customize' = 'closed';
-  let activeQuickTab: 'this-page' | 'ground' | 'draft' | 'check' | 'topics' | '' = 'this-page';
+  let activeQuickTab: QuickTabId | '' = 'studio';
+  let activeTherapyCmd = '';
+  let activeDraftOriginal = '';
+  let activeDraftSource = '';
   let currentReply: AvatarReply = getContextBrief(detectPageContext(location.pathname, location.hash, document), cfg);
   let activeSpotlight: HTMLElement | null = null;
   let breathTimer = 0;
@@ -749,7 +762,10 @@ export function installAvatarAgent(): void {
           </div>
           <div class="va-speech-body">
             <p class="va-speech-text" id="va-speech-text" aria-live="polite"></p>
-            <blockquote class="va-inline-draft" id="va-inline-draft" translate="no" data-personal hidden></blockquote>
+            <div class="va-draft-card" id="va-draft-card" hidden>
+              <span class="va-draft-badge" id="va-draft-badge"></span>
+              <textarea class="va-inline-draft" id="va-inline-draft" rows="2" translate="no" data-personal></textarea>
+            </div>
           </div>
           <div class="va-chips" id="va-chips"></div>
         </div>
@@ -855,7 +871,9 @@ export function installAvatarAgent(): void {
   const breathSec = root.querySelector<HTMLElement>('#va-breath-sec')!;
   const breathPhase = root.querySelector<HTMLElement>('#va-breath-phase')!;
   const speechText = root.querySelector<HTMLElement>('#va-speech-text')!;
-  const inlineDraft = root.querySelector<HTMLElement>('#va-inline-draft')!;
+  const draftCard = root.querySelector<HTMLElement>('#va-draft-card')!;
+  const draftBadge = root.querySelector<HTMLElement>('#va-draft-badge')!;
+  const inlineDraft = root.querySelector<HTMLTextAreaElement>('#va-inline-draft')!;
   const chipsEl = root.querySelector<HTMLElement>('#va-chips')!;
   const askForm = root.querySelector<HTMLFormElement>('#va-ask-form')!;
   const askInput = root.querySelector<HTMLInputElement>('#va-ask-input')!;
@@ -904,23 +922,75 @@ export function installAvatarAgent(): void {
     el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
   };
 
+  const resizeDraftBox = () => {
+    inlineDraft.style.height = 'auto';
+    inlineDraft.style.height = `${Math.min(180, Math.max(54, inlineDraft.scrollHeight + 2))}px`;
+  };
+
+  inlineDraft.addEventListener('input', () => {
+    currentReply = { ...currentReply, draft: inlineDraft.value };
+    resizeDraftBox();
+  });
+
+  // Tactile mouse-drag horizontal scrolling on the studio quick dock (touch swipes natively)
+  let barDragging = false;
+  let barMoved = false;
+  let barStartX = 0;
+  let barScrollLeft = 0;
+  quickBar.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    barDragging = true;
+    barMoved = false;
+    barStartX = e.clientX;
+    barScrollLeft = quickBar.scrollLeft;
+    quickBar.classList.add('is-dragging');
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!barDragging) return;
+    const dx = e.clientX - barStartX;
+    if (Math.abs(dx) > 5) barMoved = true;
+    if (barMoved) quickBar.scrollLeft = barScrollLeft - dx;
+  });
+  const endBarDrag = () => {
+    if (!barDragging) return;
+    barDragging = false;
+    quickBar.classList.remove('is-dragging');
+  };
+  window.addEventListener('pointerup', endBarDrag);
+  window.addEventListener('pointercancel', endBarDrag);
+
   const renderQuickBar = () => {
     quickBar.replaceChildren();
-    const presets: [string, string, 'this-page' | 'ground' | 'draft' | 'check' | 'topics'][] = [
-      [t('This page'), 'preset:this-page', 'this-page'],
-      [t('Ground me'), 'ground:0', 'ground'],
-      [t('Draft'), 'act:open-drafter', 'draft'],
-      [t('Reply?'), 'act:open-check', 'check'],
-      [t('Topics'), 'preset:topics', 'topics'],
+    const presets: [string, string, QuickTabId][] = [
+      [L(STUDIO_UI.tabs.studio), 'tx:menu', 'studio'],
+      [L(STUDIO_UI.tabs.ground), 'tx:ground:0', 'ground'],
+      [L(STUDIO_UI.tabs.check), 'tx:check:0', 'check'],
+      [L(STUDIO_UI.tabs.draft), 'tx:draft:0', 'draft'],
+      [L(STUDIO_UI.tabs.bound), 'tx:bound:0', 'bound'],
+      [L(STUDIO_UI.tabs.repair), 'tx:repair:0', 'repair'],
+      [L(STUDIO_UI.tabs.decide), 'tx:decide:0', 'decide'],
+      [L(STUDIO_UI.tabs.rehearse), 'tx:rehearse:0', 'rehearse'],
+      [L(STUDIO_UI.tabs.pattern), 'tx:pattern:0', 'pattern'],
     ];
+    let activeBtn: HTMLButtonElement | null = null;
     for (const [label, run, tabId] of presets) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = `va-quick-pill${tabId === activeQuickTab ? ' is-active' : ''}`;
       b.textContent = label;
       b.setAttribute('aria-pressed', String(tabId === activeQuickTab));
-      b.onclick = () => void executeAction(run);
+      b.onclick = () => {
+        if (barMoved) {
+          barMoved = false;
+          return;
+        }
+        void executeAction(run);
+      };
       quickBar.append(b);
+      if (tabId === activeQuickTab) activeBtn = b;
+    }
+    if (activeBtn && !bubble.hidden) {
+      activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
     }
   };
 
@@ -974,6 +1044,8 @@ export function installAvatarAgent(): void {
     speakBtn.classList.toggle('is-active', cfg.voiceEnabled);
     speakBtn.setAttribute('aria-pressed', String(cfg.voiceEnabled));
     orbBadge.hidden = cfg.onboarded || mode !== 'closed';
+    askInput.placeholder = L(STUDIO_UI.placeholder);
+    inlineDraft.setAttribute('aria-label', L(STUDIO_UI.editHint));
     renderQuickBar();
   };
 
@@ -1133,7 +1205,7 @@ export function installAvatarAgent(): void {
     populateVoices();
   };
 
-  const renderReply = (reply: AvatarReply, shouldSpeak = true, echoQuery?: string) => {
+  const renderReply = (reply: AvatarReply, shouldSpeak = true, echoQuery?: string, preserveOriginal = false) => {
     currentReply = reply;
     if (echoQuery) {
       userEcho.textContent = `“${echoQuery}”`;
@@ -1144,11 +1216,16 @@ export function installAvatarAgent(): void {
     }
     speechText.textContent = reply.text;
     if (reply.draft) {
-      inlineDraft.textContent = reply.draft;
-      inlineDraft.hidden = false;
+      if (!preserveOriginal) activeDraftOriginal = reply.draft;
+      inlineDraft.value = reply.draft;
+      inlineDraft.readOnly = Boolean(reply.privateDraft);
+      draftBadge.textContent = reply.privateDraft ? L(STUDIO_UI.privateBadge) : L(STUDIO_UI.draftBadge);
+      draftCard.classList.toggle('is-private', Boolean(reply.privateDraft));
+      draftCard.hidden = false;
+      window.requestAnimationFrame(resizeDraftBox);
     } else {
-      inlineDraft.textContent = '';
-      inlineDraft.hidden = true;
+      inlineDraft.value = '';
+      draftCard.hidden = true;
     }
     if (reply.tourStep && reply.tourTotal) {
       stepPill.textContent = `${reply.tourStep} / ${reply.tourTotal}`;
@@ -1173,7 +1250,7 @@ export function installAvatarAgent(): void {
     if (shouldSpeak) voice.speak(reply.draft ? `${reply.text} ${reply.draft}` : reply.text, cfg);
   };
 
-  const setMode = (next: 'closed' | 'bubble' | 'customize', reply?: AvatarReply, speakNow = true) => {
+  const setMode = (next: 'closed' | 'bubble' | 'customize', reply?: AvatarReply, speakNow = true, preserveOriginal = false) => {
     mode = next;
     whisperBtn.hidden = true;
     if (next === 'closed') {
@@ -1199,7 +1276,7 @@ export function installAvatarAgent(): void {
       renderCustomizer();
     } else {
       const r = reply || getContextBrief(detectPageContext(location.pathname, location.hash, document), cfg);
-      renderReply(r, speakNow);
+      renderReply(r, speakNow, undefined, preserveOriginal);
     }
     renderVisuals();
   };
@@ -1313,18 +1390,43 @@ export function installAvatarAgent(): void {
   };
 
   const executeAction = async (cmd: string) => {
+    if (cmd.startsWith('tx:')) {
+      const isTransform =
+        cmd === 'tx:draft:soft' ||
+        cmd === 'tx:draft:firm' ||
+        cmd === 'tx:draft:ask' ||
+        cmd === 'tx:draft:repair' ||
+        cmd === 'tx:draft:reset';
+      const result = runTherapyCommand(cmd, {
+        name: cfg.name,
+        currentDraft: inlineDraft.value || currentReply.draft || '',
+        originalDraft: activeDraftOriginal || currentReply.draft || '',
+        sourceNote: activeDraftSource,
+      });
+      if (result) {
+        activeQuickTab = result.tab;
+        if (!isTransform) activeTherapyCmd = cmd;
+        setMode('bubble', result.reply, true, isTransform);
+        if (cmd === 'tx:draft:0' || cmd === 'tx:draft:private') {
+          window.setTimeout(() => askInput.focus(), 60);
+        }
+      }
+      return;
+    }
     if (cmd === 'open:customize') {
       setMode('customize');
       return;
     }
     if (cmd === 'preset:this-page') {
-      activeQuickTab = 'this-page';
+      activeQuickTab = 'studio';
+      activeTherapyCmd = '';
       setMode('bubble', getContextBrief(detectPageContext(location.pathname, location.hash, document), cfg), true);
       return;
     }
     if (cmd === 'preset:topics') {
-      activeQuickTab = 'topics';
-      setMode('bubble', getPresetTopicsMenu(detectPageContext(location.pathname, location.hash, document)), true);
+      activeQuickTab = 'studio';
+      activeTherapyCmd = 'tx:menu';
+      setMode('bubble', getTherapyStudioMenu(cfg.name), true);
       return;
     }
     if (cmd === 'preset:sign-help') {
@@ -1490,8 +1592,18 @@ export function installAvatarAgent(): void {
       }
       return;
     }
+    if (cmd === 'act:read-inline-draft') {
+      const textToRead = inlineDraft.value.trim() || currentReply.draft || currentReply.text;
+      if (textToRead) voice.speak(textToRead, cfg, true);
+      return;
+    }
     if (cmd === 'act:open-drafter') {
+      void executeAction('tx:draft:0');
+      return;
+    }
+    if (cmd === 'act:page-drafter') {
       activeQuickTab = 'draft';
+      activeTherapyCmd = '';
       const panel = document.querySelector<HTMLDetailsElement>('.replay-panel');
       if (!panel) {
         location.assign('/#replay');
@@ -1505,48 +1617,36 @@ export function installAvatarAgent(): void {
       return;
     }
     if (cmd === 'act:open-check') {
-      activeQuickTab = 'check';
-      const check = document.querySelector<HTMLDetailsElement>('.reply-check');
-      if (!check) {
-        location.assign('/');
-        return;
-      }
-      const drafter = document.querySelector<HTMLDetailsElement>('.replay-panel');
-      if (drafter) drafter.open = false;
-      check.open = true;
-      check.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      setMode('bubble', getContextBrief(detectPageContext(location.pathname, location.hash, document), cfg), true);
+      void executeAction('tx:check:0');
       return;
     }
     if (cmd === 'act:sample-note') {
-      const panel = document.querySelector<HTMLDetailsElement>('.replay-panel');
-      if (panel) {
-        panel.open = true;
-        const goal = panel.querySelector<HTMLTextAreaElement>('textarea[id$="-meant"]');
-        if (goal) {
-          goal.value = t('Need to tell Sarah I can’t make dinner Saturday, budget is tight, still want to catch up next week');
-          goal.dispatchEvent(new Event('input', { bubbles: true }));
-          panel.querySelector<HTMLButtonElement>('.draft-now')?.click();
-          window.setTimeout(() => {
-            renderReply({
-              text: t('See how your rough third-person notes became a calm first-person draft with every constraint kept? Try typing your own message next.'),
-              actions: [{ label: t('Got it'), run: 'act:close', primary: true }],
-            });
-          }, 120);
-        }
-      }
+      void executeAction('tx:draft:tpl:dinner');
       return;
     }
-    if (cmd === 'act:copy-inline-draft' && currentReply.draft) {
+    if (cmd === 'act:copy-inline-draft' && (inlineDraft.value.trim() || currentReply.draft)) {
+      const liveDraft = inlineDraft.value.trim() || currentReply.draft || '';
+      const existingActions = currentReply.actions || [];
       try {
-        await navigator.clipboard.writeText(currentReply.draft);
-        renderReply({
-          text: t('Copied! Paste it into your text app and give it one calm look before sending.'),
-          draft: currentReply.draft,
-          actions: [{ label: t('Open in Message Drafter'), run: 'act:send-to-drafter' }],
-        });
+        await navigator.clipboard.writeText(liveDraft);
+        renderReply(
+          {
+            ...currentReply,
+            text: L(STUDIO_UI.copied),
+            draft: liveDraft,
+            actions: existingActions.length ? existingActions : [{ label: L(STUDIO_UI.studioMenu), run: 'tx:menu', primary: true }],
+          },
+          true,
+          undefined,
+          true,
+        );
       } catch {
-        renderReply({ text: t('Select the text above and use Copy on your device.'), draft: currentReply.draft });
+        renderReply(
+          { ...currentReply, text: t('Select the text above and use Copy on your device.'), draft: liveDraft },
+          true,
+          undefined,
+          true,
+        );
       }
       return;
     }
@@ -1686,8 +1786,11 @@ export function installAvatarAgent(): void {
     if (!q) return;
     askInput.value = '';
     activeQuickTab = '';
+    activeTherapyCmd = '';
+    activeDraftSource = q;
     const ctx = detectPageContext(location.pathname, location.hash, document);
     const reply = answerAvatarQuery(q, ctx, cfg, document);
+    if (reply.draft) activeQuickTab = 'draft';
     renderReply(reply, true, q);
     if (reply.execute) {
       void executeAction(reply.execute);
@@ -1757,18 +1860,31 @@ export function installAvatarAgent(): void {
     renderVisuals();
     populateVoices();
     if (mode === 'bubble') {
+      if (activeTherapyCmd) {
+        const refreshed = runTherapyCommand(activeTherapyCmd, { name: cfg.name });
+        if (refreshed) {
+          activeQuickTab = refreshed.tab;
+          renderReply(refreshed.reply, false);
+          return;
+        }
+      }
       renderReply(getContextBrief(detectPageContext(location.pathname, location.hash, document), cfg), false);
     } else if (mode === 'customize') {
       renderCustomizer();
     }
   });
 
-  // Allow homepage Check-In ("Take a 30-sec grounding breath") to open Vesper directly onto Step 1 breathing pause
+  // Allow homepage Check-In pills & external triggers to launch any therapy session directly inside Vesper
   window.addEventListener('venus-open-grounding', () => {
     cfg = { ...cfg, onboarded: true };
     saveAvatarConfig(cfg);
-    activeQuickTab = 'ground';
-    setMode('bubble', getGroundingSteps()[0], true);
+    void executeAction('tx:ground:0');
+  });
+  window.addEventListener('venus-open-session', (e) => {
+    const session = (e as CustomEvent<{ session?: string }>).detail?.session || 'tx:menu';
+    cfg = { ...cfg, onboarded: true };
+    saveAvatarConfig(cfg);
+    void executeAction(session);
   });
 
   renderVisuals();

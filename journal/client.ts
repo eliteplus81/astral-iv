@@ -1970,12 +1970,20 @@ export function startJournal(installRecall?: () => void) {
     syncThemeUi();
   }
 
-  // Therapy Check-In interactive doors on homepage
-  document.querySelectorAll<HTMLButtonElement>('[data-checkin]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+  // Therapy Check-In interactive doors on homepage — launch directly in Vesper's in-bubble therapy studio
+  document.querySelectorAll<HTMLElement>('[data-checkin]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      if (e instanceof MouseEvent && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)) return;
       const target = btn.dataset.checkin;
-      if (target === 'ground') {
-        window.dispatchEvent(new CustomEvent('venus-open-grounding'));
+      const sessionMap: Record<string, string> = {
+        ground: 'tx:ground:0',
+        decline: 'tx:bound:decline',
+        capacity: 'tx:bound:capacity',
+        trust: 'tx:repair:0',
+      };
+      if (target && sessionMap[target]) {
+        e.preventDefault();
+        window.dispatchEvent(new CustomEvent('venus-open-session', { detail: { session: sessionMap[target] } }));
         return;
       }
       const drafter = document.querySelector<HTMLDetailsElement>('.library-intro .replay-panel');

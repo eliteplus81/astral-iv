@@ -40,7 +40,7 @@ try {
   }
   if (expected.size) throw Error('Missing credited art ' + [...expected].join(', '));
   await mkdir(join(staging, 'journal'));
-  for (const name of ['client.ts', 'avatar.ts', 'avatar-brain.ts', 'conversation.ts', 'reply.ts', 'emotions.ts', 'browse.ts', 'studio.ts', 'drafts.ts', 'planner.ts', 'compare.ts', 'recall.ts', 'meaning.ts', 'styles.css','venus.css']) {
+  for (const name of ['client.ts', 'avatar.ts', 'avatar-brain.ts', 'avatar-therapy.ts', 'conversation.ts', 'reply.ts', 'emotions.ts', 'browse.ts', 'studio.ts', 'drafts.ts', 'planner.ts', 'compare.ts', 'recall.ts', 'meaning.ts', 'styles.css','venus.css']) {
     await copyFile(join(root, 'journal', name), join(staging, 'journal', name));
   }
 
