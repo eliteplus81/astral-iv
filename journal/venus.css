@@ -3824,14 +3824,14 @@ html:not([data-theme="light"]) body #archive .library-intro .reply-check[open] .
 }
 .va-speech-sub[hidden]{display:none!important}
 .va-why-note,.va-fallback-note{
-  padding:.14rem 0 .14rem .74rem;
-  border-left:2.5px solid rgba(255,228,158,.46);
+  padding:.1rem 0;
+  border:0;
 }
 .va-why-note[hidden],.va-fallback-note[hidden]{display:none!important}
 .va-fallback-note{
-  padding:.48rem .72rem;border-radius:.75rem;
-  border-left:3px solid #6ae6c4;
-  background:rgba(23,155,126,.13);
+  padding:.52rem .76rem;border-radius:.82rem;
+  border:1px solid rgba(124,239,208,.26);
+  background:rgba(23,155,126,.12);
 }
 .va-note-lead{
   font:640 .81rem/1.42 var(--ui);color:#ffe49e;
@@ -4258,9 +4258,9 @@ html[data-theme="light"] .va-speech-sub{color:#493866}
 html[data-theme="light"] .va-stage-sub{color:#5e4c7c}
 html[data-theme="light"] .va-head-progress{background:rgba(46,24,86,.08)}
 html[data-theme="light"] .va-progress-fill{background:linear-gradient(90deg,#821949,#42185c)}
-html[data-theme="light"] .va-why-note{border-left-color:rgba(120,23,68,.38)}
+html[data-theme="light"] .va-why-note{border:0}
 html[data-theme="light"] .va-fallback-note{
-  background:rgba(14,122,98,.08);border-left-color:#0e7a62;
+  background:rgba(14,122,98,.075);border-color:rgba(14,122,98,.24);
 }
 html[data-theme="light"] .va-note-lead{color:#751240}
 html[data-theme="light"] .va-fallback-note .va-note-lead{color:#0c614e}
