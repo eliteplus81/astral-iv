@@ -37,7 +37,7 @@ export function startJournal(installRecall?: () => void) {
 
   const article = document.querySelector<HTMLElement>('.post');
   const articleBody = article?.querySelector('.post-body');
-  const headings = Array.from(articleBody?.querySelectorAll<HTMLHeadingElement>('h2:not(.worked h2, .personal-option h2)') ?? []);
+  const headings = Array.from(articleBody?.querySelectorAll<HTMLHeadingElement>('h2:not(.worked h2, .personal-option h2, .study h2)') ?? []);
 
   if (article && articleBody && headings.length) {
     const contents = document.createElement('details');

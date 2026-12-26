@@ -877,7 +877,7 @@ export function installConversation() {
     progress.innerHTML = '<li>Your words</li><li>Your draft</li>';
     const prompt = document.createElement('p');
     prompt.className = 'start-prompt';
-    prompt.textContent = 'Start with the part you want them to hear. The draft can reuse your words. Put anything just for you in the private note.';
+    prompt.textContent = 'Drop your rough thoughts below—even in third person. We’ll shape them into one calm first-person reply you can edit and copy, while private notes stay just for you.';
     examples.before(progress,prompt);
     const saidLabel = own.querySelectorAll('label')[0];
     const meantLabel = own.querySelectorAll('label')[1];
@@ -1010,7 +1010,7 @@ export function installConversation() {
     const inlineDemo = document.createElement('button');
     inlineDemo.type = 'button';
     inlineDemo.className = 'inline-demo-btn';
-    inlineDemo.textContent = 'Try a sample rewrite';
+    inlineDemo.textContent = 'See messy notes become one calm reply';
     meantLabel.before(inlineDemo);
     const useOwn = document.createElement('button');
     useOwn.textContent = 'Use my own message';
@@ -1021,7 +1021,7 @@ export function installConversation() {
     const stopDemo = () => {
       panel.classList.remove('demo-mode');
       useOwn.hidden = true;
-      prompt.textContent = 'Start with the part you want them to hear. The draft can reuse your words. Put anything just for you in the private note.';
+      prompt.textContent = 'Drop your rough thoughts below—even in third person. We’ll shape them into one calm first-person reply you can edit and copy, while private notes stay just for you.';
     };
     const clear = panel.querySelector<HTMLButtonElement>('.clear')!;
     const refreshDemo = () => {

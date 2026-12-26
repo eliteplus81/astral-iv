@@ -321,7 +321,7 @@ body .research-guide{max-width:74rem;margin:1.65rem auto 4rem;padding:0 clamp(1r
 .research-layout section{margin:0 0 2.5rem}
 .research-layout h2{font:400 clamp(2.15rem,4vw,3rem)/1.1 var(--display);margin:.2rem 0 1rem;color:var(--accent)}
 .research-layout article{padding:1.35rem 0;border-top:1px solid var(--rule)}
-.research-layout h3,body .study h3{font:650 1.35rem/1.28 var(--ui);letter-spacing:-.02em;margin:.55rem 0 .75rem}
+.research-layout h3,body .study h2,body .study h3{font:650 1.35rem/1.28 var(--ui);letter-spacing:-.02em;margin:.55rem 0 .75rem}
 .research-layout p,body .post-body .study p{font:400 1.15rem/1.63 var(--serif);color:var(--ink);margin:.6rem 0;max-width:62ch;text-wrap:pretty}
 body .citation{display:inline-flex;flex-wrap:wrap;gap:.2rem .6rem;align-items:baseline;font:500 .93rem/1.42 var(--ui);padding:.65rem 0;color:var(--accent);text-decoration:none}
 body .citation span:first-child{font-weight:700;text-decoration:underline;text-underline-offset:3px}

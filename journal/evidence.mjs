@@ -24,12 +24,12 @@ const sources = {
 };
 const extIcon = '<svg class="inline-ext-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M4.5 11.5L11.5 4.5M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const source = key => `<a class="citation" rel="noreferrer" href="${entries[key].url}"><span>${text('source')}</span> <span translate="no">${sources[key]}</span>${extIcon}</a>`;
-const finding = key => `<h3>${entries[key].title[0]}</h3><p>${entries[key].content[0]}</p>${source(key)}`;
+const finding = (key, tag = 'h3') => `<${tag}>${entries[key].title[0]}</${tag}><p>${entries[key].content[0]}</p>${source(key)}`;
 export function explanation(slug) {
   const item = briefs[slug];
   if(!item || !entries[item.ref]) throw Error('Missing evidence for '+slug);
   return `<section class="explanation" id="explanation"><small>${text('plain')}</small><p>${item.content[0]}</p>
-  ${exteriorIntro(slug)}<div class="study"><small>${text('related')}</small>${finding(item.ref)}${context('apply',articles[slug][0])}</div></section>${deeperReading(slug)}`;
+  ${exteriorIntro(slug)}<div class="study"><small>${text('related')}</small>${finding(item.ref, 'h2')}${context('apply',articles[slug][0])}</div></section>${deeperReading(slug)}`;
 }
 const category = s => `<span class="sign-category"><span>${s.element}</span> · <span>${s.modality}</span> · ${s.degree}°</span>`;
 const theme = s => `<span>${terms[9+s.index][0]}</span>`;
