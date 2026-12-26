@@ -5025,7 +5025,16 @@ body main > a.return-library{
   margin-top:1.1rem!important;margin-bottom:1.25rem!important;
 }
 
-/* /casebook/: eliminate 140px void between Group Chat and Last Locker */
+/* /casebook/: compact inline top bar + eliminate 140px void between Group Chat and Last Locker */
+.casebook-top-bar{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem .9rem;
+  margin:0 0 1rem;
+}
+.casebook-top-bar a.return-library.view-back{margin:0!important}
+.casebook-sub{
+  font:560 .82rem/1.3 var(--ui);letter-spacing:.04em;color:#8ae6d4;
+}
+html[data-theme="light"] .casebook-sub{color:#0e5563}
 body .case-page .group-case{
   padding-bottom:1.15rem!important;margin-bottom:1.5rem!important;
 }

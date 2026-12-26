@@ -10,8 +10,8 @@ export const planner = `<!doctype html>
 <main id="content" class="planner">
 <header><a class="return-library" href="/field-notes/">← Back to check-in</a>
 <h1 id="planner-title">Work through a decision</h1>
-<p>If you already know your answer, pick a situation for help saying it. If you’re torn, compare what each choice gives you and what it costs.</p>
-<a class="plan-alt-link" href="/#replay">Need to rewrite a specific text instead? Write a clearer message →</a></header>
+<p>Compare your options and build a calm reply.</p>
+<a class="plan-alt-link" href="/#replay">Or rewrite a text →</a></header>
 <noscript>Enable JavaScript to draft a plan here, or <a href="/the-four-roles/">read a worked example</a>.</noscript>
 <div id="workshop" hidden><label class="plan-picker" for="situation">Situation<select id="situation">
 <option value="own">My own situation</option><option value="decline">Say no to a request</option>
@@ -35,12 +35,11 @@ export const planner = `<!doctype html>
 <label>What are you declining? <input id="request" maxlength="120" placeholder="Covering the Friday shift"></label>
 </div><div id="decision-fields"><h2>Step 1 · What matters most</h2><div id="motive"></div><div id="own-core" hidden>
 <label>What do you want to protect or achieve?<textarea id="goal" rows="2" maxlength="160" placeholder="A weekly routine I can keep"></textarea></label>
-<p class="hint">A and B are your options. If doing nothing for now is a real choice, leave B empty and we’ll include waiting.</p>
+<p class="hint">Leave B blank to compare against waiting.</p>
 <div class="options"><label>A<input id="first" maxlength="80" placeholder="Join a weekly class"></label><label>B<input id="second" maxlength="80" placeholder="Wait for now"></label></div>
 </div>
 <h2>Step 2 · Weigh the tradeoffs</h2><div id="weigh"></div><div id="own-checks" hidden>
-<p class="hint">Your selections below determine the recommendation. The written notes are for you. If a detail changes your answer, update the selection too.</p>
-<p class="hint decision-context">${note("limit")}</p><fieldset id="ownership" hidden><legend>Who keeps track?</legend>
+<fieldset id="ownership" hidden><legend>Who keeps track?</legend>
 <p>If you still have to remind everyone, the work isn’t fully shared. Compare what each option leaves you responsible for.</p>
 <label>Who notices what’s due and sets the schedule? (optional)<input id="scheduleOwner" maxlength="160" autocomplete="off"></label>
 <label>Who sends reminders and checks it happened? (optional)<input id="reminderOwner" maxlength="160" autocomplete="off"></label>
@@ -62,7 +61,7 @@ export const planner = `<!doctype html>
 <small id="stance-note"></small><p id="mismatch" hidden role="alert"></p></div>
 <label id="capacity-box" hidden>How much room do you have?<input id="capacity" maxlength="70" placeholder="e.g., 3 free hours this week"></label>
 <label>How will you know the choice worked for you? (optional)<input id="measure" maxlength="140" placeholder="I talk to the same person twice"></label>
-</div></div><div id="timing"><p class="hint timing-context">${note("timing")}</p>
+</div></div><div id="timing">
 <label id="step-box">What exactly will you do next? (optional)<input id="step" maxlength="220" placeholder="Text Sam to confirm one shift"></label>
 <label>Reply or act by <input id="deadline" maxlength="100" placeholder="Optional · Friday at 4 pm"></label><label>If they say no or plans change · your own next step <input id="fallback" maxlength="160" placeholder="Optional · a step you control yourself"></label><label>When will you check the result?<input id="when" maxlength="80" placeholder="Optional follow-up"></label></div><button type="button" id="view-result">Review my next step ↓</button>
 </section>

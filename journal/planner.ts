@@ -579,28 +579,28 @@ if (picker) {
     const titleMap: Record<string, [string, string]> = {
       decline: [
         'Say no without over-explaining',
-        'Pick the calm line that fits. You can copy it straight away—your private reasons and pushback plan stay only with you.',
+        'Pick a calm line and copy it right away.',
       ],
       capacity: [
         'Protect your energy when stretched thin',
-        'Start with one calm boundary line below, or tailor the details underneath to build your full backup step.',
+        'Grab a boundary line, or build your backup step.',
       ],
       trust: [
         'Repair trust cleanly, on their timeline',
-        'Pick a grounded starting line below, or tailor your own repair step by step.',
+        'Pick a grounded line, or tailor your repair.',
       ],
       chores: [
         'Set a fair boundary at home',
-        'Clarify what is shared—and if they will not take turns, define the exact boundary you control yourself.',
+        'Define a fair split—or a boundary you control.',
       ],
       own: [
         'Untangle a hard choice',
-        'Start with what you want to protect, compare option A against option B (or waiting), and keep a fallback you control.',
+        'Compare two options and keep a backup step.',
       ],
     };
     const [headTitle, headSub] = titleMap[selector.value] || [
       'Work through a decision',
-      'Choose what applies to you. Your answers shape the draft, and you can change the wording before you copy it.',
+      'Compare your options and build a calm reply.',
     ];
     get('planner-title').textContent = t(headTitle);
     get('planner-title').nextElementSibling!.textContent = t(headSub);
@@ -623,7 +623,7 @@ if (picker) {
     starterHost.hidden = !presetStarters;
     if (presetStarters) {
       const heading = document.createElement('strong');
-      heading.textContent = t('Need words right now? Tap a line to load it into your draft:');
+      heading.textContent = t('Tap a starter line:');
       starterHost.append(heading);
       const grid = document.createElement('div');
       grid.className = 'starter-cards';

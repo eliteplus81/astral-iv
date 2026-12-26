@@ -73,7 +73,6 @@ const deskIcons = {
 const therapyCheckIn = `<section class="therapy-checkin" aria-labelledby="checkin-title">
   <div class="checkin-head">
     <h2 id="checkin-title">${slideText(33)}</h2>
-    <p>${slideText(34)}</p>
   </div>
   <div class="checkin-grid">
     <button type="button" class="checkin-pill" data-checkin="ground" data-plate="garden"><span>${slideText(7)}</span></button>
@@ -126,8 +125,7 @@ const editionDesks = `<section class="edition-desks" aria-label="${slideText(38)
   <a class="desk-tile" data-print="vermillion" href="/#archive"><span class="desk-mark" aria-hidden="true">${deskIcons.library}</span><strong>${slideText(60)}</strong><p>${slideText(37)}</p></a>
   <a class="desk-tile" data-print="garden" href="/casebook/"><span class="desk-mark" aria-hidden="true">${deskIcons.plan}</span><strong>${slideText(61)}</strong><p>${slideText(39)}</p></a>
   <a class="desk-tile" data-print="lagoon" href="/research/"><span class="desk-mark" aria-hidden="true">${deskIcons.research}</span><strong>${slideText(62)}</strong><p>${slideText(40)}</p></a>
-</section>
-<p class="therapy-scope">${slideText(36)}</p>`;
+</section>`;
 const optionalPatterns = `<details class="patterns-optional">
   <summary>
     <span class="patterns-opt-copy"><strong>${slideText(6)}</strong><small>${slideText(29)}</small></span>
@@ -178,7 +176,7 @@ export function addPhotography(page,route) {
       groups.get(key).push(entry);
     }
     let idx = 0;
-    return `<h2>${label(0)}</h2><p>${label(1)}</p>` + Array.from(groups,([name,rows])=>
+    return Array.from(groups,([name,rows])=>
       `<details class="photo-sources"${idx++ === 0 ? ' open' : ''}><summary><span class="source-group-title"><span>${name}</span><small translate="no"> · ${rows.length}</small></span></summary><ul>${rows.join('')}</ul></details>`).join('');
   });
   if(slug==='research'){

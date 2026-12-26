@@ -190,11 +190,11 @@
       "¿Qué te cuesta decir en voz alta?"
     ],
     [
-      "Everything stays private in your browser — edit freely and copy when ready.",
-      "Tudo fica privado no teu navegador — edita à vontade e copia quando estiver pronto.",
-      "Tudo fica privado no seu navegador — edite à vontade e copie quando estiver pronto.",
-      "Tout reste privé dans ton navigateur — modifie librement et copie quand tu es prêt.",
-      "Todo permanece privado en tu navegador — edita a tu gusto y copia cuando quieras."
+      "Private on your device.",
+      "Privado no teu dispositivo.",
+      "Privado no seu dispositivo.",
+      "Privé sur ton appareil.",
+      "Privado en tu dispositivo."
     ],
     [
       "What if they already replied or went quiet?",
@@ -309,11 +309,11 @@
       "Si ya sabes tu respuesta, elige una situación para encontrar las palabras. Si dudas, compara lo que aporta y lo que cuesta cada opción."
     ],
     [
-      "A and B are your options. If doing nothing for now is a real choice, leave B empty and we’ll include waiting.",
-      "A e B são as tuas opções. Se esperar for uma possibilidade, deixa B em branco para a incluir.",
-      "A e B são suas opções. Se esperar for uma possibilidade, deixe B em branco para incluir essa alternativa.",
-      "A et B sont tes options. Si attendre est une possibilité, laisse B vide pour inclure cette option.",
-      "A y B son tus opciones. Si esperar es una posibilidad, deja B en blanco para incluirla."
+      "Leave B blank to compare against waiting.",
+      "Deixa B em branco para comparares com esperar.",
+      "Deixe B em branco para comparar com esperar.",
+      "Laisse B vide pour comparer avec l’attente.",
+      "Deja B en blanco para comparar con esperar."
     ],
     [
       "Your selections below determine the recommendation. The written notes are for you. If a detail changes your answer, update the selection too.",
@@ -428,11 +428,11 @@
       "Elige la respuesta que encaje con tu decisión. Puedes copiarla ya. Los plazos y las alternativas se quedan en tus notas privadas."
     ],
     [
-      "Choose what applies to you. Your answers shape the draft, and you can change the wording before you copy it.",
-      "Escolhe o que se aplica ao teu caso. As respostas orientam o rascunho e podes alterar o texto antes de o copiares.",
-      "Escolha o que se aplica ao seu caso. As respostas orientam o rascunho e você pode mudar o texto antes de copiar.",
-      "Choisis ce qui correspond à ta situation. Tes réponses guident le brouillon. Tu peux le modifier avant de le copier.",
-      "Elige lo que se ajuste a tu situación. Tus respuestas orientan el borrador y puedes cambiar el texto antes de copiarlo."
+      "Compare your options and build a calm reply.",
+      "Compara as tuas opções e cria uma resposta calma.",
+      "Compare suas opções e crie uma resposta calma.",
+      "Compare tes options et prépare une réponse calme.",
+      "Compara tus opciones y arma una respuesta serena."
     ],
     [
       "Sometimes “I can help” turns into a whole evening of work. What did you actually offer, and does it need clearing up?",

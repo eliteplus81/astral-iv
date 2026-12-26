@@ -38,8 +38,7 @@ export const casebook = `<!doctype html><html lang="en"><head>
 <body><a class="skip" href="#content">Skip to content</a>
 <header class="masthead"><a class="wordmark" href="/field-notes/">Astral IV Journal</a><a class="app-link" href="/">Open Astral IV</a></header>
 <main id="content" class="case-page">
-<a class="return-library view-back" href="/field-notes/">← Back to check-in</a>
-<header class="casebook-banner"><small>Interactive rehearsals · 15 real-life scenarios</small><p>Practice responding calmly when one new detail changes what’s fair—starting with a quiet group chat, then a 30-second sharing warm-up and 13 everyday scenarios below.</p></header>
+<div class="casebook-top-bar"><a class="return-library view-back" href="/field-notes/">← Back to check-in</a><span class="casebook-sub">15 interactive everyday scenarios</span></div>
 ${groupCase}
 <section id="sample">
 <header class="locker-intro"><span>A 30-second decision about sharing fairly</span><h2>The Last Locker</h2>
@@ -55,7 +54,6 @@ ${groupCase}
 <div><strong>Monday</strong>Robotics · full locker</div><div><strong>Friday</strong>Drama · full locker</div></div>
 <label for="draft">What would you tell both teams now?</label>
 <textarea id="draft" rows="3" maxlength="600" placeholder="Here’s how we can share it…"></textarea>
-<small>You can leave this blank and see how the new information changes the decision. Refreshing clears your answer.</small>
 <button type="button" id="copy-draft" disabled>Copy my reply</button>
 <button type="button" id="locker-compare">See why the schedule matters</button>
 <div id="locker-review" hidden><h2 tabindex="-1">What changed?</h2><div class="locker-notes"><div><strong>Before</strong><p></p></div><div><strong>After</strong><p></p></div></div>
@@ -97,7 +95,7 @@ export function publish(html, route, origin, _mirrors) {
     `</span>` +
     `</button>`;
   const nav =
-    themeBtn + `<details class="site-menu"><summary>Menu</summary><nav class="ed-nav" aria-label="Journal"><span class="nav-group">Start a session</span><a class="start-message" href="/#replay">Write a clearer message</a><a${active('/plan/', route === '/plan/')}>Boundaries and decisions</a><a${active('/casebook/', route === '/casebook/')}>Practice real conversations</a><span class="nav-group">Reflect &amp; learn</span><a${active('/#archive', route === '/')}>Reflection guides</a><a${active('/signs/', route.startsWith('/signs/'))}>12 communication patterns</a><a href="/#map">Your sign map</a><span class="nav-group">Evidence &amp; credits</span><a${active('/research/', route === '/research/')}>Psychology &amp; honest limits</a><a${active('/artwork/', route === '/artwork/')}>Artwork and credits</a></nav></details>`;
+    themeBtn + `<details class="site-menu"><summary>Menu</summary><nav class="ed-nav" aria-label="Journal"><span class="nav-group">Start a session</span><a class="start-message" href="/#replay">Write a clearer message</a><a${active('/plan/', route === '/plan/')}>Boundaries and decisions</a><a${active('/casebook/', route === '/casebook/')}>Practice real conversations</a><span class="nav-group">Reflect &amp; learn</span><a${active('/#archive', route === '/')}>Reflection guides</a><a${active('/signs/', route.startsWith('/signs/'))}>12 communication patterns</a><a href="/#map">Your sign map</a><span class="nav-group">Evidence &amp; credits</span><a${active('/research/', route === '/research/')}>The psychology behind it</a><a${active('/artwork/', route === '/artwork/')}>Artwork and credits</a></nav></details>`;
   const mark = '<img src="/favicon.svg" alt="" width="40" height="40"><span translate="no">Venus <i>in</i> Drafts</span>';
 
   let page = html

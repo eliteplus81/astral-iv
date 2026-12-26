@@ -896,7 +896,7 @@ export function installConversation() {
     privateNote.querySelector('summary')!.textContent = 'Private note (just for you)';
     privateNote.querySelector('label')!.textContent = 'What feels hard to say out loud?';
     original.after(privateNote);
-    panel.querySelector(':scope > div > small')!.textContent = 'Everything stays private in your browser — edit freely and copy when ready.';
+    panel.querySelector(':scope > div > small')!.textContent = 'Private on your device.';
     const context = document.createElement('details');
     context.className = 'context-options';
     context.innerHTML = '<summary>What if they already replied or went quiet?</summary>';
