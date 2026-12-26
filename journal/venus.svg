@@ -1,36 +1,49 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <radialGradient id="v-orb" cx="30%" cy="24%" r="74%">
-      <stop offset="0%" stop-color="#ec629c"/>
-      <stop offset="34%" stop-color="#8b1b4e"/>
-      <stop offset="74%" stop-color="#3c0e32"/>
-      <stop offset="100%" stop-color="#17061e"/>
-    </radialGradient>
-    <linearGradient id="v-rim" x1="8%" y1="6%" x2="92%" y2="94%">
-      <stop offset="0%" stop-color="#fff8da"/>
-      <stop offset="34%" stop-color="#f5c663"/>
-      <stop offset="70%" stop-color="#a66920"/>
-      <stop offset="100%" stop-color="#ffebb2"/>
+    <linearGradient id="vd-tile" x1="12%" y1="6%" x2="88%" y2="96%">
+      <stop offset="0%" stop-color="#6b153c"/>
+      <stop offset="44%" stop-color="#3a0b28"/>
+      <stop offset="100%" stop-color="#17061b"/>
     </linearGradient>
-    <linearGradient id="v-dome" x1="18%" y1="8%" x2="72%" y2="66%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity=".54"/>
-      <stop offset="44%" stop-color="#ffffff" stop-opacity=".12"/>
+    <linearGradient id="vd-bevel" x1="10%" y1="4%" x2="90%" y2="96%">
+      <stop offset="0%" stop-color="#fff8df"/>
+      <stop offset="32%" stop-color="#f0c164"/>
+      <stop offset="68%" stop-color="#9e6422"/>
+      <stop offset="100%" stop-color="#fce3a6"/>
+    </linearGradient>
+    <linearGradient id="vd-sheen" x1="18%" y1="0%" x2="72%" y2="74%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".28"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity=".05"/>
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="v-star" x1="15%" y1="10%" x2="85%" y2="90%">
-      <stop offset="0%" stop-color="#fffbe6"/>
-      <stop offset="48%" stop-color="#ffe094"/>
-      <stop offset="100%" stop-color="#d48836"/>
+    <linearGradient id="vd-gold" x1="12%" y1="10%" x2="88%" y2="92%">
+      <stop offset="0%" stop-color="#fff9e2"/>
+      <stop offset="44%" stop-color="#f2c468"/>
+      <stop offset="100%" stop-color="#bd7d29"/>
     </linearGradient>
-    <radialGradient id="v-pearl" cx="30%" cy="26%" r="70%">
+    <linearGradient id="vd-ivory" x1="15%" y1="8%" x2="85%" y2="92%">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="42%" stop-color="#ffbe9e"/>
-      <stop offset="100%" stop-color="#b83c5e"/>
-    </radialGradient>
+      <stop offset="52%" stop-color="#f9e3ec"/>
+      <stop offset="100%" stop-color="#d29bb2"/>
+    </linearGradient>
+    <linearGradient id="vd-shadow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#120312" stop-opacity=".62"/>
+      <stop offset="100%" stop-color="#120312" stop-opacity="0"/>
+    </linearGradient>
   </defs>
-  <circle cx="32" cy="32" r="29" fill="url(#v-orb)" stroke="url(#v-rim)" stroke-width="2.2"/>
-  <ellipse cx="26" cy="20" rx="18" ry="11" transform="rotate(-24 26 20)" fill="url(#v-dome)"/>
-  <ellipse cx="32" cy="32" rx="28.5" ry="9.5" transform="rotate(-32 32 32)" fill="none" stroke="url(#v-rim)" stroke-width="2.1" opacity=".88"/>
-  <path d="M37.5 16.5A16 16 0 1 0 47.5 41.5A13 13 0 1 1 37.5 16.5Z" fill="url(#v-star)"/>
-  <circle cx="48.5" cy="16.5" r="4.6" fill="url(#v-pearl)" stroke="rgba(255,255,255,.65)" stroke-width="1"/>
+  <!-- Sculpted enamel squircle tile with machined champagne-brass bezel -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#vd-tile)" stroke="url(#vd-bevel)" stroke-width="2.2"/>
+  <rect x="6" y="6" width="52" height="52" rx="11.5" fill="none" stroke="#ffefc2" stroke-opacity=".20" stroke-width=".9"/>
+  <path d="M17 4.2H47C54 4.2 59.8 10 59.8 17V24C44 29 22 31 4.2 26V17C4.2 10 10 4.2 17 4.2Z" fill="url(#vd-sheen)"/>
+  <!-- Architectural "Folded Pause" V Monogram: two sculpted dialogue arcs meeting in calm balance -->
+  <!-- Subtle cast shadow beneath crossing stroke -->
+  <path d="M31.8 46.8C36.8 39.2 42.4 28.4 47.2 17.5" fill="none" stroke="url(#vd-shadow)" stroke-width="8.6" stroke-linecap="round"/>
+  <!-- Left sculpted champagne-gold dialogue ribbon -->
+  <path d="M15.2 17.4C19.6 17.4 23.0 20.0 25.5 25.6L32.4 41.2C33.8 44.4 33.4 47.4 30.8 49.0C28.4 50.4 25.6 49.2 24.1 45.8L16.3 28.0C14.1 23.0 12.8 17.4 15.2 17.4Z" fill="url(#vd-gold)"/>
+  <!-- Right sculpted warm-ivory dialogue ribbon sweeping into calm equilibrium -->
+  <path d="M48.8 17.4C44.4 17.4 41.0 20.0 38.5 25.6L31.4 41.6C29.8 45.2 29.8 48.2 32.0 49.4C34.4 50.6 37.3 49.1 39.0 45.4L47.7 28.0C49.9 23.0 51.2 17.4 48.8 17.4Z" fill="url(#vd-ivory)"/>
+  <!-- Fine engraved specular crease along left ribbon edge -->
+  <path d="M16.8 20.4C19.6 21.1 21.8 23.5 23.8 28.0L29.6 41.2" fill="none" stroke="#fffdf4" stroke-opacity=".58" stroke-width="1.05" stroke-linecap="round"/>
+  <!-- Quiet horizontal breath-pause bar floating cleanly in the upper cradle -->
+  <rect x="27.2" y="18.6" width="9.6" height="2.8" rx="1.4" fill="url(#vd-gold)" opacity=".92"/>
 </svg>

@@ -108,7 +108,7 @@ Use circles for signs and orbits. Round opposing corners of Casebook photographs
 
 ## Components
 
-The masthead pairs the orbiting star in venus.svg with the title-case wordmark. Leave half a mark of clear space around standalone uses. Keep the name unchanged in every language. Use illustrated-cover.png for the homepage link preview.
+The masthead pairs the sculpted "Folded Pause" enamel-and-brass squircle monogram in venus.svg with the title-case wordmark. Leave half a mark of clear space around standalone uses. Keep the name unchanged in every language. Use illustrated-cover.png for the homepage link preview.
 
 The two opening disclosures share a dark hover state and a visible offset focus ring. Their expanded headings close the task. Planner fields use a warm fill and a fine blue border. Keep the language selector beside Menu and secondary navigation inside it.
 

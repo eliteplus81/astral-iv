@@ -71,7 +71,7 @@ export const STUDIO_DECK: readonly SessionDeckCard[] = [
       '4 étapes · Apaiser l’urgence avant d’écrire',
       '4 pasos · Calmar la urgencia antes de escribir',
     ],
-    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" opacity=".38"/><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2"/></svg>',
+    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><circle cx="12" cy="12" r="8.2" fill="currentColor" fill-opacity=".14" stroke-opacity=".45"/><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.2M12 19v2.2M2.8 12H5M19 12h2.2"/></svg>',
   },
   {
     id: 'check',
@@ -85,7 +85,7 @@ export const STUDIO_DECK: readonly SessionDeckCard[] = [
       '2 étapes · Vérifier si le silence est plus sain',
       '2 pasos · Ver si pausar es más sano',
     ],
-    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 1 2.7 5.8L4 19l1-3.2A7.4 7.4 0 0 1 4.5 12Z"/><path d="M10 9.5v5M14 9.5v5"/></svg>',
+    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 1 2.7 5.8L4 19l1-3.2A7.4 7.4 0 0 1 4.5 12Z" fill="currentColor" fill-opacity=".14"/><path d="M10 9.5v5M14 9.5v5"/></svg>',
   },
   {
     id: 'draft',
@@ -93,13 +93,13 @@ export const STUDIO_DECK: readonly SessionDeckCard[] = [
     aura: 'rose',
     title: ['Clarify a message', 'Clarificar mensagem', 'Clarificar mensagem', 'Clarifier un message', 'Aclarar un mensaje'],
     sub: [
-      'Live editor · Rewrite notes & adjust tone',
+      'Private editor · Rewrite notes & adjust tone',
       'Editor · Reescrever notas e ajustar o tom',
       'Editor · Reescrever notas e ajustar o tom',
       'Éditeur · Reformuler tes notes et doser le ton',
       'Editor · Reescribir notas y ajustar el tono',
     ],
-    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4.5L19 9.5a2.1 2.1 0 0 0-3-3L5.5 17 4 20Z"/><path d="M13.5 7.5l3 3"/></svg>',
+    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4.5L19 9.5a2.1 2.1 0 0 0-3-3L5.5 17 4 20Z" fill="currentColor" fill-opacity=".16"/><path d="M13.5 7.5l3 3M13 20h7"/></svg>',
   },
   {
     id: 'bound',
@@ -113,7 +113,7 @@ export const STUDIO_DECK: readonly SessionDeckCard[] = [
       '2 étapes · Phrase nette + plan B en cas de refus',
       '2 pasos · Frase clara + respaldo propio',
     ],
-    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 6.5v5.2c0 4.5 3 7.6 7 8.8 4-1.2 7-4.3 7-8.8V6.5l-7-3Z"/><path d="M9 12h6"/></svg>',
+    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 6.5v5.2c0 4.5 3 7.6 7 8.8 4-1.2 7-4.3 7-8.8V6.5l-7-3Z" fill="currentColor" fill-opacity=".15"/><path d="M9 12h6"/></svg>',
   },
   {
     id: 'repair',
@@ -127,7 +127,7 @@ export const STUDIO_DECK: readonly SessionDeckCard[] = [
       '3 étapes · Réparer sans excuses ou laisser l’espace',
       '3 pasos · Asumir sin excusas o dar espacio',
     ],
-    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>',
+    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 14.5C6.2 9.6 9.2 7.5 12 7.5C14.8 7.5 17.8 9.6 19.5 14.5" fill="currentColor" fill-opacity=".14"/><path d="M5.5 16.5H18.5"/><path d="M9 11.8L12 15.2L15 11.8"/></svg>',
   },
   {
     id: 'decide',
@@ -141,7 +141,7 @@ export const STUDIO_DECK: readonly SessionDeckCard[] = [
       '3 étapes · Peser tes vraies limites + plan B',
       '3 pasos · Pesar límites reales y respaldo',
     ],
-    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2.2 5.2-5.2 2.2 2.2-5.2 5.2-2.2Z"/></svg>',
+    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2" fill="currentColor" fill-opacity=".14"/><path d="m15.5 8.5-2.2 5.2-5.2 2.2 2.2-5.2 5.2-2.2Z"/></svg>',
   },
   {
     id: 'rehearse',
@@ -155,7 +155,7 @@ export const STUDIO_DECK: readonly SessionDeckCard[] = [
       '5 cas · T’entraîner sans risque avant d’envoyer',
       '5 casos · Practicar sin riesgo antes de enviar',
     ],
-    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><polygon points="8,6 19,12 8,18"/></svg>',
+    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="4" fill="currentColor" fill-opacity=".14"/><polygon points="10,9 16,12 10,15" fill="currentColor" fill-opacity=".85" stroke="none"/></svg>',
   },
   {
     id: 'pattern',
@@ -169,7 +169,7 @@ export const STUDIO_DECK: readonly SessionDeckCard[] = [
       'Miroirs · Ton intention vs ce qui est lu dehors',
       'Espejos · Tu intención vs. cómo se lee fuera',
     ],
-    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="3"/><circle cx="18.2" cy="7.5" r="1.4" fill="currentColor"/></svg>',
+    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><circle cx="9.2" cy="12" r="5.5" fill="currentColor" fill-opacity=".14"/><circle cx="14.8" cy="12" r="5.5"/></svg>',
   },
 ];
 

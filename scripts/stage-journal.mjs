@@ -190,7 +190,7 @@ try {
   const type = join(root, 'journal','type');
   for (const font of await readdir(type)) await copyFile(join(type,font),join(staticFiles,'fonts',font));
   await copyFile(join(root,'journal','venus.svg'),join(staticFiles,'favicon.svg'));
-  // Emit a crisp 16x16 32-bit RGBA favicon.ico (burgundy orb + warm gold star) so /favicon.ico never 404s.
+  // Emit a crisp 16x16 32-bit RGBA favicon.ico (sculpted claret squircle + gold V monogram) so /favicon.ico never 404s.
   {
     const w = 16, h = 16, hdr = 6, dir = 16, dib = 40, xor = w * h * 4, and = h * 4;
     const ico = Buffer.alloc(hdr + dir + dib + xor + and);
@@ -203,16 +203,31 @@ try {
     ico.writeUInt16LE(1, o + 12); ico.writeUInt16LE(32, o + 14);
     ico.writeUInt32LE(xor + and, o + 20);
     o += dib;
+    const sdRoundRect = (x, y, bx, by, rad) => {
+      const qx = Math.abs(x) - bx + rad, qy = Math.abs(y) - by + rad;
+      return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rad;
+    };
+    const sdSeg = (px, py, ax, ay, bx, by) => {
+      const pax = px - ax, pay = py - ay, bax = bx - ax, bay = by - ay;
+      const t = Math.max(0, Math.min(1, (pax * bax + pay * bay) / (bax * bax + bay * bay)));
+      return Math.hypot(pax - bax * t, pay - bay * t);
+    };
     for (let y = h - 1; y >= 0; y--) {
       for (let x = 0; x < w; x++) {
-        const dx = x - 7.5, dy = y - 7.5, r = Math.hypot(dx, dy);
-        const star = Math.abs(dx) + Math.abs(dy) <= 4.1 && (Math.abs(dx) <= 1.6 || Math.abs(dy) <= 1.6 || Math.abs(dx) + Math.abs(dy) <= 2.9);
+        const dx = x - 7.5, dy = y - 7.5;
+        const dTile = sdRoundRect(dx, dy, 7.2, 7.2, 3.4);
+        const dLeft = sdSeg(x, y, 4.1, 4.4, 7.4, 11.7);
+        const dRight = sdSeg(x, y, 11.9, 4.4, 8.2, 11.7);
         let R = 0, G = 0, B = 0, A = 0;
-        if (r <= 7.6) {
-          A = r > 6.7 ? Math.max(0, Math.round((7.6 - r) * 280)) : 255;
-          if (r > 6.1) { R = 248; G = 212; B = 132; }
-          else if (star) { R = 255; G = 244; B = 204; }
-          else { R = 156; G = 23; B = 71; }
+        if (dTile <= 0.45) {
+          A = dTile > -0.45 ? Math.max(0, Math.min(255, Math.round((0.45 - dTile) * 280))) : 255;
+          if (dTile > -1.05) { R = 240; G = 193; B = 100; }
+          else if (dRight <= 1.25) { R = 250; G = 232; B = 240; }
+          else if (dLeft <= 1.25) { R = 246; G = 202; B = 112; }
+          else {
+            const k = Math.max(0, Math.min(1, (x + y) / 28));
+            R = Math.round(98 - k * 54); G = Math.round(21 - k * 14); B = Math.round(58 - k * 28);
+          }
         }
         ico[o++] = B; ico[o++] = G; ico[o++] = R; ico[o++] = A;
       }
