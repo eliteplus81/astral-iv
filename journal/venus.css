@@ -1913,13 +1913,13 @@ html[data-theme="light"] .masthead .theme-toggle.theme-orb-switch:focus-visible{
 .theme-orb-switch .orb-knob{
   position:relative;z-index:2;display:grid;place-items:center;flex:none;
   width:var(--orb-d);height:var(--orb-d);border-radius:50%;
-  background:radial-gradient(circle at 30% 24%,#4a4850 0%,#26252b 54%,#121216 100%);
-  color:#f4d48a;
+  background:radial-gradient(circle at 30% 24%,#6748ab 0%,#341e64 56%,#1c0f3a 100%);
+  color:#ffe6a3;
   box-shadow:
-    0 0 0 1px rgba(244,212,138,.36),
-    inset 0 1px 1.5px rgba(255,244,214,.34),
-    inset 0 -2px 4px rgba(0,0,0,.58),
-    0 3px 7px rgba(0,0,0,.68);
+    0 0 0 1px rgba(255,228,158,.58),
+    inset 0 1px 1.5px rgba(255,246,222,.50),
+    inset 0 -2px 4px rgba(8,2,20,.58),
+    0 3px 8px rgba(0,0,0,.64);
   transform:translate3d(0,0,0);
   transition:transform .32s cubic-bezier(.22,1,.36,1),background .28s ease,box-shadow .28s ease,color .28s ease;
 }
@@ -4757,27 +4757,32 @@ html[data-theme="light"] .therapy-kicker{
   body .masthead .language-control span,
   body .masthead .site-menu summary{
     position:relative;min-height:2.1rem!important;height:2.1rem!important;
-    padding:.18rem .56rem!important;font-size:.76rem!important;
+    padding:.18rem .58rem!important;font-size:.76rem!important;
     display:inline-flex!important;align-items:center!important;justify-content:center!important;
-    border-width:1px!important;
+    gap:.22rem!important;border-width:1px!important;
   }
+  body .masthead .language-control span::after{margin-left:.12rem!important}
   body .masthead .language-control span::before,
   body .masthead .site-menu summary::before{
     content:"";position:absolute;inset:-6px -2px;pointer-events:auto;
   }
 }
 
-/* Mobile Home Hero: Sculpted Medallion ABOVE THE FOLD + Symmetric 1-Line CTAs + 2x2 Check-In */
+/* Mobile Home Hero: Dead-Center H1, Sculpted Medallion ABOVE THE FOLD & Full-Width Bulletproof CTAs */
 @media(max-width:760px){
   body #archive .library-intro:not(:has(.replay-panel[open],.reply-check[open]))>div:first-child{
-    padding:.65rem 4.5% 1.15rem!important;gap:.12rem!important;
+    padding:.68rem 4.8% 1.25rem!important;gap:.16rem!important;
+    align-items:center!important;justify-items:center!important;text-align:center!important;
   }
   body #archive .library-intro h1:first-child{
-    order:1!important;font-size:clamp(2rem,8.4vw,2.45rem)!important;
-    line-height:1.01!important;margin:.05rem 0 .25rem!important;
+    order:1!important;width:100%!important;max-width:none!important;
+    justify-self:center!important;align-self:center!important;
+    margin:.06rem auto .28rem!important;text-align:center!important;
+    font-size:clamp(1.98rem,8.5vw,2.48rem)!important;line-height:1.03!important;
   }
   body #archive .library-intro .hero-summary{
-    order:2!important;margin:.05rem auto .45rem!important;gap:.3rem!important;
+    order:2!important;width:100%!important;justify-items:center!important;
+    margin:.04rem auto .42rem!important;gap:.28rem!important;text-align:center!important;
   }
   body #archive .library-intro .hero-summary .hero-lead{
     font-size:.93rem!important;line-height:1.42!important;max-width:34ch!important;margin:0 auto!important;
@@ -4785,10 +4790,10 @@ html[data-theme="light"] .therapy-kicker{
   /* Elevate the signature sculpted medallion right into the first mobile viewport */
   body #archive .library-intro .venus-cover-stage{
     order:3!important;width:100%!important;max-width:16.5rem!important;
-    margin:.15rem auto .55rem!important;gap:.38rem!important;
+    margin:.12rem auto .55rem!important;gap:.38rem!important;
   }
   body #archive .library-intro>div .venus-cover{
-    width:min(52vw,11.8rem)!important;margin:0 auto!important;
+    width:min(46vw,10.6rem)!important;margin:0 auto!important;
   }
   body #archive .library-intro .venus-cover-stage .cover-plate-bar{
     background:rgba(255,255,255,.06)!important;
@@ -4809,31 +4814,32 @@ html[data-theme="light"] .therapy-kicker{
     width:auto!important;gap:.36rem!important;
   }
   body #archive .library-intro .venus-cover-stage .cover-plate-bar .slide-dot.has-thumb{
-    position:relative;width:2.1rem!important;height:2.1rem!important;
-    min-width:2.1rem!important;min-height:2.1rem!important;padding:2px!important;
+    position:relative;width:2.05rem!important;height:2.05rem!important;
+    min-width:2.05rem!important;min-height:2.05rem!important;padding:2px!important;
   }
   body #archive .library-intro .venus-cover-stage .cover-plate-bar .slide-dot.has-thumb::after{
     content:"";position:absolute;inset:-5px;
   }
-  /* Symmetric 1-line primary CTA row right below the medallion */
+  /* Full-width stacked primary & secondary CTAs on phones (zero text clipping in all 5 languages!) */
   body #archive .library-intro .quick-paths{
-    order:4!important;gap:.5rem!important;margin-top:.1rem!important;
+    order:4!important;width:100%!important;max-width:24rem!important;margin:.1rem auto 0!important;
+    gap:.5rem!important;
   }
   body #archive .library-intro .quick-paths:not(:has(.replay-panel[open],.reply-check[open])) :is(.replay-panel,.reply-check)>summary{
-    min-height:3rem!important;padding:.62rem .45rem!important;
-    font-size:clamp(.8rem,3.45vw,.9rem)!important;line-height:1.18!important;
-    border-radius:.95rem!important;white-space:nowrap!important;
+    min-height:2.95rem!important;padding:.68rem 1rem!important;
+    font-size:.94rem!important;line-height:1.22!important;
+    border-radius:.95rem!important;white-space:normal!important;text-wrap:balance!important;
   }
   body #archive .library-intro .hero-secondary-row{
-    order:5!important;margin:.35rem 0 .1rem!important;
+    order:5!important;width:100%!important;justify-content:center!important;margin:.4rem 0 .15rem!important;
   }
   body #archive .library-intro .hero-secondary-row .demo-start{
     min-height:2.4rem!important;padding:.35rem .75rem!important;font-size:.86rem!important;
   }
-  /* Sleek compact 2x2 Check-In grid (half the vertical bulk, zero clutter) */
+  /* Check-In card sits cleanly below the first screen fold (never sliced under the tab bar or Vesper) */
   body #archive .library-intro .therapy-checkin{
-    order:6!important;margin-top:.55rem!important;padding:.85rem .85rem .9rem!important;
-    gap:.58rem!important;border-radius:1.15rem!important;
+    order:6!important;width:100%!important;margin-top:1.1rem!important;padding:.95rem .9rem 1rem!important;
+    gap:.62rem!important;border-radius:1.15rem!important;
   }
   body #archive .library-intro .therapy-checkin .checkin-head h2{
     font-size:1.3rem!important;
@@ -4893,17 +4899,23 @@ html[data-theme="light"] .therapy-kicker{
   }
 }
 
+@media(max-width:520px){
+  body #archive .library-intro .quick-paths:not(:has(.replay-panel[open],.reply-check[open])){
+    grid-template-columns:1fr!important;gap:.48rem!important;
+  }
+}
+
 /* Fix broken hollow-oval Quick Preview pill on mobile /#archive */
 @media(max-width:660px){
   .book-preview-btn{
     position:relative!important;
     display:inline-flex!important;align-items:center!important;justify-content:center!important;
     height:2.25rem!important;min-height:2.25rem!important;line-height:1!important;
-    padding:0 .98rem!important;margin-top:.55rem!important;
+    padding:0 1rem!important;margin-top:.55rem!important;
     font-size:.82rem!important;font-weight:620!important;
     border-radius:999px!important;
   }
-  .book-preview-btn::after{content:"";position:absolute;inset:-6px -4px}
+  .book-preview-btn::after{content:"";position:absolute;inset:-6px 0}
   html:not([data-theme="light"]) #archive .book-preview-btn{
     background:rgba(255,228,158,.12)!important;color:#ffe49e!important;
     border-color:rgba(255,228,158,.32)!important;
