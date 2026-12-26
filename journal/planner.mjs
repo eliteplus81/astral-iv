@@ -10,7 +10,7 @@ export const planner = `<!doctype html>
 <main id="content" class="planner">
 <header><a class="return-library" href="/field-notes/">← Back to check-in</a>
 <h1 id="planner-title">Work through a decision</h1>
-<p>Compare your options and build a calm reply.</p>
+<p>Weigh real time, energy, and trade-offs—and leave with one steady reply plus a backup step you fully control.</p>
 <a class="plan-alt-link" href="/#replay">Or rewrite a text →</a></header>
 <noscript>Enable JavaScript to draft a plan here, or <a href="/the-four-roles/">read a worked example</a>.</noscript>
 <div id="workshop" hidden><label class="plan-picker" for="situation">Situation<select id="situation">

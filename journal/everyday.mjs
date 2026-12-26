@@ -97,7 +97,7 @@ export const gallery = `<!doctype html><html lang="en"><head><meta charset="utf-
   <title>Artwork and credits | Astral IV Journal</title><meta name="description" content="Full photography and illustration credits, licenses, and original source links for every image in Venus in Drafts."><link rel="stylesheet" href="/field-notes/journal.css"></head><body>
   <header class="masthead"><a class="wordmark" href="/field-notes/">Astral IV Journal</a><a class="app-link" href="/">Open Astral IV</a></header>
   <main id="content" class="gallery"><a class="return-library view-back" href="/field-notes/">← Back to check-in</a><h1>Artwork and credits</h1>
-  <p>Credits and original sources for every photograph and illustration in Venus in Drafts.</p><ul>${Object.entries(art).map(([id,a]) => {
+  <p>Every human photograph and sculpted illustration in Venus in Drafts is intentionally curated and credited—follow any source below to visit the original creator.</p><ul>${Object.entries(art).map(([id,a]) => {
     const rawHeading = a.title && !/^(Unsplash|Pexels) · /.test(a.title) ? a.title : [a.artist, a.date].filter(Boolean).join(' · ');
     const heading = rawHeading.replace(/\s*\(Feature\)$/, '');
     const subline = a.artist ? [a.artist, a.date].filter(Boolean).join(' · ') : (a.id || '');

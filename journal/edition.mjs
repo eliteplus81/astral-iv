@@ -38,10 +38,10 @@ export const casebook = `<!doctype html><html lang="en"><head>
 <body><a class="skip" href="#content">Skip to content</a>
 <header class="masthead"><a class="wordmark" href="/field-notes/">Astral IV Journal</a><a class="app-link" href="/">Open Astral IV</a></header>
 <main id="content" class="case-page">
-<div class="casebook-top-bar"><a class="return-library view-back" href="/field-notes/">← Back to check-in</a><span class="casebook-sub">15 interactive everyday scenarios</span></div>
+<div class="casebook-top-bar"><a class="return-library view-back" href="/field-notes/">← Back to check-in</a><span class="casebook-sub">15 interactive rehearsals for real-world texts</span></div>
 ${groupCase}
 <section id="sample">
-<header class="locker-intro"><span>A 30-second decision about sharing fairly</span><h2>The Last Locker</h2>
+<header class="locker-intro"><span>A 30-second rehearsal in fair negotiation without resentment</span><h2>The Last Locker</h2>
 <p>Two teams each need a whole locker for their equipment. Only one is left. You have the key. What would make the arrangement fair to both teams?</p></header>
 <div hidden id="answer"><ol class="task-track"><li>Before</li><li>After</li><li>What changed?</li></ol>
 <fieldset id="allocation"><legend>What would you propose first?</legend>

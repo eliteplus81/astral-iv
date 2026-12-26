@@ -74,6 +74,7 @@ const checkinChev = '<svg class="checkin-chev" viewBox="0 0 16 16" width="14" he
 const therapyCheckIn = `<section class="therapy-checkin" aria-labelledby="checkin-title">
   <div class="checkin-head">
     <h2 id="checkin-title">${slideText(33)}</h2>
+    <p>${slideText(34)}</p>
   </div>
   <div class="checkin-grid">
     <button type="button" class="checkin-pill" data-checkin="ground" data-plate="garden"><span>${slideText(7)}</span>${checkinChev}</button>

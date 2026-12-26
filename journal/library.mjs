@@ -54,6 +54,7 @@ export function library(html, atlas) {
  <div class="shelf">
  <a class="return-library view-back" href="/">← Back to check-in</a>
  <header class="shelf-heading"><h2>Reflection guides</h2> <form class="archive-search" role="search" hidden><label for="journal-search">Search Venus in Drafts</label><input type="search" placeholder="Search “say no” or “guilt”" id="journal-search" autocomplete="off"></form></header>
+ <p class="library-tip">35 searchable guides with word-for-word scripts for anxious silences, family expectations, money talks, and clean boundaries.</p>
  ${guideLink}<div class="topics" hidden><label for="topic">Topic</label><select id="topic" aria-label="Filter by topic">${Object.entries(
    { all: ['All articles'], ...groups, saved: ['Saved'] },
  )

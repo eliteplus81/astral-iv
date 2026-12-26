@@ -55,7 +55,7 @@ export function atlas(names, exercises, values, escape) {
       <div class="atlas-intro">
         <a class="return-library view-back" href="/">← Back to check-in</a>
         <h2 id="map-title">Your sign map</h2>
-        <p>Spin the wheel to see how your words land.</p>
+        <p>Spin the interactive wheel to see how your private motive, two inner checks, and outward tone shape every conversation.</p>
         <form hidden id="lookup">
           <div class="choose"><label for="core">Starting sign</label>
           <select id="core">${names.map((name) => `<option${name === 'Gemini' ? ' selected' : ''}>${name}</option>`).join('')}</select>

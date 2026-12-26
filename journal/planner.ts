@@ -579,28 +579,28 @@ if (picker) {
     const titleMap: Record<string, [string, string]> = {
       decline: [
         'Say no without over-explaining',
-        'Pick a calm line and copy it right away.',
+        'Hold your boundary cleanly without guilt—pick a steady line and copy it ready to send.',
       ],
       capacity: [
         'Protect your energy when stretched thin',
-        'Grab a boundary line, or build your backup step.',
+        'Copy a clear bandwidth limit right away, or build a self-controlled backup step.',
       ],
       trust: [
         'Repair trust cleanly, on their timeline',
-        'Pick a grounded line, or tailor your repair.',
+        'Own what happened without begging or defending—leave with a grounded apology they can answer freely.',
       ],
       chores: [
         'Set a fair boundary at home',
-        'Define a fair split—or a boundary you control.',
+        'End silent resentment—define a workable split or lock in a boundary you control yourself.',
       ],
       own: [
         'Untangle a hard choice',
-        'Compare two options and keep a backup step.',
+        'Weigh what each option truly costs in time and energy, then leave with one clear decision and backup step.',
       ],
     };
     const [headTitle, headSub] = titleMap[selector.value] || [
       'Work through a decision',
-      'Compare your options and build a calm reply.',
+      'Weigh real time, energy, and trade-offs—and leave with one steady reply plus a backup step you fully control.',
     ];
     get('planner-title').textContent = t(headTitle);
     get('planner-title').nextElementSibling!.textContent = t(headSub);
