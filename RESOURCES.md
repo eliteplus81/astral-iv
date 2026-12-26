@@ -1,6 +1,6 @@
-# ASTRAL IV — Resources, Dependencies & Asset Provenance
+# ASTRAL IV & Venus in Drafts — Resources, Dependencies & Asset Provenance
 
-This document inventories **every resource, software library, 3D model, font, shader/audio technique, specification, and development tool** used to build **ASTRAL IV** (both the modular React + TypeScript + Three.js codebase in this archive and the companion zero-CDN standalone offline HTML build).
+This document inventories **every resource, software library, 3D model, curated photograph, font, shader/audio technique, specification, and development tool** used to build **ASTRAL IV** (the React + TypeScript + Three.js 3D application and zero-CDN standalone offline HTML build) and **Venus in Drafts** (the companion self-guided communication therapy studio in `journal/`).
 
 ---
 
@@ -44,6 +44,8 @@ Built and verified with **Node.js `v22.23.5`** and **npm `12.2.2`**.
 | `@types/react` | `^19.3.0` | `19.3.3` | MIT | React TypeScript definitions | https://github.com/DefinitelyTyped/DefinitelyTyped |
 | `@types/react-dom` | `^19.3.0` | `19.3.0` | MIT | React DOM TypeScript definitions | https://github.com/DefinitelyTyped/DefinitelyTyped |
 | `@types/node` | `^26.6.6` | `26.6.11` | MIT | Node.js TypeScript definitions | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| `playwright-core` | `1.64.1` | `1.64.1` | Apache-2.0 | Headless browser verification & visual QA automation | https://playwright.dev/ |
+| `@breezystack/lamejs` | `1.2.7` | `1.2.7` | LGPL-3.0 | Local offline MP3 encoding for the optional listening edition CLI (`scripts/audio/`; never bundled into browser clients) | https://github.com/breezystack/lamejs |
 
 ---
 
@@ -94,18 +96,33 @@ Every planet, moon, ring system, star, galaxy, nebula, ribbon, particle wake, an
 
 ---
 
-## 6. Typography, Icons & Template Files
+## 6. Typography, Icons, Photography & Venus in Drafts Assets
+
+### A. Self-Hosted Typography & Icons
 
 | Resource | Usage | Source / License |
 | :--- | :--- | :--- |
-| **Fahkwang** | Wordmark, openings, world names, and landings | [SIL Open Font License 1.1](public/fonts/fahkwang-OFL.txt) |
-| **Radley** | Reading titles, book-style prose, and italic exercises | [SIL Open Font License 1.1](public/fonts/radley-OFL.txt) |
-| **Barlow Condensed** | Navigation, flight actions, and field labels | [SIL Open Font License 1.1](public/fonts/barlowcondensed-OFL.txt) |
-| **JetBrains Mono** | Eyebrow metadata & structural tags (React `index.html`) | Google Fonts — **SIL Open Font License 1.1 (OFL-1.1)** |
+| **Instrument Serif** | Venus in Drafts display headings & wordmark (`journal/type/`) | **SIL Open Font License 1.1 (OFL-1.1)** |
+| **DM Sans** | Venus in Drafts UI controls, forms, check-ins, and Vesper dialogue (`journal/type/`) | **SIL Open Font License 1.1 (OFL-1.1)** |
+| **Fahkwang** | Astral IV wordmark, openings, world names, and landings | [SIL Open Font License 1.1](public/fonts/fahkwang-OFL.txt) |
+| **Radley** | Long-form reading prose across Astral IV and Venus in Drafts | [SIL Open Font License 1.1](public/fonts/radley-OFL.txt) |
+| **Barlow Condensed** | Astral IV navigation, flight actions, and field labels | [SIL Open Font License 1.1](public/fonts/barlowcondensed-OFL.txt) |
+| **JetBrains Mono** | Eyebrow metadata & structural tags (Astral IV `index.html`) | Google Fonts — **SIL Open Font License 1.1 (OFL-1.1)** |
 | **System Font Fallback** | Standalone offline HTML (`standalone/astral_iv_offline.html`) | OS-native serif/sans/monospace stacks (zero network requests / zero CDN) |
-| **Lucide Icons** | UI icons (`lucide-react` in React; minimal inline `<svg>` in standalone HTML) | Lucide (`lucide.dev`) — **ISC License** |
-| **Astral IV Mark** | `public/favicon.svg` (browser tab icon) | Astral IV artwork |
+| **Lucide Icons** | Astral IV UI icons (`lucide-react` in React; minimal inline `<svg>` in standalone HTML) | Lucide (`lucide.dev`) — **ISC License** |
+| **Venus in Drafts Sculpted Mark & Vector System** | `journal/venus.svg`, generated `favicon.ico`, `journal/print-art.mjs` (3D botanical cutout portals, enamel sign seals, two-tone desk/studio icons), and `journal/avatar.ts` (Vesper volumetric 3D orb) | Original authored vector artwork (zero emoji chrome, zero AI sparkles) |
+| **Astral IV Mark** | `public/favicon.svg` (browser tab icon) | Original Astral IV artwork |
 | **Vite Template Scaffold Files** | `public/icons.svg` and `src/assets/{hero.png,react.svg,vite.svg}` (unused Vite template files) | Vite React-TS starter template — **MIT License** |
+
+### B. Curated Non-AI Photography & Artwork (`journal/paintings/`)
+
+- **171 credited visual entries** tracked with SHA-256 file integrity hashes in `journal/paintings/credits.json` and verified on every build (`scripts/stage-journal.mjs`) and test run (`tests/journal-editorial.test.mjs`).
+- Comprises contemporary, racially diverse, **non-AI human photography** (Unsplash License, Pexels License, and Creative Commons attributions) processed into unique, non-duplicated cutouts and editorial thumbnails across `/`, `/plan/`, `/signs/`, `/signs/<sign>/`, `/casebook/`, `/research/`, and all 35 guides, alongside map/sky illustrations.
+- All creator names, licenses, and original source links are consolidated cleanly on `/artwork/` rather than stamped onto individual photographs.
+
+### C. Localized Dictionaries & Zero-AI Guided Studio
+
+- **5 hand-maintained editions** (`en`, `pt-BR`, `pt-PT` 1945 pre-AO90 orthography, `fr`, `es`) spanning `7,720` shared keys in `src/translations/*.json`, inline 5-language editorial banks in `journal/*.json`, and Vesper's 8 preset therapy modalities in `journal/avatar-therapy.ts` / `journal/avatar-brain.ts` (browser-native Web Speech API synthesis; zero runtime AI calls).
 
 ---
 
@@ -114,15 +131,16 @@ Every planet, moon, ring system, star, galaxy, nebula, ribbon, particle wake, an
 These tools were used during development and asset compilation and are **not required at runtime** to run `npm install && npm run dev`:
 
 - **Python 3.12 (`3.12.16`)**, **NumPy**, **Pillow (PIL)**, and **libwebp (`cwebp 1.3.2`)** — Used in the offline avatar compiler scripts to parse MakeHuman `.obj`/`.mhclo`/`.target.gz` and VRoid `.vrm` files, retarget the 38-bone skeleton, repaint celestial couture RGBA masks, compress WebP textures, and export the four `.glb` models plus the gzipped base64 pack for the standalone offline HTML build.
-- **Playwright (`1.65.2`) + Headless Chromium (ANGLE SwiftShader WebGL)** — Used for automated desktop (`1280×720`) and Retina mobile (`390×844 @ 2x`) visual and zero-error verification across Welcome, Chapters 1–5, and 1-on-1 Compare Someone.
+- **Playwright (`playwright-core 1.64.1`) + Headless Chrome** — Used for automated desktop (`1440×900`) and Retina mobile (`360×780 @ 2x`) visual, contrast, overflow, i18n, and zero-error verification across both Astral IV and Venus in Drafts, paired with Impeccable (`detect` / `measure align`).
 - **Look-Dev Concept Exploration** — Early visual direction explorations were referenced during shader look-dev (not bundled in application code or runtime assets).
 
 ---
 
 ## 8. License Summary
 
-- **Codebase & Shaders:** Custom-authored for ASTRAL IV.
-- **Third-Party Runtime & Build Packages:** Exclusively permissive open-source licenses (**MIT**, **ISC**, **Zlib**, **Apache-2.0**).
+- **Codebase, Shaders & Vector Art:** Custom-authored for ASTRAL IV and Venus in Drafts.
+- **Third-Party Runtime Packages:** Exclusively permissive open-source licenses (**MIT**, **ISC**, **Zlib**, **Apache-2.0**). The optional offline MP3 CLI dev dependency (`@breezystack/lamejs`, LGPL-3.0) runs only during local editorial audio encoding and is never shipped in client bundles.
 - **Fonts:** **SIL Open Font License 1.1 (OFL-1.1)**. The built offline edition embeds the faces and notices.
+- **Curated Photography (`journal/paintings/`):** Credited non-AI contemporary photography (Unsplash License, Pexels License, CC BY / public domain) with SHA-256 verification and centralized attributions at `/artwork/`.
 - **3D Character Base Assets (Public Repository & Offline Edition):** **100% CC0 1.0 Public Domain** (MakeHuman/MPFB2 CC0 packs and VRoid official CC0 samples). Optional hosted Cinema Mocap character packs (Adobe Mixamo, royalty-free for hosted games under Adobe's Mixamo Terms) are compiled exclusively at build time into non-downloadable in-app `.apak` runtime bundles and are excluded from the public repository and offline download.
-- **Copyleft / Non-Commercial Restrictions:** None.
+- **Runtime Copyleft / Non-Commercial Restrictions:** None.
