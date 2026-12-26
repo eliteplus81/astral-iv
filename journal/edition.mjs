@@ -74,7 +74,7 @@ ${groupCase}
 function readingMap(index) {
   const core = (index + 8) % 12;
   return `<aside class="sign-strip" aria-label="Signs in this example">
-    <p class="symbol-key">The signs are symbolic prompts. They can’t tell you what someone thinks or predict how they’ll respond. Check the reading against what was actually said.</p>
+    <p class="symbol-key">Twelve perspectives for seeing what’s really happening beneath a conversation—from what you meant to how it lands.</p>
     <a href="#role-0">Core · motive<strong>${names[core]}</strong></a>
     <a href="#role-2">Exterior · action<strong>${names[index]}</strong></a>
     <a href="#role-1">Balance · two checks<strong>${names[(core + 3) % 6]} &amp; ${names[((core + 3) % 6) + 6]}</strong></a>

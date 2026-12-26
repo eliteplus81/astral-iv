@@ -391,7 +391,7 @@ if (picker) {
     get('chosen-action').hidden = quick;
     contactCheck.hidden = quick || !check;
     sendCopy.hidden = !check;
-    get('quick-status').textContent = 'Only the selected sentence is copied. Nothing is sent.';
+    get('quick-status').textContent = 'Copies your selected line straight to your clipboard.';
     get('chosen-action').textContent = check
       ? get('outcome').textContent || 'Review your decision'
       : '';
@@ -503,7 +503,7 @@ if (picker) {
     remember();
     try {
       await navigator.clipboard.writeText(currentReply);
-      (quick ? get('quick-status') : status).textContent = 'Copied only the reply.';
+      (quick ? get('quick-status') : status).textContent = 'Reply copied.';
     } catch {
       const field = quick ? tones.find((t) => t.checked)!.parentElement! : reply;
       if (field === reply) {
@@ -587,7 +587,7 @@ if (picker) {
       ],
       trust: [
         'Repair trust cleanly, on their timeline',
-        'Pick a grounded starting line below, or tailor the repair underneath—never promise more than you can genuinely keep.',
+        'Pick a grounded starting line below, or tailor your own repair step by step.',
       ],
       chores: [
         'Set a fair boundary at home',
@@ -641,7 +641,7 @@ if (picker) {
           state.stale = false;
           get('workshop').classList.add('reviewing');
           refresh(false);
-          get('reason').textContent = t('Only the reply goes on your clipboard. Your reasons stay in your notes.');
+          get('reason').textContent = t('Ready to copy — keeps your private notes to yourself.');
           copy.disabled = false;
           get('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
         };
@@ -880,7 +880,7 @@ if (picker) {
         issue = once ? replyIssue(choice, stance.value, currentReply) : '';
         get('wording').hidden = !stance.value;
         get('stance-note').textContent = choice
-          ? 'Only your message goes into Copy reply. Review custom wording yourself.'
+          ? 'Ready to copy whenever the wording feels like you.'
           : 'Accept and Decline become available when the checks settle a choice.';
         get('stance-label').textContent = choice
           ? t('What does “') + choice + t('” mean for your reply?')

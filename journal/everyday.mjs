@@ -65,7 +65,7 @@ export function conversationPage(page, slug, tools, signs) {
     <div class="two-checks"><p><b>${signs[(index+3)%12]}</b><br><span>${first}</span></p><p><b>${signs[(index+9)%12]}</b><br><span>${second}</span></p></div></section>
     <section class="decision" id="decision"><small>Exterior</small><h2>${question}</h2>
     <p>What happened next makes a difference. Sometimes the conversation is already over.</p><div class="moves">${option(a,answerA)}${option(b,answerB,privateSecond)}${option(...another.map(row => esc(row[0])))}</div>
-    <small>Personal drafts stay here until you leave. Nothing is sent.</small></section>
+    <small>Private on your device — edit freely before copying.</small></section>
     <div id="replay" data-replay="${index}" data-own-first></div>
     <details class="personal-option"><summary>Deep dive: map your message through the 4 signs</summary>${writer(index, undefined, false, { motive, questions: [first, second], reflection: reflect })}</details>
     <section class="after-note" id="apply"><h2>What happens next</h2><p>${end}</p>
@@ -97,7 +97,7 @@ export const gallery = `<!doctype html><html lang="en"><head><meta charset="utf-
   <title>Artwork and credits | Astral IV Journal</title><meta name="description" content="Full photography and illustration credits, licenses, and original source links for every image in Venus in Drafts."><link rel="stylesheet" href="/field-notes/journal.css"></head><body>
   <header class="masthead"><a class="wordmark" href="/field-notes/">Astral IV Journal</a><a class="app-link" href="/">Open Astral IV</a></header>
   <main id="content" class="gallery"><a class="return-library view-back" href="/field-notes/">← Back to check-in</a><h1>Artwork and credits</h1>
-  <p>Every photograph and illustration used across Venus in Drafts is listed and credited here in one place so reading pages stay calm and uncluttered. Each entry links to its original creator and license below; no endorsement is implied.</p>
+  <p>Every photograph and illustration in Venus in Drafts is credited below with a direct link to its creator and license.</p>
   <p>The same symbol follows a sign from its portrait to the conversation guide. Its place on the four-sign wheel shows which role it plays in that reading.</p><ul>${Object.entries(art).map(([id,a]) => {
     const rawHeading = a.title && !/^(Unsplash|Pexels) · /.test(a.title) ? a.title : [a.artist, a.date].filter(Boolean).join(' · ');
     const heading = rawHeading.replace(/\s*\(Feature\)$/, '');

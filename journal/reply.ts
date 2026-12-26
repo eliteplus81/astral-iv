@@ -698,7 +698,7 @@ function baseDraft(input:string, t:(s:string)=>string) {
     /(?:saturday|sábado|samedi|shift|turno|plantão)/iu.test(line);
   return {line,topic:shift?'shift':'',fromNotes,hint:!line ? empty : fromNotes ? 'I turned your notes into a first-person draft. Check the details before copying.' : removed ? hint :
     line===raw ? 'Check the wording before copying. You can edit it here.' :
-    /, (?:but|mas|mais|pero) /iu.test(line) ? 'I kept the offer and the limit together. Check that both still sound right.' : 'Change anything that doesn’t sound like you. Copying won’t send it.'};
+    /, (?:but|mas|mais|pero) /iu.test(line) ? 'I kept the offer and the limit together. Check that both still sound right.' : 'Tweak any word to match your voice, then copy when ready.'};
 }
 
 const canOffer = /^(?:i can|eu posso|posso|consigo|eu consigo|je peux|puedo|yo puedo) (?!not\b|no\b|não\b|pas\b|only\b|barely\b)\S/iu;

@@ -339,7 +339,7 @@ export function reviewPanel(signs: string[]) {
       (persistent
         ? 'This browser keeps the last situation number, result and review time per sign.'
         : 'Progress lasts only on this page.') +
-      ' Typed answers are never saved.</p>',
+      ' Practice freely — everything stays private.</p>',
   );
   if (seen.length) {
     const reset = document.createElement('button');

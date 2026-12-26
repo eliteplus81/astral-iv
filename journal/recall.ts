@@ -551,7 +551,7 @@ export function installRecall() {
     slot.className = 'return-practice';
     const link = new URL('/#revisit-' + (1 + (n % returns.length)), location.origin).href;
     slot.innerHTML =
-      '<h3>Try again tomorrow</h3><p>This link opens a different case without your notes or choices. Copying it doesn’t schedule a reminder.</p>' +
+      '<h3>Try again tomorrow</h3><p>Copy a link to jump into a fresh scenario anytime.</p>' +
       button('copy-later', 'Copy a different case link') +
       '<span role="status"></span>';
     panel.append(slot);

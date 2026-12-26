@@ -251,7 +251,7 @@ export function getOnboardingSteps(cfg: AvatarConfig): AvatarReply[] {
     {
       tourStep: 1,
       tourTotal: 4,
-      text: t('Hey — I’m {name}. Venus in Drafts is a private, self-guided communication therapy space (zero AI, zero tracking). Whenever a text or boundary feels heavy, I’ll help you pause, ground yourself, or find one calm line.').replace('{name}', name),
+      text: t('Hey — I’m {name}. Whenever a text or boundary feels heavy, I’m here to help you pause, breathe, and find one calm line—completely private on your device.').replace('{name}', name),
       actions: [
         { label: t('Show me the two doors'), run: 'tour:1', primary: true },
         { label: t('30-second grounding pause'), run: 'ground:0' },
@@ -271,7 +271,7 @@ export function getOnboardingSteps(cfg: AvatarConfig): AvatarReply[] {
       tourStep: 3,
       tourTotal: 4,
       spotlight: '.sign-carousel-band',
-      text: t('Think of the 12 signs here as a mirror for tone, not horoscopes: what you meant (Core), two grounded checks (Balance), and how your message actually reads on someone else’s screen (Exterior).'),
+      text: t('Think of the 12 signs here as mirrors for tone: what you meant (Core), two grounded checks (Balance), and how your message reads on someone else’s screen (Exterior).'),
       actions: [
         { label: t('Next: plans & practice'), run: 'tour:3', primary: true },
         { label: t('Explore my sign map'), run: 'go:/#map' },
@@ -1005,7 +1005,7 @@ export function answerAvatarQuery(
   // ── 5. CORE APP FAQs & TOOLS (Therapy scope, Grounding, Zero AI, Privacy, PWA, 4-Sign, Reply Check, Planner) ──
   if (/\b(?:therapy|therapist|counsel|clinical|mental health|what is this app|main focus|what is venus|terapia|terapeuta|therapie|therapeute)\b/i.test(f)) {
     return {
-      text: t('Venus in Drafts is a private, self-guided communication therapy space grounded in behavioral psychology—not a substitute for licensed clinical therapy. Start with a 30-second grounding pause, a boundary check, or a clearer draft.'),
+      text: t('Venus in Drafts is a private, self-guided communication studio grounded in behavioral psychology. Start with a 30-second grounding breath, a boundary plan, or a clearer draft.'),
       actions: [
         { label: t('30-second grounding pause'), run: 'ground:0', primary: true },
         { label: t('Write a clearer message'), run: 'act:open-drafter' },
@@ -1036,7 +1036,7 @@ export function answerAvatarQuery(
   }
   if (/\b(?:privacy|private|data|save|store|server|track|free|paywall|price|cost|subscription|privac|prive|privad|dados|datos|donnees|gratis|gratuit)\b/i.test(f) && !/\b(?:dinner|bill|trip|split)\b/i.test(f)) {
     return {
-      text: t('Venus in Drafts is free and completely private. Everything you type stays on your own device—nothing is sent to a server or anyone else, and leaving a page clears drafts automatically.'),
+      text: t('Venus in Drafts is free and completely private. Everything you write stays on your own device and clears cleanly whenever you’re done.'),
       actions: [{ label: t('Write a clearer message'), run: 'act:open-drafter', primary: true }],
     };
   }

@@ -55,7 +55,7 @@ export function atlas(names, exercises, values, escape) {
       <div class="atlas-intro">
         <a class="return-library view-back" href="/">← Back to check-in</a>
         <h2 id="map-title">Your sign map</h2>
-        <p>Pick any sign or drag the wheel—no birth chart required. Each lens compares what you meant privately (Core), what you weigh first (Balance), and how your words sound to others (Exterior).</p>
+        <p>Spin the wheel or choose a sign to compare what you meant privately (Core) with how your words land (Exterior).</p>
         <form hidden id="lookup">
           <div class="choose"><label for="core">Starting sign</label>
           <select id="core">${names.map((name) => `<option${name === 'Gemini' ? ' selected' : ''}>${name}</option>`).join('')}</select>
@@ -112,7 +112,7 @@ export function atlas(names, exercises, values, escape) {
         <div><h2>${core} to <em>${item.sign}</em></h2>
         ${roleContext(i)}<aside class="map-move"><small>A practical takeaway</small><p>${escape(moments.actions[i][0])}</p></aside>
         <p><b>1 · ${core} Core</b> <span>${intentions[i]}</span></p>
-        <details class="map-more"><summary>Why these signs?</summary><p>The signs are symbolic prompts. They can’t tell you what someone thinks or predict how they’ll respond. Check the reading against what was actually said.</p><p>Venus in Drafts uses ${core} as a prompt for ${themes[i]}. That’s why the first question starts there. The two checks bring in ${themes[(i + 3) % 6]} and ${themes[((i + 3) % 6) + 6]}.</p><p>From ${core}, move three places either way for the two Balance checks. Four places forward gives you ${item.sign}, the outward action (Exterior).</p><p><span>${pace}</span> <span>The theme for ${item.sign} is ${values[e].toLowerCase()}.</span></p>
+        <details class="map-more"><summary>Why these signs?</summary><p>Twelve perspectives for seeing what’s really happening beneath a conversation—from what you meant to how it lands.</p><p>Venus in Drafts uses ${core} as a prompt for ${themes[i]}. That’s why the first question starts there. The two checks bring in ${themes[(i + 3) % 6]} and ${themes[((i + 3) % 6) + 6]}.</p><p>From ${core}, move three places either way for the two Balance checks. Four places forward gives you ${item.sign}, the outward action (Exterior).</p><p><span>${pace}</span> <span>The theme for ${item.sign} is ${values[e].toLowerCase()}.</span></p>
         <a href="/the-tempo-flip/">Explore the change in pace →</a></details></div>
         <div><h3>Two checks before you act</h3><p>Together these questions form Balance. A direct answer from the person involved carries more weight than a guess about what they might want.</p>
         <ul>${[names[(i + 3) % 6], names[((i + 3) % 6) + 6]].map((check, j) => `<li><b>${j + 2} · ${check}</b> <span>${escape(balanceQuestions[(i+3)%6 + j*6])}</span></li>`).join('')}</ul>

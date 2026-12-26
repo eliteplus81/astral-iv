@@ -57,11 +57,11 @@
       "Copiar respuesta"
     ],
     [
-      "Personal drafts stay here until you leave. Nothing is sent.",
-      "Os rascunhos ficam nesta página até sair. Nada é enviado.",
-      "Os rascunhos ficam nesta página até você sair. Nada é enviado.",
-      "Les brouillons restent sur cette page jusqu’à votre départ. Rien n’est envoyé.",
-      "Tus borradores se quedan en esta página hasta que salgas. No se envía nada."
+      "Private on your device — edit freely before copying.",
+      "Privado no teu dispositivo — edita à vontade antes de copiar.",
+      "Privado no seu dispositivo — edite à vontade antes de copiar.",
+      "Privé sur ton appareil — modifie librement avant de copier.",
+      "Privado en tu dispositivo — edita libremente antes de copiar."
     ],
     [
       "Artwork and credits",
@@ -190,11 +190,11 @@
       "¿Qué te cuesta decir en voz alta?"
     ],
     [
-      "Nothing is sent. Check the draft before copying it. Your text clears when you leave this page.",
-      "Nada é enviado. Revê o rascunho antes de o copiares. Ao saíres desta página, o texto é apagado.",
-      "Nada é enviado. Confira o rascunho antes de copiar. Seu texto é apagado ao sair desta página.",
-      "Rien ne part. Relis le brouillon avant de le copier. Ton texte s’efface quand tu quittes cette page.",
-      "No se envía nada. Revisa el borrador antes de copiarlo. Tu texto se borra al salir de esta página."
+      "Everything stays private in your browser — edit freely and copy when ready.",
+      "Tudo fica privado no teu navegador — edita à vontade e copia quando estiver pronto.",
+      "Tudo fica privado no seu navegador — edite à vontade e copie quando estiver pronto.",
+      "Tout reste privé dans ton navigateur — modifie librement et copie quand tu es prêt.",
+      "Todo permanece privado en tu navegador — edita a tu gusto y copia cuando quieras."
     ],
     [
       "What if they already replied or went quiet?",
@@ -204,11 +204,11 @@
       "¿Y si ya respondió o guardó silencio?"
     ],
     [
-      "Change anything that doesn’t sound like you. Copying won’t send it.",
-      "Altera o que não soa a ti. Copiar não envia a mensagem.",
-      "Mude o que não combina com você. Copiar não envia a mensagem.",
-      "Change ce qui ne te ressemble pas. Copier le texte ne l’envoie pas.",
-      "Cambia lo que no suene a ti. Copiar el mensaje no lo envía."
+      "Tweak any word to match your voice, then copy when ready.",
+      "Ajusta qualquer palavra à tua voz e copia quando estiver pronta.",
+      "Ajuste qualquer palavra ao seu jeito e copie quando estiver pronto.",
+      "Ajuste chaque mot à ta voix, puis copie quand c’est juste.",
+      "Ajusta cualquier palabra a tu voz y copia cuando esté lista."
     ],
     [
       "A pause leaves their feelings unknown. If nobody needs an answer to make a plan, it’s fine to wait.",
@@ -218,11 +218,11 @@
       "Una pausa no revela lo que siente la otra persona. Si nadie necesita una respuesta para organizarse, puedes esperar."
     ],
     [
-      "You’ll see your first message beside your revision. You decide what changed. The journal can’t read your conversation.",
-      "Vais ver a mensagem inicial ao lado da nova versão. Tu decides o que mudou. O diário não tem acesso à conversa.",
-      "Você vai ver a mensagem inicial ao lado da nova versão. Você decide o que mudou. O diário não tem acesso à conversa.",
-      "Tu verras ton premier message à côté de la nouvelle version. À toi de juger ce qui change. Le journal n’a pas accès à ta conversation.",
-      "Verás tu primer mensaje junto a la nueva versión. Tú decides qué cambia. El diario no tiene acceso a tu conversación."
+      "Compare your first draft side by side with a calmer revision.",
+      "Compara o teu primeiro rascunho lado a lado com uma versão mais calma.",
+      "Compare seu primeiro rascunho lado a lado com uma versão mais calma.",
+      "Compare ton premier brouillon côte à côte avec une version plus posée.",
+      "Compara tu primer borrador lado a lado con una versión más serena."
     ],
     [
       "One answer may matter more. A firm limit on time, money or contact can rule out an option you’d otherwise prefer.",
@@ -344,11 +344,11 @@
       "¿Cómo sabrás si la decisión te funcionó? (opcional)"
     ],
     [
-      "Only the reply goes on your clipboard. Your reasons stay in your notes.",
-      "Só a resposta é copiada. Os motivos ficam nas tuas notas.",
-      "Só a resposta é copiada. Os motivos ficam nas suas notas.",
-      "Seule la réponse est copiée. Tes raisons restent dans tes notes.",
-      "Solo se copia la respuesta. Tus motivos quedan en las notas."
+      "Ready to copy — keeps your private notes to yourself.",
+      "Pronto a copiar — mantém as tuas notas privadas só para ti.",
+      "Pronto para copiar — mantém suas notas privadas só com você.",
+      "Prêt à copier — garde tes notes privées rien que pour toi.",
+      "Listo para copiar — guarda tus notas privadas solo para ti."
     ],
     [
       "A 30-second decision about sharing fairly",

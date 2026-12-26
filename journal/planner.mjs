@@ -29,7 +29,7 @@ export const planner = `<!doctype html>
 <label><input type="radio" name="tone" value="2">I’m not available for that shift.</label>
 <label><input type="radio" name="tone" value="3">I’m at capacity this week, so I won’t be able to jump in.</label>
 <label><input type="radio" name="tone" value="4">I’d love to catch up, just not this week—can we aim for next week instead?</label></fieldset>
-<div id="quick-tools" class="plan-tools"></div><small id="quick-status" role="status">Only the reply goes on your clipboard. Your reasons stay in your notes.</small>
+<div id="quick-tools" class="plan-tools"></div><small id="quick-status" role="status">Ready to copy — keeps your private notes to yourself.</small>
 <a href="/plan/#own">Still deciding? Compare two options →</a>
 <h2>Private notes <i>Optional</i></h2>
 <label>What are you declining? <input id="request" maxlength="120" placeholder="Covering the Friday shift"></label>
@@ -58,7 +58,7 @@ export const planner = `<!doctype html>
 <div id="reply-box" hidden>
 <label for="stance"><span id="stance-label">How will you respond?</span>
 <select id="stance"><option value="">No reply · private plan only</option><option value="yes">Accept</option><option value="no">Decline</option><option value="later">Ask for time</option><option value="own">Write my own reply</option></select></label>
-<div id="wording" hidden><label for="reply">Reply to send</label><textarea id="reply" maxlength="350" rows="3" placeholder="Only your message goes here."></textarea></div>
+<div id="wording" hidden><label for="reply">Reply to send</label><textarea id="reply" maxlength="350" rows="3" placeholder="Your ready-to-send reply…"></textarea></div>
 <small id="stance-note"></small><p id="mismatch" hidden role="alert"></p></div>
 <label id="capacity-box" hidden>How much room do you have?<input id="capacity" maxlength="70" placeholder="e.g., 3 free hours this week"></label>
 <label>How will you know the choice worked for you? (optional)<input id="measure" maxlength="140" placeholder="I talk to the same person twice"></label>
@@ -90,7 +90,7 @@ ${['step','fallback'].map((key,i)=>`<div id="review-${key}" hidden>
 <button type="button" id="keep" hidden>Keep my version</button>
 <button type="button" id="undo" hidden>Undo replacement</button></div>
 <div id="revision" hidden><p></p><button type="button">Replace my draft</button></div>
-<small role="status" id="plan-status">Saved privately in this tab if you go back. Nothing is sent.</small><button id="reset-plan" type="button">Clear this draft</button>
+<small role="status" id="plan-status">Saved privately while you work.</small><button id="reset-plan" type="button">Clear this draft</button>
 <p id="follow"></p><a id="further" href="/the-four-roles/">Read a worked example →</a></section>
 </div><details class="plan-study"><summary>How the four-sign method maps here</summary><a href="/research/#plan">Why a plan needs a trigger</a><p class="role-caption">Your goal is the Core. Your two Balance checks weigh benefit and feasibility. Your next action is the Exterior. When a fact changes, revisit the check it affects. <a href="/the-four-roles/#decision">See all four roles in one example</a>.</p>
 </details><a class="sample-link" href="/casebook/">Try the group chat case</a></div></main></body></html>`;

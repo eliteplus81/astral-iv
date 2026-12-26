@@ -231,7 +231,7 @@ export function takeaway(key) {
     <textarea rows="4" id="response" maxlength="1400" placeholder="Write your own next step…"></textarea>
     <div class="plan-tools" hidden><button type="button" data-example>Use an example</button><button type="button" data-copy disabled>Copy my plan</button></div>
     <template>${example}</template>
-    <small><a href="#decision">Change exercise choices</a> · <a href="/plan/">Start my own situation</a><br>Copy before leaving. Saving the article won’t save your writing.</small>
+    <small><a href="#decision">Change exercise choices</a> · <a href="/plan/">Start my own situation</a><br>Copy your favorite line whenever you’re ready.</small>
     <p><strong>Follow up</strong> ${check}</p>${key === 'understanding-other-people' ? '<a href="/cancer-exterior/">How to help a friend who’s gone quiet →</a>' : ''}</section>`;
 }
 
@@ -338,6 +338,6 @@ export function primer(key) {
  <p>Venus in Drafts uses zodiac signs as prompts for thinking through a choice. You can try any example without knowing your sign.</p>
  <dl><div><dt>Core</dt><dd>What do I want, and why?</dd></div><div><dt>Check 1</dt><dd>What would get me closer to that goal?</dd></div><div><dt>Check 2</dt><dd>What limits or other people’s needs could change my choice?</dd></div><div><dt>Exterior</dt><dd>What will I actually do or say?</dd></div></dl>
  <p>The two checks together are called <b>Balance</b>. Give more weight to the stronger evidence. On the <a href="/#map">sign map</a>, start at the Core. Count three places in either direction for the checks and four forward for the Exterior.</p>
- <p>The <b>Tempo Flip</b> is the difference between the pace of your private thinking and the pace others see. A sign can suggest a question. It can’t predict someone’s behavior.</p>
+ <p>The <b>pace shift</b> reveals how your private rhythm can sound faster—or cooler—on the outside than you meant.</p>
  ${key === 'the-four-roles' ? '' : '<a href="/the-four-roles/">See a worked example →</a>'}</details>`;
 }

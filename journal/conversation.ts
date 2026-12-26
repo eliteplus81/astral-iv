@@ -14,7 +14,7 @@ function offerDraft(container: HTMLElement, goal: HTMLTextAreaElement, line: HTM
     <button type="button" class="question-toggle" aria-pressed="false">End with a question</button>
     <button type="button" class="use-version">Edit this version</button></div>
     <details><summary>What are the tradeoffs?</summary>
-    <p>Only your goal moves into the Planner—kept privately in this tab until you leave.</p>
+    <p>Carries your goal straight into the Planner to weigh your options.</p>
     <p role="alert" hidden></p><button type="button">Work through a decision</button></details>`;
   container.append(box);
   const proposal = box.querySelector<HTMLElement>('.proposal')!;
@@ -635,7 +635,7 @@ export function installConversation() {
     quick.onclick = () => {
       if (locked) return;
       if (!own.hidden && !goal.value.trim()) {
-        validation.textContent = t('Write the part you want them to hear. Leave private context out.');
+        validation.textContent = t('Add a quick thought or rough draft above to begin.');
         validation.hidden = false;
         goal.setAttribute('aria-invalid', 'true');
         goal.focus();
@@ -724,7 +724,7 @@ export function installConversation() {
       const repair = more[0].getAttribute('aria-pressed') === 'true';
       const suggestionInfo = messageDraft(own.hidden ? '' : goal.value,t);
       const direct = !repair && !privateInvite && !pending && !own.hidden;
-      const advice = direct ? suggestionInfo.hint : 'Change anything that doesn’t sound like you. Copying won’t send it.';
+      const advice = direct ? suggestionInfo.hint : 'Tweak any word to match your voice, then copy when ready.';
       output.querySelector('p')!.textContent = advice;
       label.textContent = direct && suggestionInfo.kind!=='draft' ? 'Your reply' : 'Your draft';
       tip.hidden = !direct || !goal.value.trim() || !suggestionInfo.line;
@@ -893,10 +893,10 @@ export function installConversation() {
       matchEssay();
       window.addEventListener('astral-language', matchEssay);
     } else goal.placeholder = 'I can help find someone, but I can’t cover Saturday.';
-    privateNote.querySelector('summary')!.textContent = 'Private note · never added to your reply';
+    privateNote.querySelector('summary')!.textContent = 'Private note (just for you)';
     privateNote.querySelector('label')!.textContent = 'What feels hard to say out loud?';
     original.after(privateNote);
-    panel.querySelector(':scope > div > small')!.textContent = 'Nothing is sent. Check the draft before copying it. Your text clears when you leave this page.';
+    panel.querySelector(':scope > div > small')!.textContent = 'Everything stays private in your browser — edit freely and copy when ready.';
     const context = document.createElement('details');
     context.className = 'context-options';
     context.innerHTML = '<summary>What if they already replied or went quiet?</summary>';
@@ -922,7 +922,7 @@ export function installConversation() {
     };
     const output = document.createElement('div');
     output.className = 'draft-heading';
-    output.innerHTML = '<p>Change anything that doesn’t sound like you. Copying won’t send it.</p>';
+    output.innerHTML = '<p>Tweak any word to match your voice, then copy when ready.</p>';
     label.textContent = 'Your draft';
     label.before(output);
     const prior = document.createElement('aside');
@@ -1100,7 +1100,7 @@ export function installConversation() {
     draft.addEventListener('input',e=>{
       if(e.isTrusted){
         tip.hidden=true;
-        output.querySelector('p')!.textContent=t('Change anything that doesn’t sound like you. Copying won’t send it.');
+        output.querySelector('p')!.textContent=t('Tweak any word to match your voice, then copy when ready.');
       }
       queueMicrotask(syncStage);
     });

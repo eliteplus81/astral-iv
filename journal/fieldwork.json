@@ -517,11 +517,11 @@
       "Cómo podría sonar"
     ],
     [
-      "Your message stays here unless you copy it. This editor uses your wording and examples. It can’t read the conversation.",
-      "O texto fica aqui até o copiar. O editor usa as suas palavras e exemplos. Não lê a conversa.",
-      "O texto fica aqui até você copiar. O editor usa suas palavras e exemplos. Ele não lê a conversa.",
-      "Le texte reste ici tant que vous ne le copiez pas. L’éditeur utilise vos mots et des exemples. Il ne lit pas la conversation.",
-      "El texto se queda aquí hasta que lo copies. El editor usa tus palabras y ejemplos. No lee la conversación."
+      "Private by design — shaped directly from your words, ready to copy when it feels right.",
+      "Privado de origem — moldado directamente a partir das tuas palavras, pronto a copiar quando soar certo.",
+      "Privado por padrão — moldado direto das suas palavras, pronto para copiar quando parecer certo.",
+      "Privé par conception — façonné à partir de tes mots, prêt à copier dès qu’il sonne juste.",
+      "Privado por diseño — formado a partir de tus palabras, listo para copiar cuando suene bien."
     ],
     [
       "When helping turns into taking over",
@@ -629,11 +629,11 @@
       "Tu mapa de signos"
     ],
     [
-      "Only the draft below will become your starting goal. You’ll choose the options. It stays in this tab’s history.",
-      "Só o rascunho abaixo servirá de objetivo inicial. Escolha as opções a seguir. O texto fica no histórico deste separador.",
-      "Só o rascunho abaixo vira seu objetivo inicial. Você escolhe as opções a seguir. O texto fica no histórico desta aba.",
-      "Seul le brouillon ci-dessous devient votre objectif de départ. Vous choisirez les options. Le texte reste dans l’historique de cet onglet.",
-      "Solo el borrador de abajo será tu objetivo inicial. Tú eliges las opciones. El texto queda en el historial de esta pestaña."
+      "Carries your draft straight into the Planner to weigh your options.",
+      "Leva o teu rascunho directamente para o Planeador para pesares as opções.",
+      "Leva seu rascunho direto para o Planejador para pesar suas opções.",
+      "Transfère ton brouillon directement dans le Planificateur pour peser tes options.",
+      "Lleva tu borrador directo al Planificador para sopesar tus opciones."
     ],
     [
       "Compare choices",
@@ -713,11 +713,11 @@
       "¿Qué temes que haya entendido la otra persona?"
     ],
     [
-      "Private note · never added to your reply",
-      "Nota privada · fica fora da resposta",
-      "Nota privada · fica fora da resposta",
-      "Note privée · exclue de la réponse",
-      "Nota privada · no se incluye en la respuesta"
+      "Private note (just for you)",
+      "Nota privada (só para ti)",
+      "Nota privada (só para você)",
+      "Note privée (juste pour toi)",
+      "Nota privada (solo para ti)"
     ],
     [
       "I can help find someone, but I can’t cover Saturday.",
@@ -776,11 +776,11 @@
       "Puedo revisar las diapositivas pero no puedo rehacerlas esta noche."
     ],
     [
-      "Edit or copy this reply. Nothing is sent.",
-      "Edite ou copie esta resposta. Nada é enviado.",
-      "Edite ou copie a resposta. Nada será enviado.",
-      "Modifiez ou copiez cette réponse. Rien n’est envoyé.",
-      "Edita o copia la respuesta. No se envía nada."
+      "Tweak the wording or copy when you’re ready.",
+      "Ajusta o texto ou copia quando estiveres pronto.",
+      "Ajuste o texto ou copie quando estiver pronto.",
+      "Ajuste la formulation ou copie quand tu es prêt.",
+      "Ajusta el texto o copia cuando estés listo."
     ],
     [
       "More options",
@@ -811,11 +811,11 @@
       "Probar el ejemplo de las diapositivas"
     ],
     [
-      "Write what you meant. You’ll get an editable draft. Nothing is sent.",
-      "Escreva o que queria dizer. Vai receber um rascunho que pode editar. Nada é enviado.",
-      "Escreva o que você quis dizer. Você pode editar o rascunho. Nada é enviado.",
-      "Écrivez ce que vous vouliez dire. Vous pourrez modifier le brouillon. Rien ne sera envoyé.",
-      "Escribe lo que querías decir. Podrás editar el borrador. No se envía nada."
+      "Drop in rough thoughts to get one calm, editable reply.",
+      "Escreve as tuas ideias soltas para receberes uma resposta calma e editável.",
+      "Jogue suas ideias soltas para receber uma resposta calma e editável.",
+      "Dépose tes idées en vrac pour obtenir une réponse calme et modifiable.",
+      "Escribe tus ideas sueltas para obtener una respuesta serena y editable."
     ],
     [
       "What did you send? (optional)",
@@ -1238,11 +1238,11 @@
       "Deshacer el cambio"
     ],
     [
-      "Try a change before copying. Only the editor is copied.",
-      "Experimente outra versão. Só será copiado o texto no editor.",
-      "Experimente outra versão. Só o texto no editor será copiado.",
-      "Essayez une autre formulation. Seul le texte dans l’éditeur sera copié.",
-      "Prueba otra versión. Solo se copia el texto del editor."
+      "Try a variation below, then copy your favorite.",
+      "Experimenta uma variação abaixo e copia a tua preferida.",
+      "Teste uma variação abaixo e copie sua preferida.",
+      "Essaie une variante ci-dessous, puis copie celle qui te convient.",
+      "Prueba una variación abajo y copia tu favorita."
     ],
     [
       "I’m sorry about “…”.",
@@ -1644,11 +1644,11 @@
       "¿Ha cambiado algo desde entonces?"
     ],
     [
-      "Write the part you want them to hear. Leave private context out.",
-      "Escreva o que quer dizer à outra pessoa. Guarde os pormenores privados para si.",
-      "Escreva o que quer dizer à pessoa. Deixe de fora os detalhes particulares.",
-      "Écrivez ce que vous voulez dire à la personne. Gardez les détails privés pour vous.",
-      "Escribe lo que quieres decirle. Omite los detalles privados."
+      "Add a quick thought or rough draft above to begin.",
+      "Escreve acima uma ideia rápida ou rascunho para começar.",
+      "Escreva acima uma ideia rápida ou rascunho para começar.",
+      "Ajoute une idée rapide ou un brouillon ci-dessus pour commencer.",
+      "Escribe arriba una idea rápida o borrador para empezar."
     ],
     [
       "No reply needed. They understood you.",
@@ -1798,11 +1798,11 @@
       "Comparar responder ahora y esperar"
     ],
     [
-      "Only your goal goes into the planner. It stays in this tab’s history. Leaving clears this page’s drafts.",
-      "Só o seu objectivo passa para o plano. Fica no histórico deste separador. Ao sair, perde os rascunhos desta página.",
-      "Só seu objetivo vai para o plano. Ele fica no histórico desta aba. Ao sair, você perde os rascunhos desta página.",
-      "Seul votre objectif passe dans le plan. Il reste dans l’historique de cet onglet. Quitter cette page efface les brouillons.",
-      "Solo tu objetivo pasa al plan. Se guarda en el historial de esta pestaña. Al salir se borran los borradores de esta página."
+      "Your goal carries smoothly into the Planner — private to this session.",
+      "O teu objectivo segue directamente para o Planeador — privado nesta sessão.",
+      "Seu objetivo segue direto para o Planejador — privado nesta sessão.",
+      "Ton objectif passe directement dans le Planificateur — privé pour cette séance.",
+      "Tu objetivo pasa directamente al Planificador — privado en esta sesión."
     ],
     [
       "Clarify what I meant now",
@@ -1959,11 +1959,11 @@
       "Descartar la respuesta anterior"
     ],
     [
-      "You compare your own words here. The journal does not analyse your chat.",
-      "Compare aqui as suas palavras. O diário não analisa a conversa.",
-      "Compare suas palavras aqui. O diário não analisa sua conversa.",
-      "Comparez vos propres mots ici. Le journal n’analyse pas vos échanges.",
-      "Aquí comparas tus propias palabras. El diario no analiza tu conversación."
+      "See what you meant beside how your reply reads out loud.",
+      "Vê o que querias dizer ao lado de como a tua resposta soa em voz alta.",
+      "Veja o que você quis dizer ao lado de como sua resposta soa em voz alta.",
+      "Vois ce que tu voulais dire face à la façon dont ta réponse sonne à voix haute.",
+      "Ve lo que quisiste decir junto a cómo suena tu respuesta en voz alta."
     ],
     [
       "They told me it hurt",
@@ -2015,11 +2015,11 @@
       "Privado por ahora · copia desactivada"
     ],
     [
-      "This draft disappears when you leave. Nothing is sent.",
-      "O rascunho desaparece ao sair. Nada é enviado.",
-      "O rascunho desaparece quando você sai. Nada é enviado.",
-      "Ce brouillon disparaît à votre départ. Rien n’est envoyé.",
-      "Este borrador desaparece al salir. No se envía nada."
+      "Stays private in your browser — ready whenever you want to copy.",
+      "Fica privado no teu navegador — pronto quando quiseres copiar.",
+      "Fica privado no seu navegador — pronto quando você quiser copiar.",
+      "Reste privé dans ton navigateur — prêt dès que tu veux copier.",
+      "Queda privado en tu navegador — listo cuando quieras copiar."
     ],
     [
       "I’m done without sending",
@@ -2309,11 +2309,11 @@
       "Lee esto primero"
     ],
     [
-      "These space illustrations and photographs were cropped and resized for the journal. The medallions combine twelve image details with zodiac symbols. No endorsement is implied.",
-      "Estas ilustrações e fotografias do espaço foram recortadas e redimensionadas para o diário. Os medalhões combinam doze pormenores com símbolos do zodíaco. Não implicam qualquer apoio institucional.",
-      "Estas ilustrações e fotografias do espaço foram recortadas e redimensionadas para o diário. Os medalhões combinam doze detalhes com símbolos do zodíaco. Não há endosso institucional.",
-      "Ces illustrations et photographies de l’espace ont été recadrées et redimensionnées pour le journal. Les médaillons associent douze détails aux signes du zodiaque. Cela n’implique aucun soutien institutionnel.",
-      "Estas ilustraciones y fotografías del espacio se recortaron y redimensionaron para el diario. Los medallones combinan doce detalles con símbolos zodiacales. Esto no implica respaldo institucional."
+      "Original photography and space imagery curated and cropped for Venus in Drafts, paired with custom twelve-sign medallions.",
+      "Fotografia original e imagens espaciais curadas para Venus in Drafts, combinadas com medalhões próprios dos doze signos.",
+      "Fotografia original e imagens espaciais curadas para Venus in Drafts, combinadas com medalhões próprios dos doze signos.",
+      "Photographies originales et images spatiales choisies pour Venus in Drafts, associées aux médaillons des douze signes.",
+      "Fotografía original e imágenes espaciales seleccionadas para Venus in Drafts, combinadas con medallones propios de los doce signos."
     ],
     [
       "Source and credit",
@@ -2442,11 +2442,11 @@
       "Antes de copiar, confirma que la acción descrita es cierta."
     ],
     [
-      "Only your final line will be copied.",
-      "Só será copiada a última frase.",
-      "Só a frase final será copiada.",
-      "Seule votre dernière phrase sera copiée.",
-      "Solo se copiará tu última frase."
+      "Copies your polished reply straight to your clipboard.",
+      "Copia a tua resposta final directamente para a área de transferência.",
+      "Copia sua resposta final direto para a área de transferência.",
+      "Copie ta réponse finale directement dans ton presse-papiers.",
+      "Copia tu respuesta final directamente al portapapeles."
     ],
     [
       "I’m happy with either.",

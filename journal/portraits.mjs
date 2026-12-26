@@ -35,8 +35,8 @@ function page(title, description, body) {
 <main id="content" class="portraits">${body}</main></body></html>`;
 }
 const guide = `<details class="portrait-method"><summary>How to read a portrait</summary>
-<p>Venus in Drafts uses your birth sign as the Core of a symbolic portrait, built on our four-sign reflection method. A birth date can select a page here, but it can’t define your personality, predict a relationship, or tell you what someone secretly thinks.</p>
-<p>Look for a pattern that recurs across different parts of your life. Give the exceptions equal attention. Being drawn to someone’s qualities, a piece of music or a particular place doesn’t change the four signs in your reading.</p>
+<p>Your birth sign opens a four-part communication portrait—your inner drive (Core), what pulls you in two directions (Balance), and how your words land (Exterior).</p>
+<p>Start with the pattern that feels most familiar, or explore any sign portrait that mirrors what you’re navigating right now.</p>
 <p>The four signs describe one person. Core is the private motive. The two Balance perspectives bring different concerns into view, with no fixed priority. Exterior is the genuine way your motive can become visible to someone else.</p></details>`;
 const patternTags = [
   'Initiating first', 'Unspoken favors', 'Thinking aloud', 'Silent caretaking',
@@ -58,7 +58,7 @@ export function portraitPages(
       `
 <header class="portrait-index"><a class="return-library view-back" href="/field-notes/">← Back to check-in</a><h1>12 communication patterns</h1>
 <p>${note("portrait")}</p>
-<p class="birth-explainer">We use zodiac signs as plain-language reflection prompts—not horoscopes—to compare what you meant privately (Core), what you weigh first (Balance), and how your words sound to others (Exterior).</p>
+<p class="birth-explainer">Twelve zodiac lenses for comparing what you meant privately (Core), what grounds you (Balance), and how your words land (Exterior).</p>
 <details class="birth-link" hidden><summary>Find my sign by birthday</summary><form id="portrait-birth"><label>Month<select id="birth-month" aria-label="Birth month" required><option value="">Month</option></select></label><label>Day<select id="birth-day" aria-label="Birth day" required disabled><option value="">Day</option></select></label><button>Find my portrait</button></form><p class="birth-answer" role="status">Only month and day are used, on this device.</p></details>
 <details class="exterior-picker"><summary>Browse by how your texts land</summary><nav aria-label="Choose your Exterior">${signs.map((s) => `<a href="/${s.name.toLowerCase()}-exterior/">${s.name}</a>`).join('')}</nav></details></header>
 <nav class="sign-shelf" aria-label="Choose your birth sign">${signs.map((s) => `<a href="${pathFor(s.name)}">${world(s)}<span><strong>${s.name}</strong><em class="sign-pattern-tag">${patternTags[s.index]}</em>${fieldwork.portraits[s.index][0]}</span></a>`).join('')}</nav>
@@ -95,7 +95,7 @@ export function portraitPages(
       : '';
     const read = `<header class="portrait-banner" data-portrait-sign="${core.name}"><img src="${art(t.name)}" alt="${esc(t.name)}" fetchpriority="high"><div>
 <a href="/signs/">← All twelve portraits</a><h1>${t.name} <em>Core</em></h1><p>${t.title}</p></div></header>
-<details class="role-legend"><summary>How the four signs fit together</summary><p>The signs are symbolic prompts. They can’t tell you what someone thinks or predict how they’ll respond. Check the reading against what was actually said.</p><p class="portrait-key"><b>Core</b> is what drives you. <b>Balance</b> gives you two perspectives to weigh. <b>Exterior</b> is what others see you do.</p>
+<details class="role-legend"><summary>How the four signs fit together</summary><p>Twelve perspectives for seeing what’s really happening beneath a conversation—from what you meant to how it lands.</p><p class="portrait-key"><b>Core</b> is what drives you. <b>Balance</b> gives you two perspectives to weigh. <b>Exterior</b> is what others see you do.</p>
 <nav class="portrait-orbit" aria-label="Your four signs">${line(core, 'Core', 'inner')}${line(a, 'Balance', 'balance')}${line(b, 'Balance', 'second-view')}${line(e, 'Exterior', 'outer')}</nav></details>
 <div class="portrait-copy">
 <h2>${fieldwork.portraits[i][0]}</h2><p>${esc(moments.openings[i][0])}</p>

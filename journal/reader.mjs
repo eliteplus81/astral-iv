@@ -54,7 +54,7 @@ export function writer(i, key = exteriorKey(i), showEdit = false, context, portr
   const label = (role, text) => `<label><span>${text}</span><textarea data-part="${role}" data-personal rows="2" autocomplete="off" maxlength="1400"></textarea></label>`;
   return `<div class="own-reading" id="my-message">
     <h2>Start with your own words</h2>
-    <p>You’ll see your first message beside your revision. You decide what changed. The journal can’t read your conversation.</p>
+    <p>Compare your first draft side by side with a calmer revision.</p>
     ${label('before','What do you remember saying?')}
     <small>${portrait ? 'This reading starts from the sign you chose.' : 'This reading starts from the topic. Use it only if it fits.'}</small>
     <p class="role-title" id="role-0">${seal(i)}<span>Core</span> · <b>${signs[i]}</b></p>
@@ -76,7 +76,7 @@ export function writer(i, key = exteriorKey(i), showEdit = false, context, portr
       <div hidden><b>${paired || facts ? evidence : 'What I heard back'}</b><p translate="no" data-personal data-reference="evidence"></p></div>
       <p>${context?.reflection ?? question}</p>
     </div>
-    <small>Only your final line will be copied.</small>
+    <small>Copies your polished reply straight to your clipboard.</small>
     <p>If they asked for space, respect that request. You can finish here with a private draft and no follow-up.</p>
     <div class="write-actions" hidden>
       <label><input type="checkbox" checked> <span>Private for now · copying off</span></label>
@@ -87,7 +87,7 @@ export function writer(i, key = exteriorKey(i), showEdit = false, context, portr
       <button type="button" class="erase">Erase my draft</button>
       <small role="status"></small>
     </div>
-    <small>This draft disappears when you leave. Nothing is sent.</small>
+    <small>Stays private in your browser — ready whenever you want to copy.</small>
   </div>`;
 }
 
