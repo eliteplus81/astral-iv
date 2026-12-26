@@ -77,11 +77,11 @@ export const STUDIO_UI = {
   privateBadge: ['Private plan · Not to send', 'Plano privado · Não enviar', 'Plano privado · Não enviar', 'Plan privé · Ne pas envoyer', 'Plan privado · No enviar'] as L5,
   draftBadge: ['Ready to edit & copy', 'Pronto a editar e copiar', 'Pronto para editar e copiar', 'Prêt à ajuster et copier', 'Listo para editar y copiar'] as L5,
   placeholder: [
-    'Paste rough notes, a birthday, or ask anything…',
-    'Cola notas soltas, um aniversário ou pergunta…',
-    'Cole notas soltas, aniversário ou pergunte…',
-    'Colle tes notes, une date ou demande…',
-    'Pega notas sueltas, cumpleaños o pregunta…',
+    'Paste notes, a birthday, or ask…',
+    'Notas, aniversário ou pergunta…',
+    'Notas, aniversário ou pergunta…',
+    'Notes, date ou question…',
+    'Notas, cumpleaños o pregunta…',
   ] as L5,
 };
 
