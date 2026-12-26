@@ -4473,7 +4473,6 @@ body:has(input:focus,textarea:focus,select:focus,.replay-panel[open],.reply-chec
   .va-root{right:8px!important;bottom:80px!important}
   .va-orb{width:2.75rem!important;height:2.75rem!important}
   .va-bubble{max-height:min(78dvh,34rem)!important}
-  main{padding-bottom:5.25rem!important}
   .preset-starters .starter-card,
   .therapy-checkin .checkin-pill,
   .group-case .check-choices button{padding-right:1rem}
@@ -4865,7 +4864,9 @@ html[data-theme="light"] .therapy-kicker{
     bottom:calc(4.15rem + env(safe-area-inset-bottom,0px))!important;
   }
   .va-orb{width:2.65rem!important;height:2.65rem!important}
-  main{padding-bottom:7.5rem!important}
+  main{padding-bottom:0!important}
+  body #archive .cover-stories{margin-bottom:1.5rem!important}
+  body{padding-bottom:calc(5.25rem + env(safe-area-inset-bottom,0px))!important}
 
   /* /#map: 1-line title + compact card so spinning zodiac wheel sits clearly in view */
   body #map .atlas-top{padding-top:.75rem!important;gap:.75rem!important}
