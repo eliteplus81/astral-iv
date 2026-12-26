@@ -3660,16 +3660,16 @@ html:not([data-theme="light"]) body #archive .library-intro .reply-check[open] .
 /* Organic Curved SVG Speech Tail shared by Whisper & Main Speech Bubble */
 .va-tail-svg{
   position:absolute;
-  right:1.05rem;
-  bottom:-20px;
-  width:44px;height:23px;
+  right:1.15rem;
+  bottom:-13px;
+  width:34px;height:15px;
   overflow:visible;
   pointer-events:none;
   z-index:2;
-  filter:drop-shadow(0 8px 10px rgba(3,0,14,.46));
+  filter:drop-shadow(0 6px 8px rgba(3,0,14,.42));
 }
 .va-tail-fill{fill:#100824}
-.va-tail-stroke{stroke:rgba(255,228,158,.42);stroke-width:1.25}
+.va-tail-stroke{stroke:rgba(255,228,158,.36);stroke-width:1.1}
 
 /* First-visit gentle sculpted whisper bubble emerging directly from the orb */
 .va-whisper{
@@ -3729,21 +3729,27 @@ html:not([data-theme="light"]) body #archive .library-intro .reply-check[open] .
 }
 @media(max-width:760px){
   .va-bubble{
-    bottom:calc(100% + .72rem);
+    bottom:calc(100% + .92rem);
     width:min(22.5rem,calc(100vw - 1.25rem));
-    max-height:min(calc(100dvh - 15.8rem),26.5rem);
+    max-height:min(calc(100dvh - 16.0rem),26.5rem);
   }
-  .va-tail-svg{right:.85rem}
+  .va-tail-svg{right:1.0rem;bottom:-12px;width:30px;height:13px}
+  .va-bubble-head{padding:.56rem .66rem .52rem .68rem;gap:.42rem}
+  .va-back-btn,.va-icon-btn{width:1.88rem;height:1.88rem}
+  .va-head-tools{gap:.24rem}
+  .va-bubble-id{gap:.42rem}
+  .va-bubble-id strong{font-size:.93rem}
 }
 
 .va-bubble-head{
   position:relative;
-  display:flex;align-items:center;justify-content:space-between;gap:.55rem;
-  padding:.64rem .78rem .58rem .88rem;
+  display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+  padding:.62rem .76rem .56rem .84rem;
   border-bottom:1px solid rgba(255,240,210,.10);
   flex:none;
 }
-.va-title-stack{display:grid;gap:.06rem;min-width:0}
+.va-title-stack{display:grid;gap:.08rem;min-width:0;flex:1 1 auto}
+.va-title-row{display:flex;align-items:center;gap:.38rem;min-width:0}
 .va-stage-sub{
   font:500 .71rem/1.15 var(--ui);color:#c7bcdb;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -3765,26 +3771,29 @@ html:not([data-theme="light"]) body #archive .library-intro .reply-check[open] .
 .va-back-btn[hidden]{display:none!important}
 .va-back-btn:hover{background:rgba(255,228,158,.20);border-color:var(--va-rim);transform:translateX(-1px)}
 .va-back-btn:focus-visible{outline:2px solid var(--va-rim);outline-offset:2px}
-.va-bubble-id{display:flex;align-items:center;gap:.48rem;min-width:0}
+.va-bubble-id{display:flex;align-items:center;gap:.48rem;min-width:0;flex:1 1 auto}
 .va-bubble-id strong{
-  font:660 .98rem/1.2 var(--ui);color:#fffaf2;letter-spacing:.005em;
+  font:660 .96rem/1.2 var(--ui);color:#fffaf2;letter-spacing:.005em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .va-status-dot{
-  width:.54rem;height:.54rem;border-radius:50%;flex:none;
+  width:.52rem;height:.52rem;border-radius:50%;flex:none;
   background:radial-gradient(circle at 35% 30%,#fffdf4,var(--va-rim));
   box-shadow:0 0 0 3px rgba(255,228,158,.20);
 }
+.va-status-dot[hidden]{display:none!important}
 .va-root.is-speaking .va-status-dot{
   background:radial-gradient(circle at 35% 30%,#e6fff7,#66ecc6);
   box-shadow:0 0 0 4px rgba(102,236,198,.28);
 }
 .va-step-pill{
-  font:700 .72rem/1 var(--ui);letter-spacing:.05em;font-variant-numeric:tabular-nums;
-  padding:.24rem .54rem;border-radius:999px;
+  flex:none;white-space:nowrap;
+  font:700 .67rem/1 var(--ui);letter-spacing:.04em;font-variant-numeric:tabular-nums;
+  padding:.18rem .44rem;border-radius:999px;
   background:rgba(255,228,158,.16);color:#ffe49e;
-  border:1px solid rgba(255,228,158,.34);
+  border:1px solid rgba(255,228,158,.32);
 }
+.va-step-pill[hidden]{display:none!important}
 .va-head-tools{display:flex;align-items:center;gap:.3rem;flex:none}
 .va-icon-btn{
   width:2.08rem;height:2.08rem;border-radius:50%;padding:0;

@@ -267,6 +267,27 @@ test('Full in-bubble avatar therapy studio runs all 8 modalities without leaving
   });
   assert.equal(reset?.reply.draft, metaDraft.draft);
 
+  // Soft & Firm transforms on already-warm drafts never duplicate grammar across all 5 languages
+  for (const locale of APP_LOCALES) {
+    const warmDecline = runTherapyCommand('tx:bound:decline:warm', { locale });
+    assert.ok(warmDecline?.reply.draft);
+    const softWarm = runTherapyCommand('tx:draft:soft', {
+      locale,
+      currentDraft: warmDecline.reply.draft,
+      originalDraft: warmDecline.reply.draft,
+    });
+    assert.ok(softWarm?.reply.draft);
+    assert.doesNotMatch(softWarm.reply.draft, /able to be able to/i, `${locale} soft transform duplicated words: ${softWarm.reply.draft}`);
+    assert.doesNotMatch(softWarm.reply.draft, /—i(?:\s|['’])/, `${locale} soft transform lowercased English I: ${softWarm.reply.draft}`);
+    const firmWarm = runTherapyCommand('tx:draft:firm', {
+      locale,
+      currentDraft: warmDecline.reply.draft,
+      originalDraft: warmDecline.reply.draft,
+    });
+    assert.ok(firmWarm?.reply.draft);
+    assert.doesNotMatch(firmWarm.reply.draft, /^(?:thanks for|obrigad|merci|gracias)/i, `${locale} firm transform kept warm opener: ${firmWarm.reply.draft}`);
+  }
+
   // 5. Module 4 — Boundaries, chores refusal self-controlled fallback & pushback script
   const choresRefuse = runTherapyCommand('tx:bound:chores:refuse', { locale: 'en' });
   assert.ok(choresRefuse?.reply.stage);

@@ -871,17 +871,72 @@ export function transformInlineDraft(
     const opts = toneOptions(sourceNote || base, base, t, false);
     let softened = opts.find(([lbl]) => /soft|suav|doux/i.test(lbl))?.[1] || '';
     if (!softened || softened === base) {
+      const activeLoc = activeAppLocale(loc);
       const warmLead = L([
         'Thanks for reaching out—',
         'Obrigado pela mensagem—',
         'Obrigada por falar comigo—',
         'Merci de m’avoir écrit—',
         'Gracias por escribir—',
-      ], loc);
+      ], activeLoc);
       const alreadyWarm = /^(?:thanks|thank you|hey|hi|obrigad|merci|gracias|hola|olá|oi|coucou)/i.test(base);
-      softened = alreadyWarm
-        ? base.replace(/\bcan’t\b|\bcan't\b/g, 'won’t be able to').replace(/\bwon’t\b/g, 'am not able to')
-        : `${warmLead}${base.charAt(0).toLowerCase()}${base.slice(1)}`;
+      if (!alreadyWarm) {
+        const keepCap = activeLoc === 'en' && /^I(?:\s|['’])/.test(base);
+        const tail = keepCap ? base : `${base.charAt(0).toLowerCase()}${base.slice(1)}`;
+        softened = `${warmLead}${tail}`;
+      } else if (activeLoc === 'en') {
+        if (/\bso I have to say no\b/i.test(base)) {
+          softened = base.replace(/\bso I have to say no\b/i, 'so I’ll need to pass this time');
+        } else if (/\bcan['’]t\b(?!\s+be able)/i.test(base)) {
+          softened = base.replace(/\bcan['’]t\b/i, 'won’t be able to');
+        } else if (/\bwon['’]t\b(?!\s+be able)/i.test(base)) {
+          softened = base.replace(/\bwon['’]t\b/i, 'am not able to');
+        } else {
+          softened = /appreciate|smooth week|understanding/i.test(base)
+            ? base
+            : `${base.replace(/[.!]+$/, '')}. I really appreciate you understanding.`;
+        }
+      } else if (activeLoc === 'pt-PT') {
+        if (/tenho de dizer não/i.test(base)) {
+          softened = base.replace(/tenho de dizer não/i, 'desta vez vou ter de passar');
+        } else if (/não consigo/i.test(base)) {
+          softened = base.replace(/não consigo/i, 'desta vez não vou conseguir');
+        } else {
+          softened = /compreensão|óptima semana/i.test(base)
+            ? base
+            : `${base.replace(/[.!]+$/, '')}. Obrigado pela compreensão.`;
+        }
+      } else if (activeLoc === 'pt-BR') {
+        if (/preciso dizer não/i.test(base)) {
+          softened = base.replace(/preciso dizer não/i, 'desta vez vou precisar passar');
+        } else if (/não consigo/i.test(base)) {
+          softened = base.replace(/não consigo/i, 'desta vez não vou conseguir');
+        } else {
+          softened = /compreensão|ótima semana/i.test(base)
+            ? base
+            : `${base.replace(/[.!]+$/, '')}. Obrigada pela compreensão.`;
+        }
+      } else if (activeLoc === 'fr') {
+        if (/je dois donc dire non/i.test(base)) {
+          softened = base.replace(/je dois donc dire non/i, 'je dois donc passer mon tour cette fois');
+        } else if (/je ne peux pas/i.test(base)) {
+          softened = base.replace(/je ne peux pas/i, 'je ne vais pas pouvoir cette fois');
+        } else {
+          softened = /compréhension|belle semaine/i.test(base)
+            ? base
+            : `${base.replace(/[.!]+$/, '')}. Merci pour ta compréhension.`;
+        }
+      } else {
+        if (/tengo que decir que no/i.test(base)) {
+          softened = base.replace(/tengo que decir que no/i, 'esta vez tendré que pasar');
+        } else if (/no puedo/i.test(base)) {
+          softened = base.replace(/no puedo/i, 'esta vez no voy a poder');
+        } else {
+          softened = /entenderlo|buena semana/i.test(base)
+            ? base
+            : `${base.replace(/[.!]+$/, '')}. Gracias por entenderlo.`;
+        }
+      }
     }
     return {
       text: L([
@@ -901,7 +956,7 @@ export function transformInlineDraft(
 
   if (mode === 'firm') {
     let firmer = base
-      .replace(/^(?:thanks for (?:asking|reaching out|checking in)[—–,.\s]+|obrigad[oa] por (?:perguntares|perguntar|falar comigo)[—–,.\s]+|obrigad[oa] pela mensagem[—–,.\s]+|merci de m['’]avoir écrit[—–,.\s]+|merci de me demander[—–,.\s]+|gracias por (?:escribir|preguntar)[—–,.\s]+)/iu, '')
+      .replace(/^(?:thanks for (?:asking|reaching out|checking in|thinking of me)[—–,.\s]+|obrigad[oa] por (?:perguntares|perguntar|falar comigo|pensares em mim|lembrar de mim)[—–,.\s]+|obrigad[oa] pela mensagem[—–,.\s]+|merci d['’]avoir pensé à moi[—–,.\s]+|merci de m['’]avoir écrit[—–,.\s]+|merci de me demander[—–,.\s]+|gracias por (?:escribir|preguntar|pensar en mí)[—–,.\s]+)/iu, '')
       .replace(/\b(?:i’m really sorry,?\s*|i'm really sorry,?\s*|just wanted to say\s+|i just\s+|maybe\s+|perhaps\s+|hopefully\s+|talvez\s+|peut-être\s+|quizás\s+)/giu, '')
       .replace(/\s{2,}/g, ' ')
       .trim();

@@ -732,7 +732,7 @@ export function installAvatarAgent(): void {
   root.dataset.aura = cfg.aura;
   root.setAttribute('aria-label', t('Personal guide'));
 
-  const tailSvg = `<svg class="va-tail-svg" viewBox="0 0 46 24" width="46" height="24" aria-hidden="true" focusable="false"><path class="va-tail-fill" d="M1 0 L45 0 L44 2 C35 5, 32 12, 34 22.5 C23 11.5, 12 4.5, 2 2 Z"/><path class="va-tail-stroke" d="M2 2.2 C12 4.5, 23 11.5, 34 22.5 C32 12, 35 5, 44 2.2" fill="none"/></svg>`;
+  const tailSvg = `<svg class="va-tail-svg" viewBox="0 0 36 16" width="36" height="16" aria-hidden="true" focusable="false"><path class="va-tail-fill" d="M1 0 L35 0 L34 1.4 C27 3.8, 24 8.2, 25.2 14.5 C17.4 8.2, 10 3.4, 2 1.4 Z"/><path class="va-tail-stroke" d="M2 1.5 C10 3.4, 17.4 8.2, 25.2 14.5 C24 8.2, 27 3.8, 34 1.5" fill="none"/></svg>`;
 
   root.innerHTML = `
     <div class="va-bubble" id="va-bubble" role="dialog" aria-modal="false" aria-labelledby="va-bubble-title" hidden>
@@ -741,12 +741,14 @@ export function installAvatarAgent(): void {
           <button type="button" class="va-back-btn" id="va-back-btn" hidden aria-label="All sessions" title="All sessions">
             <svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 4.2L6.5 9L11.5 13.8"/></svg>
           </button>
-          <span class="va-status-dot" aria-hidden="true"></span>
+          <span class="va-status-dot" id="va-status-dot" aria-hidden="true"></span>
           <div class="va-title-stack">
-            <strong id="va-bubble-title" translate="no"></strong>
+            <div class="va-title-row">
+              <strong id="va-bubble-title" translate="no"></strong>
+              <span class="va-step-pill" id="va-step-pill" hidden></span>
+            </div>
             <span class="va-stage-sub" id="va-stage-sub" hidden></span>
           </div>
-          <span class="va-step-pill" id="va-step-pill" hidden></span>
         </div>
         <div class="va-head-tools">
           <button type="button" class="va-icon-btn" id="va-speak-btn" aria-label="Speak aloud" title="Speak aloud">
@@ -891,6 +893,7 @@ export function installAvatarAgent(): void {
 
   const bubble = root.querySelector<HTMLElement>('#va-bubble')!;
   const backBtn = root.querySelector<HTMLButtonElement>('#va-back-btn')!;
+  const statusDot = root.querySelector<HTMLElement>('#va-status-dot')!;
   const titleEl = root.querySelector<HTMLElement>('#va-bubble-title')!;
   const stageSub = root.querySelector<HTMLElement>('#va-stage-sub')!;
   const stepPill = root.querySelector<HTMLElement>('#va-step-pill')!;
@@ -1334,6 +1337,7 @@ export function installAvatarAgent(): void {
     currentReply = reply;
     const isDeck = Boolean(reply.showDeck);
     backBtn.hidden = isDeck;
+    statusDot.hidden = !isDeck;
     if (echoQuery) {
       userEcho.textContent = `“${echoQuery}”`;
       userEcho.hidden = false;
@@ -1496,6 +1500,7 @@ export function installAvatarAgent(): void {
     if (isCustom) {
       stepPill.hidden = true;
       backBtn.hidden = true;
+      statusDot.hidden = false;
       stageSub.hidden = true;
       progressTrack.hidden = true;
       titleEl.textContent = cfg.name;
