@@ -1,83 +1,161 @@
-// Bespoke sculpted architectural portals, machined brass-and-enamel medallions, and dual-arc crests.
-// All human photography uses the credited local archive untouched.
+// Richly sculpted Venetian botanical portals, cloisonné rosettes, cast enamel medallions, and luminous pearl accents.
+// Zero 4-point AI sparkles; all human photographic layers use the credited local archive untouched.
 const repeat = (n, draw) => Array.from({ length: n }, (_, i) => draw(i)).join('');
+
+// Sculpted 3D botanical blossom with shaded overlapping ceramic-enamel petals, gilded filigree edges, and inner stamen sheen
+const blossom = (x, y, r, n, fill, angle = 0) =>
+  `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${r / 100})">
+    ${repeat(n, i => `<g transform="rotate(${(i * 360) / n})">
+      <path d="M0 0 C-22 -24 -26 -72 0 -98 C26 -72 22 -24 0 0 Z" fill="${fill}" stroke="rgba(255,244,212,.52)" stroke-width="1.35"/>
+      <path d="M0 -14 V-78" stroke="rgba(255,250,234,.42)" stroke-width="1.1" stroke-linecap="round"/>
+    </g>`)}
+  </g>`;
+
+// Fine geometric golden lace rosette overlaid inside sculptural blossoms
+const filigree = (x, y, r, color) =>
+  `<g transform="translate(${x} ${y}) scale(${r / 100})" fill="none" stroke="${color}" stroke-width="1.55" opacity=".88">
+    ${repeat(5, i => repeat(4, j => `<ellipse cy="-40" rx="${23 + j * 2.8}" ry="${48 + j * 2}" transform="rotate(${72 * i + j * 3.5})"/>`))}
+  </g>`;
+
+// Gleaming 3D iridescent pearl bead with concentric gilded filigree halo (replaces all 4-point AI sparkles)
+const pearlGem = (x, y, r, fill, ring = '#fff4c9') =>
+  `<g transform="translate(${x} ${y})">
+    <circle r="${(r * 1.55).toFixed(1)}" fill="none" stroke="${ring}" stroke-width="1.6" opacity=".48"/>
+    <circle r="${(r * 1.24).toFixed(1)}" fill="none" stroke="${ring}" stroke-width=".9" stroke-dasharray="2 5" opacity=".62"/>
+    <circle r="${r.toFixed(1)}" fill="${fill}" stroke="rgba(255,252,240,.62)" stroke-width="1.2"/>
+    <ellipse cx="${(-r * 0.28).toFixed(1)}" cy="${(-r * 0.30).toFixed(1)}" rx="${(r * 0.34).toFixed(1)}" ry="${(r * 0.22).toFixed(1)}" transform="rotate(-26 ${(-r * 0.28).toFixed(1)} ${(-r * 0.30).toFixed(1)})" fill="#ffffff" opacity=".84"/>
+  </g>`;
+
+// Sculpted gilded crescent accent for timeless celestial elegance without AI star clichés
+const crescent = (x, y, size, fill, rot = -22) =>
+  `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${size / 50})">
+    <path d="M12 -34 A36 36 0 1 0 34 22 A27 27 0 1 1 12 -34 Z" fill="${fill}" stroke="rgba(255,250,232,.48)" stroke-width="1.4"/>
+  </g>`;
+
+// Subtle sculpted radial shell fluting inside the dome (echoes the Venetian Shell & Pearl brand mark)
+const shellFlutes = (cx, cy, r) =>
+  `<g transform="translate(${cx} ${cy})" opacity=".22" stroke="#ffecc0" fill="none">
+    ${repeat(11, i => {
+      const a = -75 + i * 15;
+      return `<path d="M0 40 L0 -${r}" transform="rotate(${a})" stroke-width="${i % 2 ? 1.1 : 1.9}" stroke-linecap="round"/>`;
+    })}
+  </g>`;
+
+// Tiny luminous starlight pinpoints (pure circular micro-dots, zero 4-point AI sparkles)
+const pinpoints = (n, w, h) =>
+  repeat(n, i => `<circle cx="${((i * 117.3 + 61) % w).toFixed(1)}" cy="${((i * 71.2 + 23) % h).toFixed(1)}" r="${(1.4 + (i % 4) * 0.65).toFixed(1)}" fill="#fff5d2" opacity="${(0.55 + (i % 4) * 0.11).toFixed(2)}"/>`);
+
+// Sculpted veined botanical fronds (iridescent glass-lacquer leaves with carved gold center veins)
+const lushFronds = (tealFill, roseFill) => `
+ <g>
+  <path d="M660 858 Q888 814 1048 538 Q996 710 894 776 Q978 746 1062 762 Q974 854 852 842 Q920 860 968 916 Q792 936 660 858 Z" fill="${tealFill}" stroke="rgba(180,255,240,.42)" stroke-width="1.7"/>
+  <path d="M686 854 Q854 800 1002 608" fill="none" stroke="rgba(230,255,248,.48)" stroke-width="2.1" stroke-linecap="round"/>
+  <path d="M812 818 Q914 794 1018 776" fill="none" stroke="rgba(230,255,248,.36)" stroke-width="1.5" stroke-linecap="round"/>
+ </g>
+ <g>
+  <path d="M456 856 Q244 864 82 566 Q120 736 232 796 Q134 756 24 790 Q126 872 246 846 Q170 874 148 934 Q352 940 456 856 Z" fill="${roseFill}" stroke="rgba(255,216,232,.42)" stroke-width="1.7"/>
+  <path d="M430 854 Q264 812 126 632" fill="none" stroke="rgba(255,238,245,.46)" stroke-width="2.1" stroke-linecap="round"/>
+  <path d="M294 826 Q192 804 74 796" fill="none" stroke="rgba(255,238,245,.34)" stroke-width="1.5" stroke-linecap="round"/>
+ </g>`;
+
 const playPauseIcons = '<span class="icon-play" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" focusable="false"><path d="M4.5 3.2L12.8 8L4.5 12.8Z" fill="currentColor"/></svg></span><span class="icon-pause" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" focusable="false"><rect x="3.5" y="3" width="3.2" height="10" rx="1" fill="currentColor"/><rect x="9.3" y="3" width="3.2" height="10" rx="1" fill="currentColor"/></svg></span>';
 
 export const cover = `<div class="venus-cover-stage" data-slideshow="cover" data-interval="6800" role="region" aria-roledescription="carousel" aria-label="Cover plates">
 <figure class="print-photo venus-cover" data-plate="vermillion" style="--plate-angle:0deg">
 <svg aria-hidden="true" focusable="false" class="paper-sky" viewBox="0 0 1080 960">
  <defs>
-  <linearGradient id="halo-glass" x1="14%" y1="6%" x2="86%" y2="94%">
-   <stop offset="0%" stop-color="#6a1e47" stop-opacity=".86"/>
-   <stop offset="48%" stop-color="#311138" stop-opacity=".92"/>
-   <stop offset="100%" stop-color="#14071d" stop-opacity=".98"/>
-  </linearGradient>
-  <radialGradient id="sphere-vermillion" cx="34%" cy="24%" r="74%">
-   <stop offset="0%" stop-color="#8b2050"/>
-   <stop offset="44%" stop-color="#481234"/>
-   <stop offset="82%" stop-color="#220922"/>
-   <stop offset="100%" stop-color="#110516"/>
+  <radialGradient id="halo-glass" cx="34%" cy="26%" r="72%">
+   <stop offset="0%" stop-color="#ffd9eb" stop-opacity=".75"/>
+   <stop offset="42%" stop-color="#d9679a" stop-opacity=".44"/>
+   <stop offset="82%" stop-color="#5a2678" stop-opacity=".60"/>
+   <stop offset="100%" stop-color="#1c0d36" stop-opacity=".88"/>
   </radialGradient>
-  <radialGradient id="sphere-iris" cx="34%" cy="24%" r="74%">
-   <stop offset="0%" stop-color="#6b44ba"/>
-   <stop offset="46%" stop-color="#351e74"/>
-   <stop offset="82%" stop-color="#1a0e42"/>
+  <radialGradient id="sphere-vermillion" cx="33%" cy="26%" r="72%">
+   <stop offset="0%" stop-color="#7c56d9"/>
+   <stop offset="38%" stop-color="#452b96"/>
+   <stop offset="76%" stop-color="#22134f"/>
+   <stop offset="100%" stop-color="#11082a"/>
+  </radialGradient>
+  <radialGradient id="sphere-iris" cx="33%" cy="26%" r="72%">
+   <stop offset="0%" stop-color="#9674f5"/>
+   <stop offset="42%" stop-color="#4b2ea8"/>
+   <stop offset="80%" stop-color="#1e114a"/>
    <stop offset="100%" stop-color="#0d0724"/>
   </radialGradient>
-  <radialGradient id="sphere-garden" cx="34%" cy="24%" r="74%">
-   <stop offset="0%" stop-color="#1d8f7b"/>
-   <stop offset="46%" stop-color="#0d524e"/>
-   <stop offset="82%" stop-color="#072a2f"/>
-   <stop offset="100%" stop-color="#03161b"/>
+  <radialGradient id="sphere-garden" cx="33%" cy="26%" r="72%">
+   <stop offset="0%" stop-color="#2ac7a8"/>
+   <stop offset="44%" stop-color="#0f6b64"/>
+   <stop offset="80%" stop-color="#073136"/>
+   <stop offset="100%" stop-color="#03181e"/>
   </radialGradient>
-  <radialGradient id="sun-outer-3d" cx="38%" cy="26%" r="72%">
-   <stop offset="0%" stop-color="#fff4d4"/>
-   <stop offset="42%" stop-color="#f0b668"/>
-   <stop offset="78%" stop-color="#c65f44"/>
-   <stop offset="100%" stop-color="#691939"/>
+  <radialGradient id="sun-outer-3d" cx="35%" cy="28%" r="70%">
+   <stop offset="0%" stop-color="#fff4c4"/>
+   <stop offset="38%" stop-color="#ffbe47"/>
+   <stop offset="78%" stop-color="#e36d35"/>
+   <stop offset="100%" stop-color="#8f2544"/>
   </radialGradient>
-  <radialGradient id="sun-inner-3d" cx="38%" cy="28%" r="70%">
-   <stop offset="0%" stop-color="#ffdfb4"/>
-   <stop offset="46%" stop-color="#df7a5d"/>
-   <stop offset="82%" stop-color="#98264e"/>
-   <stop offset="100%" stop-color="#4c102e"/>
+  <radialGradient id="sun-inner-3d" cx="36%" cy="30%" r="68%">
+   <stop offset="0%" stop-color="#ffdc9c"/>
+   <stop offset="42%" stop-color="#ff7a52"/>
+   <stop offset="82%" stop-color="#ba2456"/>
+   <stop offset="100%" stop-color="#5d1136"/>
   </radialGradient>
-  <linearGradient id="gold-metal" x1="8%" y1="6%" x2="92%" y2="94%">
-   <stop offset="0%" stop-color="#fff9e2"/>
-   <stop offset="32%" stop-color="#f1c368"/>
-   <stop offset="68%" stop-color="#a86d24"/>
-   <stop offset="100%" stop-color="#fde5aa"/>
+  <linearGradient id="gold-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+   <stop offset="0%" stop-color="#fff8dc"/>
+   <stop offset="34%" stop-color="#f7ca65"/>
+   <stop offset="68%" stop-color="#b67928"/>
+   <stop offset="100%" stop-color="#ffebb0"/>
   </linearGradient>
-  <linearGradient id="arch-ribbon" x1="0%" y1="0%" x2="100%" y2="100%">
-   <stop offset="0%" stop-color="#fff6e0" stop-opacity=".30"/>
-   <stop offset="48%" stop-color="#f1c368" stop-opacity=".10"/>
+  <linearGradient id="dome-sheen" x1="18%" y1="8%" x2="72%" y2="66%">
+   <stop offset="0%" stop-color="#ffffff" stop-opacity=".42"/>
+   <stop offset="38%" stop-color="#ffffff" stop-opacity=".10"/>
    <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
   </linearGradient>
-  <linearGradient id="dome-sheen" x1="18%" y1="6%" x2="72%" y2="62%">
-   <stop offset="0%" stop-color="#ffffff" stop-opacity=".28"/>
-   <stop offset="42%" stop-color="#ffffff" stop-opacity=".06"/>
-   <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+  <radialGradient id="petal-glow" cx="35%" cy="24%" r="76%">
+   <stop offset="0%" stop-color="#ffd59e"/>
+   <stop offset="48%" stop-color="#f2556b"/>
+   <stop offset="100%" stop-color="#7c1444"/>
+  </radialGradient>
+  <linearGradient id="leaf-teal" x1="0%" y1="0%" x2="100%" y2="100%">
+   <stop offset="0%" stop-color="#58ebd0"/>
+   <stop offset="52%" stop-color="#118277"/>
+   <stop offset="100%" stop-color="#062e34"/>
   </linearGradient>
+  <linearGradient id="leaf-rose" x1="0%" y1="0%" x2="100%" y2="100%">
+   <stop offset="0%" stop-color="#ffa5c2"/>
+   <stop offset="52%" stop-color="#d43568"/>
+   <stop offset="100%" stop-color="#551033"/>
+  </linearGradient>
+  <radialGradient id="pearl-gold" cx="32%" cy="26%" r="72%">
+   <stop offset="0%" stop-color="#ffffff"/>
+   <stop offset="42%" stop-color="#ffe49e"/>
+   <stop offset="100%" stop-color="#ba6b2c"/>
+  </radialGradient>
+  <radialGradient id="pearl-lilac" cx="32%" cy="26%" r="72%">
+   <stop offset="0%" stop-color="#ffffff"/>
+   <stop offset="46%" stop-color="#dcc4ff"/>
+   <stop offset="100%" stop-color="#6538a8"/>
+  </radialGradient>
  </defs>
- <!-- Sculpted chamfered architectural outer plinth & enamel dome -->
- <circle class="sky-halo" cx="540" cy="474" r="430" fill="url(#halo-glass)" stroke="url(#gold-metal)" stroke-width="2.6" stroke-opacity=".68"/>
- <circle class="sky-ring" cx="540" cy="474" r="402" fill="url(#sphere-vermillion)" stroke="rgba(255,244,218,.18)" stroke-width="1.6"/>
- <!-- Precision-engraved brass architectural degree dial (rotates smoothly with slide change) -->
- <g class="sky-dial" transform="translate(540 474)" stroke="url(#gold-metal)" fill="none">
-  <g class="sky-dial-spin">
-   <circle r="382" stroke-width="1.5" opacity=".72"/>
-   <circle r="364" stroke-dasharray="1 14" stroke-width="2.4" opacity=".46"/>
-   ${repeat(12, i => `<path d="M0 -382v${i % 3 ? 11 : 22}" transform="rotate(${i * 30})" stroke-width="${i % 3 ? 1.4 : 2.6}" opacity=".82"/>`)}
-  </g>
- </g>
- <!-- Studio key-light ceramic horizon disc behind the human portrait -->
- <circle class="sky-sun-outer" cx="540" cy="482" r="296" fill="url(#sun-outer-3d)" stroke="rgba(255,246,222,.36)" stroke-width="1.8"/>
- <circle class="sky-sun-inner" cx="540" cy="482" r="236" fill="url(#sun-inner-3d)"/>
- <ellipse cx="484" cy="316" rx="224" ry="122" transform="rotate(-16 484 316)" fill="url(#dome-sheen)"/>
- <!-- Dual-arc sculpted architectural curves echoing the brand monogram -->
- <path d="M188 268C294 218 424 238 540 356C656 238 786 218 892 268" fill="none" stroke="url(#arch-ribbon)" stroke-width="46" stroke-linecap="round"/>
- <ellipse class="sky-orbit" cx="540" cy="516" rx="486" ry="152" transform="rotate(-24 540 516)" stroke="url(#gold-metal)" stroke-width="2.8" stroke-opacity=".72" fill="none"/>
- <path d="M192 678C302 794 468 836 672 796C806 770 902 682 946 544" fill="none" stroke="rgba(255,239,204,.22)" stroke-width="2" stroke-linecap="round"/>
+ <circle class="sky-halo" cx="531" cy="472" r="434" fill="url(#halo-glass)" stroke="url(#gold-metal)" stroke-width="2.4" stroke-opacity=".62"/>
+ <circle class="sky-ring" cx="528" cy="466" r="408" fill="url(#sphere-vermillion)" stroke="rgba(255,255,255,.22)" stroke-width="2"/>
+ ${shellFlutes(528, 466, 376)}
+ <g class="sky-dial" transform="translate(530 467)" stroke="url(#gold-metal)" fill="none"><g class="sky-dial-spin"><circle r="381" stroke-width="2.4" opacity=".92"/><circle r="393" stroke-dasharray="1 8" stroke-width="4.2" opacity=".78"/>
+ ${repeat(60, i => `<path d="M0 -380v${i % 5 ? 10 : 28}" transform="rotate(${i * 6})" stroke-width="${i % 5 ? 1.2 : 3.2}"/>`)}</g></g>
+ <circle class="sky-sun-outer" cx="530" cy="470" r="306" fill="url(#sun-outer-3d)" stroke="rgba(255,244,205,.42)" stroke-width="2.2"/>
+ <circle class="sky-sun-inner" cx="530" cy="470" r="248" fill="url(#sun-inner-3d)"/>
+ <ellipse cx="472" cy="312" rx="238" ry="136" transform="rotate(-18 472 312)" fill="url(#dome-sheen)"/>
+ <ellipse class="sky-orbit" cx="524" cy="519" rx="542" ry="182" transform="rotate(-31 524 519)" stroke="url(#gold-metal)" stroke-width="4.5" stroke-opacity=".84" fill="none"/>
+ <!-- Rich 3D sculptural botanical rosette & filigree medallion on upper-left -->
+ ${blossom(174, 282, 134, 11, 'url(#petal-glow)', 14)}
+ ${filigree(174, 282, 90, '#fff2bd')}
+ ${pearlGem(174, 282, 22, 'url(#pearl-gold)')}
+ <!-- Sculpted gilded crescent & dimensional pearl gems (zero 4-point AI sparkles) -->
+ ${crescent(878, 168, 56, 'url(#gold-metal)', -24)}
+ ${pearlGem(958, 294, 17, 'url(#pearl-lilac)', '#e3d0ff')}
+ ${pearlGem(306, 174, 16, 'url(#pearl-gold)')}
+ <g transform="translate(347 119)">${pinpoints(14, 409, 174)}</g>
+ ${lushFronds('url(#leaf-teal)', 'url(#leaf-rose)')}
 </svg>
 <div class="cover-plates">
  <div class="cover-slide" data-slide="0" data-plate="vermillion" data-active="true">
@@ -93,22 +171,34 @@ export const cover = `<div class="venus-cover-stage" data-slideshow="cover" data
 <svg aria-hidden="true" focusable="false" class="paper-ink" viewBox="0 0 1080 960">
  <defs>
   <linearGradient id="rim-gold" x1="0%" y1="0%" x2="100%" y2="0%">
-   <stop offset="0%" stop-color="#ffeab0" stop-opacity=".12"/>
-   <stop offset="30%" stop-color="#fff6da" stop-opacity=".94"/>
-   <stop offset="70%" stop-color="#ecc064" stop-opacity=".92"/>
-   <stop offset="100%" stop-color="#ffeab0" stop-opacity=".12"/>
+   <stop offset="0%" stop-color="#ffeab0" stop-opacity=".18"/>
+   <stop offset="32%" stop-color="#fff4cc" stop-opacity=".95"/>
+   <stop offset="72%" stop-color="#f5be5b" stop-opacity=".92"/>
+   <stop offset="100%" stop-color="#ffeab0" stop-opacity=".2"/>
   </linearGradient>
-  <radialGradient id="stud-gold" cx="30%" cy="26%" r="72%">
+  <radialGradient id="bead-gold" cx="30%" cy="26%" r="70%">
    <stop offset="0%" stop-color="#ffffff"/>
-   <stop offset="44%" stop-color="#f2c468"/>
-   <stop offset="100%" stop-color="#9e6220"/>
+   <stop offset="40%" stop-color="#ffe08c"/>
+   <stop offset="100%" stop-color="#b55d28"/>
+  </radialGradient>
+  <radialGradient id="bead-rose" cx="30%" cy="26%" r="70%">
+   <stop offset="0%" stop-color="#fff2f8"/>
+   <stop offset="42%" stop-color="#ff8ab3"/>
+   <stop offset="100%" stop-color="#7c1646"/>
   </radialGradient>
  </defs>
- <!-- Single disciplined foreground brass sweep arc for true 3D depth over portrait base -->
- <path d="M132 694C254 846 534 868 784 744C892 690 962 596 992 486" fill="none" stroke="url(#rim-gold)" stroke-width="4.4" stroke-linecap="round"/>
- <path d="M224 762C376 842 588 836 774 748" fill="none" stroke="#fff9e6" stroke-opacity=".35" stroke-width="1.3" stroke-linecap="round"/>
- <circle cx="786" cy="742" r="14" fill="url(#stud-gold)" stroke="rgba(255,255,255,.58)" stroke-width="1.4"/>
- <circle cx="238" cy="766" r="8.5" fill="url(#stud-gold)" stroke="rgba(255,255,255,.45)" stroke-width="1.1"/>
+ <path d="M104 677 Q58 955 622 790 Q997 673 1020 438" fill="none" stroke="url(#rim-gold)" stroke-width="5.5" stroke-linecap="round"/>
+ <!-- Lush double-tiered sculpted camellia rosette & glowing pearl center in foreground -->
+ ${blossom(304, 808, 122, 9, 'url(#bead-gold)', -10)}
+ ${blossom(304, 808, 78, 9, 'url(#bead-rose)', 10)}
+ ${pearlGem(304, 808, 22, 'url(#bead-gold)', '#fff8dc')}
+ <!-- Sculpted pearl cluster & crescent filigree balancing the right edge -->
+ ${crescent(864, 678, 44, 'url(#bead-gold)', 28)}
+ ${pearlGem(928, 628, 14, 'url(#bead-rose)', '#ffd6ee')}
+ ${pearlGem(198, 536, 15, 'url(#bead-gold)')}
+ <circle cx="760" cy="793" r="22" fill="url(#bead-gold)" stroke="rgba(255,255,255,.58)" stroke-width="1.5"/>
+ <circle cx="732" cy="844" r="11" fill="url(#bead-rose)" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>
+ <circle cx="238" cy="402" r="10" fill="url(#bead-gold)" opacity=".88"/>
 </svg>
 </figure>
 <div class="cover-plate-bar is-minimal">
@@ -141,45 +231,44 @@ const glyphs = [
  'M22 13Q61 50 22 87M78 13Q39 50 78 87M17 50H83',
 ];
 
-// Machined bronze-and-enamel sign compass medallion (replaces flat paper petals)
+// Rich sculpted botanical-and-filigree sign cameo medallion (zero 4-point AI sparkles)
 export const jewel = i => `<svg class="sign-jewel" viewBox="0 0 400 380" aria-hidden="true" focusable="false">
  <defs>
-  <radialGradient id="jw-rim-${i}" cx="32%" cy="24%" r="74%">
-   <stop offset="0%" stop-color="var(--petal)" stop-opacity=".46"/>
-   <stop offset="68%" stop-color="var(--velvet)" stop-opacity=".92"/>
-   <stop offset="100%" stop-color="#0d0618" stop-opacity=".98"/>
+  <radialGradient id="jw-pet-${i}" cx="36%" cy="24%" r="74%">
+   <stop offset="0%" stop-color="var(--foil)"/>
+   <stop offset="48%" stop-color="var(--petal)"/>
+   <stop offset="100%" stop-color="var(--velvet)"/>
   </radialGradient>
-  <linearGradient id="jw-foil-${i}" x1="10%" y1="8%" x2="90%" y2="92%">
-   <stop offset="0%" stop-color="#fff8e0"/>
-   <stop offset="48%" stop-color="var(--foil)"/>
-   <stop offset="100%" stop-color="#9e6728"/>
-  </linearGradient>
+  <radialGradient id="jw-coin-${i}" cx="34%" cy="26%" r="74%">
+   <stop offset="0%" stop-color="var(--petal)" stop-opacity=".42"/>
+   <stop offset="65%" stop-color="var(--velvet)"/>
+   <stop offset="100%" stop-color="#0b0516"/>
+  </radialGradient>
  </defs>
- <g transform="translate(200 190)">
-  <circle r="172" fill="url(#jw-rim-${i})" stroke="url(#jw-foil-${i})" stroke-width="2.4" opacity=".95"/>
-  <circle r="154" fill="none" stroke="var(--foil)" stroke-width="1.2" opacity=".42"/>
-  <g transform="rotate(${i * 15})" stroke="var(--foil)" fill="none" opacity=".62">
-   ${repeat(12, t => `<path d="M0 -168v${t % 3 ? 8 : 16}" transform="rotate(${t * 30})" stroke-width="${t % 3 ? 1.3 : 2.2}"/>`)}
-   <path d="M-126 -38A132 132 0 0 1 126 -38" stroke-width="1.5" opacity=".55"/>
-   <path d="M126 38A132 132 0 0 1 -126 38" stroke-width="1.5" opacity=".55"/>
-  </g>
+ <g transform="translate(200 190) rotate(${i * 11})">
+  <circle r="176" fill="none" stroke="var(--foil)" stroke-dasharray="1 8" stroke-width="4" opacity=".88"/>
+  <circle r="163" fill="none" stroke="var(--foil)" stroke-width="1.6" opacity=".82"/>
+  ${blossom(0, 0, 158, 9 + (i % 4), `url(#jw-pet-${i})`)}
+  ${filigree(0, 0, 134, 'var(--foil)')}
  </g>
- <circle cx="200" cy="190" r="100" fill="var(--velvet)" stroke="url(#jw-foil-${i})" stroke-width="3"/>
- <circle cx="200" cy="190" r="88" fill="none" stroke="var(--foil)" stroke-width="1" stroke-opacity=".28"/>
- <path transform="translate(132 122) scale(1.36)" d="${glyphs[i]}" fill="none" stroke="var(--foil)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle cx="200" cy="190" r="96" fill="url(#jw-coin-${i})" stroke="var(--foil)" stroke-width="3.2"/>
+ <circle cx="200" cy="190" r="85" fill="none" stroke="var(--foil)" stroke-width="1.2" stroke-opacity=".42"/>
+ <path transform="translate(128 118) scale(1.44)" d="${glyphs[i]}" fill="none" stroke="var(--foil)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+ ${pearlGem(60, 86, 15, 'var(--foil)', '#fff4c9')}
+ ${crescent(340, 290, 24, 'var(--foil)', 26)}
 </svg>`;
 
 // The glyph is a reading cue, never an interactive target.
 const signs = 'aries taurus gemini cancer leo virgo libra scorpio sagittarius capricorn aquarius pisces'.split(' ');
 const swatches = ['vermillion', 'garden', 'iris', 'lagoon'];
 
-// Cast enamel-and-brass relief token reused across library, portraits, comparisons, and diagrams.
+// Cast enamel-and-brass relief medallion with scalloped filigree rim & specular sheen
 export function seal(i) {
   const palette = swatches[i % 4];
   return `<span class="small-world ink-seal" data-print="${palette}" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false">
-    <circle cx="50" cy="50" r="48" fill="var(--velvet)" stroke="var(--foil)" stroke-width="2.4" stroke-opacity=".75"/>
-    <path d="M16 38A42 42 0 0 1 84 38A52 30 0 0 1 16 38Z" fill="#ffffff" opacity=".11"/>
-    <circle cx="50" cy="50" r="41" fill="none" stroke="var(--foil)" stroke-width="1.2" stroke-opacity=".38"/>
+    <circle cx="50" cy="50" r="48" fill="var(--velvet)" stroke="var(--foil)" stroke-width="2.6"/>
+    <path d="M16 38A42 42 0 0 1 84 38A52 30 0 0 1 16 38Z" fill="#ffffff" opacity=".14"/>
+    <circle cx="50" cy="50" r="42" fill="none" stroke="var(--foil)" stroke-width="1.8" stroke-dasharray="1.5 4.2" opacity=".82"/>
     <path d="${glyphs[i]}" transform="translate(13 13) scale(.74)" fill="none" stroke="var(--foil)" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>
   </svg></span>`;
 }
@@ -194,16 +283,11 @@ export function librarySeal(key) {
 // Aries through Pisces, in Casebook order by Exterior — each case has its own dedicated scene.
 const sources = signs.map(k => 'print-case-' + k);
 
-// Bespoke architectural dual-arc brass crest (echoes the Folded Pause brand mark; zero paper flowers)
+// Lush sculpted botanical filigree rosette crest with luminous pearl jewel center (zero 4-point AI sparkles)
 export const ornament = (index = 0) => `<svg class="printer-flower" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
- <g transform="translate(100 100) rotate(${index * 18})">
-  <circle r="92" fill="none" stroke="var(--foil)" stroke-width="1.4" opacity=".42"/>
-  <circle r="76" fill="none" stroke="var(--foil)" stroke-width="1.1" stroke-dasharray="2 8" opacity=".48"/>
-  <path d="M-56 -36C-34 36 0 64 0 64C0 64 34 36 56 -36" fill="none" stroke="var(--foil)" stroke-width="3.2" stroke-linecap="round" opacity=".88"/>
-  <path d="M-42 -50C-18 14 0 42 0 42C0 42 18 14 42 -50" fill="none" stroke="var(--petal)" stroke-width="2.2" stroke-linecap="round" opacity=".68"/>
-  <path d="M-24 -28H24" stroke="var(--foil)" stroke-width="2.6" stroke-linecap="round" opacity=".78"/>
-  <circle r="5.5" cy="64" fill="var(--foil)" opacity=".92"/>
- </g>
+ ${blossom(100, 100, 96, 8 + (index % 5), 'var(--petal)', index * 13)}
+ ${filigree(100, 100, 82, 'var(--foil)')}
+ ${pearlGem(100, 100, 17, 'var(--foil)', '#fff7da')}
 </svg>`;
 
 // Two intersecting circles for connection, scales for trade-offs,
@@ -218,42 +302,51 @@ const motifs = [
 function chapterInk(topic) {
   if (topic < 0) return ornament(2);
   const paths = [
-    '<circle cx="38" cy="50" r="20"/><circle cx="62" cy="50" r="20"/>',
-    '<path d="M50 22V78M35 78H65M20 35L80 29M27 35L16 57H38L27 35M73 30L62 52H84L73 30M16 57Q27 73 38 57M62 52Q73 68 84 52"/>',
-    '<path d="M22 78L32 42L55 33L67 45L58 68ZM22 78L43 57M55 33L67 21L79 33L67 45"/><circle cx="46" cy="54" r="4.5"/>',
-    '<rect x="19" y="29" width="62" height="42" rx="7"/><path d="M22 33L50 54L78 33M22 68L42 50M78 68L58 50"/>',
+    '<circle cx="37" cy="50" r="21"/><circle cx="63" cy="50" r="21"/>',
+    '<path d="M50 21V78M35 78H65M19 35L81 28M26 35L14 58H38L26 35M74 29L62 52H86L74 29M14 58Q26 76 38 58M62 52Q74 70 86 52"/>',
+    '<path d="M20 80L31 42L55 33L67 45L58 69ZM20 80L42 58M55 33L67 20L80 33L67 45"/><circle cx="45" cy="55" r="5"/>',
+    '<rect x="18" y="28" width="64" height="45" rx="6"/><path d="M21 32L50 55L79 32M21 70L42 50M79 70L58 50"/>',
   ];
   return `<svg viewBox="0 0 100 100" focusable="false" aria-hidden="true">
-   <rect x="4" y="4" width="92" height="92" rx="24" fill="var(--velvet)" stroke="var(--foil)" stroke-width="2.4" stroke-opacity=".78"/>
-   <rect x="11" y="11" width="78" height="78" rx="18" fill="none" stroke="var(--foil)" stroke-width="1.1" stroke-opacity=".32"/>
-   <g stroke="var(--foil)" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round">${paths[topic]}</g>
+   <circle cx="50" cy="50" r="48" fill="var(--velvet)" stroke="var(--foil)" stroke-width="2.4"/>
+   <path d="M16 38A42 42 0 0 1 84 38A52 30 0 0 1 16 38Z" fill="#ffffff" opacity=".12"/>
+   <circle cx="50" cy="50" r="42" stroke="var(--foil)" fill="none" stroke-dasharray="1.5 3.6" stroke-width="1.8"/>
+   <g stroke="var(--foil)" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round">${paths[topic]}</g>
   </svg>`;
 }
 
 const portalPalettes = {
   vermillion: {
-    halo: ['#6a1e47', '#311138', '#14071d'],
-    sphere: ['#8b2050', '#481234', '#220922', '#110516'],
-    sunOuter: ['#fff4d4', '#f0b668', '#c65f44', '#691939'],
-    sunInner: ['#ffdfb4', '#df7a5d', '#98264e', '#4c102e'],
+    halo: ['#ffd9eb', '#d9679a', '#5a2678', '#1c0d36'],
+    sphere: ['#7c56d9', '#452b96', '#22134f', '#11082a'],
+    sunOuter: ['#fff4c4', '#ffbe47', '#e36d35', '#8f2544'],
+    sunInner: ['#ffdc9c', '#ff7a52', '#ba2456', '#5d1136'],
+    petal: ['#ffd292', '#f04e5e', '#7c1545'],
+    gem: '#e2ccff',
   },
   iris: {
-    halo: ['#4c2f96', '#261459', '#11082a'],
-    sphere: ['#6b44ba', '#351e74', '#1a0e42', '#0d0724'],
-    sunOuter: ['#fff5d8', '#e8be7d', '#9b64cc', '#461e78'],
-    sunInner: ['#fde6ba', '#b078e2', '#5b2ea4', '#261152'],
+    halo: ['#e2d4ff', '#9c6ef0', '#412582', '#170b36'],
+    sphere: ['#9674f5', '#4b2ea8', '#1e114a', '#0d0724'],
+    sunOuter: ['#fff5c8', '#ffd278', '#cf7ce0', '#58228a'],
+    sunInner: ['#ffe8a8', '#b97bf5', '#6834b8', '#2a1358'],
+    petal: ['#ffe0b2', '#c86cf2', '#521e88'],
+    gem: '#ffe8a8',
   },
   garden: {
-    halo: ['#15685d', '#0a3a3d', '#041b20'],
-    sphere: ['#1d8f7b', '#0d524e', '#072a2f', '#03161b'],
-    sunOuter: ['#fff5cf', '#e8c474', '#379e7f', '#0c4d45'],
-    sunInner: ['#fce7a8', '#33a384', '#0e5b52', '#06282a'],
+    halo: ['#c9f5df', '#44b898', '#0d5952', '#052226'],
+    sphere: ['#2ac7a8', '#0f6b64', '#073136', '#03181e'],
+    sunOuter: ['#fff6c2', '#ffd86b', '#41b88a', '#0c5b4f'],
+    sunInner: ['#ffea9e', '#36b894', '#0e695c', '#062c2c'],
+    petal: ['#ffe69e', '#29b892', '#0a4c46'],
+    gem: '#b4f8e4',
   },
   lagoon: {
-    halo: ['#19537d', '#0d2e4c', '#061629'],
-    sphere: ['#2884b5', '#15507c', '#0a2946', '#051426'],
-    sunOuter: ['#eefcf9', '#8ed9d2', '#3489b8', '#103e66'],
-    sunInner: ['#d6f6f0', '#4eb2c9', '#175c88', '#092844'],
+    halo: ['#caf4f6', '#46a8ce', '#154e7c', '#081f38'],
+    sphere: ['#3ab4dc', '#186396', '#0c3052', '#051629'],
+    sunOuter: ['#eefcf9', '#9beee2', '#399ec9', '#114570'],
+    sunInner: ['#d6fbf4', '#55c7d8', '#196998', '#0a2d4c'],
+    petal: ['#c6f8ee', '#3898cf', '#113c66'],
+    gem: '#ffebb0',
   },
 };
 
@@ -261,77 +354,103 @@ export function cutoutPortal({ id, src, alt = '', plate = 'vermillion', sealHtml
   const pal = portalPalettes[plate] ?? portalPalettes.vermillion;
   const p = `cp-${id}`;
   const zodiacMarks = zodiacRing
-    ? `<g class="portal-zodiac" transform="translate(540 474)">${repeat(12, i => `<g transform="rotate(${30 * i}) translate(0 -384)"><path d="${glyphs[i]}" transform="rotate(${-30 * i}) scale(.34) translate(-50 -50)" fill="none" stroke="${['#f8b39c', '#9be4cc', '#f5d282', '#d0bef8'][i % 4]}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></g>`)}</g>`
+    ? `<g class="portal-zodiac" transform="translate(530 467)">${repeat(12, i => `<g transform="rotate(${30 * i}) translate(0 -386)"><path d="${glyphs[i]}" transform="rotate(${-30 * i}) scale(.34) translate(-50 -50)" fill="none" stroke="${['#ffa8a0', '#a6f0d6', '#ffd682', '#d2c2ff'][i % 4]}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></g>`)}</g>`
     : '';
   return `<figure class="cutout-portal portal-${variant}" data-plate="${plate}">
 <svg aria-hidden="true" focusable="false" class="portal-sky" viewBox="0 0 1080 960">
  <defs>
-  <linearGradient id="${p}-halo" x1="14%" y1="6%" x2="86%" y2="94%">
-   <stop offset="0%" stop-color="${pal.halo[0]}" stop-opacity=".86"/>
-   <stop offset="50%" stop-color="${pal.halo[1]}" stop-opacity=".92"/>
-   <stop offset="100%" stop-color="${pal.halo[2]}" stop-opacity=".98"/>
-  </linearGradient>
-  <radialGradient id="${p}-sph" cx="34%" cy="24%" r="74%">
+  <radialGradient id="${p}-halo" cx="34%" cy="26%" r="72%">
+   <stop offset="0%" stop-color="${pal.halo[0]}" stop-opacity=".76"/>
+   <stop offset="42%" stop-color="${pal.halo[1]}" stop-opacity=".44"/>
+   <stop offset="82%" stop-color="${pal.halo[2]}" stop-opacity=".58"/>
+   <stop offset="100%" stop-color="${pal.halo[3]}" stop-opacity=".86"/>
+  </radialGradient>
+  <radialGradient id="${p}-sph" cx="33%" cy="26%" r="72%">
    <stop offset="0%" stop-color="${pal.sphere[0]}"/>
-   <stop offset="44%" stop-color="${pal.sphere[1]}"/>
-   <stop offset="82%" stop-color="${pal.sphere[2]}"/>
+   <stop offset="40%" stop-color="${pal.sphere[1]}"/>
+   <stop offset="78%" stop-color="${pal.sphere[2]}"/>
    <stop offset="100%" stop-color="${pal.sphere[3]}"/>
   </radialGradient>
-  <radialGradient id="${p}-so" cx="38%" cy="26%" r="72%">
+  <radialGradient id="${p}-so" cx="35%" cy="28%" r="70%">
    <stop offset="0%" stop-color="${pal.sunOuter[0]}"/>
-   <stop offset="42%" stop-color="${pal.sunOuter[1]}"/>
+   <stop offset="38%" stop-color="${pal.sunOuter[1]}"/>
    <stop offset="78%" stop-color="${pal.sunOuter[2]}"/>
    <stop offset="100%" stop-color="${pal.sunOuter[3]}"/>
   </radialGradient>
-  <radialGradient id="${p}-si" cx="38%" cy="28%" r="70%">
+  <radialGradient id="${p}-si" cx="36%" cy="30%" r="68%">
    <stop offset="0%" stop-color="${pal.sunInner[0]}"/>
-   <stop offset="46%" stop-color="${pal.sunInner[1]}"/>
+   <stop offset="42%" stop-color="${pal.sunInner[1]}"/>
    <stop offset="82%" stop-color="${pal.sunInner[2]}"/>
    <stop offset="100%" stop-color="${pal.sunInner[3]}"/>
   </radialGradient>
-  <linearGradient id="${p}-gold" x1="8%" y1="6%" x2="92%" y2="94%">
-   <stop offset="0%" stop-color="#fff9e2"/>
-   <stop offset="34%" stop-color="#f1c368"/>
-   <stop offset="68%" stop-color="#a86d24"/>
-   <stop offset="100%" stop-color="#fde5aa"/>
+  <linearGradient id="${p}-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+   <stop offset="0%" stop-color="#fff8dc"/>
+   <stop offset="36%" stop-color="#f7ca65"/>
+   <stop offset="70%" stop-color="#b67928"/>
+   <stop offset="100%" stop-color="#ffebb0"/>
   </linearGradient>
-  <linearGradient id="${p}-arc" x1="0%" y1="0%" x2="100%" y2="100%">
-   <stop offset="0%" stop-color="#fff6e0" stop-opacity=".26"/>
-   <stop offset="50%" stop-color="#f1c368" stop-opacity=".09"/>
-   <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+  <radialGradient id="${p}-pet" cx="35%" cy="24%" r="76%">
+   <stop offset="0%" stop-color="${pal.petal[0]}"/>
+   <stop offset="52%" stop-color="${pal.petal[1]}"/>
+   <stop offset="100%" stop-color="${pal.petal[2]}"/>
+  </radialGradient>
+  <linearGradient id="${p}-lt" x1="0%" y1="0%" x2="100%" y2="100%">
+   <stop offset="0%" stop-color="#58ebd0"/>
+   <stop offset="52%" stop-color="#118277"/>
+   <stop offset="100%" stop-color="#062e34"/>
   </linearGradient>
+  <linearGradient id="${p}-lr" x1="0%" y1="0%" x2="100%" y2="100%">
+   <stop offset="0%" stop-color="#ffa5c2"/>
+   <stop offset="52%" stop-color="#d43568"/>
+   <stop offset="100%" stop-color="#551033"/>
+  </linearGradient>
+  <radialGradient id="${p}-pg" cx="32%" cy="26%" r="72%">
+   <stop offset="0%" stop-color="#ffffff"/><stop offset="44%" stop-color="#ffe49e"/><stop offset="100%" stop-color="#ba6b2c"/>
+  </radialGradient>
  </defs>
- <circle class="sky-halo" cx="540" cy="474" r="430" fill="url(#${p}-halo)" stroke="url(#${p}-gold)" stroke-width="2.4" stroke-opacity=".64"/>
- <circle class="sky-ring" cx="540" cy="474" r="402" fill="url(#${p}-sph)" stroke="rgba(255,244,218,.18)" stroke-width="1.6"/>
- <g class="sky-dial" transform="translate(540 474)" stroke="url(#${p}-gold)" fill="none">
-  <g class="sky-dial-spin">
-   <circle r="382" stroke-width="1.5" opacity=".70"/>
-   <circle r="364" stroke-dasharray="1 14" stroke-width="2.4" opacity=".44"/>
-   ${repeat(12, i => `<path d="M0 -382v${i % 3 ? 11 : 22}" transform="rotate(${i * 30})" stroke-width="${i % 3 ? 1.4 : 2.6}" opacity=".78"/>`)}
-  </g>
- </g>
+ <circle class="sky-halo" cx="531" cy="472" r="434" fill="url(#${p}-halo)" stroke="url(#${p}-gold)" stroke-width="2.4" stroke-opacity=".60"/>
+ <circle class="sky-ring" cx="528" cy="466" r="408" fill="url(#${p}-sph)" stroke="rgba(255,255,255,.22)" stroke-width="2"/>
+ ${shellFlutes(528, 466, 372)}
+ <g class="sky-dial" transform="translate(530 467)" stroke="url(#${p}-gold)" fill="none"><g class="sky-dial-spin"><circle r="381" stroke-width="2.2" opacity=".88"/><circle r="393" stroke-dasharray="1 9" stroke-width="3.8" opacity=".74"/>
+ ${repeat(36, i => `<path d="M0 -380v${i % 3 ? 10 : 24}" transform="rotate(${i * 10})" stroke-width="${i % 3 ? 1.2 : 2.8}"/>`)}</g></g>
  ${zodiacMarks}
- <circle class="sky-sun-outer" cx="540" cy="482" r="296" fill="url(#${p}-so)" stroke="rgba(255,246,222,.34)" stroke-width="1.8"/>
- <circle class="sky-sun-inner" cx="540" cy="482" r="236" fill="url(#${p}-si)"/>
- <path d="M192 272C296 222 424 242 540 358C656 242 784 222 888 272" fill="none" stroke="url(#${p}-arc)" stroke-width="44" stroke-linecap="round"/>
- <ellipse class="sky-orbit" cx="540" cy="516" rx="482" ry="150" transform="rotate(-24 540 516)" stroke="url(#${p}-gold)" stroke-width="2.6" stroke-opacity=".68" fill="none"/>
+ <circle class="sky-sun-outer" cx="530" cy="470" r="306" fill="url(#${p}-so)" stroke="rgba(255,244,205,.40)" stroke-width="2"/>
+ <circle class="sky-sun-inner" cx="530" cy="470" r="244" fill="url(#${p}-si)"/>
+ <ellipse class="sky-orbit" cx="524" cy="519" rx="530" ry="176" transform="rotate(-29 524 519)" stroke="url(#${p}-gold)" stroke-width="4" stroke-opacity=".80" fill="none"/>
+ ${blossom(178, 286, 122, 10, `url(#${p}-pet)`, 12)}
+ ${filigree(178, 286, 82, '#fff2bd')}
+ ${pearlGem(178, 286, 20, `url(#${p}-pg)`)}
+ ${crescent(874, 170, 50, `url(#${p}-gold)`, -24)}
+ ${pearlGem(956, 294, 15, pal.gem, '#fff4d4')}
+ ${pearlGem(308, 178, 14, `url(#${p}-pg)`)}
+ <g transform="translate(347 119)">${pinpoints(11, 409, 170)}</g>
+ ${lushFronds(`url(#${p}-lt)`, `url(#${p}-lr)`)}
 </svg>
 <img class="portal-cutout" draggable="false" src="${src}" width="1080" height="960" alt="${alt.replaceAll('"', '&quot;')}" ${lead ? 'fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"'}>
 <svg aria-hidden="true" focusable="false" class="portal-ink" viewBox="0 0 1080 960">
  <defs>
   <linearGradient id="${p}-rim" x1="0%" y1="0%" x2="100%" y2="0%">
-   <stop offset="0%" stop-color="#ffeab0" stop-opacity=".12"/>
-   <stop offset="30%" stop-color="#fff6da" stop-opacity=".94"/>
-   <stop offset="70%" stop-color="#ecc064" stop-opacity=".92"/>
-   <stop offset="100%" stop-color="#ffeab0" stop-opacity=".12"/>
+   <stop offset="0%" stop-color="#ffeab0" stop-opacity=".18"/>
+   <stop offset="32%" stop-color="#fff4cc" stop-opacity=".95"/>
+   <stop offset="72%" stop-color="#f5be5b" stop-opacity=".92"/>
+   <stop offset="100%" stop-color="#ffeab0" stop-opacity=".2"/>
   </linearGradient>
-  <radialGradient id="${p}-bg" cx="30%" cy="26%" r="72%">
-   <stop offset="0%" stop-color="#ffffff"/><stop offset="44%" stop-color="#f2c468"/><stop offset="100%" stop-color="#9e6220"/>
+  <radialGradient id="${p}-bg" cx="30%" cy="26%" r="70%">
+   <stop offset="0%" stop-color="#ffffff"/><stop offset="42%" stop-color="#ffe08c"/><stop offset="100%" stop-color="#b55d28"/>
+  </radialGradient>
+  <radialGradient id="${p}-br" cx="30%" cy="26%" r="70%">
+   <stop offset="0%" stop-color="#fff2f8"/><stop offset="42%" stop-color="#ff8ab3"/><stop offset="100%" stop-color="#7c1646"/>
   </radialGradient>
  </defs>
- <path d="M136 694C258 844 534 866 782 744C890 690 960 598 988 488" fill="none" stroke="url(#${p}-rim)" stroke-width="4.2" stroke-linecap="round"/>
- <circle cx="784" cy="742" r="13" fill="url(#${p}-bg)" stroke="rgba(255,255,255,.55)" stroke-width="1.3"/>
- <circle cx="242" cy="764" r="8" fill="url(#${p}-bg)" stroke="rgba(255,255,255,.45)" stroke-width="1.1"/>
+ <path d="M104 677 Q58 955 622 790 Q997 673 1020 438" fill="none" stroke="url(#${p}-rim)" stroke-width="5.2" stroke-linecap="round"/>
+ ${blossom(304, 808, 108, 9, `url(#${p}-bg)`, -10)}
+ ${blossom(304, 808, 70, 9, `url(#${p}-br)`, 10)}
+ ${pearlGem(304, 808, 20, `url(#${p}-bg)`, '#fff8dc')}
+ ${crescent(858, 682, 40, `url(#${p}-bg)`, 28)}
+ ${pearlGem(920, 634, 13, `url(#${p}-br)`, '#ffd6ee')}
+ ${pearlGem(202, 536, 14, `url(#${p}-bg)`)}
+ <circle cx="760" cy="793" r="19" fill="url(#${p}-bg)" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/>
+ <circle cx="732" cy="844" r="10" fill="url(#${p}-br)" stroke="rgba(255,255,255,.55)" stroke-width="1.1"/>
 </svg>${sealHtml ? `<div class="portal-seal">${sealHtml}</div>` : ''}</figure>`;
 }
 

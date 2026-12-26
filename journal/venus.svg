@@ -1,49 +1,79 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="vd-tile" x1="12%" y1="6%" x2="88%" y2="96%">
-      <stop offset="0%" stop-color="#6b153c"/>
-      <stop offset="44%" stop-color="#3a0b28"/>
-      <stop offset="100%" stop-color="#17061b"/>
+    <!-- Deep plum-velvet enamel medallion base -->
+    <radialGradient id="vs-bg" cx="34%" cy="24%" r="76%">
+      <stop offset="0%" stop-color="#5d1a52"/>
+      <stop offset="48%" stop-color="#2b0c34"/>
+      <stop offset="86%" stop-color="#150620"/>
+      <stop offset="100%" stop-color="#0b0314"/>
+    </radialGradient>
+    <!-- Machined brushed-gold outer bezel -->
+    <linearGradient id="vs-gold" x1="10%" y1="6%" x2="90%" y2="94%">
+      <stop offset="0%" stop-color="#fff9e2"/>
+      <stop offset="30%" stop-color="#f3c464"/>
+      <stop offset="68%" stop-color="#a56822"/>
+      <stop offset="100%" stop-color="#fce4a6"/>
     </linearGradient>
-    <linearGradient id="vd-bevel" x1="10%" y1="4%" x2="90%" y2="96%">
-      <stop offset="0%" stop-color="#fff8df"/>
-      <stop offset="32%" stop-color="#f0c164"/>
-      <stop offset="68%" stop-color="#9e6422"/>
-      <stop offset="100%" stop-color="#fce3a6"/>
+    <!-- Center sculpted shell flute (warm coral-gold to ruby velvet) -->
+    <linearGradient id="vs-flute-c" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#ffe7c8"/>
+      <stop offset="34%" stop-color="#f68d9b"/>
+      <stop offset="74%" stop-color="#b52256"/>
+      <stop offset="100%" stop-color="#570d2e"/>
     </linearGradient>
-    <linearGradient id="vd-sheen" x1="18%" y1="0%" x2="72%" y2="74%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity=".28"/>
-      <stop offset="45%" stop-color="#ffffff" stop-opacity=".05"/>
+    <!-- Inner side shell flutes (rose-peach to rich claret) -->
+    <linearGradient id="vs-flute-m" x1="35%" y1="4%" x2="65%" y2="98%">
+      <stop offset="0%" stop-color="#ffcfbc"/>
+      <stop offset="42%" stop-color="#dc4f7b"/>
+      <stop offset="86%" stop-color="#78133d"/>
+      <stop offset="100%" stop-color="#3f0823"/>
+    </linearGradient>
+    <!-- Outer shell flutes (iridescent amethyst-rose to deep plum) -->
+    <linearGradient id="vs-flute-o" x1="30%" y1="8%" x2="70%" y2="96%">
+      <stop offset="0%" stop-color="#f5a4c8"/>
+      <stop offset="48%" stop-color="#a4286a"/>
+      <stop offset="100%" stop-color="#3a0a2d"/>
+    </linearGradient>
+    <!-- Gleaming 3D iridescent pearl at the heart of the shell -->
+    <radialGradient id="vs-pearl" cx="34%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="32%" stop-color="#fff6e4"/>
+      <stop offset="68%" stop-color="#f5d19c"/>
+      <stop offset="100%" stop-color="#b8764a"/>
+    </radialGradient>
+    <!-- Subtle top glass dome sheen -->
+    <linearGradient id="vs-sheen" x1="20%" y1="0%" x2="72%" y2="66%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".34"/>
+      <stop offset="46%" stop-color="#ffffff" stop-opacity=".06"/>
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="vd-gold" x1="12%" y1="10%" x2="88%" y2="92%">
-      <stop offset="0%" stop-color="#fff9e2"/>
-      <stop offset="44%" stop-color="#f2c468"/>
-      <stop offset="100%" stop-color="#bd7d29"/>
-    </linearGradient>
-    <linearGradient id="vd-ivory" x1="15%" y1="8%" x2="85%" y2="92%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="52%" stop-color="#f9e3ec"/>
-      <stop offset="100%" stop-color="#d29bb2"/>
-    </linearGradient>
-    <linearGradient id="vd-shadow" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#120312" stop-opacity=".62"/>
-      <stop offset="100%" stop-color="#120312" stop-opacity="0"/>
-    </linearGradient>
   </defs>
-  <!-- Sculpted enamel squircle tile with machined champagne-brass bezel -->
-  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#vd-tile)" stroke="url(#vd-bevel)" stroke-width="2.2"/>
-  <rect x="6" y="6" width="52" height="52" rx="11.5" fill="none" stroke="#ffefc2" stroke-opacity=".20" stroke-width=".9"/>
-  <path d="M17 4.2H47C54 4.2 59.8 10 59.8 17V24C44 29 22 31 4.2 26V17C4.2 10 10 4.2 17 4.2Z" fill="url(#vd-sheen)"/>
-  <!-- Architectural "Folded Pause" V Monogram: two sculpted dialogue arcs meeting in calm balance -->
-  <!-- Subtle cast shadow beneath crossing stroke -->
-  <path d="M31.8 46.8C36.8 39.2 42.4 28.4 47.2 17.5" fill="none" stroke="url(#vd-shadow)" stroke-width="8.6" stroke-linecap="round"/>
-  <!-- Left sculpted champagne-gold dialogue ribbon -->
-  <path d="M15.2 17.4C19.6 17.4 23.0 20.0 25.5 25.6L32.4 41.2C33.8 44.4 33.4 47.4 30.8 49.0C28.4 50.4 25.6 49.2 24.1 45.8L16.3 28.0C14.1 23.0 12.8 17.4 15.2 17.4Z" fill="url(#vd-gold)"/>
-  <!-- Right sculpted warm-ivory dialogue ribbon sweeping into calm equilibrium -->
-  <path d="M48.8 17.4C44.4 17.4 41.0 20.0 38.5 25.6L31.4 41.6C29.8 45.2 29.8 48.2 32.0 49.4C34.4 50.6 37.3 49.1 39.0 45.4L47.7 28.0C49.9 23.0 51.2 17.4 48.8 17.4Z" fill="url(#vd-ivory)"/>
-  <!-- Fine engraved specular crease along left ribbon edge -->
-  <path d="M16.8 20.4C19.6 21.1 21.8 23.5 23.8 28.0L29.6 41.2" fill="none" stroke="#fffdf4" stroke-opacity=".58" stroke-width="1.05" stroke-linecap="round"/>
-  <!-- Quiet horizontal breath-pause bar floating cleanly in the upper cradle -->
-  <rect x="27.2" y="18.6" width="9.6" height="2.8" rx="1.4" fill="url(#vd-gold)" opacity=".92"/>
+  <!-- Circular cloisonné enamel medallion -->
+  <circle cx="32" cy="32" r="29.5" fill="url(#vs-bg)" stroke="url(#vs-gold)" stroke-width="2.4"/>
+  <circle cx="32" cy="32" r="25.6" fill="none" stroke="#ffefc4" stroke-opacity=".22" stroke-width=".9"/>
+  <ellipse cx="27" cy="18" rx="17" ry="10" transform="rotate(-18 27 18)" fill="url(#vs-sheen)"/>
+
+  <!-- Sculpted Venetian Scallop Shell (5 individually shaded 3D flutes + gilded base wings) -->
+  <!-- Base sculpted hinge wings -->
+  <path d="M23 48.5C18.5 48.8 16.5 46.2 19 43.8L32 45.2L45 43.8C47.5 46.2 45.5 48.8 41 48.5L32 51.8Z" fill="url(#vs-gold)" stroke="#4c1622" stroke-width=".7"/>
+
+  <!-- Outer left & right fluted petals -->
+  <path d="M31.6 46.8L11.2 33.4C9.0 30.2 10.6 25.0 14.6 24.4C18.2 23.8 21.6 27.6 24.4 33.2L31.8 46.2Z" fill="url(#vs-flute-o)" stroke="url(#vs-gold)" stroke-width="1.15" stroke-linejoin="round"/>
+  <path d="M32.4 46.8L52.8 33.4C55.0 30.2 53.4 25.0 49.4 24.4C45.8 23.8 42.4 27.6 39.6 33.2L32.2 46.2Z" fill="url(#vs-flute-o)" stroke="url(#vs-gold)" stroke-width="1.15" stroke-linejoin="round"/>
+
+  <!-- Mid left & right fluted petals -->
+  <path d="M31.8 46.8L16.2 21.8C15.6 17.6 19.6 14.0 23.8 15.6C27.2 16.9 28.8 22.8 30.2 31.4L32.0 46.5Z" fill="url(#vs-flute-m)" stroke="url(#vs-gold)" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M32.2 46.8L47.8 21.8C48.4 17.6 44.4 14.0 40.2 15.6C36.8 16.9 35.2 22.8 33.8 31.4L32.0 46.5Z" fill="url(#vs-flute-m)" stroke="url(#vs-gold)" stroke-width="1.2" stroke-linejoin="round"/>
+
+  <!-- Crown central sculpted shell flute -->
+  <path d="M32 47.2L25.4 17.6C25.6 12.6 28.6 10.2 32 10.2C35.4 10.2 38.4 12.6 38.6 17.6L32 47.2Z" fill="url(#vs-flute-c)" stroke="url(#vs-gold)" stroke-width="1.35" stroke-linejoin="round"/>
+  <!-- Fine sculptural highlight crest down the central ridge -->
+  <path d="M32 13.4V31.5" stroke="#fff8e8" stroke-opacity=".55" stroke-width="1.15" stroke-linecap="round"/>
+
+  <!-- Grounding cast shadow beneath the pearl -->
+  <ellipse cx="32" cy="44.8" rx="8.8" ry="3.2" fill="#170414" opacity=".52"/>
+  <!-- Gleaming 3D iridescent pearl nestled at the shell's open heart -->
+  <circle cx="32" cy="39.4" r="8.1" fill="url(#vs-pearl)" stroke="#fff7df" stroke-width=".9"/>
+  <ellipse cx="29.4" cy="36.6" rx="2.7" ry="1.8" transform="rotate(-28 29.4 36.6)" fill="#ffffff" opacity=".88"/>
+  <path d="M26.6 43.8C29.4 46.0 34.6 46.0 37.4 43.8" fill="none" stroke="#ffe5ad" stroke-opacity=".65" stroke-width="1.1" stroke-linecap="round"/>
 </svg>
