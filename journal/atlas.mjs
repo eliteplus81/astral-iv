@@ -110,11 +110,11 @@ export function atlas(names, exercises, values, escape) {
         ][i % 3];
         return `<div class="reading" data-core="${core}" ${i === 2 ? '' : 'hidden'}>
         <div><h2>${core} to <em>${item.sign}</em></h2>
-        ${roleContext(i)}<aside class="map-move"><small>A practical takeaway</small><p>${escape(moments.actions[i][0])}</p></aside>
+        ${roleContext(i)}<aside class="map-move"><small>One calm move to try today</small><p>${escape(moments.actions[i][0])}</p></aside>
         <p><b>1 · ${core} Core</b> <span>${intentions[i]}</span></p>
         <details class="map-more"><summary>Why these signs?</summary><p>Twelve perspectives for seeing what’s really happening beneath a conversation—from what you meant to how it lands.</p><p>Venus in Drafts uses ${core} as a prompt for ${themes[i]}. That’s why the first question starts there. The two checks bring in ${themes[(i + 3) % 6]} and ${themes[((i + 3) % 6) + 6]}.</p><p>From ${core}, move three places either way for the two Balance checks. Four places forward gives you ${item.sign}, the outward action (Exterior).</p><p><span>${pace}</span> <span>The theme for ${item.sign} is ${values[e].toLowerCase()}.</span></p>
         <a href="/the-tempo-flip/">Explore the change in pace →</a></details></div>
-        <div><h3>Two checks before you act</h3><p>Together these questions form Balance. A direct answer from the person involved carries more weight than a guess about what they might want.</p>
+        <div><h3>Two grounding checks before you hit send</h3><p>Together these questions form Balance. A direct answer from the person involved carries more weight than a guess about what they might want.</p>
         <ul>${[names[(i + 3) % 6], names[((i + 3) % 6) + 6]].map((check, j) => `<li><b>${j + 2} · ${check}</b> <span>${escape(balanceQuestions[(i+3)%6 + j*6])}</span></li>`).join('')}</ul>
         <p><b>4 · ${item.sign} Exterior</b> <span>${action}</span></p>
         <a href="/${item.sign.toLowerCase()}-exterior/#my-message">Try the ${item.sign} exercise →</a></div>

@@ -9,7 +9,7 @@ export const planner = `<!doctype html>
 <header class="masthead"><a class="wordmark" href="/field-notes/">Astral IV Journal</a><a class="app-link" href="/">Open Astral IV</a></header>
 <main id="content" class="planner">
 <header><a class="return-library" href="/field-notes/">← Back to check-in</a>
-<h1 id="planner-title">Work through a decision</h1>
+<h1 id="planner-title">Untangle a hard choice</h1>
 <p>Weigh real time, energy, and trade-offs—and leave with one steady reply plus a backup step you fully control.</p>
 <a class="plan-alt-link" href="/#replay">Or rewrite a text →</a></header>
 <noscript>Enable JavaScript to draft a plan here, or <a href="/the-four-roles/">read a worked example</a>.</noscript>
@@ -23,7 +23,7 @@ export const planner = `<!doctype html>
 <div class="plan-grid">
 <section><div id="preset-starters" class="preset-starters" hidden></div><div id="quick-no" hidden>
 
-<fieldset id="no-lines"><legend>Choose your reply</legend>
+<fieldset id="no-lines"><legend>Pick a clean, guilt-free no you can copy right now</legend>
 <label><input type="radio" name="tone" value="0" checked>Thanks for asking, but I can’t take this on.</label>
 <label><input type="radio" name="tone" value="1">I appreciate the invitation, but I’ll have to pass this time.</label>
 <label><input type="radio" name="tone" value="2">I’m not available for that shift.</label>
@@ -65,7 +65,7 @@ export const planner = `<!doctype html>
 <label id="step-box">What exactly will you do next? (optional)<input id="step" maxlength="220" placeholder="Text Sam to confirm one shift"></label>
 <label>Reply or act by <input id="deadline" maxlength="100" placeholder="Optional · Friday at 4 pm"></label><label>If they say no or plans change · your own next step <input id="fallback" maxlength="160" placeholder="Optional · a step you control yourself"></label><label>When will you check the result?<input id="when" maxlength="80" placeholder="Optional follow-up"></label></div><button type="button" id="view-result">Review my next step ↓</button>
 </section>
-<section id="result" tabindex="-1"><h2>Step 3 · What to say or do</h2>
+<section id="result" tabindex="-1"><h2>Step 3 · Your ready-to-send reply &amp; backup plan</h2>
 <h3 id="outcome" hidden></h3><p id="reason" aria-live="polite"></p>
 <div id="tradeoff" hidden><label for="accept" id="minimum"></label><select id="accept"><option value="">I need to compare</option><option value="yes">Yes, it meets my minimum</option><option value="no">No, I need another way</option></select></div>
 <section id="note-review" hidden aria-labelledby="note-title">

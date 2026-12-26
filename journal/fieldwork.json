@@ -1637,11 +1637,11 @@
       "Editar respuesta"
     ],
     [
-      "Anything change since then?",
-      "Entretanto, mudou alguma coisa?",
-      "Algo mudou desde então?",
-      "Du nouveau depuis ?",
-      "¿Ha cambiado algo desde entonces?"
+      "What’s happening in this conversation now?",
+      "O que se passa nesta conversa agora?",
+      "O que está acontecendo nessa conversa agora?",
+      "Où en est cette conversation maintenant ?",
+      "¿Qué está pasando en esta conversación ahora?"
     ],
     [
       "Add a quick thought or rough draft above to begin.",
@@ -1777,11 +1777,11 @@
       "Siento haberte hecho daño con mis palabras."
     ],
     [
-      "A first draft from your words",
-      "Uma primeira versão com as suas palavras",
-      "Um rascunho com as suas palavras",
-      "Un brouillon à partir de vos mots",
-      "Un borrador con tus palabras"
+      "Your calmer draft, ready to shape",
+      "O teu rascunho sereno, pronto a ajustar",
+      "Seu rascunho sereno, pronto para ajustar",
+      "Ton brouillon apaisé, prêt à ajuster",
+      "Tu borrador sereno, listo para ajustar"
     ],
     [
       "Edit this version",
@@ -1924,18 +1924,18 @@
       "Borrar y empezar de nuevo"
     ],
     [
-      "What’s the one thing you want them to know?",
-      "O que quer que a outra pessoa saiba?",
-      "O que você quer que a pessoa saiba?",
-      "Que voulez-vous surtout lui dire ?",
-      "¿Qué es lo que quieres que sepa?"
+      "Turn messy notes into one steady text",
+      "Transforma notas soltas numa mensagem serena",
+      "Transforme notas soltas em uma mensagem serena",
+      "Transforme tes notes en vrac en un message posé",
+      "Convierte notas sueltas en un mensaje sereno"
     ],
     [
-      "Say it in one sentence. Add a next step only if it would help.",
-      "Diga-o numa frase. Acrescente um próximo passo apenas se for útil.",
-      "Diga em uma frase. Só acrescente um próximo passo se ajudar.",
-      "Dites-le en une phrase. Ajoutez une suite seulement si elle est utile.",
-      "Dilo en una frase. Añade un siguiente paso solo si ayuda."
+      "Drop rough thoughts—even in third person—and leave with one clear first-person reply that holds your boundary without over-apologizing.",
+      "Escreve as tuas ideias sem filtro—mesmo na terceira pessoa—e sai com uma resposta clara na primeira pessoa que mantém o teu limite sem desculpas a mais.",
+      "Coloque seus pensamentos sem filtro—mesmo em terceira pessoa—e saia com uma resposta clara em primeira pessoa que firma seu limite sem se desculpar demais.",
+      "Dépose tes pensées brutes—même à la troisième personne—et repars avec une réponse claire à la première personne qui tient ta limite sans trop t’excuser.",
+      "Suelta tus ideas sin filtro—incluso en tercera persona—y llévate una respuesta clara en primera persona que sostiene tu límite sin disculparte de más."
     ],
     [
       "Your situation changed. This earlier reply is excluded from copying.",

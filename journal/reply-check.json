@@ -7,11 +7,11 @@
     "¿Tengo que responder?"
   ],
   [
-    "What’s still open?",
-    "O que ficou por resolver?",
-    "O que ficou em aberto?",
-    "Qu’est-ce qui reste en suspens ?",
-    "¿Qué queda pendiente?"
+    "What’s actually waiting on you right now?",
+    "O que está de facto à tua espera agora?",
+    "O que realmente depende de você agora?",
+    "Qu’est-ce qui attend vraiment ta réponse ?",
+    "¿Qué espera realmente tu respuesta ahora?"
   ],
   [
     "They’re waiting for my answer",
@@ -70,11 +70,11 @@
     "Si caduca una reserva, indica la hora límite y qué harás si no recibes respuesta. Si solo cambia tu incomodidad, puedes esperar."
   ],
   [
-    "You can leave it here.",
-    "Podes ficar por aqui.",
-    "Pode deixar assim.",
-    "Tu peux en rester là.",
-    "Puedes dejarlo así."
+    "You have full permission to pause here.",
+    "Tens plena permissão para parar por aqui.",
+    "Você tem total permissão para pausar aqui.",
+    "Tu as le droit de t’arrêter ici.",
+    "Tienes pleno permiso para parar aquí."
   ],
   [
     "A read receipt won’t tell you how they feel. Unless someone needs an answer or a plan will change, you can put the phone down.",

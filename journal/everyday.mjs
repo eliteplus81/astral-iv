@@ -59,16 +59,16 @@ export function conversationPage(page, slug, tools, signs) {
     <header class="post-header"><img class="scene" src="/art/${slug}.webp" fetchpriority="high" alt="${title}">
     <div class="opening"><a class="return-library view-back" href="/#archive">← Back to guides</a><h1>${title}</h1><p>${intro}</p>${tools}</div></header>
     <div class="post-body">
-    ${explanation(slug)}<section class="thread"><h2>How it can sound in a message</h2><blockquote>${sent}</blockquote><p>${insight}</p><aside class="fact-turn">${esc(moments.frames[slug][0])}</aside></section>
-    <section class="check-in"><h2>Before you reply</h2>
+    ${explanation(slug)}<section class="thread"><h2>What you texted vs. what they actually heard</h2><blockquote>${sent}</blockquote><p>${insight}</p><aside class="fact-turn">${esc(moments.frames[slug][0])}</aside></section>
+    <section class="check-in"><h2>Pause and check before you reply</h2>
     <small><span>Core</span> · <span>${core}</span></small><p>${motive}</p><small>Balance</small>
     <div class="two-checks"><p><b>${signs[(index+3)%12]}</b><br><span>${first}</span></p><p><b>${signs[(index+9)%12]}</b><br><span>${second}</span></p></div></section>
     <section class="decision" id="decision"><small>Exterior</small><h2>${question}</h2>
-    <p>What happened next makes a difference. Sometimes the conversation is already over.</p><div class="moves">${option(a,answerA)}${option(b,answerB,privateSecond)}${option(...another.map(row => esc(row[0])))}</div>
+    <p>Test three grounded responses below—or confirm when leaving the thread closed is the healthier move.</p><div class="moves">${option(a,answerA)}${option(b,answerB,privateSecond)}${option(...another.map(row => esc(row[0])))}</div>
     <small>Private on your device — edit freely before copying.</small></section>
     <div id="replay" data-replay="${index}" data-own-first></div>
     <details class="personal-option"><summary>Deep dive: map your message through the 4 signs</summary>${writer(index, undefined, false, { motive, questions: [first, second], reflection: reflect })}</details>
-    <section class="after-note" id="apply"><h2>What happens next</h2><p>${end}</p>
+    <section class="after-note" id="apply"><h2>Protecting your peace after you decide</h2><p>${end}</p>
     <aside class="actual-text"><small><span>${core}</span> · <span>Core</span> → <span>${exterior}</span> · <span>Exterior</span></small>
     ${type === 'work' ? '<p>The 120° shift connects Core to Exterior, four signs ahead. Gemini may want to understand the problem. Libra may sound ready to agree. The missing word here is the verb that defines your part.</p>' : ''}<p>${reflect}</p><a href="/signs/${core.toLowerCase()}/#text-pattern">How your texts can be misread</a></aside>
     <a href="/#map">Sign map</a> <a href="/plan/">Start my own situation</a></section>

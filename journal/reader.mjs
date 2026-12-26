@@ -53,8 +53,8 @@ export function writer(i, key = exteriorKey(i), showEdit = false, context, portr
   const evidence = paired ? 'How I’d say it with care' : facts ? 'Their exact words' : 'What did they say in return, if anything?';
   const label = (role, text) => `<label><span>${text}</span><textarea data-part="${role}" data-personal rows="2" autocomplete="off" maxlength="1400"></textarea></label>`;
   return `<div class="own-reading" id="my-message">
-    <h2>Start with your own words</h2>
-    <p>Compare your first draft side by side with a calmer revision.</p>
+    <h2>Untangle your own message through all 4 lenses</h2>
+    <p>Separate what you meant from how your first draft sounded, weigh two grounded checks, and shape a reply you feel good sending.</p>
     ${label('before','What do you remember saying?')}
     <small>${portrait ? 'This reading starts from the sign you chose.' : 'This reading starts from the topic. Use it only if it fits.'}</small>
     <p class="role-title" id="role-0">${seal(i)}<span>Core</span> · <b>${signs[i]}</b></p>

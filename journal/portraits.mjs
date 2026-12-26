@@ -90,7 +90,7 @@ export function portraitPages(
     const original = politeAmbiguity?.getPoliteAmbiguityMirror?.(i);
     const mirror = original && mirrorVoice(i,original);
     const textPatternBlock = mirror
-      ? `<section id="text-pattern" class="portrait-text-section"><h2>How your texts can be misread</h2><p class="text-pattern-route"><span>Polite ambiguity</span> · <span>${core.name}</span> → <span>${e.name}</span></p><blockquote class="mirror-quote">${esc(mirror.politeLine)}</blockquote><dl class="portrait-text-mirror"><div><dt>${readingLabel(0)}</dt><dd>${esc(mirror.privateMeaning)}</dd></div><div><dt>${readingLabel(4)}</dt><dd>${esc(mirror.outsideReading)}</dd></div><div class="mirror-rewrite"><dt>${readingLabel(3)}</dt><dd>${esc(mirror.cleanRewrite)}</dd></div></dl><div class="portrait-mirror-actions"><button type="button" class="copy-portrait-mirror" data-core-index="${i}">Copy my 4-sign mirror</button><small class="portrait-copy-status" role="status"></small></div></section>`
+      ? `<section id="text-pattern" class="portrait-text-section"><h2>How your texts can be misread</h2><p class="section-lead">See the polite line you’re tempted to text, how it reads on their screen, and one calmer rewrite that protects your peace.</p><p class="text-pattern-route"><span>Polite ambiguity</span> · <span>${core.name}</span> → <span>${e.name}</span></p><blockquote class="mirror-quote">${esc(mirror.politeLine)}</blockquote><dl class="portrait-text-mirror"><div><dt>${readingLabel(0)}</dt><dd>${esc(mirror.privateMeaning)}</dd></div><div><dt>${readingLabel(4)}</dt><dd>${esc(mirror.outsideReading)}</dd></div><div class="mirror-rewrite"><dt>${readingLabel(3)}</dt><dd>${esc(mirror.cleanRewrite)}</dd></div></dl><div class="portrait-mirror-actions"><button type="button" class="copy-portrait-mirror" data-core-index="${i}">Copy my 4-sign mirror</button><small class="portrait-copy-status" role="status"></small></div></section>`
       : '';
     const read = `<header class="portrait-banner" data-portrait-sign="${core.name}"><img src="${art(t.name)}" alt="${esc(t.name)}" fetchpriority="high"><div>
 <a href="/signs/">← All twelve portraits</a><h1>${t.name} <em>Core</em></h1><p>${t.title}</p></div></header>
@@ -104,11 +104,11 @@ ${dualReading(i)}
 <aside class="another-motive"><h3>${t.name} and ${t.neighbor} — similar behavior, different motives</h3><p>${nearbyReading(i) ?? t.distinction}</p><a href="${pathFor(t.neighbor)}#inner">Read the ${t.neighbor} perspective →</a></aside>
 <section id="inner">${world(core)}<h2>${core.name} Core — ${questions[i]}</h2><p>${i===5 ? moments.labels.find(row=>row[0].startsWith('When you spot a problem'))[0] : i===4 ? readingLabel(6) : t.core}</p>
 <aside id="contrast"><h3>Where the reading might fall short</h3><p>${reflections[i]}</p></aside></section>
-<section id="balance"><h2>Balance: ${a.name} and ${b.name}</h2>
+<section id="balance"><h2><span>Your two grounding checks:</span> <span>${a.name}</span> &amp; <span>${b.name}</span></h2>
 <div id="second-view" class="reader-pair">${checks(i)}</div>
 <p>One answer may matter more. A firm limit on time, money or contact can rule out an option you’d otherwise prefer.</p>
 </section>
-<section id="outer">${world(e)}<h2>${e.name} Exterior: what others might see</h2><p>${items[exteriorKey(i)][1][0]}</p>
+<section id="outer">${world(e)}<h2><span>How your words land outside</span> · <span>${e.name}</span> <span>Exterior</span></h2><p>${items[exteriorKey(i)][1][0]}</p>
 ${editPair(exteriorKey(i))}
 <aside class="portrait-tempo">${world(e)}<div><h3><a href="/${exteriorKey(i)}/">${items[exteriorKey(i)][0][0]}</a></h3></div></aside>
 </section>
@@ -119,7 +119,7 @@ ${editPair(exteriorKey(i))}
 ${textPatternBlock}
 
 
-<section id="deeper"><h2 id="situations">Further reading: your four signs in everyday life</h2>
+<section id="deeper"><h2 id="situations">How this pattern shows up across 5 real-life situations</h2>
 ${SITUATIONS.map(({ id, label }) => {
   const item = situations[t.name.toLowerCase()][id];
   return `<details class="portrait-situation"><summary>${esc(label)}</summary><p>${esc(item[0])}</p></details>`;
@@ -131,10 +131,10 @@ ${SITUATIONS.map(({ id, label }) => {
 <p>${t.echo}</p><p>Recognizing something familiar in another person can start a conversation. How they treat you over time tells you more about a relationship than a shared sign.</p><a href="${pathFor(pair.name)}">Read the ${pair.name} portrait →</a></details>
 <details><summary>What does ${e.name} offer others?</summary><p>In this framework, this is called “${esc(e.sells)}”. In plain language: “${esc(e.proposition)}”</p><p>${esc(moments.actions[i][0])}</p></details>
 ${guide}</section>
-<aside class="daily-move" style="--sign-art:url('${art(t.name)}')"><small>A practical takeaway</small><p>${esc(moments.actions[i][0])}</p></aside>
+<aside class="daily-move" style="--sign-art:url('${art(t.name)}')"><small>One calm move to try today</small><p>${esc(moments.actions[i][0])}</p></aside>
 <div id="replay" data-replay="${i}" data-own-first></div>
 <details class="your-conversation"><summary>Deep dive: map your message through the 4 signs</summary>${writer(i,exteriorKey(i),false,undefined,true)}</details>
-<details class="worked portrait-story"><summary>A separate story to explore this pattern</summary>
+<details class="worked portrait-story"><summary>Interactive 30-second dilemma: test this pattern in action</summary>
 <p class="portrait-opening">${t.opening}</p>
 <aside class="scene-choice" hidden aria-labelledby="choice-prompt">
 <small>Try it · 30 seconds</small>

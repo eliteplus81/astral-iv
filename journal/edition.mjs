@@ -134,7 +134,7 @@ export function publish(html, route, origin, _mirrors) {
     return page.replace(
       /<body>[^]*?<\/body>/,
       `<body><header class="masthead"><a class="wordmark" href="/">${mark}</a>${nav}</header>
-      <main class="lost"><h1>Page not found</h1><p>You can look up the article in the library or start a fresh draft. If you followed a saved link, the page may have moved.</p>
+      <main class="lost"><h1>Page not found</h1><p>That page has moved—browse all 35 reflection guides in the library or open a fresh message draft right now.</p>
       <a class="primary-link" href="/#archive">Browse the library</a> <a href="/#replay">Write a clearer message</a></main></body>`,
     );
   }

@@ -225,7 +225,7 @@ const bridge = {
 export function takeaway(key) {
   const [question, example, check] = practice[key];
   if (!bridge[key]) throw new Error('Missing real-life example for ' + key);
-  return `<section class="takeaway" id="apply"><h2>Try it in your life</h2>
+  return `<section class="takeaway" id="apply"><h2>Turn this insight into your next real text</h2>
     ${bridge[key] ? '<div class="transfer">' + bridge[key] + '</div>' : ''}
     <label for="response">${question}</label>
     <textarea rows="4" id="response" maxlength="1400" placeholder="Write your own next step…"></textarea>

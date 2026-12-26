@@ -9,7 +9,7 @@ function offerDraft(container: HTMLElement, goal: HTMLTextAreaElement, line: HTM
   const box = document.createElement('div');
   box.className = 'draft-bridge';
   box.hidden = true;
-  box.innerHTML = `<div class="proposal"><strong>A first draft from your words</strong>
+  box.innerHTML = `<div class="proposal"><strong>Your calmer draft, ready to shape</strong>
     <p data-personal translate="no"></p>
     <button type="button" class="question-toggle" aria-pressed="false">End with a question</button>
     <button type="button" class="use-version">Edit this version</button></div>
@@ -306,7 +306,7 @@ export function installConversation() {
     });
     showFriend();
     const guide = panel.querySelector<HTMLElement>('.own-guide')!;
-    guide.innerHTML = '<strong>What’s the one thing you want them to know?</strong><p>Say it in one sentence. Add a next step only if it would help.</p><button class="use-own" hidden type="button"></button>';
+    guide.innerHTML = '<strong>Turn messy notes into one steady text</strong><p>Drop rough thoughts—even in third person—and leave with one clear first-person reply that holds your boundary without over-apologizing.</p><button class="use-own" hidden type="button"></button>';
     const saved = document.createElement('div');
     saved.className = 'earlier-reply';
     saved.hidden = true;
@@ -496,7 +496,7 @@ export function installConversation() {
     quick.className = 'draft-now';
     quick.type = 'button';
     quick.textContent = 'Draft my reply';
-    check.querySelector('strong')!.textContent = 'Anything change since then?';
+    check.querySelector('strong')!.textContent = 'What’s happening in this conversation now?';
     check.prepend(quick);
     more[2].hidden = true;
     const pauseText = check.querySelector('.pause p')!;
