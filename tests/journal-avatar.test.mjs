@@ -202,12 +202,15 @@ test('Full in-bubble avatar therapy studio runs all 8 modalities without leaving
     answerAvatarQuery,
     runTherapyCommand,
     getTherapyStudioMenu,
+    STUDIO_DECK,
     APP_LOCALES,
   } = await server.ssrLoadModule('/journal/avatar.ts');
 
-  // 1. Studio menu exposes all 8 in-bubble therapy flows in every hand-selected language
+  // 1. Studio menu exposes all 8 in-bubble therapy flows via the swipeable 3D card deck in every language
+  assert.equal(STUDIO_DECK.length, 8);
   for (const locale of APP_LOCALES) {
     const menu = getTherapyStudioMenu('Vesper', locale);
+    assert.equal(menu.showDeck, true);
     assert.ok(menu.text.includes('Vesper'));
     for (const prefix of ['tx:ground:', 'tx:check:', 'tx:draft:', 'tx:bound:', 'tx:repair:', 'tx:decide:', 'tx:rehearse:', 'tx:pattern:']) {
       assert.ok(menu.actions?.some((a) => a.run.startsWith(prefix)), `${locale} studio menu missing ${prefix}`);
@@ -314,5 +317,5 @@ test('Full in-bubble avatar therapy studio runs all 8 modalities without leaving
   assert.match(frCheck?.reply.text || '', /\bvérifie\b/);
   assert.match(frCheck?.reply.text || '', / :/);
   const esMenu = getTherapyStudioMenu('Vesper', 'es');
-  assert.match(esMenu.text, /¿Qué quieres/);
+  assert.match(esMenu.text, /¿Qué te pesa/);
 });

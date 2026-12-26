@@ -3,6 +3,7 @@ import {
   APP_LANGUAGE_LABELS,
   APP_LOCALES,
   L,
+  STUDIO_DECK,
   STUDIO_UI,
   answerAvatarQuery,
   getContextBrief,
@@ -30,6 +31,7 @@ export {
   APP_LANGUAGE_LABELS,
   APP_LOCALES,
   L,
+  STUDIO_DECK,
   STUDIO_UI,
   answerAvatarQuery,
   getContextBrief,
@@ -715,10 +717,11 @@ export function installAvatarAgent(): void {
 
   let cfg = loadAvatarConfig();
   let mode: 'closed' | 'bubble' | 'customize' = 'closed';
-  let activeQuickTab: QuickTabId | '' = 'studio';
   let activeTherapyCmd = '';
   let activeDraftOriginal = '';
   let activeDraftSource = '';
+  let activeToneMode: 'base' | 'soft' | 'firm' | 'ask' = 'base';
+  let copyFlashTimer = 0;
   let currentReply: AvatarReply = getContextBrief(detectPageContext(location.pathname, location.hash, document), cfg);
   let activeSpotlight: HTMLElement | null = null;
   let breathTimer = 0;
@@ -735,6 +738,9 @@ export function installAvatarAgent(): void {
     <div class="va-bubble" id="va-bubble" role="dialog" aria-modal="false" aria-labelledby="va-bubble-title" hidden>
       <header class="va-bubble-head">
         <div class="va-bubble-id">
+          <button type="button" class="va-back-btn" id="va-back-btn" hidden aria-label="All sessions" title="All sessions">
+            <svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 4.2L6.5 9L11.5 13.8"/></svg>
+          </button>
           <span class="va-status-dot" aria-hidden="true"></span>
           <strong id="va-bubble-title" translate="no"></strong>
           <span class="va-step-pill" id="va-step-pill" hidden></span>
@@ -753,7 +759,6 @@ export function installAvatarAgent(): void {
       </header>
 
       <div class="va-view-chat" id="va-view-chat">
-        <div class="va-quick-bar" id="va-quick-bar" role="toolbar" aria-label="Quick presets"></div>
         <div class="va-speech-scroll" id="va-speech-scroll">
           <p class="va-user-echo" id="va-user-echo" translate="no" data-personal hidden></p>
           <div class="va-breath-widget" id="va-breath-widget" hidden>
@@ -762,16 +767,30 @@ export function installAvatarAgent(): void {
           </div>
           <div class="va-speech-body">
             <p class="va-speech-text" id="va-speech-text" aria-live="polite"></p>
+            <div class="va-deck-wrap" id="va-deck-wrap" hidden>
+              <div class="va-deck" id="va-deck" role="region" aria-label="Therapy sessions"></div>
+              <div class="va-deck-meta">
+                <div class="va-deck-dots" id="va-deck-dots" role="tablist"></div>
+                <span class="va-deck-hint" id="va-deck-hint"></span>
+              </div>
+            </div>
             <div class="va-draft-card" id="va-draft-card" hidden>
-              <span class="va-draft-badge" id="va-draft-badge"></span>
+              <div class="va-draft-head">
+                <span class="va-draft-badge" id="va-draft-badge"></span>
+                <div class="va-draft-tools" id="va-draft-tools">
+                  <button type="button" class="va-draft-mini" id="va-draft-listen"></button>
+                  <button type="button" class="va-draft-mini is-copy" id="va-draft-copy"></button>
+                </div>
+              </div>
               <textarea class="va-inline-draft" id="va-inline-draft" rows="2" translate="no" data-personal></textarea>
+              <div class="va-tone-seg" id="va-tone-seg" role="group" aria-label="Tone"></div>
             </div>
           </div>
-          <div class="va-chips" id="va-chips"></div>
+          <div class="va-choice-list" id="va-chips"></div>
         </div>
         <form class="va-ask-form" id="va-ask-form" autocomplete="off">
           <label class="va-sr" for="va-ask-input">Ask a question or paste rough notes</label>
-          <input id="va-ask-input" type="text" maxlength="260" placeholder="Ask, ground, or paste rough notes…">
+          <input id="va-ask-input" type="text" maxlength="260" placeholder="Paste notes, a birthday, or ask…">
           <button type="submit" class="va-send-btn" aria-label="Send">
             <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9H14.5M10 4.5L14.5 9L10 13.5"/></svg>
           </button>
@@ -857,6 +876,7 @@ export function installAvatarAgent(): void {
   document.body.append(root);
 
   const bubble = root.querySelector<HTMLElement>('#va-bubble')!;
+  const backBtn = root.querySelector<HTMLButtonElement>('#va-back-btn')!;
   const titleEl = root.querySelector<HTMLElement>('#va-bubble-title')!;
   const stepPill = root.querySelector<HTMLElement>('#va-step-pill')!;
   const speakBtn = root.querySelector<HTMLButtonElement>('#va-speak-btn')!;
@@ -864,15 +884,22 @@ export function installAvatarAgent(): void {
   const closeBtn = root.querySelector<HTMLButtonElement>('#va-close-btn')!;
   const viewChat = root.querySelector<HTMLElement>('#va-view-chat')!;
   const viewCustom = root.querySelector<HTMLElement>('#va-view-custom')!;
-  const quickBar = root.querySelector<HTMLElement>('#va-quick-bar')!;
   const speechScroll = root.querySelector<HTMLElement>('#va-speech-scroll')!;
   const userEcho = root.querySelector<HTMLElement>('#va-user-echo')!;
   const breathWidget = root.querySelector<HTMLElement>('#va-breath-widget')!;
   const breathSec = root.querySelector<HTMLElement>('#va-breath-sec')!;
   const breathPhase = root.querySelector<HTMLElement>('#va-breath-phase')!;
   const speechText = root.querySelector<HTMLElement>('#va-speech-text')!;
+  const deckWrap = root.querySelector<HTMLElement>('#va-deck-wrap')!;
+  const deckEl = root.querySelector<HTMLElement>('#va-deck')!;
+  const deckDots = root.querySelector<HTMLElement>('#va-deck-dots')!;
+  const deckHint = root.querySelector<HTMLElement>('#va-deck-hint')!;
   const draftCard = root.querySelector<HTMLElement>('#va-draft-card')!;
   const draftBadge = root.querySelector<HTMLElement>('#va-draft-badge')!;
+  const draftTools = root.querySelector<HTMLElement>('#va-draft-tools')!;
+  const draftListenBtn = root.querySelector<HTMLButtonElement>('#va-draft-listen')!;
+  const draftCopyBtn = root.querySelector<HTMLButtonElement>('#va-draft-copy')!;
+  const toneSeg = root.querySelector<HTMLElement>('#va-tone-seg')!;
   const inlineDraft = root.querySelector<HTMLTextAreaElement>('#va-inline-draft')!;
   const chipsEl = root.querySelector<HTMLElement>('#va-chips')!;
   const askForm = root.querySelector<HTMLFormElement>('#va-ask-form')!;
@@ -932,67 +959,114 @@ export function installAvatarAgent(): void {
     resizeDraftBox();
   });
 
-  // Tactile mouse-drag horizontal scrolling on the studio quick dock (touch swipes natively)
-  let barDragging = false;
-  let barMoved = false;
-  let barStartX = 0;
-  let barScrollLeft = 0;
-  quickBar.addEventListener('pointerdown', (e) => {
+  // Tactile mouse-drag horizontal scrolling on the 3D session card deck (touch swipes natively)
+  let deckDragging = false;
+  let deckMoved = false;
+  let deckStartX = 0;
+  let deckScrollLeft = 0;
+  deckEl.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
-    barDragging = true;
-    barMoved = false;
-    barStartX = e.clientX;
-    barScrollLeft = quickBar.scrollLeft;
-    quickBar.classList.add('is-dragging');
+    deckDragging = true;
+    deckMoved = false;
+    deckStartX = e.clientX;
+    deckScrollLeft = deckEl.scrollLeft;
+    deckEl.classList.add('is-dragging');
   });
   window.addEventListener('pointermove', (e) => {
-    if (!barDragging) return;
-    const dx = e.clientX - barStartX;
-    if (Math.abs(dx) > 5) barMoved = true;
-    if (barMoved) quickBar.scrollLeft = barScrollLeft - dx;
+    if (!deckDragging) return;
+    const dx = e.clientX - deckStartX;
+    if (Math.abs(dx) > 6) deckMoved = true;
+    if (deckMoved) deckEl.scrollLeft = deckScrollLeft - dx;
   });
-  const endBarDrag = () => {
-    if (!barDragging) return;
-    barDragging = false;
-    quickBar.classList.remove('is-dragging');
+  const endDeckDrag = () => {
+    if (!deckDragging) return;
+    deckDragging = false;
+    deckEl.classList.remove('is-dragging');
   };
-  window.addEventListener('pointerup', endBarDrag);
-  window.addEventListener('pointercancel', endBarDrag);
+  window.addEventListener('pointerup', endDeckDrag);
+  window.addEventListener('pointercancel', endDeckDrag);
 
-  const renderQuickBar = () => {
-    quickBar.replaceChildren();
-    const presets: [string, string, QuickTabId][] = [
-      [L(STUDIO_UI.tabs.studio), 'tx:menu', 'studio'],
-      [L(STUDIO_UI.tabs.ground), 'tx:ground:0', 'ground'],
-      [L(STUDIO_UI.tabs.check), 'tx:check:0', 'check'],
-      [L(STUDIO_UI.tabs.draft), 'tx:draft:0', 'draft'],
-      [L(STUDIO_UI.tabs.bound), 'tx:bound:0', 'bound'],
-      [L(STUDIO_UI.tabs.repair), 'tx:repair:0', 'repair'],
-      [L(STUDIO_UI.tabs.decide), 'tx:decide:0', 'decide'],
-      [L(STUDIO_UI.tabs.rehearse), 'tx:rehearse:0', 'rehearse'],
-      [L(STUDIO_UI.tabs.pattern), 'tx:pattern:0', 'pattern'],
-    ];
-    let activeBtn: HTMLButtonElement | null = null;
-    for (const [label, run, tabId] of presets) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = `va-quick-pill${tabId === activeQuickTab ? ' is-active' : ''}`;
-      b.textContent = label;
-      b.setAttribute('aria-pressed', String(tabId === activeQuickTab));
-      b.onclick = () => {
-        if (barMoved) {
-          barMoved = false;
+  const syncDeckDots = () => {
+    const cards = deckEl.querySelectorAll<HTMLElement>('.va-deck-card');
+    if (!cards.length) return;
+    const center = deckEl.scrollLeft + deckEl.clientWidth * 0.42;
+    let best = 0;
+    let bestDist = Infinity;
+    cards.forEach((card, i) => {
+      const dist = Math.abs(card.offsetLeft + card.offsetWidth * 0.5 - center);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = i;
+      }
+    });
+    deckDots.querySelectorAll<HTMLButtonElement>('.va-deck-dot').forEach((d, i) => {
+      d.classList.toggle('is-active', i === best);
+      d.setAttribute('aria-selected', String(i === best));
+    });
+  };
+  deckEl.addEventListener('scroll', syncDeckDots, { passive: true });
+
+  const renderSessionDeck = () => {
+    deckEl.replaceChildren();
+    deckDots.replaceChildren();
+    deckHint.textContent = L(STUDIO_UI.swipeHint);
+    STUDIO_DECK.forEach((card, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'va-deck-card';
+      btn.dataset.aura = card.aura;
+      btn.dataset.session = card.id;
+      btn.innerHTML = `<span class="va-deck-ico" aria-hidden="true">${card.icon}</span><span class="va-deck-copy"><strong></strong><small></small></span><span class="va-deck-go" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8L6 12.5"/></svg></span>`;
+      btn.querySelector('strong')!.textContent = L(card.title);
+      btn.querySelector('small')!.textContent = L(card.sub);
+      btn.onclick = () => {
+        if (deckMoved) {
+          deckMoved = false;
           return;
         }
+        void executeAction(card.run);
+      };
+      deckEl.append(btn);
+
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = `va-deck-dot${idx === 0 ? ' is-active' : ''}`;
+      dot.setAttribute('role', 'tab');
+      dot.setAttribute('aria-selected', String(idx === 0));
+      dot.setAttribute('aria-label', L(card.title));
+      dot.onclick = () => {
+        btn.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+      };
+      deckDots.append(dot);
+    });
+    deckEl.scrollLeft = 0;
+  };
+
+  const renderToneSegment = () => {
+    toneSeg.replaceChildren();
+    const stops: ['base' | 'soft' | 'firm' | 'ask', string, string][] = [
+      ['base', L(STUDIO_UI.segBase), 'tx:draft:reset'],
+      ['soft', L(STUDIO_UI.segSoft), 'tx:draft:soft'],
+      ['firm', L(STUDIO_UI.segFirm), 'tx:draft:firm'],
+      ['ask', L(STUDIO_UI.segAsk), 'tx:draft:ask'],
+    ];
+    for (const [id, label, run] of stops) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `va-seg-btn${activeToneMode === id ? ' is-active' : ''}`;
+      b.textContent = label;
+      b.setAttribute('aria-pressed', String(activeToneMode === id));
+      b.onclick = () => {
+        activeToneMode = id;
         void executeAction(run);
       };
-      quickBar.append(b);
-      if (tabId === activeQuickTab) activeBtn = b;
-    }
-    if (activeBtn && !bubble.hidden) {
-      activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+      toneSeg.append(b);
     }
   };
+
+  draftListenBtn.addEventListener('click', () => void executeAction('act:read-inline-draft'));
+  draftCopyBtn.addEventListener('click', () => void executeAction('act:copy-inline-draft'));
+  backBtn.addEventListener('click', () => void executeAction('tx:menu'));
 
   const stopBreathing = () => {
     window.clearInterval(breathTimer);
@@ -1046,7 +1120,11 @@ export function installAvatarAgent(): void {
     orbBadge.hidden = cfg.onboarded || mode !== 'closed';
     askInput.placeholder = L(STUDIO_UI.placeholder);
     inlineDraft.setAttribute('aria-label', L(STUDIO_UI.editHint));
-    renderQuickBar();
+    backBtn.setAttribute('aria-label', L(STUDIO_UI.backToDeck));
+    backBtn.title = L(STUDIO_UI.backToDeck);
+    draftListenBtn.textContent = L(STUDIO_UI.listenShort);
+    draftCopyBtn.textContent = L(STUDIO_UI.copyShort);
+    if (!deckWrap.hidden) renderSessionDeck();
   };
 
   const populateVoices = () => {
@@ -1205,8 +1283,19 @@ export function installAvatarAgent(): void {
     populateVoices();
   };
 
+  const DRAFT_BUILT_IN_RUNS = new Set([
+    'act:copy-inline-draft',
+    'act:read-inline-draft',
+    'tx:draft:soft',
+    'tx:draft:firm',
+    'tx:draft:ask',
+    'tx:draft:reset',
+  ]);
+
   const renderReply = (reply: AvatarReply, shouldSpeak = true, echoQuery?: string, preserveOriginal = false) => {
     currentReply = reply;
+    const isDeck = Boolean(reply.showDeck);
+    backBtn.hidden = isDeck;
     if (echoQuery) {
       userEcho.textContent = `“${echoQuery}”`;
       userEcho.hidden = false;
@@ -1215,12 +1304,30 @@ export function installAvatarAgent(): void {
       userEcho.hidden = true;
     }
     speechText.textContent = reply.text;
+
+    if (isDeck) {
+      deckWrap.hidden = false;
+      renderSessionDeck();
+    } else {
+      deckWrap.hidden = true;
+    }
+
     if (reply.draft) {
-      if (!preserveOriginal) activeDraftOriginal = reply.draft;
+      if (!preserveOriginal) {
+        activeDraftOriginal = reply.draft;
+        activeToneMode = 'base';
+      }
+      const isPriv = Boolean(reply.privateDraft);
       inlineDraft.value = reply.draft;
-      inlineDraft.readOnly = Boolean(reply.privateDraft);
-      draftBadge.textContent = reply.privateDraft ? L(STUDIO_UI.privateBadge) : L(STUDIO_UI.draftBadge);
-      draftCard.classList.toggle('is-private', Boolean(reply.privateDraft));
+      inlineDraft.readOnly = isPriv;
+      draftBadge.textContent = isPriv ? L(STUDIO_UI.privateBadge) : L(STUDIO_UI.draftBadge);
+      draftCard.classList.toggle('is-private', isPriv);
+      draftTools.hidden = isPriv;
+      toneSeg.hidden = isPriv;
+      draftListenBtn.textContent = L(STUDIO_UI.listenShort);
+      draftCopyBtn.textContent = L(STUDIO_UI.copyShort);
+      draftCopyBtn.classList.remove('is-copied');
+      if (!isPriv) renderToneSegment();
       draftCard.hidden = false;
       window.requestAnimationFrame(resizeDraftBox);
     } else {
@@ -1234,18 +1341,33 @@ export function installAvatarAgent(): void {
       stepPill.hidden = true;
     }
     chipsEl.replaceChildren();
-    for (const act of reply.actions || []) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `va-chip${act.primary ? ' is-primary' : ''}`;
-      btn.textContent = act.label;
-      btn.onclick = () => void executeAction(act.run);
-      chipsEl.append(btn);
+    if (isDeck) {
+      chipsEl.hidden = true;
+    } else {
+      const visibleActions = (reply.actions || []).filter((act) => {
+        if (act.run === 'tx:menu') return false;
+        if (reply.draft && !reply.privateDraft && DRAFT_BUILT_IN_RUNS.has(act.run)) return false;
+        return true;
+      });
+      chipsEl.hidden = visibleActions.length === 0;
+      for (const act of visibleActions) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `va-choice-row${act.primary ? ' is-primary' : ''}`;
+        const labelSpan = document.createElement('span');
+        labelSpan.textContent = act.label;
+        const chev = document.createElement('span');
+        chev.className = 'va-choice-chev';
+        chev.setAttribute('aria-hidden', 'true');
+        chev.innerHTML = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8L6 12.5"/></svg>';
+        btn.append(labelSpan, chev);
+        btn.onclick = () => void executeAction(act.run);
+        chipsEl.append(btn);
+      }
     }
     setSpotlight(reply.spotlight);
     if (reply.breathing) startBreathing();
     else stopBreathing();
-    renderQuickBar();
     speechScroll.scrollTop = 0;
     if (shouldSpeak) voice.speak(reply.draft ? `${reply.text} ${reply.draft}` : reply.text, cfg);
   };
@@ -1404,8 +1526,11 @@ export function installAvatarAgent(): void {
         sourceNote: activeDraftSource,
       });
       if (result) {
-        activeQuickTab = result.tab;
         if (!isTransform) activeTherapyCmd = cmd;
+        if (cmd === 'tx:draft:soft') activeToneMode = 'soft';
+        else if (cmd === 'tx:draft:firm') activeToneMode = 'firm';
+        else if (cmd === 'tx:draft:ask') activeToneMode = 'ask';
+        else if (cmd === 'tx:draft:reset') activeToneMode = 'base';
         setMode('bubble', result.reply, true, isTransform);
         if (cmd === 'tx:draft:0' || cmd === 'tx:draft:private') {
           window.setTimeout(() => askInput.focus(), 60);
@@ -1418,13 +1543,11 @@ export function installAvatarAgent(): void {
       return;
     }
     if (cmd === 'preset:this-page') {
-      activeQuickTab = 'studio';
       activeTherapyCmd = '';
       setMode('bubble', getContextBrief(detectPageContext(location.pathname, location.hash, document), cfg), true);
       return;
     }
     if (cmd === 'preset:topics') {
-      activeQuickTab = 'studio';
       activeTherapyCmd = 'tx:menu';
       setMode('bubble', getTherapyStudioMenu(cfg.name), true);
       return;
@@ -1558,7 +1681,6 @@ export function installAvatarAgent(): void {
       return;
     }
     if (cmd.startsWith('ground:')) {
-      activeQuickTab = 'ground';
       const idx = Number(cmd.slice(7)) || 0;
       const steps = getGroundingSteps();
       setMode('bubble', steps[Math.min(steps.length - 1, Math.max(0, idx))], true);
@@ -1602,7 +1724,6 @@ export function installAvatarAgent(): void {
       return;
     }
     if (cmd === 'act:page-drafter') {
-      activeQuickTab = 'draft';
       activeTherapyCmd = '';
       const panel = document.querySelector<HTMLDetailsElement>('.replay-panel');
       if (!panel) {
@@ -1626,27 +1747,18 @@ export function installAvatarAgent(): void {
     }
     if (cmd === 'act:copy-inline-draft' && (inlineDraft.value.trim() || currentReply.draft)) {
       const liveDraft = inlineDraft.value.trim() || currentReply.draft || '';
-      const existingActions = currentReply.actions || [];
       try {
         await navigator.clipboard.writeText(liveDraft);
-        renderReply(
-          {
-            ...currentReply,
-            text: L(STUDIO_UI.copied),
-            draft: liveDraft,
-            actions: existingActions.length ? existingActions : [{ label: L(STUDIO_UI.studioMenu), run: 'tx:menu', primary: true }],
-          },
-          true,
-          undefined,
-          true,
-        );
+        draftCopyBtn.textContent = `${L(STUDIO_UI.copiedShort)} ✓`;
+        draftCopyBtn.classList.add('is-copied');
+        window.clearTimeout(copyFlashTimer);
+        copyFlashTimer = window.setTimeout(() => {
+          draftCopyBtn.textContent = L(STUDIO_UI.copyShort);
+          draftCopyBtn.classList.remove('is-copied');
+        }, 2200);
+        voice.speak(L(STUDIO_UI.copied), cfg);
       } catch {
-        renderReply(
-          { ...currentReply, text: t('Select the text above and use Copy on your device.'), draft: liveDraft },
-          true,
-          undefined,
-          true,
-        );
+        inlineDraft.select();
       }
       return;
     }
@@ -1785,12 +1897,10 @@ export function installAvatarAgent(): void {
     const q = askInput.value.trim();
     if (!q) return;
     askInput.value = '';
-    activeQuickTab = '';
     activeTherapyCmd = '';
     activeDraftSource = q;
     const ctx = detectPageContext(location.pathname, location.hash, document);
     const reply = answerAvatarQuery(q, ctx, cfg, document);
-    if (reply.draft) activeQuickTab = 'draft';
     renderReply(reply, true, q);
     if (reply.execute) {
       void executeAction(reply.execute);
@@ -1863,7 +1973,6 @@ export function installAvatarAgent(): void {
       if (activeTherapyCmd) {
         const refreshed = runTherapyCommand(activeTherapyCmd, { name: cfg.name });
         if (refreshed) {
-          activeQuickTab = refreshed.tab;
           renderReply(refreshed.reply, false);
           return;
         }

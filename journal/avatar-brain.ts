@@ -8,12 +8,13 @@ import {
   getTherapyStudioMenu,
   L,
   runTherapyCommand,
+  STUDIO_DECK,
   STUDIO_UI,
   tryInlineDraftFromNotes,
   type QuickTabId,
 } from './avatar-therapy';
 
-export { getTherapyStudioMenu, L, runTherapyCommand, STUDIO_UI, type QuickTabId };
+export { getTherapyStudioMenu, L, runTherapyCommand, STUDIO_DECK, STUDIO_UI, type QuickTabId };
 
 export type AppLocale = 'en' | 'pt-BR' | 'pt-PT' | 'fr' | 'es';
 export const APP_LOCALES: readonly AppLocale[] = ['en', 'pt-BR', 'pt-PT', 'fr', 'es'];
@@ -56,6 +57,8 @@ export type AvatarReply = {
   breathing?: boolean;
   /** Marks draft as a private self-controlled plan (not meant to be copied/sent). */
   privateDraft?: boolean;
+  /** Renders the swipeable 3D therapy session card deck instead of a button wall. */
+  showDeck?: boolean;
   tourStep?: number;
   tourTotal?: number;
   spotlight?: string;
@@ -547,22 +550,7 @@ export function getContextBrief(ctx: PageContext, cfg: AvatarConfig): AvatarRepl
       };
     }
     default:
-      return {
-        text: tonePick(
-          cfg.style,
-          t('Hey — I’m {name}. Everything you need runs right here: calm your nerves, decide whether to reply, shape rough notes into one clean text, set a boundary, or rehearse a tough chat.').replace('{name}', name),
-          t('I’m {name}. Paste rough notes for a clean first-person reply, or tap any therapy session right inside this bubble.').replace('{name}', name),
-          t('Hi, I’m {name}. Pick any session below—breathe, check if you should reply, draft a message, build a boundary, or repair trust right here.').replace('{name}', name),
-        ),
-        actions: [
-          { label: L(['30-sec grounding breath', 'Respirar 30 segundos', 'Respirar 30 segundos', 'Pause calme de 30 s', 'Pausa de 30 s']), run: 'tx:ground:0', primary: true },
-          { label: t('Do I need to reply?'), run: 'tx:check:0' },
-          { label: t('Write a clearer message'), run: 'tx:draft:0' },
-          { label: L(['Say no / boundary', 'Dizer não / limite', 'Dizer não / limite', 'Dire non / limite', 'Decir no / límite']), run: 'tx:bound:0' },
-          { label: L(['Repair trust', 'Reparar confiança', 'Reparar confiança', 'Réparer la confiance', 'Reparar confianza']), run: 'tx:repair:0' },
-          { label: L(STUDIO_UI.studioMenu), run: 'tx:menu' },
-        ],
-      };
+      return getTherapyStudioMenu(name);
   }
 }
 

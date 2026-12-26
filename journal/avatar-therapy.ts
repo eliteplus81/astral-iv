@@ -48,6 +48,131 @@ const SIGN_SLUGS = [
   'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces',
 ] as const;
 
+export type SessionDeckCard = {
+  id: QuickTabId;
+  run: string;
+  aura: 'garden' | 'iris' | 'rose' | 'lagoon';
+  title: L5;
+  sub: L5;
+  icon: string;
+};
+
+/** 8 sculpted 3D swipeable cards powering the clutter-free In-Bubble Therapy Deck (zero emojis, 5 languages). */
+export const STUDIO_DECK: readonly SessionDeckCard[] = [
+  {
+    id: 'ground',
+    run: 'tx:ground:0',
+    aura: 'garden',
+    title: ['30-sec Breath', 'Respirar 30s', 'Respirar 30s', 'Pause 30 s', 'Pausa 30 s'],
+    sub: [
+      'Drop shoulders & calm the urge',
+      'Acalmar o corpo antes de agir',
+      'Acalmar o corpo antes de agir',
+      'Relâcher la pression avant d’agir',
+      'Calmar el cuerpo antes de actuar',
+    ],
+    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" opacity=".38"/><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2"/></svg>',
+  },
+  {
+    id: 'check',
+    run: 'tx:check:0',
+    aura: 'iris',
+    title: ['Do I need to reply?', 'Preciso de responder?', 'Preciso responder?', 'Dois-je répondre ?', '¿Tengo que responder?'],
+    sub: [
+      'Permission to pause without guilt',
+      'Permissão para pausar sem culpa',
+      'Permissão para pausar sem culpa',
+      'Droit de faire pause sans culpabilité',
+      'Permiso para pausar sin culpa',
+    ],
+    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 1 2.7 5.8L4 19l1-3.2A7.4 7.4 0 0 1 4.5 12Z"/><path d="M10 9.5v5M14 9.5v5"/></svg>',
+  },
+  {
+    id: 'draft',
+    run: 'tx:draft:0',
+    aura: 'rose',
+    title: ['Clarify a message', 'Clarificar mensagem', 'Clarificar mensagem', 'Clarifier un message', 'Aclarar un mensaje'],
+    sub: [
+      'Turn rough notes into one calm line',
+      'Transformar notas numa frase calma',
+      'Transformar notas em uma frase calma',
+      'Transformer tes notes en phrase claire',
+      'Convertir notas en una frase serena',
+    ],
+    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4.5L19 9.5a2.1 2.1 0 0 0-3-3L5.5 17 4 20Z"/><path d="M13.5 7.5l3 3"/></svg>',
+  },
+  {
+    id: 'bound',
+    run: 'tx:bound:0',
+    aura: 'lagoon',
+    title: ['Set a boundary', 'Pôr um limite', 'Impor um limite', 'Poser une limite', 'Poner un límite'],
+    sub: [
+      'Say no cleanly + refusal backup',
+      'Dizer não com plano de reserva',
+      'Dizer não com plano reserva',
+      'Dire non nettement + plan B',
+      'Decir no con respaldo propio',
+    ],
+    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 6.5v5.2c0 4.5 3 7.6 7 8.8 4-1.2 7-4.3 7-8.8V6.5l-7-3Z"/><path d="M9 12h6"/></svg>',
+  },
+  {
+    id: 'repair',
+    run: 'tx:repair:0',
+    aura: 'rose',
+    title: ['Repair trust', 'Reparar confiança', 'Reparar confiança', 'Réparer la confiance', 'Reparar confianza'],
+    sub: [
+      'Own harm calmly or honour space',
+      'Assumir o erro ou respeitar espaço',
+      'Assumir o erro ou respeitar espaço',
+      'Assumer sans excuses ou laisser l’espace',
+      'Asumir sin excusas o dar espacio',
+    ],
+    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>',
+  },
+  {
+    id: 'decide',
+    run: 'tx:decide:0',
+    aura: 'iris',
+    title: ['Untangle a choice', 'Destrinçar escolha', 'Desembaraçar escolha', 'Démêler un choix', 'Aclarar decisión'],
+    sub: [
+      'Weigh real limits & lock a fallback',
+      'Pesar limites reais e plano B',
+      'Pesar limites reais e plano B',
+      'Peser tes limites + plan de secours',
+      'Pesar límites reales y respaldo',
+    ],
+    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2.2 5.2-5.2 2.2 2.2-5.2 5.2-2.2Z"/></svg>',
+  },
+  {
+    id: 'rehearse',
+    run: 'tx:rehearse:0',
+    aura: 'garden',
+    title: ['30-sec rehearsals', 'Ensaios de 30s', 'Ensaios de 30s', 'Mises en situation', 'Ensayos de 30 s'],
+    sub: [
+      'Practice real chats & Last Locker',
+      'Treinar chats reais e o Cacifo',
+      'Treinar chats reais e o Armário',
+      'Pratiquer des cas réels en 30 s',
+      'Practicar casos reales en 30 s',
+    ],
+    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><polygon points="8,6 19,12 8,18"/></svg>',
+  },
+  {
+    id: 'pattern',
+    run: 'tx:pattern:0',
+    aura: 'lagoon',
+    title: ['12 patterns', '12 padrões', '12 padrões', '12 schémas', '12 patrones'],
+    sub: [
+      'See how polite wording lands outside',
+      'Como o teu tom chega do outro lado',
+      'Como seu tom soa do outro lado',
+      'Comment ton ton est perçu dehors',
+      'Cómo suena tu tono desde fuera',
+    ],
+    icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="3"/><circle cx="18.2" cy="7.5" r="1.4" fill="currentColor"/></svg>',
+  },
+];
+
 // ── Shared Compact UI Labels (all 5 hand-selected languages) ──
 export const STUDIO_UI = {
   tabs: {
@@ -61,6 +186,15 @@ export const STUDIO_UI = {
     rehearse: ['Practice', 'Praticar', 'Praticar', 'Pratiquer', 'Practicar'] as L5,
     pattern: ['Patterns', 'Padrões', 'Padrões', 'Schémas', 'Patrones'] as L5,
   },
+  backToDeck: ['Sessions', 'Sessões', 'Sessões', 'Séances', 'Sesiones'] as L5,
+  swipeHint: ['Swipe cards · tap to begin', 'Desliza · toca para começar', 'Deslize · toque para começar', 'Glisse · touche pour ouvrir', 'Desliza · toca para abrir'] as L5,
+  copyShort: ['Copy', 'Copiar', 'Copiar', 'Copier', 'Copiar'] as L5,
+  copiedShort: ['Copied', 'Copiado', 'Copiado', 'Copié', 'Copiado'] as L5,
+  listenShort: ['Listen', 'Ouvir', 'Ouvir', 'Écouter', 'Escuchar'] as L5,
+  segBase: ['Base', 'Base', 'Base', 'Base', 'Base'] as L5,
+  segSoft: ['Soft', 'Suave', 'Suave', 'Doux', 'Suave'] as L5,
+  segFirm: ['Firm', 'Firme', 'Firme', 'Ferme', 'Firme'] as L5,
+  segAsk: ['+?', '+?', '+?', '+?', '+?'] as L5,
   copyDraft: ['Copy draft', 'Copiar rascunho', 'Copiar rascunho', 'Copier le brouillon', 'Copiar borrador'] as L5,
   copied: ['Copied! Read it once calmly before sending.', 'Copiado! Lê-o uma vez com calma antes de enviares.', 'Copiado! Leia uma vez com calma antes de enviar.', 'Copié ! Relis-le une fois calmement avant d’envoyer.', '¡Copiado! Léelo una vez con calma antes de enviarlo.'] as L5,
   readAloud: ['Read aloud', 'Ler em voz alta', 'Ler em voz alta', 'Lire à voix haute', 'Leer en voz alta'] as L5,
@@ -75,7 +209,7 @@ export const STUDIO_UI = {
   editHint: ['Editable draft message', 'Rascunho editável', 'Rascunho editável', 'Brouillon modifiable', 'Borrador editable'] as L5,
   openFullDrafter: ['Open page editor', 'Abrir editor da página', 'Abrir editor da página', 'Ouvrir l’éditeur complet', 'Abrir editor completo'] as L5,
   privateBadge: ['Private plan · Not to send', 'Plano privado · Não enviar', 'Plano privado · Não enviar', 'Plan privé · Ne pas envoyer', 'Plan privado · No enviar'] as L5,
-  draftBadge: ['Ready to edit & copy', 'Pronto a editar e copiar', 'Pronto para editar e copiar', 'Prêt à ajuster et copier', 'Listo para editar y copiar'] as L5,
+  draftBadge: ['Editable draft', 'Rascunho editável', 'Rascunho editável', 'Brouillon modifiable', 'Borrador editable'] as L5,
   placeholder: [
     'Paste notes, a birthday, or ask…',
     'Notas, aniversário ou pergunta…',
@@ -107,12 +241,13 @@ function quickDraftActions(loc?: AppLocale, extra: AvatarAction[] = []): AvatarA
 export function getTherapyStudioMenu(name: string, loc?: AppLocale): AvatarReply {
   const safeName = name || 'Vesper';
   return {
+    showDeck: true,
     text: L([
-      `I’m ${safeName}. Everything in Venus in Drafts runs right here inside this bubble—zero page jumps, 100% private. What do you want to work through right now?`,
-      `Sou ${safeName}. Toda a experiência do Venus in Drafts acontece aqui dentro deste balão—sem saíres da página, 100% privado. O que queres trabalhar agora?`,
-      `Sou ${safeName}. Toda a experiência do Venus in Drafts acontece aqui dentro deste balão—sem precisar mudar de página, 100% privado. O que você quer trabalhar agora?`,
-      `Je suis ${safeName}. Toute l’expérience Venus in Drafts se fait ici dans cette bulle—sans changer de page, 100 % privé. Par quoi veux-tu commencer ?`,
-      `Soy ${safeName}. Toda la experiencia de Venus in Drafts funciona aquí dentro de esta burbuja—sin cambiar de página, 100 % privado. ¿Qué quieres trabajar ahora?`,
+      `I’m ${safeName}. What feels heaviest right now? Swipe a session below or just type it out.`,
+      `Sou ${safeName}. O que te pesa mais agora? Desliza uma sessão abaixo ou escreve livremente.`,
+      `Sou ${safeName}. O que pesa mais agora? Deslize uma sessão abaixo ou escreva livremente.`,
+      `Je suis ${safeName}. Qu’est-ce qui te pèse le plus ? Glisse une séance ou écris ci-dessous.`,
+      `Soy ${safeName}. ¿Qué te pesa más ahora? Desliza una sesión o escribe abajo.`,
     ], loc),
     actions: [
       { label: L(['30-sec grounding breath', 'Pausa de 30s para respirar', 'Pausa de 30s para respirar', 'Pause calme de 30 s', 'Pausa de 30 s para respirar'], loc), run: 'tx:ground:0', primary: true },
@@ -123,7 +258,6 @@ export function getTherapyStudioMenu(name: string, loc?: AppLocale): AvatarReply
       { label: L(['Untangle a hard choice', 'Destrinçar uma escolha', 'Desembaraçar uma escolha', 'Démêler un choix difficile', 'Aclarar una decisión'], loc), run: 'tx:decide:0' },
       { label: L(['30-sec rehearsals', 'Ensaios de 30 segundos', 'Ensaios de 30 segundos', 'Mises en situation (30 s)', 'Ensayos de 30 segundos'], loc), run: 'tx:rehearse:0' },
       { label: L(['12 communication patterns', '12 padrões de comunicação', '12 padrões de comunicação', '12 schémas relationnels', '12 patrones de comunicación'], loc), run: 'tx:pattern:0' },
-      { label: L(STUDIO_UI.thisPage, loc), run: 'preset:this-page' },
     ],
   };
 }
