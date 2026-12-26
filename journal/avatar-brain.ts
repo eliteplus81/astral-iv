@@ -49,6 +49,12 @@ export type AvatarAction = {
 
 export type AvatarReply = {
   text: string;
+  /** Clear named session & step orientation (e.g. "Say No Cleanly · Step 1 of 2"). */
+  stage?: string;
+  /** Transparent explanation of what is happening and why this technique works. */
+  why?: string;
+  /** Concrete next step the user controls themselves even if the other person refuses or goes quiet. */
+  fallback?: string;
   draft?: string;
   actions?: AvatarAction[];
   /** Optional immediate live command executed automatically when this reply is triggered from user input. */

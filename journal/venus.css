@@ -3797,6 +3797,55 @@ html:not([data-theme="light"]) body #archive .library-intro .reply-check[open] .
   flex:1 1 auto;min-height:0;overflow:hidden;
 }
 
+/* Session Context & Progress Orientation Strip (zero extra buttons, constant clarity) */
+.va-stage-bar{
+  flex:none;display:grid;gap:.34rem;
+  padding:.48rem .95rem .44rem;
+  background:rgba(255,244,218,.04);
+  border-bottom:1px solid rgba(255,240,210,.09);
+}
+.va-stage-bar[hidden]{display:none!important}
+.va-stage-label{
+  font:640 .72rem/1.2 var(--ui);letter-spacing:.035em;text-transform:uppercase;
+  color:#ffe49e;
+}
+.va-progress-track{
+  display:block;width:100%;height:3px;border-radius:999px;
+  background:rgba(255,240,210,.12);overflow:hidden;
+}
+.va-progress-track[hidden]{display:none!important}
+.va-progress-fill{
+  display:block;height:100%;border-radius:999px;
+  background:linear-gradient(90deg,#f0b954,#ffe9a8);
+  transition:width .24s cubic-bezier(.22,1,.36,1);
+}
+
+/* Structured "Why This Works" & "Self-Controlled Next Step" Clarity Callouts */
+.va-why-card,.va-fallback-card{
+  display:grid;gap:.24rem;
+  padding:.62rem .78rem;border-radius:.92rem;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,240,210,.14);
+}
+.va-why-card[hidden],.va-fallback-card[hidden]{display:none!important}
+.va-fallback-card{
+  background:linear-gradient(155deg,rgba(23,155,126,.14),rgba(18,34,46,.32));
+  border-color:rgba(124,239,208,.30);
+}
+.va-note-label{
+  font:680 .66rem/1.1 var(--ui);letter-spacing:.065em;text-transform:uppercase;
+  color:#f5d58c;
+}
+.va-fallback-card .va-note-label{color:#8bf4d8}
+.va-note-text{
+  margin:0;font:420 .84rem/1.46 var(--ui);color:#e4daf4;text-wrap:pretty;
+}
+.va-tone-explain{
+  margin:0;padding:.08rem .14rem 0;
+  font:430 .77rem/1.38 var(--ui);color:#cfc4e5;
+}
+.va-tone-explain[hidden]{display:none!important}
+
 @media(max-width:760px){
   body .planner>header{padding:1rem 5.5% 1.25rem;row-gap:.42rem}
   body .planner>header>.cutout-portal.portal-header{width:min(48%,10.5rem);max-width:10.5rem;margin:0 auto .15rem}
@@ -4197,6 +4246,22 @@ html[data-theme="light"] .va-quick-pill{
 }
 html[data-theme="light"] .va-quick-pill:hover{background:#ffffff;border-color:#8c1446;color:#751240}
 html[data-theme="light"] .va-speech-text{color:#1d1033}
+html[data-theme="light"] .va-stage-bar{
+  background:rgba(46,24,86,.035);border-bottom-color:rgba(46,24,86,.09);
+}
+html[data-theme="light"] .va-stage-label{color:#751240}
+html[data-theme="light"] .va-progress-track{background:rgba(46,24,86,.10)}
+html[data-theme="light"] .va-progress-fill{background:linear-gradient(90deg,#821949,#42185c)}
+html[data-theme="light"] .va-why-card{
+  background:rgba(46,24,86,.04);border-color:rgba(46,24,86,.13);
+}
+html[data-theme="light"] .va-fallback-card{
+  background:linear-gradient(155deg,#eafaf5,#f4f0ff);border-color:rgba(14,122,98,.28);
+}
+html[data-theme="light"] .va-note-label{color:#751240}
+html[data-theme="light"] .va-fallback-card .va-note-label{color:#0c614e}
+html[data-theme="light"] .va-note-text{color:#2f1f4a}
+html[data-theme="light"] .va-tone-explain{color:#4d3b6b}
 html[data-theme="light"] .va-back-btn{
   background:linear-gradient(160deg,#ffffff,#efe9fa);
   border-color:rgba(46,24,86,.18);color:#201138;

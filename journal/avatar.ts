@@ -759,6 +759,10 @@ export function installAvatarAgent(): void {
       </header>
 
       <div class="va-view-chat" id="va-view-chat">
+        <div class="va-stage-bar" id="va-stage-bar" hidden>
+          <span class="va-stage-label" id="va-stage-label"></span>
+          <span class="va-progress-track" id="va-progress-track" hidden aria-hidden="true"><span class="va-progress-fill" id="va-progress-fill"></span></span>
+        </div>
         <div class="va-speech-scroll" id="va-speech-scroll">
           <p class="va-user-echo" id="va-user-echo" translate="no" data-personal hidden></p>
           <div class="va-breath-widget" id="va-breath-widget" hidden>
@@ -774,6 +778,10 @@ export function installAvatarAgent(): void {
                 <span class="va-deck-hint" id="va-deck-hint"></span>
               </div>
             </div>
+            <div class="va-why-card" id="va-why-card" hidden>
+              <span class="va-note-label" id="va-why-label"></span>
+              <p class="va-note-text" id="va-why-text"></p>
+            </div>
             <div class="va-draft-card" id="va-draft-card" hidden>
               <div class="va-draft-head">
                 <span class="va-draft-badge" id="va-draft-badge"></span>
@@ -784,6 +792,11 @@ export function installAvatarAgent(): void {
               </div>
               <textarea class="va-inline-draft" id="va-inline-draft" rows="2" translate="no" data-personal></textarea>
               <div class="va-tone-seg" id="va-tone-seg" role="group" aria-label="Tone"></div>
+              <p class="va-tone-explain" id="va-tone-explain" hidden></p>
+            </div>
+            <div class="va-fallback-card" id="va-fallback-card" hidden>
+              <span class="va-note-label" id="va-fallback-label"></span>
+              <p class="va-note-text" id="va-fallback-text"></p>
             </div>
           </div>
           <div class="va-choice-list" id="va-chips"></div>
@@ -884,12 +897,19 @@ export function installAvatarAgent(): void {
   const closeBtn = root.querySelector<HTMLButtonElement>('#va-close-btn')!;
   const viewChat = root.querySelector<HTMLElement>('#va-view-chat')!;
   const viewCustom = root.querySelector<HTMLElement>('#va-view-custom')!;
+  const stageBar = root.querySelector<HTMLElement>('#va-stage-bar')!;
+  const stageLabel = root.querySelector<HTMLElement>('#va-stage-label')!;
+  const progressTrack = root.querySelector<HTMLElement>('#va-progress-track')!;
+  const progressFill = root.querySelector<HTMLElement>('#va-progress-fill')!;
   const speechScroll = root.querySelector<HTMLElement>('#va-speech-scroll')!;
   const userEcho = root.querySelector<HTMLElement>('#va-user-echo')!;
   const breathWidget = root.querySelector<HTMLElement>('#va-breath-widget')!;
   const breathSec = root.querySelector<HTMLElement>('#va-breath-sec')!;
   const breathPhase = root.querySelector<HTMLElement>('#va-breath-phase')!;
   const speechText = root.querySelector<HTMLElement>('#va-speech-text')!;
+  const whyCard = root.querySelector<HTMLElement>('#va-why-card')!;
+  const whyLabel = root.querySelector<HTMLElement>('#va-why-label')!;
+  const whyText = root.querySelector<HTMLElement>('#va-why-text')!;
   const deckWrap = root.querySelector<HTMLElement>('#va-deck-wrap')!;
   const deckEl = root.querySelector<HTMLElement>('#va-deck')!;
   const deckDots = root.querySelector<HTMLElement>('#va-deck-dots')!;
@@ -900,6 +920,10 @@ export function installAvatarAgent(): void {
   const draftListenBtn = root.querySelector<HTMLButtonElement>('#va-draft-listen')!;
   const draftCopyBtn = root.querySelector<HTMLButtonElement>('#va-draft-copy')!;
   const toneSeg = root.querySelector<HTMLElement>('#va-tone-seg')!;
+  const toneExplain = root.querySelector<HTMLElement>('#va-tone-explain')!;
+  const fallbackCard = root.querySelector<HTMLElement>('#va-fallback-card')!;
+  const fallbackLabel = root.querySelector<HTMLElement>('#va-fallback-label')!;
+  const fallbackText = root.querySelector<HTMLElement>('#va-fallback-text')!;
   const inlineDraft = root.querySelector<HTMLTextAreaElement>('#va-inline-draft')!;
   const chipsEl = root.querySelector<HTMLElement>('#va-chips')!;
   const askForm = root.querySelector<HTMLFormElement>('#va-ask-form')!;
@@ -1062,6 +1086,8 @@ export function installAvatarAgent(): void {
       };
       toneSeg.append(b);
     }
+    toneExplain.textContent = L(STUDIO_UI.toneExplain[activeToneMode]);
+    toneExplain.hidden = false;
   };
 
   draftListenBtn.addEventListener('click', () => void executeAction('act:read-inline-draft'));
@@ -1305,6 +1331,28 @@ export function installAvatarAgent(): void {
     }
     speechText.textContent = reply.text;
 
+    if (reply.stage) {
+      stageLabel.textContent = reply.stage;
+      if (reply.tourStep && reply.tourTotal && reply.tourTotal > 1) {
+        const pct = Math.min(100, Math.max(8, Math.round((reply.tourStep / reply.tourTotal) * 100)));
+        progressFill.style.width = `${pct}%`;
+        progressTrack.hidden = false;
+      } else {
+        progressTrack.hidden = true;
+      }
+      stageBar.hidden = false;
+    } else {
+      stageBar.hidden = true;
+    }
+
+    if (reply.why) {
+      whyLabel.textContent = isDeck ? L(STUDIO_UI.howLabel) : L(STUDIO_UI.whyLabel);
+      whyText.textContent = reply.why;
+      whyCard.hidden = false;
+    } else {
+      whyCard.hidden = true;
+    }
+
     if (isDeck) {
       deckWrap.hidden = false;
       renderSessionDeck();
@@ -1324,6 +1372,7 @@ export function installAvatarAgent(): void {
       draftCard.classList.toggle('is-private', isPriv);
       draftTools.hidden = isPriv;
       toneSeg.hidden = isPriv;
+      toneExplain.hidden = isPriv;
       draftListenBtn.textContent = L(STUDIO_UI.listenShort);
       draftCopyBtn.textContent = L(STUDIO_UI.copyShort);
       draftCopyBtn.classList.remove('is-copied');
@@ -1332,7 +1381,16 @@ export function installAvatarAgent(): void {
       window.requestAnimationFrame(resizeDraftBox);
     } else {
       inlineDraft.value = '';
+      toneExplain.hidden = true;
       draftCard.hidden = true;
+    }
+
+    if (reply.fallback) {
+      fallbackLabel.textContent = L(STUDIO_UI.fallbackLabel);
+      fallbackText.textContent = reply.fallback;
+      fallbackCard.hidden = false;
+    } else {
+      fallbackCard.hidden = true;
     }
     if (reply.tourStep && reply.tourTotal) {
       stepPill.textContent = `${reply.tourStep} / ${reply.tourTotal}`;

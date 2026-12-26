@@ -211,6 +211,8 @@ test('Full in-bubble avatar therapy studio runs all 8 modalities without leaving
   for (const locale of APP_LOCALES) {
     const menu = getTherapyStudioMenu('Vesper', locale);
     assert.equal(menu.showDeck, true);
+    assert.ok(menu.stage && menu.stage.length > 8, `${locale} studio missing stage orientation`);
+    assert.ok(menu.why && menu.why.length > 40, `${locale} studio missing how-this-works explanation`);
     assert.ok(menu.text.includes('Vesper'));
     for (const prefix of ['tx:ground:', 'tx:check:', 'tx:draft:', 'tx:bound:', 'tx:repair:', 'tx:decide:', 'tx:rehearse:', 'tx:pattern:']) {
       assert.ok(menu.actions?.some((a) => a.run.startsWith(prefix)), `${locale} studio menu missing ${prefix}`);
@@ -267,9 +269,12 @@ test('Full in-bubble avatar therapy studio runs all 8 modalities without leaving
 
   // 5. Module 4 — Boundaries, chores refusal self-controlled fallback & pushback script
   const choresRefuse = runTherapyCommand('tx:bound:chores:refuse', { locale: 'en' });
-  assert.match(choresRefuse?.reply.text || '', /stop sending reminders/i);
+  assert.ok(choresRefuse?.reply.stage);
+  assert.match(choresRefuse?.reply.fallback || '', /stop sending reminders/i);
   assert.match(choresRefuse?.reply.draft || '', /my own share/i);
   const pushback = runTherapyCommand('tx:bound:pushback', { locale: 'en' });
+  assert.ok(pushback?.reply.why);
+  assert.ok(pushback?.reply.fallback);
   assert.ok(pushback?.reply.draft);
   assert.match(pushback?.reply.draft || '', /still not able/i);
 
@@ -317,5 +322,5 @@ test('Full in-bubble avatar therapy studio runs all 8 modalities without leaving
   assert.match(frCheck?.reply.text || '', /\bvérifie\b/);
   assert.match(frCheck?.reply.text || '', / :/);
   const esMenu = getTherapyStudioMenu('Vesper', 'es');
-  assert.match(esMenu.text, /¿Qué te pesa/);
+  assert.match(esMenu.text, /te pesa/);
 });
