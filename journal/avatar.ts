@@ -1607,6 +1607,10 @@ export function installAvatarAgent(): void {
   };
 
   const executeAction = async (cmd: string) => {
+    if (document.documentElement.classList.contains('keeping-space') && /^(?:act:(?:copy-inline-draft|open-drafter|read-inline-draft)|tx:(?:draft|bound|repair))/.test(cmd)) {
+      renderReply(getContextBrief(detectPageContext(location.pathname,location.hash,document),cfg));
+      return;
+    }
     if (cmd.startsWith('tx:')) {
       const isTransform =
         cmd === 'tx:draft:soft' ||
@@ -1821,6 +1825,23 @@ export function installAvatarAgent(): void {
     if (cmd === 'act:read-inline-draft') {
       const textToRead = inlineDraft.value.trim() || currentReply.draft || currentReply.text;
       if (textToRead) voice.speak(textToRead, cfg, true);
+      return;
+    }
+    if (cmd === 'act:compose-notes') {
+      const ctx=detectPageContext(location.pathname,location.hash,document);
+      if(ctx.spaceLocked) {renderReply(getContextBrief(ctx,cfg));return;}
+      const panel=document.querySelector<HTMLDetailsElement>('.replay-panel');
+      const goal=panel?.querySelector<HTMLTextAreaElement>('textarea[id$="-meant"]');
+      if(!panel || !goal) {void executeAction('tx:draft:0');return;}
+      setMode('closed');
+      panel.open=true;
+      requestAnimationFrame(()=>{
+        if(!goal.value && !panel.querySelector<HTMLTextAreaElement>('textarea[id$="-clarify"]')?.value && !document.documentElement.classList.contains('keeping-space')){
+          goal.value=activeDraftSource;
+          goal.dispatchEvent(new Event('input',{bubbles:true}));
+        }
+        if(goal.offsetParent) goal.focus(); else panel.scrollIntoView({block:'start'});
+      });
       return;
     }
     if (cmd === 'act:open-drafter') {

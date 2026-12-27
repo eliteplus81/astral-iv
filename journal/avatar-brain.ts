@@ -2,7 +2,9 @@ import { t } from '../src/locale';
 import { getArchetypeByCore, resolveBirthDateToCore, ZODIAC_SIGNS } from '../src/framework/zodiac';
 import { getPoliteAmbiguityMirror } from '../src/framework/politeAmbiguity';
 import { validateBirthDate } from '../src/framework/birthDate';
+import { adjust } from './context';
 import { messageDraft } from './reply';
+import { localText, needsReview, composeIntent, respectsSpace, subjectOf, containsInstructions, backgroundOnly } from './intent';
 import {
   buildInlineDraftReply,
   getTherapyStudioMenu,
@@ -768,6 +770,20 @@ export function answerAvatarQuery(
   if (!input) return getContextBrief(ctx, cfg);
 
   const f = fold(input);
+  if (ctx.spaceLocked) return getContextBrief(ctx,cfg);
+  if (respectsSpace(input)) return {text:L(['They asked for space. Leave this unsent.','Pediram espaço. Não envies a mensagem.','Pediram espaço. Não envie a mensagem.','La personne a demandé de l’espace. N’envoie rien.','Te han pedido espacio. No envíes nada.'])};
+  const reading=adjust(input,'');
+  if(reading)return reading.line?buildInlineDraftReply(reading.line):{text:reading.hint,actions:[{label:t('Write a clearer message'),run:'act:compose-notes'}]};
+  const composed = composeIntent(input);
+  if (composed) return buildInlineDraftReply(composed);
+  if(subjectOf(input)==='guests' && /(?:roommate|flatmate|housemate|guests?|partner|boyfriend|girlfriend|visitas?|invités?|coloc)/iu.test(input)) {
+    return {text:L(['Which nights do you want to keep free of guests? Ask for that time together before debating who is welcome.','Em que noites preferes não ter visitas? Começa pelo tempo de que precisas em casa.','Em quais noites prefere não receber visitas? Comece pelo tempo que precisa em casa.','Quels soirs voudrais-tu garder sans invités ? Commence par le temps dont tu as besoin chez toi.','¿Qué noches prefieres no tener visitas? Empieza por el tiempo que necesitas en casa.']),actions:[{label:t('Write a clearer message'),run:'act:compose-notes'}]};
+  }
+  if((needsReview(input) || containsInstructions(input) || backgroundOnly(input)) && !/^(?:how (?:do|can|should) i (?:handle|deal with|cope|manage|say no|decline|stop|calm|breathe|apologize|set a boundary)|what is|why |how does)/i.test(input) && input.length>25 && !/\b(?:should i reply|do i need to reply|left on read|went quiet)\b/i.test(input)){
+    const candidate=messageDraft(input,t);
+    if(candidate.kind==='draft' && candidate.line) return buildInlineDraftReply(candidate.line);
+    return {text:L(['What’s the one thing you want them to do or understand? Start with that. Leave the backstory out of the reply.','O que queres que a pessoa faça ou perceba? Começa por aí.','O que você quer que a pessoa faça ou entenda? Comece por aí.','Que veux-tu que la personne fasse ou comprenne ? Commence par là.','¿Qué quieres que haga o entienda la otra persona? Empieza por ahí.']),actions:[{label:t('Write a clearer message'),run:'act:compose-notes'}]};
+  }
 
   // ── 1. LIVE APP REQUEST FULFILLMENT (Zero AI, instant preset execution) ──
 
@@ -959,7 +975,7 @@ export function answerAvatarQuery(
       actions: [{ label: t('Write a clearer message'), run: 'act:open-drafter' }],
     };
   }
-  if (/\b(?:what can you do|all topics|topics|menu|help me|capabilities|o que sabes fazer|o que voce faz|que peux tu faire|que puedes hacer)\b/i.test(f)) {
+  if (/\b(?:what can you do|all topics|topics|menu|capabilities|o que sabes fazer|o que voce faz|que peux tu faire|que puedes hacer)\b/i.test(f)) {
     return getPresetTopicsMenu(ctx);
   }
   if (/\b(?:tour|onboard|intro(?:duce|duction)?|walkthrough|how (?:does )?this app work|new here|start here|comecar|empezar|commencer|visite|guia)\b/i.test(f)) {
@@ -1017,7 +1033,7 @@ export function answerAvatarQuery(
   // ── 5. CORE APP FAQs & TOOLS (Therapy scope, Grounding, Zero AI, Privacy, PWA, 4-Sign, Reply Check, Planner) ──
   if (/\b(?:therapy|therapist|counsel|clinical|mental health|what is this app|main focus|what is venus|terapia|terapeuta|therapie|therapeute)\b/i.test(f)) {
     return {
-      text: t('Venus in Drafts is a private, self-guided communication studio grounded in behavioral psychology. Start with a 30-second grounding breath, a boundary plan, or a clearer draft.'),
+      text: localText('Venus in Drafts is a self-guided communication studio. It draws on behavioral psychology for reflection. It does not provide therapy, diagnosis or clinical support. Signs are optional prompts.','O Venus in Drafts ajuda-te a reflectir sobre conversas. Não oferece terapia, diagnóstico ou acompanhamento clínico. Os signos são sugestões opcionais.','O Venus in Drafts ajuda a refletir sobre conversas. Não oferece terapia, diagnóstico ou acompanhamento clínico. Os signos são opcionais.','Venus in Drafts aide à réfléchir à tes conversations. Il ne propose ni thérapie, ni diagnostic, ni suivi clinique. Les signes sont facultatifs.','Venus in Drafts te ayuda a reflexionar sobre tus conversaciones. No ofrece terapia, diagnósticos ni atención clínica. Los signos son opcionales.'),
       actions: [
         { label: t('30-second grounding pause'), run: 'tx:ground:0', primary: true },
         { label: t('Do I need to reply?'), run: 'tx:check:0' },
@@ -1040,16 +1056,16 @@ export function answerAvatarQuery(
   }
   if (/\b(?:are you ai|use ai|chatgpt|llm|openai|gemini|claude|robot|bot|usa ia|inteligencia artificial|utilise l ia)\b/i.test(f)) {
     return {
-      text: t('Not AI at all—every answer, sign reading, draft pattern, and coaching step here is 100% hand-crafted and preset right inside the app. Zero servers, zero tracking, instant replies.'),
+      text: L(['Vesper uses local rules. In the editor you can separately request an AI rewrite. Only the text you review and submit goes to Cloudflare Workers AI.', 'O Vesper usa regras locais. Só o texto que revês e envias na opção de IA do editor segue para o Cloudflare Workers AI.', 'Vesper usa regras locais. Só o texto que você revisa e envia na opção de IA do editor vai para o Cloudflare Workers AI.', 'Vesper fonctionne en local. Seul le texte que tu vérifies et envoies via l’option IA de l’éditeur est transmis à Cloudflare Workers AI.', 'Vesper usa reglas locales. Solo el texto que revisas y envías en la opción de IA del editor va a Cloudflare Workers AI.']),
       actions: [
         { label: t('Browse all topics'), run: 'preset:topics', primary: true },
         { label: t('Read the research'), run: 'go:/research/' },
       ],
     };
   }
-  if (/\b(?:privacy|private|data|save|store|server|track|free|paywall|price|cost|subscription|privac|prive|privad|dados|datos|donnees|gratis|gratuit)\b/i.test(f) && !/\b(?:dinner|bill|trip|split)\b/i.test(f)) {
+  if (/\b(?:privacy|private|data|save|store|server|track|free|paywall|price|cost|subscription|privac|prive|privad|dados|datos|donnees|gratis|gratuit)\b/i.test(f) && !/\b(?:dinner|bill|trip|split|my friend|my boss|my cousin|photo|boyfriend|girlfriend|she said|i can|i am free|i want)\b/i.test(f)) {
     return {
-      text: t('Venus in Drafts is free and completely private. Everything you write stays on your own device and clears cleanly whenever you’re done.'),
+      text: L(['The free editor runs on your device by default. Only text you submit for an AI rewrite goes to Cloudflare Workers AI. A saved reply stays in this browser for up to 24 hours. You can erase it from Home.','O editor é gratuito e local. Só o texto enviado para a opção de IA segue para o Cloudflare Workers AI. Uma resposta guardada fica até 24 horas neste navegador. Podes apagá-la no início.','O editor é gratuito e local. Só o texto enviado para a opção de IA vai para o Cloudflare Workers AI. Uma resposta salva fica até 24 horas neste navegador. Você pode apagar no início.','L’éditeur est gratuit et local. Seul le texte soumis pour une reformulation IA est envoyé à Cloudflare Workers AI. Une réponse enregistrée reste accessible 24 h dans ce navigateur. Efface-la depuis l’accueil.','El editor es gratuito y local. Solo el texto enviado para una versión con IA va a Cloudflare Workers AI. Una respuesta guardada queda disponible 24 h en este navegador. Puedes borrarla en Inicio.']),
       actions: [{ label: t('Write a clearer message'), run: 'act:open-drafter', primary: true }],
     };
   }
@@ -1059,7 +1075,7 @@ export function answerAvatarQuery(
       actions: [{ label: t('Browse all topics'), run: 'preset:topics', primary: true }],
     };
   }
-  if (/\b(?:artwork|photo|photos|picture|pictures|credit|credits|source|photographer|imagem|imagens|fotos|creditos)\b/i.test(f)) {
+  if (/^(?:artwork|photos?|pictures?|credits|source|photographer|imagem|imagens|fotos|creditos)$|\b(?:artwork credits|image credits|photo credits|credits page|who took (?:the|these) photos|photos on (?:this|the) (?:site|app)|créditos das imagens|crédits photo|créditos de las fotos)\b/i.test(f)) {
     return {
       text: t('Every photograph in Venus in Drafts is a credited real-world photograph, with all attributions kept together on one clean Artwork & Credits page.'),
       actions: [{ label: t('Open Artwork & Credits'), run: 'go:/artwork/', primary: true }],
@@ -1090,7 +1106,7 @@ export function answerAvatarQuery(
       ],
     };
   }
-  if (/\b(?:chore|roommate|housemate|dishes|laundry|fair|turn|tarefa|menage|tarea)\b/i.test(f)) {
+  if (/\b(?:chores?|dishes|laundry|housework|washing up|tareas domésticas|tâches ménagères|tarefas domésticas|tareas domesticas|taches menageres|tarefas domesticas|menage)\b/i.test(f)) {
     return {
       text: t('If you’re still sending reminders, the chores aren’t truly shared. In Planner → Chores, you can pick “They won’t take turns” for a boundary you control yourself.'),
       actions: [
@@ -1196,9 +1212,13 @@ export function answerAvatarQuery(
   }
 
   // ── 7. ZERO DEAD ENDS: Full In-Bubble Therapy Studio + Library Search Fallback ──
+  if(input.split(/\s+/).length>6) return {
+    text:L(['I’m not sure what you want them to hear. What would you like to ask for, or what do you want to explain?', 'O que queres pedir ou explicar à outra pessoa?', 'O que você gostaria de pedir ou explicar à outra pessoa?', 'Que voudrais-tu demander ou expliquer à cette personne ?', '¿Qué te gustaría pedirle o explicarle a esa persona?']),
+    actions:[{label:t('Write a clearer message'),run:'act:compose-notes'},{label:t('Open “Do I need to reply?”'),run:'tx:check:0'}]
+  };
   const cleanSearch = input.slice(0, 60);
   return {
-    text: t('I didn’t spot a single preset shortcut for that—but you can open any therapy session right here, turn rough notes into a draft, or search all 35 guides for “{query}”.').replace('{query}', cleanSearch),
+    text: localText('You can draft a reply here or search the journal for “{query}”.','Podes escrever aqui ou procurar «{query}» no diário.','Você pode escrever aqui ou buscar “{query}” no diário.','Tu peux écrire ici ou chercher « {query} » dans le journal.','Puedes escribir aquí o buscar «{query}» en el diario.').replace('{query}', cleanSearch),
     actions: [
       { label: L(STUDIO_UI.studioMenu), run: 'tx:menu', primary: true },
       { label: t('Write a clearer message'), run: 'tx:draft:0' },

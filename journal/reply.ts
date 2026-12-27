@@ -67,6 +67,10 @@ const verbBase: Record<string, string> = {
   hopes: 'hope', plans: 'plan', likes: 'like', loves: 'love', asks: 'ask',
   sends: 'send', brings: 'bring', covers: 'cover', hosts: 'host', pays: 'pay',
   leaves: 'leave', takes: 'take', makes: 'make', gives: 'give', gets: 'get', comes: 'come',
+  lends: 'lend', borrows: 'borrow', uses: 'use', posts: 'post', shares: 'share',
+  checks: 'check', tells: 'tell', puts: 'put', cleans: 'clean', washes: 'wash',
+  plays: 'play', snaps: 'snap', mentions: 'mention', jokes: 'joke', teases: 'tease',
+  invites: 'invite', throws: 'throw',
 };
 export function addressRecipient(line: string, lang: string, fromWrapper = false) {
   // "I love you but I'm worried about her" already addresses a recipient.
@@ -81,10 +85,12 @@ export function addressRecipient(line: string, lang: string, fromWrapper = false
       .replace(/\b(his|their|her) (?=(?:message|text|idea|reply|plans?|schedule|feelings|time|help|advice|work|opinion|decision|answer|friendship|invitation|point|support|allergies|privacy|boundaries|health|permission|availability|birthday|name|number|job|family|parents|friends|partner)\b)/giu,'your ');
     if (fromWrapper) {
       next = next
-        .replace(/\b(?:she|he|they) (has|have|does|do|goes|wants?|needs?|prefers?|keeps?|works?|thinks?|feels?|knows?|means?|expects?|hopes?|plans?|likes?|loves?|asks?|sends?|brings?|covers?|hosts?|pays?|leaves?|takes?|makes?|gives?|gets?|comes?)\b/gi,
+        .replace(/\b(?:her|his|their) (?=(?:appointment|appointments|shifts?|house|home|office|dog|cat|child|kids|school|class|order|car|flight|train|bag|project|report|slides|meeting|party|keys?|family|birthday|money|wallet|seat|phone|place|interview|event|show|concert|launch|dinner|dress|laptop|book|job|address|reservation)\b)/giu,'your ')
+        .replace(/\b(take|drive|walk|accompany|bring|pick up|meet|drop|collect) (?:her|him|them)(?= (?:to|at|from|home|back|there|on|around|off|up|after|before|in|this|next)\b|[.!?]|$)/giu,'$1 you')
+        .replace(/\b(?:she|he|they) (has|have|does|do|goes|wants?|needs?|prefers?|keeps?|works?|thinks?|feels?|knows?|means?|expects?|hopes?|plans?|likes?|loves?|asks?|sends?|brings?|covers?|hosts?|pays?|leaves?|takes?|makes?|gives?|gets?|comes?|lends?|borrows?|uses?|posts?|shares?|checks?|tells?|puts?|cleans?|washes?|plays?|snaps?|mentions?|jokes?|teases?|invites?|throws?)\b/gi,
           (_, verb: string) => 'you ' + (verbBase[verb.toLowerCase()] || verb.toLowerCase()))
-        .replace(/\b(with|for|about|to|from|of|miss|missing|see|seeing|meet|meeting|tell|telling|ask|asking|help|helping|thank|thanking|love|loving|ignore|ignoring|hurt|hurting|call|calling|text|texting|message|messaging|visit|visiting|join|joining|update|updating|remind|reminding|answer|answering|bother|bothering|lend|lending|send|sending|give|giving|pay|paying|owe|owing|show|showing|offer|offering|bring|bringing) (her|him|them)\b/gi,'$1 you')
-        .replace(/\b(need|needing|want|wanting|expect|expecting) (her|him|them)(?= to\b)/gi,'$1 you')
+        .replace(/\b(at|with|for|about|to|from|of|miss|missing|see|seeing|meet|meeting|tell|telling|ask|asking|help|helping|thank|thanking|love|loving|ignore|ignoring|hurt|hurting|call|calling|text|texting|message|messaging|visit|visiting|join|joining|update|updating|remind|reminding|answer|answering|bother|bothering|lend|lending|send|sending|give|giving|pay|paying|owe|owing|show|showing|offer|offering|bring|bringing) (her|him|them)\b/gi,'$1 you')
+        .replace(/\b((?:still |just )?(?:need|needing|want|wanting|expect|expecting)) (her|him|them)(?= to\b)/gi,'$1 you')
         .replace(/\b(his|their|her) (?=(?:slides?|deck|project|shift|shifts|dinner|party|event|notes|email|call|house|place|apartment|rollout|draft|report|proposal|jacket|coat|sweater|shirt|clothes|keys?|books?|charger|laptop|phone|bag|purse|wallet|stuff|things|items|car|bike|deposit|money|share|half|rent|utilities|bill|invoice|contract|offer|request|question|dog|cat|kids|gift)\b)/giu,'your ');
     }
   } else if (lang === 'fr') {
@@ -122,7 +128,10 @@ export function addressRecipient(line: string, lang: string, fromWrapper = false
       next = next
         .replace(/\b(ver|llamar|visitar|ayudar|avisar|escuchar|ignorar)(?:la|lo|le)\b/gi, '$1te')
         .replace(/\bignorándo(?:la|lo)\b/gi, 'ignorándote')
-        .replace(/\b(?:ella|él) puede\b/gi, 'puedes');
+        .replace(/\b(?:ella|él) puede\b/gi, 'puedes')
+        .replace(/\b(avise|limpie|lave|recoja|baje|pague|pregunte|devuelva|deje|respete|saque|ordene|friegue|envíe|confirme|pare|quite|borre|pida|consulte|comparta)\b/giu, (_, v: string) => v + 's')
+        .replace(/\bsu (parte|turno|música|pareja|cuarto|habitación|ropa|comida)\b/giu, 'tu $1')
+        .replace(/\bsus (platos|cosas|amigos|visitas|zapatos|trastos)\b/giu, 'tus $1');
     }
   }
   return next === line ? '' : next.charAt(0).toUpperCase() + next.slice(1);
@@ -212,6 +221,57 @@ export function withQuestion(line:string, original:string, t:(s:string)=>string)
 export function toneOptions(original:string, body:string, t:(s:string)=>string, repair:boolean) {
   const variants: [string,string][] = [];
   if (!body.trim() || /https?:\/\/|@|[\r\n]/.test(body)) return variants;
+  const request=body.match(/^(.*?)(?:Could (you|I|we) )([^?]+)\?(.*)$/i);
+  if(request && !repair && !/\b(?:sex|consent|unsafe|hurt|afraid)\b/i.test(body)){
+    const [,before,who,action,after]=request;
+    const warmLine=who==='you'?'Could you please '+action+'?':'Would it be okay for '+(who==='I'?'me':'us')+' to '+action+'?';
+    variants.push([localText('Warmer','Mais calorosa','Mais acolhedora','Plus chaleureux','Más cálido'),before+warmLine+after]);
+    const direct=who==='you'?'Please '+action+'.':who==='I'?'Can I '+action+'?':'Can we '+action+'?';
+    variants.push([localText('More direct','Mais directa','Mais direta','Plus direct','Más directo'),before+direct+after]);
+  }
+  if(!repair){
+    const options=[
+      ['Which would you like first?', 'Which should I prioritise?', 'Which would be most useful to have first?'],
+      ['Please check with me first next time.', 'Please ask before committing my time.', 'Could you check with me first next time?'],
+      ['Podes confirmar ', 'Confirma, por favor, ', 'Será que podes confirmar '],
+      ['Você pode confirmar ', 'Por favor, confirme ', 'Será que você pode confirmar '],
+      ['Est-ce que tu pourrais confirmer ', 'Peux-tu confirmer ', 'Tu pourrais me confirmer '],
+      ['¿Podrías confirmar ', '¿Puedes confirmar ', '¿Te sería posible confirmar ']
+    ];
+    for(const [match,direct,gentle] of options){
+      if(!body.includes(match)||!body.endsWith(match)&&!/confirm/i.test(match))continue;
+      const firmer=body.replace(match,direct);
+      variants.push([localText('More direct','Mais directa','Mais direta','Plus direct','Más directo'),/^(Confirma|Por favor)/.test(direct)?firmer.replace(/\?$/,'.'):firmer],
+        [localText('Warmer','Mais calorosa','Mais acolhedora','Plus chaleureux','Más cálido'),body.replace(match,gentle)]);
+    }
+  }
+  // General local deterministic Warmer / More direct variants (zero network, zero 429, constraint-verified).
+  if (!repair && !variants.length && !/\b(?:sex|consent|unsafe|abuse)\b/i.test(body)) {
+    const addSafe = (label: string, candidate: string) => {
+      const trimmed = candidate.trim();
+      if (!trimmed || trimmed === body) return;
+      if (gaps(body, trimmed).length || contradicts(body, trimmed)) return;
+      if (variants.some(([, existing]) => existing === trimmed)) return;
+      variants.push([label, trimmed]);
+    };
+    const stillNeed = body.match(/^(.*?\bI still need you to )([^.!?]+)\.(.*)$/i);
+    if (stillNeed) {
+      addSafe(localText('Warmer','Mais calorosa','Mais acolhedora','Plus chaleureux','Más cálido'),
+        `${stillNeed[1].replace(/I still need you to $/i, 'Could you make sure to ')}${stillNeed[2]}?${stillNeed[3]}`);
+      addSafe(localText('More direct','Mais directa','Mais direta','Plus direct','Más directo'),
+        `${stillNeed[1].replace(/I still need you to $/i, 'Please ')}${stillNeed[2]}.${stillNeed[3]}`);
+    } else if (/^Please ([^.!?]+)\.$/.test(body)) {
+      const m = body.match(/^Please ([^.!?]+)\.$/);
+      if (m) addSafe(localText('Warmer','Mais calorosa','Mais acolhedora','Plus chaleureux','Más cálido'), `Could you please ${m[1]}?`);
+    } else if (/^Necesito que ([^.!?]+)\.$/.test(body)) {
+      const m = body.match(/^Necesito que ([^.!?]+)\.$/);
+      if (m) addSafe(localText('Warmer','Mais calorosa','Mais acolhedora','Plus chaleureux','Más cálido'), `¿Podrías ayudar con esto? Necesito que ${m[1]}.`);
+    } else if (/^I (?:can’t|cannot|won’t)\b/.test(body) && body.includes('. ')) {
+      addSafe(localText('Warmer','Mais calorosa','Mais acolhedora','Plus chaleureux','Más cálido'), `Thanks for understanding—${body}`);
+    } else if (/\bI just\b/.test(body)) {
+      addSafe(localText('More direct','Mais directa','Mais direta','Plus direct','Más directo'), body.replace(/\bI just\s+/g, 'I '));
+    }
+  }
   const softer = body
     .replace(/(Tô feliz por você de verdade)\. Fiquei meio mal de saber (.+?) antes de você me contar\./iu,'$1! Fiquei meio triste de saber $2. Queria ter ouvido de você.')
     .replace(/, pá\. Não /gi,'. Não ')
@@ -231,14 +291,14 @@ export function toneOptions(original:string, body:string, t:(s:string)=>string, 
   if (!firm && !repair && !/(?:sorry|apologi[sz]|desculpa|perd[oó]n|pardon|désolée?|lo siento)/iu.test(body)) {
     const cue = toneCue(original);
     const lead = cue ? t('I’m sorry about “…”.').replace('…',()=>cue) : t('I’m sorry for the dig.');
-    if (cue || /(?:\b(?:lol|kkk+|mdr|jaja|sarcas\w*|dig|pique|indireta|indirecta)\b|as usual|of course|more than me|plus besoin que moi|qué bueno|como de costume|como sempre|de novo né|faz o que quiseres)/iu.test(original)) {
+    if (cue || /(?:\b(?:sarcas\w*|dig|pique|indireta|indirecta)\b|as usual|of course|more than me|plus besoin que moi|qué bueno|como de costume|como sempre|de novo né|faz o que quiseres)/iu.test(original)) {
       variants.push([t('Own a dig'),lead+' '+softer]);
     }
     // A change of mind is a choice, never an automatic apology for a boundary.
     const permission = original.match(/\bkeep (?:the |my )?([a-z]+)[.! ]*$/i);
     const request = softer.match(/^I (?:want|need) (?:the |my )?([a-z]+) back[.!]/i);
     if (permission && request && permission[1].toLowerCase() === request[1].toLowerCase() && !/(?:don't|don’t|not|never|can['’]t)\s+keep/i.test(original)) {
-      variants.push([t('I changed my mind'),'I know I said you could keep it. '+softer.replace(/^I (want|need) /i,'I do $1 ')]);
+      variants.unshift([t('I changed my mind'),'I know I said you could keep it. '+softer.replace(/^I (want|need) /i,'I do $1 ')]);
     } else if (/(?:changed my mind|repensé|changé d’avis|pensei melhor|mudei de|cambié de|lo pensé mejor)/iu.test(body) === false &&
       /^(?:ok[, ]+|yes[, ]+|sure\b|go ahead\b|no worries|tudo bem\b|claro\b|sim\b|sí\b|vale\b|d’accord\b|d'accord\b|oui\b|vas-y\b)/iu.test(original)) {
       variants.push([t('I changed my mind'),t('I’ve thought about it and I’ve changed my mind.')+' '+body]);
@@ -354,15 +414,15 @@ const enHeaderRoleRe = new RegExp(`^(?:(?:note|message|text|reply|draft)\\s+(?:t
 const enHeaderNameRe = new RegExp(`^(?:(?:note|message|text|reply|draft)\\s+(?:to|for)|to|for|${enLead}(?:tell|text|message|email|remind|update)|${enLead}(?:explain|write|reply)\\s+to)\\s+([\\p{L}'’-]+)\\s*:\\s*$`, 'iu');
 const enSayRe = /^(?:(?:how\s+(?:do|can|should|would)\s+i|(?:can\s+you\s+)?help\s+me(?:\s+to)?)\s+)?(?:(?:i\s+)?(?:just\s+)?(?:need to|want to|wanna|have to|should|would like to|['’]d like to|meant to|wanted to)\s+)?(?:say|mention|clarify|confirm)\s+(?:that\s+)?(?=(?:i(?:['’]|\s)|we\s|can['’]?t\b|cannot\b|won['’]?t\b|don['’]?t\b|still\b|free\b|happy\b|sorry\b|not\b|no\b))(.+)$/iu;
 
-const ptTellRe = /^(?:(?:como\s+(?:posso|devo|faço\s+para|é\s+que\s+posso)|ajuda-me\s+a|me\s+ajuda\s+a)\s+)?(?:(?:eu\s+)?(?:preciso(?:\s+de)?|quero|queria|tenho\s+(?:de|que)|devo|vou)\s+)?(?:(?:dizer|diz|diga|falar|fala|fale|avisar|avisa|avise|lembrar|lembra|lembre|explicar|explica|explique|escrever|responder)\s+(?:(?:a|à|ao|às|aos|para|pra|pro)\s+(?:ele|ela|eles|elas|(?:a\s+|o\s+)?(?:minha\s+|meu\s+)?(?:chefe|gestor[a]?|amig[ao]|irm[ãa]|irmão|colega|parceir[ao]|mãe|pai|equipa|equipe)|[\p{L}'’-]+)|(?:lhe|lhes|ele|ela)))(?:\s+que\b|\s*[:—–-]\s*)(.+)$/iu;
-const ptAskRe = /^(?:(?:como\s+(?:posso|devo|faço\s+para|é\s+que\s+posso)|ajuda-me\s+a|me\s+ajuda\s+a)\s+)?(?:(?:eu\s+)?(?:preciso(?:\s+de)?|quero|queria|devo|vou)\s+)?pergunt(?:ar|a|e)\s+(?:(?:a|à|ao|para|pra|pro)\s+(?:ele|ela|eles|elas|(?:a\s+|o\s+)?(?:minha\s+|meu\s+)?(?:chefe|gestor[a]?|amig[ao]|irm[ãa]|irmão|colega|parceir[ao]|mãe|pai)|[\p{L}'’-]+)|(?:lhe|lhes))\s+se\s+(.+)$/iu;
+const ptTellRe = /^(?:(?:como\s+(?:posso|devo|faço\s+para|é\s+que\s+posso)|ajuda-me\s+a|me\s+ajuda\s+a)\s+)?(?:(?:eu\s+)?(?:preciso(?:\s+de)?|quero|queria|tenho\s+(?:de|que)|devo|vou)\s+)?(?:(?:dizer|diz|diga|falar|fala|fale|avisar|avisa|avise|lembrar|lembra|lembre|explicar|explica|explique|escrever|responder)\s+(?:(?:a|à|ao|às|aos|para|pra|pro)\s+(?:ele|ela|eles|elas|(?:a\s+|o\s+)?(?:minha\s+|meu\s+)?(?:chefe|gestor[a]?|amig[ao]|irm[ãa]|irmão|colega(?:\s+de\s+(?:casa|quarto|trabalho))?|parceir[ao]|mãe|pai|equipa|equipe)|[\p{L}'’-]+)|(?:lhe|lhes|ele|ela)))(?:\s+que\b|\s*[:—–-]\s*)(.+)$/iu;
+const ptAskRe = /^(?:(?:como\s+(?:posso|devo|faço\s+para|é\s+que\s+posso)|ajuda-me\s+a|me\s+ajuda\s+a)\s+)?(?:(?:eu\s+)?(?:preciso(?:\s+de)?|quero|queria|devo|vou)\s+)?pergunt(?:ar|a|e)\s+(?:(?:a|à|ao|para|pra|pro)\s+(?:ele|ela|eles|elas|(?:a\s+|o\s+)?(?:minha\s+|meu\s+)?(?:chefe|gestor[a]?|amig[ao]|irm[ãa]|irmão|colega(?:\s+de\s+(?:casa|quarto|trabalho))?|parceir[ao]|mãe|pai)|[\p{L}'’-]+)|(?:lhe|lhes))\s+se\s+(.+)$/iu;
 const frTellRe = /^(?:(?:comment\s+(?:puis-je\s+|je\s+peux\s+|je\s+dois\s+)?|aide-moi\s+à\s+)?)(?:(?:je\s+)?(?:dois|veux|voudrais|faut\s+que\s+je|il\s+faut\s+que\s+je|il\s+faut|faut|j['’]ai\s+besoin\s+de|besoin\s+de)\s+)?(?:(?:dire|dis|dites|rappeler|rappelle|expliquer|explique|écrire|écris|répondre|réponds|prévenir|préviens)\s+(?:(?:à|au|aux)\s+(?:(?:ma|mon|mes|notre|le|la|l['’])\s*(?:cheffe?|manager|patron(?:ne)?|ami[e]?|collègue|sœur|frère|coloc(?:ataire)?|partenaire|mère|père|équipe)|[\p{L}'’-]+)|(?:lui|leur)))(?:\s+que\b|\s+qu['’]|\s*[:—–-]\s*)(.+)$/iu;
 const frAskRe = /^(?:(?:comment\s+(?:puis-je\s+|je\s+peux\s+|je\s+dois\s+)?|aide-moi\s+à\s+)?)(?:(?:je\s+)?(?:dois|veux|voudrais|il\s+faut)\s+)?demand(?:er|e|ez)\s+(?:(?:à|au|aux)\s+(?:(?:ma|mon|le|la|l['’])\s*(?:cheffe?|manager|ami[e]?|collègue|sœur|frère|coloc(?:ataire)?|partenaire)|[\p{L}'’-]+)|(?:lui|leur))\s+(?:si\s+|s['’])(.+)$/iu;
-const esTellRe = /^(?:(?:¿?cómo\s+(?:puedo|debo)\s+|ayúdame\s+a\s+)?)(?:(?:yo\s+)?(?:necesito|quiero|quería|tengo\s+que|debo|voy\s+a)\s+)?(?:(?:decir|di|avisar|avisa|avís|recordar|recuerda|recuérd|explicar|explica|explíc|escribir|escribe|escríb)(?:le|les|ale|ales)?\s+(?:a\s+(?:(?:mi|nuestr[oa]|el|la)\s+(?:jef[ae]|gerente|amig[ao]|herman[ao]|compañer[ao]|pareja|madre|padre|equipo)|ella|él|ellos|ellas|[\p{L}'’-]+)\s+)?)(?:que\b\s*|\s*[:—–-]\s*)(.+)$/iu;
-const esAskRe = /^(?:(?:¿?cómo\s+(?:puedo|debo)\s+|ayúdame\s+a\s+)?)(?:(?:yo\s+)?(?:necesito|quiero|quería|debo|voy\s+a)\s+)?pregunt(?:ar|a|e)(?:le|les)?\s+(?:a\s+(?:(?:mi|el|la)\s+(?:jef[ae]|gerente|amig[ao]|herman[ao]|compañer[ao]|pareja)|ella|él|[\p{L}'’-]+)\s+)?si\s+(.+)$/iu;
+const esTellRe = /^(?:(?:¿?cómo\s+(?:puedo|debo)\s+|ayúdame\s+a\s+)?)(?:(?:yo\s+)?(?:necesito|quiero|quería|tengo\s+que|debo|voy\s+a)\s+)?(?:(?:decir|di|avisar|avisa|avís|recordar|recuerda|recuérd|explicar|explica|explíc|escribir|escribe|escríb)(?:le|les|ale|ales)?\s+(?:a\s+(?:(?:mi|nuestr[oa]|el|la)\s+(?:jef[ae]|gerente|amig[ao]|herman[ao]|compañer[ao](?:\s+de\s+(?:piso|cuarto|casa|trabajo))?|compi(?:\s+de\s+piso)?|roomie|pareja|madre|padre|equipo)|ella|él|ellos|ellas|[\p{L}'’-]+)\s+)?)(?:que\b\s*|\s*[:—–-]\s*)(.+)$/iu;
+const esAskRe = /^(?:(?:¿?cómo\s+(?:puedo|debo)\s+|ayúdame\s+a\s+)?)(?:(?:yo\s+)?(?:necesito|quiero|quería|debo|voy\s+a)\s+)?pregunt(?:ar|a|e)(?:le|les)?\s+(?:a\s+(?:(?:mi|el|la)\s+(?:jef[ae]|gerente|amig[ao]|herman[ao]|compañer[ao](?:\s+de\s+(?:piso|cuarto|casa|trabajo))?|compi(?:\s+de\s+piso)?|roomie|pareja)|ella|él|[\p{L}'’-]+)\s+)?si\s+(.+)$/iu;
 const multiHeaderRe = /^(?:(?:para|pra|pour|dizer\s+(?:a|à|ao|para|pra)|dire\s+à|decirle\s+a|dile\s+a)\s+[^:]{1,40})\s*:\s*$/iu;
 
-const backgroundLeadRole = /^(?:(?:my|our)\s+(?:co-?worker|boss|manager|lead|supervisor|friend|best friend|sister|brother|mom|mum|dad|mother|father|partner|boyfriend|girlfriend|husband|wife|ex|roommate|housemate|flatmate|colleague|teammate|client|team|family|neighbor|neighbour|landlord)|(?:he|she|they))\s+(?:thinks?|thought|assum(?:es?|ed|ing)|said|told me|took|believes?|believed|feels?|felt|keeps?\s+[\p{L}]+ing|kept\s+[\p{L}]+ing|asked(?:\s+me)?|wants?(?:\s+me)?|wanted(?:\s+me)?|expects?(?:\s+me)?|expected(?:\s+me)?|invited(?:\s+me)?|is\s+asking(?:\s+me)?|was\s+asking(?:\s+me)?|is\s+pushing|is\s+expecting|was\s+expecting)\b|^(?:(?:a\s+|o\s+)?(?:minha\s+|meu\s+)?(?:chefe|gestor[a]?|amig[ao]|irm[ãa]|irmão|colega|parceir[ao]|mãe|pai)|(?:ele|ela|eles|elas))\s+(?:ach[ao]u?|pensa(?:va)?|disse|pediu|quer(?:ia)?|espera(?:va)?|insist(?:e|iu)|convidou|assumiu|fica\s+pedindo)\b|^(?:(?:ma|mon|notre)\s+(?:cheffe?|manager|ami[e]?|collègue|sœur|frère|coloc(?:ataire)?|partenaire|mère|père)|(?:il|elle|ils|elles))\s+(?:pense|pensait|croit|croyait|a\s+cru|a\s+dit|a\s+demandé|demande|veut|voulait|attend|attendait|insiste|m['’]a\s+demandé|m['’]a\s+proposé|m['’]a\s+invité)\b|^(?:(?:mi|nuestr[oa])\s+(?:jef[ae]|amig[ao]|herman[ao]|compañer[ao]|pareja|madre|padre)|(?:él|ella|ellos|ellas))\s+(?:cree|creía|piensa|pensaba|dijo|pidió|me\s+pidió|quiere|quería|espera|esperaba|insiste|me\s+invitó|asumió|sigue\s+pidiendo)\b/iu;
+const backgroundLeadRole = /^(?:(?:my|our)\s+(?:co-?worker|boss|manager|lead|supervisor|friend|best friend|sister|brother|mom|mum|dad|mother|father|partner|boyfriend|girlfriend|husband|wife|ex|roommate|housemate|flatmate|colleague|teammate|client|team|family|neighbor|neighbour|landlord|cousin|aunt|uncle|friends)|(?:he|she|they))\s+(?:thinks?|thought|assum(?:es?|ed|ing)|said|told me|took|believes?|believed|feels?|felt|keeps?\s+[\p{L}]+ing|kept\s+[\p{L}]+ing|asked(?:\s+me)?|wants?(?:\s+me)?|wanted(?:\s+me)?|expects?(?:\s+me)?|expected(?:\s+me)?|invited(?:\s+me)?|posted|shared|tagged|is\s+asking(?:\s+me)?|was\s+asking(?:\s+me)?|is\s+pushing|is\s+expecting|was\s+expecting)\b|^(?:(?:a\s+|o\s+)?(?:minha\s+|meu\s+)?(?:chefe|gestor[a]?|amig[ao]|irm[ãa]|irmão|colega|parceir[ao]|mãe|pai)|(?:ele|ela|eles|elas))\s+(?:ach[ao]u?|pensa(?:va)?|disse|pediu|quer(?:ia)?|espera(?:va)?|insist(?:e|iu)|convidou|assumiu|fica\s+pedindo)\b|^(?:(?:ma|mon|notre)\s+(?:cheffe?|manager|ami[e]?|collègue|sœur|frère|coloc(?:ataire)?|partenaire|mère|père)|(?:il|elle|ils|elles))\s+(?:pense|pensait|croit|croyait|a\s+cru|a\s+dit|a\s+demandé|demande|veut|voulait|attend|attendait|insiste|m['’]a\s+demandé|m['’]a\s+proposé|m['’]a\s+invité)\b|^(?:(?:mi|nuestr[oa])\s+(?:jef[ae]|amig[ao]|herman[ao]|compañer[ao](?:\s+de\s+(?:piso|cuarto|casa|trabajo))?|compi(?:\s+de\s+piso)?|roomie|pareja|madre|padre)|(?:él|ella|ellos|ellas))\s+(?:cree|creía|piensa|pensaba|dijo|pidió|me\s+pidió|quiere|quería|espera|esperaba|insiste|me\s+invitó|asumió|sigue\s+pidiendo|deja|trae|pone|usa|coge|hace|limpia|paga|avisa)\b/iu;
 // Case-sensitive proper-name check so lowercase words like "still want" never match as a name.
 const backgroundLeadName = /^(\p{Lu}[\p{L}'’-]+)\s+(?:thinks|thought|assumes|assumed|said|told me|took|believes|believed|feels|felt|keeps\s+[\p{L}]+ing|kept\s+[\p{L}]+ing|asked(?:\s+me)?|wants(?:\s+me)?|wanted(?:\s+me)?|expects(?:\s+me)?|expected(?:\s+me)?|invited(?:\s+me)?|is\s+asking(?:\s+me)?|was\s+asking(?:\s+me)?|is\s+pushing|is\s+expecting|was\s+expecting)\b/u;
 function isBackgroundLead(s: string): boolean {
@@ -598,10 +658,17 @@ function isRawThirdPersonNote(text: string): boolean {
   if (!s) return false;
   if (appMetaQuestionRe.test(s) || /\b(?:without starting drama|without sounding (?:mean|rude|harsh|cold|guilty|awkward))\b/i.test(s)) return true;
   if (isBackgroundLead(s) || matchEnAsk(s) || matchEnTell(s) || matchEnHeader(s) || ptTellRe.test(s) || ptAskRe.test(s) || frTellRe.test(s) || frAskRe.test(s) || esTellRe.test(s) || esAskRe.test(s)) return true;
+  if (/\b(?:i owe (?:my [\p{L}-]+|her|him|them|[\p{Lu}][\p{L}-]+) an apology|i (?:still |just )?(?:need|want|would like) (?:her|him|them|my [\p{L}-]+) to\b|le debo una disculpa a|devo desculpas? (?:à|ao|para)|je dois des excuses à)\b/iu.test(s)) return true;
   if (/^(?:(?:i\s+)?(?:need to|want to|wanna|have to|should|ought to|must|going to|gonna|trying to|meant to|wanted to)\s+(?:tell|let|ask|remind|text|message|email|ping|explain|talk to|speak to|write to|reply to|respond to|update|inform|say to)\b|(?:tell|text|message|email|dm|ping|remind|update|inform|ask)\s+(?:her|him|them|my\b|our\b|the\b)|let\s+\S+(?:\s+\S+)?\s+know\b|(?:explain|write|reply|respond|talk|speak)\s+to\s+|need to\b|want to\b|should i\b|how (?:do|can|should) i\b|note to self\b|remember to\b|don['’]t forget to\b|queria que\b|preciso (?:de )?(?:dizer|falar|avisar|perguntar)\b|diz(?:er)? (?:a|à|ao|para|pra)\b|dire à\b|dis à\b|je dois (?:dire|parler|écrire|prévenir)\b|decirle\b|dile\b|necesito (?:decir|hablar|avisar|preguntar)\b)/iu.test(s)) return true;
   if (/^(?:would rather|can['’]?t|cannot|won['’]?t|don['’]?t|not available|unable to|happy to|still want|free |busy )\b/i.test(s)) return true;
   return false;
 }
+
+import {adjust} from './context';
+import {composeDialogue} from './dialogue';
+import {gaps,meaning,contradicts} from './meaning-check.js';
+import {readMeaning,unsafeNotes} from './message-roles';
+import { lostCommitment, needsReview, composeIntent, containsInstructions, respectsSpace, localText, backgroundOnly } from './intent';
 
 function baseDraft(input:string, t:(s:string)=>string) {
   const raw = input.trim();
@@ -694,7 +761,7 @@ function baseDraft(input:string, t:(s:string)=>string) {
       .replace(/\b([A-Za-z]+)'s\b/g, '$1’s');
     line = upper(line) + (/[\p{L}\p{N}]$/u.test(line) ? '.' : '');
   }
-  const shift = /(?:shift|cover |work |turno|plantão|travailler|remplacer|couvrir|cubrir|cobrir)/iu.test(line) &&
+  const shift = /(?:shift|cover |turno|plantão|remplacer|couvrir|cubrir|cobrir)/iu.test(line) &&
     /(?:saturday|sábado|samedi|shift|turno|plantão)/iu.test(line);
   return {line,topic:shift?'shift':'',fromNotes,hint:!line ? empty : fromNotes ? 'I turned your notes into a first-person draft. Check the details before copying.' : removed ? hint :
     line===raw ? 'Check the wording before copying. You can edit it here.' :
@@ -732,10 +799,20 @@ function responsibilities(text:string) {
   return [offer,who,boundary].filter(Boolean).map(sentence).join(' ');
 }
 
-export function messageDraft(input:string,t:(s:string)=>string) {
+function suggest(input:string,t:(s:string)=>string,before='') {
   const raw=input.trim();
   const result=baseDraft(raw,t);
   const question = (hint:string)=>({...result,line:'',hint,kind:'question' as const});
+  if (respectsSpace(raw)||respectsSpace(before)) return question(localText('They asked for space. Leave this unsent.','Pediram espaço. Não envies a mensagem.','Pediram espaço. Não envie a mensagem.','La personne a demandé de l’espace. N’envoie rien.','Te han pedido espacio. No envíes nada.'));
+  const change=composeDialogue(raw,before)||adjust(raw,before);
+  if(change)return change.line?{...result,line:change.line,hint:change.hint,fromNotes:true,kind:'draft' as const,topic:''}:question(change.hint);
+  const context=readMeaning(raw,typeof document==='undefined'?'en':document.documentElement.lang);
+  if(context&&!context.line)return question(context.reason==='private'?localText('How much do you want to share? Write only the part you want them to know.','Quanto queres partilhar? Escreve só o que queres que saibam.','Quanto você quer compartilhar? Escreva só o que quer contar.','Que veux-tu partager ? Écris seulement ce que tu veux dire.','¿Cuánto quieres compartir? Escribe solo lo que quieras contar.'):localText('Who should do what? Name each person in the lines below.','Quem faz o quê? Identifica cada pessoa nas frases abaixo.','Quem faz o quê? Identifique cada pessoa nas frases abaixo.','Qui doit faire quoi ? Nomme chaque personne ci-dessous.','¿Quién hace qué? Nombra a cada persona abajo.'));
+  const composed=context?.line||composeIntent(raw);
+  if(context?.reason==='private'&&composed&&!/happy for you/i.test(composed))return {...result,line:composed,topic:'',fromNotes:true,kind:'draft' as const,hint:localText('I left the private context out. Check that this is all you want to share.','Deixei o contexto privado de fora. Confirma o que queres partilhar.','Deixei o contexto privado de fora. Confira o que quer compartilhar.','J’ai laissé de côté le contexte privé. Vérifie ce que tu veux partager.','He dejado fuera el contexto privado. Revisa lo que quieres compartir.')};
+  if(context?.reason==='private'&&composed)return {...result,line:composed,topic:'',fromNotes:true,kind:'draft' as const,hint:localText('You can be happy for someone and still need distance. I left your reason out. Share it only if you want to.','Podes ficar feliz por alguém e precisar de espaço. Deixei a razão de fora. Só a partilhes se quiseres.','Você pode ficar feliz por alguém e precisar de espaço. Deixei o motivo de fora. Só conte se quiser.','Tu peux partager sa joie et avoir besoin de recul. J’ai laissé la raison de côté. À toi de choisir si tu veux la dire.','Puedes alegrarte por alguien y necesitar espacio. He omitido el motivo. Tú decides si quieres contarlo.')};
+  if(composed) return {...result,line:composed,topic:'',fromNotes:true,kind:'draft' as const,hint:t('Check the wording before copying. You can edit it here.')};
+  if (unsafeNotes(raw,result.line) || lostCommitment(raw,result.line) || (needsReview(raw) && (needsReview(result.line) || (raw.includes("?")&&!result.line.includes("?")) || (raw.match(/\d+/g)||[]).some(n=>!result.line.includes(n)))) || containsInstructions(result.line) || backgroundOnly(result.line)) return question(localText('What should they hear? Write just that part below. Your background stays above.','O que queres dizer à pessoa? Escreve só essa parte abaixo.','O que você quer dizer à pessoa? Escreva só essa parte abaixo.','Que veux-tu lui dire ? Écris seulement cette partie ci-dessous.','¿Qué quieres decirle? Escribe solo esa parte abajo.'));
   if (!result.line) return question(raw?'What do you want the other person to know?':result.hint);
   const line=result.line;
   const tentative=ambiguous.test(line) || /(?:\b(?:can|could|posso|puedo|peux)\b.*\b(?:or not|ou não|o no|ou pas)\b|^(?:yes or no|sim ou não|sí o no|oui ou non))\s*[.?!]*$/iu.test(line);
@@ -772,4 +849,16 @@ export function earlierOffer(previous:string, line:string, t:(s:string)=>string)
   const offer=messageDraft(source,t);
   if (!offer.line || offer.kind==='question' || line.toLowerCase().includes(source.toLowerCase().replace(/[.]$/,''))) return '';
   return sentence(offer.line);
+}
+
+export function messageDraft(input:string,t:(s:string)=>string,before=''){
+  const proposal=suggest(input,t,before);
+  if(!proposal.line)return proposal;
+  const intent=meaning(input,before);
+  const missing=gaps(input,proposal.line);
+  if(contradicts(input,proposal.line)||missing.some(k=>k==='identity'||k==='reassure'||k==='permission'||k==='boundary'&&intent.contrast)
+      ||intent.privacy&&intent.audience==='family'&&/^(minha mãe|ma mère|mi madre|my mom|my mother) /iu.test(proposal.line)){
+    return {...proposal,line:'',kind:'question' as const,hint:localText('I couldn’t keep every part of this in one reply. Check the pieces below before using them.','Não consegui manter tudo na resposta. Confirma cada parte antes de a usares.','Não consegui manter tudo na resposta. Confira cada parte antes de usar.','Je n’ai pas pu tout garder dans la réponse. Vérifie chaque partie avant de l’utiliser.','No pude conservar todo en la respuesta. Revisa cada parte antes de usarla.')};
+  }
+  return proposal;
 }

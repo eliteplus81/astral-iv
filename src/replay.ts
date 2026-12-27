@@ -166,7 +166,7 @@ export function mountReplay(host: HTMLElement, translate: (s: string) => string 
     existing(initial);
     return;
   }
-  const choose = initial === -1;
+  const choose = journal || initial === -1;
   const uid = `replay-${++replayCounter}`;
   host.innerHTML = `<details class="replay-panel">
     <summary aria-expanded="false">Replay a text</summary>
@@ -408,6 +408,7 @@ export function mountReplay(host: HTMLElement, translate: (s: string) => string 
   };
   let activeSign = -1;
   function showSign(index: number) {
+    if (choose) get<HTMLSelectElement>('select').value = index < 0 ? '' : String(index);
     get('.sign-reading').hidden = !(Number.isInteger(index) && index >= 0 && index < 12);
     if (get('.sign-reading').hidden) {
       activeSign = -1;
@@ -458,7 +459,9 @@ export function mountReplay(host: HTMLElement, translate: (s: string) => string 
     );
     picker.onchange = () => showSign(picker.value === '' ? -1 : Number(picker.value));
   }
-  mounted.set(host, showSign);
+  mounted.set(host, (index) => {
+    if (!journal || activeSign < 0) showSign(index);
+  });
   showSign(initial);
   render();
 }

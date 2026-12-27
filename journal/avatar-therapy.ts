@@ -869,7 +869,7 @@ export function transformInlineDraft(
 
   if (mode === 'soft') {
     const opts = toneOptions(sourceNote || base, base, t, false);
-    let softened = opts.find(([lbl]) => /soft|suav|doux/i.test(lbl))?.[1] || '';
+    let softened = opts.find(([lbl]) => /soft|suav|doux|warmer|afectuosa|acolhedora|chaleureux|cálido/i.test(lbl))?.[1] || '';
     if (!softened || softened === base) {
       const activeLoc = activeAppLocale(loc);
       const warmLead = L([
@@ -957,15 +957,15 @@ export function transformInlineDraft(
   if (mode === 'firm') {
     let firmer = base
       .replace(/^(?:thanks for (?:asking|reaching out|checking in|thinking of me)[—–,.\s]+|obrigad[oa] por (?:perguntares|perguntar|falar comigo|pensares em mim|lembrar de mim)[—–,.\s]+|obrigad[oa] pela mensagem[—–,.\s]+|merci d['’]avoir pensé à moi[—–,.\s]+|merci de m['’]avoir écrit[—–,.\s]+|merci de me demander[—–,.\s]+|gracias por (?:escribir|preguntar|pensar en mí)[—–,.\s]+)/iu, '')
-      .replace(/\b(?:i’m really sorry,?\s*|i'm really sorry,?\s*|just wanted to say\s+|i just\s+|maybe\s+|perhaps\s+|hopefully\s+|talvez\s+|peut-être\s+|quizás\s+)/giu, '')
+      .replace(/\b(?:i’m really sorry,?\s*|i'm really sorry,?\s*|just wanted to say\s+|i just\s+|just wanted to check in\s+)/giu, '')
       .replace(/\s{2,}/g, ' ')
       .trim();
-    // If multi-sentence with filler apology at end, tighten to max 2 crisp sentences
-    const sentences = firmer.split(/(?<=[.!?])\s+/).filter(Boolean);
-    if (sentences.length > 2) firmer = sentences.slice(0, 2).join(' ');
+    // A later sentence can hold the limit or deadline. Keep every clause.
+    const direct = toneOptions(sourceNote || base,base,t,false).find(([name])=>/more direct|mais dire[ct]|plus direct|más directo/i.test(name));
+    if(direct) firmer=direct[1];
     if (firmer) firmer = firmer.charAt(0).toUpperCase() + firmer.slice(1);
     if (!firmer || firmer === base) {
-      firmer = base.replace(/\s*[—–]\s*let’s .*$/iu, '.').replace(/\s+if that’s okay\.?$/iu, '.');
+      firmer = base.replace(/\s+if that’s okay\.?$/iu, '.');
     }
     return {
       text: L([
@@ -1121,11 +1121,11 @@ export function buildInlineDraftReply(line: string, loc?: AppLocale): AvatarRepl
       'Borrador · Listo para Editar y Ajustar',
     ], loc),
     text: L([
-      'I converted your rough notes into first-person wording while keeping every detail and limit intact. Edit any word inside the box below, compare tones underneath, or tap Listen to hear how it sounds:',
-      'Converti as tuas notas para a primeira pessoa mantendo cada detalhe e limite intacto. Edita qualquer palavra na caixa abaixo, compara tons em baixo ou toca em Ouvir para escutar como soa:',
-      'Converti suas notas para primeira pessoa mantendo cada detalhe e limite intacto. Edite qualquer palavra na caixa abaixo, compare os tons ou toque em Ouvir para escutar como soa:',
-      'J’ai reformulé tes notes à la première personne en gardant chaque détail et limite intact. Modifie un mot dans le cadre, compare les tons dessous ou touche Écouter pour entendre comment ça sonne :',
-      'Convertí tus notas a primera persona manteniendo intacto cada detalle y límite. Edita cualquier palabra abajo, compara tonos debajo o toca Escuchar para oír cómo suena:',
+      'Read this as if it just landed on their phone. Check the details and edit anything that doesn’t sound like you.',
+      'Lê como se a mensagem acabasse de chegar ao telemóvel da outra pessoa. Confirma os pormenores e ajusta o tom.',
+      'Leia como se a mensagem tivesse acabado de chegar ao celular da outra pessoa. Confira os detalhes e ajuste o tom.',
+      'Imagine que cette personne vient de recevoir ton message. Vérifie les détails et ajuste le ton.',
+      'Imagina que esa persona acaba de recibir tu mensaje. Revisa los detalles y ajusta el tono.',
     ], loc),
     draft: line,
     actions: [

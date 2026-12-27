@@ -40,7 +40,7 @@ try {
   }
   if (expected.size) throw Error('Missing credited art ' + [...expected].join(', '));
   await mkdir(join(staging, 'journal'));
-  for (const name of ['client.ts', 'avatar.ts', 'avatar-brain.ts', 'avatar-therapy.ts', 'conversation.ts', 'reply.ts', 'emotions.ts', 'browse.ts', 'studio.ts', 'drafts.ts', 'planner.ts', 'compare.ts', 'recall.ts', 'meaning.ts', 'styles.css','venus.css']) {
+  for (const name of ['client.ts', 'avatar.ts', 'avatar-brain.ts', 'avatar-therapy.ts', 'conversation.ts', 'interpret.ts', 'intent.ts', 'context.ts','meaning-check.js','dialogue.ts', 'perspective.ts', 'trajectory.ts', 'message-roles.ts', 'pathways.ts', 'patterns.ts', 'return.ts', 'second-look.ts', 'reply.ts', 'emotions.ts', 'browse.ts', 'studio.ts', 'drafts.ts', 'planner.ts', 'compare.ts', 'recall.ts', 'meaning.ts', 'styles.css','venus.css']) {
     await copyFile(join(root, 'journal', name), join(staging, 'journal', name));
   }
 
@@ -127,7 +127,7 @@ try {
     await mkdir(dirname(target), { recursive: true });
     const extArrowSvg = '<svg class="inline-ext-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M4.5 11.5L11.5 4.5M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     let branded = publish(html, route, journalOrigin, mirrors)
-      .replaceAll('Astral IV Journal — What I meant and how it sounded', 'Venus in Drafts — Self-guided communication therapy')
+      .replaceAll('Astral IV Journal — What I meant and how it sounded', 'Venus in Drafts — A journal for difficult conversations')
       .replaceAll('Astral IV Journal','Venus in Drafts')
       .replaceAll('Journal index','Library')
       .replaceAll('<span aria-hidden="true">↗</span>', extArrowSvg)
@@ -170,7 +170,7 @@ try {
     JSON.stringify({
       name: 'Venus in Drafts',
       short_name: 'Venus',
-      description: 'Private, self-guided communication therapy for anxious texts, clear boundaries, and hard conversations.',
+      description: 'Decide whether to reply, draft a message and reflect on difficult conversations.',
       start_url: '/',
       display: 'standalone',
       background_color: '#fffaf2',

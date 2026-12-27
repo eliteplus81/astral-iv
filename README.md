@@ -3,7 +3,7 @@
 This repository houses two connected web applications built on the **Four-Sign Zodiac Archetype Framework** ([docs/Four_Sign_Zodiac_Framework.md](./docs/Four_Sign_Zodiac_Framework.md)), sharing the same modulo-12 geometry, Polite Ambiguity mirrors, Replay message engine, and 5-language localization system (`en`, `pt-BR`, `pt-PT`, `fr`, `es`):
 
 1. **[ASTRAL IV](https://astral-iv.pages.dev/)** — An interactive 3D cosmic reading and planetary exploration app built with **React 19**, **TypeScript**, **Three.js / React Three Fiber**, **Zustand**, and **Vite** (plus a zero-CDN single-file offline edition at `/offline/astral_iv_offline.html`).
-2. **[Venus in Drafts](https://venus-in-drafts.pages.dev/)** *(formerly Astral IV Journal; `astral-iv-journal.pages.dev` permanently 301-redirects here)* — A mobile-first, private, **self-guided communication therapy studio** (`journal/` + `public/field-notes/`) built as a static 259-page Vite/TypeScript site with zero AI APIs, zero accounts, and full 5-language parity.
+2. **[Venus in Drafts](https://venus-in-drafts.pages.dev/)** *(formerly Astral IV Journal; `astral-iv-journal.pages.dev` permanently 301-redirects here)* — A mobile-first, private, **self-guided communication therapy studio** (`journal/` + `public/field-notes/`) built as a static 259-page Vite/TypeScript site with five language editions, optional AI rewrites and a voluntary Casebook poll. No accounts are required.
 
 ---
 
@@ -11,7 +11,7 @@ This repository houses two connected web applications built on the **Four-Sign Z
 
 > *"Say what you truly mean and keep your peace."*
 
-A private, device-only studio for calming anxious spirals, deciding whether silence is healthier than sending another text, transforming messy third-person notes into one recipient-ready first-person message, holding clean boundaries with self-controlled fallbacks, and repairing trust.
+A local-first studio for calming anxious spirals, deciding whether silence is healthier than sending another text, transforming messy third-person notes into one recipient-ready first-person message, holding clean boundaries with self-controlled fallbacks, and repairing trust.
 
 - **Two Homepage Entry Doors + 1-Tap Check-In (`/`):**
   - **Write a clearer message:** Freeform Message Drafter that converts rough third-person notes into sendable first-person drafts while preserving every constraint and keeping private notes separate, with tone/shortening tools and a built-in messy-note sample.
@@ -94,7 +94,10 @@ npx wrangler deploy --config wrangler.worker.jsonc
 ```sh
 npm run build:journal
 node scripts/check-journal-locales.mjs
-npx wrangler pages deploy dist-journal --project-name=venus-in-drafts --branch=main
+# Include the Pages Function and its AI and KV bindings. See journal-cloud/README.md.
+cd journal-cloud
+npx wrangler pages deploy --branch=main
+cd ..
 npx wrangler pages deploy cloudflare/astral-iv-journal-redirect --project-name=astral-iv-journal --branch=main
 ```
 

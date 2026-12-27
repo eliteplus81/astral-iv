@@ -127,3 +127,23 @@ test('Rough third-person notes become first-person drafts with all constraints a
     await server.close();
   }
 });
+
+test('Recipient, competing deadlines, recurring help and private motives stay separate', async()=>{
+ const server=await createServer({configFile:false,server:{middlewareMode:true,watch:null,ws:false},optimizeDeps:{noDiscovery:true,include:[]}});
+ try{
+  const {messageDraft}=await server.ssrLoadModule('/journal/reply.ts');
+  const run=s=>messageDraft(s,x=>x).line;
+  const [family,work,invite]=["Mom volunteered me to drive Grandma to every appointment because I work from home. I can do Tuesday this week only. I need Mom to ask me first next time. I love Grandma and I don't want her to feel like a burden.","My manager wants the slides and the sales report by 4. I can only finish one by then. Can she tell me which one to prioritize? I can do the other by 10 tomorrow.","I said yes to drinks after pottery because I thought the whole class was going. Now I realize he meant a date. I like chatting with him in class but I don't want to date him or make next week weird."];
+  assert.equal(run("I want to tell Jenna I can take her to her appointment Friday but I can't wait around all day."),'I can take you to your appointment Friday. I can’t wait around all day.');
+  assert.match(run("My boss wants both reports by 3. I can only finish one before lunch. Can she pick one? I could send the other Monday."),/both reports by 3.*before lunch.*first\?.*could send the other Monday/);
+  assert.match(run("I can bring the projector. I need Alex to return it on Saturday. I can't stay late."),/^Alex, .*projector.*return it on Saturday.*stay late/);
+  assert.equal(run(family),"Mom, I can drive Grandma this Tuesday. I can’t commit to every appointment. Please check with me first next time.");
+  assert.equal(run(work),"I can finish either the slides or the sales report by 4 and have the other ready by 10 tomorrow. Which would you like first?");
+  assert.match(run(invite),/whole class.*drinks.*chatting with you.*don’t want to go on a date/);
+  assert.equal(run('My sister volunteered me for every Sunday. I can only do the 12th. I need her to ask me first, not assume.'),'I can only do the 12th. I can’t make it a regular commitment. Please ask me first.');
+  assert.equal(run('I can meet Tuesday. I need Ana to send the agenda by Monday.'),'Ana, I can meet Tuesday. Could you send the agenda by Monday?');
+  assert.equal(run(work+' They asked for space.'),'');
+  assert.notEqual(run(work+' I can only stay until 3.'),'I can only finish one by then.');
+  assert.match(run('My supervisor needs the menu and the photos by noon. I can only do one by then. Could they decide which comes first? I can finish the other by Friday.'),/menu.*photos.*noon.*Friday.*\?/);
+ }finally{await server.close()}
+});

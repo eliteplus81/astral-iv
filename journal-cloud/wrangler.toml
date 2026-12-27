@@ -1,0 +1,10 @@
+name = "venus-in-drafts"
+compatibility_date = "2026-12-18"
+pages_build_output_dir = "../dist-journal"
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "PILOT"
+id = "e85a65494c6a4adcbf92057da1a8a849"

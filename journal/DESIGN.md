@@ -1,6 +1,6 @@
 ---
 name: Venus in Drafts
-description: A sculpted, luminous self-guided communication therapy studio in Light and Dark Glass themes.
+description: A sculpted, luminous self-guided communication journal in Light and Dark Glass themes.
 colors:
   primary: "#9c1747"
   iris: "#422884"
@@ -23,7 +23,7 @@ colors:
   lagoon: "#11395a"
 typography:
   display:
-    fontFamily: "Instrument Serif, Georgia, serif"
+    fontFamily: "Instrument, Instrument Serif, Georgia, serif"
     fontSize: "clamp(2.45rem, 6.2vw, 5.4rem)"
     fontWeight: 400
     lineHeight: 0.98

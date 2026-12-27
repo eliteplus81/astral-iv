@@ -1,11 +1,23 @@
 import { earlierOffer, messageDraft, toneOptions, addressRecipient, repairOpening, urgentDraft, toneCue, withQuestion } from './reply';
 import { conflict, isPersonal, needsCare } from './emotions';
 import { t } from '../src/locale';
+import { installSecondLook } from './second-look';
+import { installReturn, rememberSign, savedSign, signNames } from './return';
+import {tracker} from './patterns';
+import {sensitive} from './message-roles';
+import {focusQuestion,track} from './dialogue';
+import {observe,feelingPrompt} from './context';
+import {situationReading,practiceReply} from './perspective';
+import {pathway} from './pathways';
+import { afterthought, contextualLens, localText, respectsSpace, containsInstructions } from './intent';
+import { buildSignBridge, interpretMessage } from './interpret';
+import { BIRTH_MONTHS } from '../src/framework/birthDate';
+import { resolveBirthDateToCore } from '../src/framework/zodiac';
 import { journalScenes as scenes } from '../src/replay';
 
 // Preview only. Never treat the reader's guesses about another person as reply text.
 function offerDraft(container: HTMLElement, goal: HTMLTextAreaElement, line: HTMLTextAreaElement,
-  kind: () => 'clarify' | 'direct' | 'repair' | 'care' | 'facts') {
+  kind: () => 'clarify' | 'direct' | 'repair' | 'care' | 'facts',before:HTMLTextAreaElement) {
   const box = document.createElement('div');
   box.className = 'draft-bridge';
   box.hidden = true;
@@ -37,7 +49,7 @@ function offerDraft(container: HTMLElement, goal: HTMLTextAreaElement, line: HTM
   const edit = document.createElement('button');
   edit.type = 'button';
   edit.className = 'edit-current';
-  edit.textContent = 'Edit reply';
+  edit.textContent = line.closest('.own-reading') ? localText('Compare my drafts','Comparar versões','Comparar versões','Comparer mes textes','Comparar mis versiones') : 'Edit reply';
   edit.onclick = () => {
     line.focus({ preventScroll:true });
     line.setSelectionRange(line.value.length, line.value.length);
@@ -50,8 +62,8 @@ function offerDraft(container: HTMLElement, goal: HTMLTextAreaElement, line: HTM
     const mode = kind();
     box.hidden = !value || mode === 'facts';
     const base = mode === 'repair' ? t('I’m sorry my words hurt you.') :
-      mode === 'care' ? value : messageDraft(value,t).line;
-    const source = container.closest('.replay-panel')?.querySelector<HTMLTextAreaElement>('.own-words textarea')?.value || '';
+      mode === 'care' ? value : messageDraft(value,t,before.value).line;
+    const source = before.value;
     const option = withQuestion(base, source, t);
     question.textContent = question.getAttribute('aria-pressed') === 'true' ? t('Keep my wording') :
       option.startsWith(base) ? option.slice(base.length).replace(/^[. ]+/, '') : t('End with a question');
@@ -94,6 +106,7 @@ function offerDraft(container: HTMLElement, goal: HTMLTextAreaElement, line: HTM
     question.setAttribute('aria-pressed','false');
     refresh();
   });
+  before.addEventListener('input',refresh);
   line.addEventListener('input', refresh);
   window.addEventListener('astral-language', refresh);
   refresh();
@@ -178,6 +191,7 @@ function setupArticleReplay(panel: HTMLElement, ownButton: HTMLButtonElement, ow
 
 export function installConversation() {
   let locked = readFlag();
+  installReturn();
   const notice = document.createElement('aside');
   notice.className = 'space-notice';
   notice.hidden = true;
@@ -258,16 +272,92 @@ export function installConversation() {
     const care = location.pathname.includes('/weighing-two-perspectives/');
     const privateOnly = /understanding-other-people|when-refining-delays-the-decision/.test(location.pathname);
     const refresh = offerDraft(holder, part(care ? 'evidence' : 'goal'), after, () =>
-      care ? 'care' : privateOnly ? 'facts' : 'clarify');
+      care ? 'care' : privateOnly ? 'facts' : 'clarify',part('before'));
     // Reflect a changed intention only while the line still belongs to the composer.
     const source = part(care ? 'evidence' : 'goal');
+    const comparison=panel.querySelector<HTMLElement>('.compare-words > p:last-child');
+    const pattern=document.querySelector<HTMLElement>('[data-portrait-sign]')?.dataset.portraitSign;
+    const signMirror = document.createElement('section');
+    signMirror.className = 'vd-heard-mirror';
+    signMirror.setAttribute('aria-live', 'polite');
+    signMirror.translate = false;
+    signMirror.hidden = true;
+    part('before').closest('label')?.after(signMirror);
+    const renderPortraitMirror = () => {
+      const idx = pattern ? signNames.indexOf(pattern) : -1;
+      const reading = !locked ? interpretMessage(part('before').value, source.value, idx) : null;
+      signMirror.hidden = !reading;
+      if (!reading) { signMirror.replaceChildren(); return; }
+      const heading = document.createElement('strong');
+      heading.className = 'vd-heard-title';
+      heading.textContent = localText('What they might have heard', 'Como pode ter soado', 'Como pode ter soado', 'Ce que l’autre a pu entendre', 'Cómo pudo sonarles');
+      const noteLine = document.createElement('p');
+      noteLine.className = 'vd-heard-note';
+      noteLine.textContent = reading.disclaimer;
+      const leadLine = document.createElement('p');
+      leadLine.className = 'vd-heard-headline';
+      leadLine.textContent = reading.headline;
+      const list = document.createElement('ul');
+      list.className = 'vd-heard-angles';
+      for (const angle of reading.angles) {
+        const li = document.createElement('li');
+        const h = document.createElement('b');
+        h.textContent = angle.title;
+        const p = document.createElement('span');
+        p.textContent = angle.body;
+        li.append(h, p);
+        list.append(li);
+      }
+      signMirror.replaceChildren(heading, noteLine, leadLine, list);
+    };
+    part('before').addEventListener('input', renderPortraitMirror);
+    source.addEventListener('input', renderPortraitMirror);
+    panel.querySelector('.erase')?.addEventListener('click', renderPortraitMirror);
+    window.addEventListener('astral-language', renderPortraitMirror);
+    renderPortraitMirror();
+    if(comparison && pattern){
+      const index=signNames.indexOf(pattern);
+      const log=tracker(comparison.parentElement!,source,()=>index,()=>!!locked);
+      const roles=Array.from(panel.querySelectorAll<HTMLElement>('#role-0 + p,.reader-pair div p,#role-2 + p'));
+      const original=roles.map(r=>r.textContent);
+      const rehearsal=document.createElement('blockquote');rehearsal.className='vd-practice';rehearsal.translate=false;
+      after.closest('label')!.after(rehearsal);
+      const personal=()=>{
+        const text=source.value.trim()||part('before').value.trim()||after.value.trim();
+        // Their words inform the comparison. They are never input to the draft.
+        const evidence=part('evidence').value.trim();
+        const reflection=[text,part('before').value,evidence,after.value].join('. ');
+        const context=track(reflection,part('before').value)==='listen'?reflection:text;
+        const active=!!text&&!locked&&!respectsSpace(reflection)&&!sensitive(reflection);
+        log.box.hidden=!active;
+        const scene=observe(context,part('before').value);
+        const focus=active?focusQuestion(context,part('before').value,after.value):'';
+        const insight=active&&!focus?(practiceReply(scene)||afterthought(text)):null;
+        comparison.translate=false;
+        comparison.textContent=active?(focus||insight?.[0]||feelingPrompt(scene)||contextualLens(text,index)):'';
+        roles.forEach((r,j)=>{
+          r.translate=!active;
+          r.textContent=active?(situationReading(scene,index,j)||pathway(text,(index+[0,3,9,4][j])%12,localText,j>0)||contextualLens(j===0?text:'reflection',(index+[0,3,9,4][j])%12)):t(original[j]||'');
+        });
+        rehearsal.hidden=!insight;
+        rehearsal.textContent=insight?'“'+insight[1]+'” → “'+insight[2]+'”':'';
+      };
+      personal();
+      part('before').addEventListener('input',personal);
+      part('evidence').addEventListener('input',personal);
+      panel.querySelector('.erase')!.addEventListener('click',()=>{log.render();personal()});
+      source.addEventListener('input',personal);
+      after.addEventListener('input',personal);
+      window.addEventListener('astral-language',personal);
+    }
     let automatic = '';
     const fill = () => {
       if (locked || privateOnly || panel.dataset.transferring || (after.value && after.value !== automatic)) return;
-      automatic = care ? source.value.trim() : messageDraft(source.value,t).line;
+      automatic = care ? source.value.trim() : messageDraft(source.value,t,part('before').value).line;
       after.value = automatic;
       after.dispatchEvent(new Event('input', { bubbles:true }));
     };
+    part('before').addEventListener('input',fill);
     source.addEventListener('input', fill);
     after.addEventListener('input', () => { if (after.value !== automatic) automatic = ''; });
     panel.querySelector('.erase')!.addEventListener('click', () => { automatic = ''; refresh(); });
@@ -302,7 +392,7 @@ export function installConversation() {
     };
     sign?.addEventListener('change', () => {
       showFriend();
-      if(sign.selectedIndex>0) requestAnimationFrame(()=>question.scrollIntoView({block:'center'}));
+
     });
     showFriend();
     const guide = panel.querySelector<HTMLElement>('.own-guide')!;
@@ -357,13 +447,21 @@ export function installConversation() {
     tone.className = 'choose-lines tone-choices';
     tone.hidden = true;
     tone.innerHTML = '<summary>Adjust the tone</summary><p>Try a change before copying. Only the editor is copied.</p><div></div><blockquote translate="no" data-personal hidden></blockquote><button type="button" hidden>Use this wording</button>';
-    draft.after(tone, pick, undo);
+    const quickTones = document.createElement('div');
+    quickTones.className = 'vd-quick-tones';
+    quickTones.translate = false;
+    quickTones.hidden = true;
+    draft.after(quickTones, tone, pick, undo);
     const menu = tone.querySelector('div')!;
     const variant = tone.querySelector('blockquote')!;
     const use = tone.querySelector<HTMLButtonElement>(':scope > button')!;
     const showTone = (repair:boolean) => {
+      quickTones.replaceChildren();
+      quickTones.hidden = true;
+      if(track(goal.value,original.value)||['terms','respect','repair','permission','belonging'].includes(observe(goal.value,original.value).situation)){tone.hidden=true;return}
       if (locked || own.hidden || pending || privateInvite || area.hidden) return;
-      for (const [name, version] of toneOptions(original.value, draft.value, t, repair)) {
+      const opts = toneOptions(original.value, draft.value, t, repair);
+      for (const [name, version] of opts) {
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = name;
@@ -375,8 +473,25 @@ export function installConversation() {
           use.hidden = variant.hidden = false;
         };
         menu.append(button);
+        // Also surface instant local one-tap tone switches directly below the draft (zero network / zero 429).
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'vd-tone-chip';
+        chip.textContent = name;
+        chip.onclick = () => {
+          if (locked || area.hidden) return;
+          const before = draft.value;
+          wasGenerated = generated;
+          put(version);
+          previous = before;
+          undo.textContent = localText('Undo wording change', 'Anular alteração', 'Desfazer mudança', 'Annuler la modification', 'Deshacer cambio');
+          undo.hidden = false;
+          draft.focus();
+        };
+        quickTones.append(chip);
       }
       tone.hidden = !menu.childElementCount;
+      quickTones.hidden = !quickTones.childElementCount;
     };
     use.onclick = () => {
       if (locked || area.hidden || !tone.open || !variant.textContent) return;
@@ -398,6 +513,8 @@ export function installConversation() {
       tone.open = false;
       variant.textContent = '';
       menu.replaceChildren();
+      quickTones.replaceChildren();
+      quickTones.hidden = true;
       pick.open = false;
       pick.hidden = sentences().length < 2;
       choices.replaceChildren();
@@ -508,7 +625,7 @@ export function installConversation() {
     check.querySelector('.pause-options')!.after(urgent);
     const refresh = offerDraft(guide, own.querySelectorAll('textarea')[1], draft, () =>
       more[0].getAttribute('aria-pressed') === 'true' ? 'repair' :
-      more[2].getAttribute('aria-pressed') === 'true' ? 'direct' : 'clarify');
+      more[2].getAttribute('aria-pressed') === 'true' ? 'direct' : 'clarify',own.querySelector('textarea')!);
     const area = panel.querySelector<HTMLElement>('.reply-area')!;
     const discreet = document.createElement('button');
     discreet.type = 'button';
@@ -574,22 +691,41 @@ export function installConversation() {
     lens.querySelector('summary')!.after(reflect);
     const syncReflection = () => {
       const text = goal.value;
-      const prompt = more[0].getAttribute('aria-pressed') === 'true' ? 'What can you take responsibility for without asking them to comfort you?' :
+      const scene=observe(text,original.value);
+      const personal = sign && sign.selectedIndex>0 ? (situationReading(scene,Number(sign.value),0)||contextualLens(text,Number(sign.value))) : '';
+      const prompt = personal || feelingPrompt(scene) || (more[0].getAttribute('aria-pressed') === 'true' ? 'What can you take responsibility for without asking them to comfort you?' :
         /(?:presentaras|présenter|apresentar|introduce|se enteren|contou em casa|coming out)/iu.test(text) ? 'Would it help to agree on what to say in front of other people?' :
         isPersonal(text) && needsCare(text) ? 'What belongs in a private conversation rather than on someone’s lock screen?' :
 
-        conflict(text) ? 'What can you offer without agreeing to the part that feels wrong?' : '';
+        conflict(text) ? 'What can you offer without agreeing to the part that feels wrong?' : '');
+      question.toggleAttribute('hidden',!!personal && !own.hidden);
+      if (sign && personal) panel.querySelector<HTMLElement>('.friend-example')!.hidden = true;
       reflect.hidden = !prompt || own.hidden || locked;
-      reflect.textContent = prompt;
+      reflect.translate=!personal&&!feelingPrompt(scene);
+      if(reflect.textContent!==prompt)reflect.textContent = prompt;
+      lens.querySelectorAll<HTMLElement>('.role-notes [data-role]').forEach((role,i)=>{
+        let note=role.querySelector<HTMLElement>('.vd-path');
+        const generic=role.querySelector('span');
+        if(generic)generic.hidden=Boolean(personal&&sign&&!locked&&situationReading(scene,+sign.value,i));
+        if(!personal || !sign || locked){note?.remove();return}
+        if(!note){note=document.createElement('p');note.className='vd-path';note.translate=false;role.append(note)}
+        const active=situationReading(scene,+sign.value,i);
+        const angle=active||pathway(text,(+sign.value+[0,3,9,4][i])%12,localText,true)||contextualLens('reflection',(+sign.value+[0,3,9,4][i])%12);
+        if(note.textContent!==angle)note.textContent=angle;
+      });
     };
+    sign?.addEventListener('change',syncReflection);
+    window.addEventListener('astral-language',syncReflection);
     lens.addEventListener('toggle',syncReflection);
+    goal.addEventListener('input',syncReflection);
+    original.addEventListener('input',syncReflection);
     goal.addEventListener('change',syncReflection);
     panel.addEventListener('click',syncReflection);
     const recipient = feedback.querySelector<HTMLElement>('.recipient-check')!;
     const alternative = recipient.querySelector('p')!;
     const suggestRecipient = () => {
       // Never rewrite the quoted apology or count its pronouns as part of the reader’s intent.
-      const body = messageDraft(goal.value,t).line;
+      const body = messageDraft(goal.value,t,original.value).line;
       const change = body && draft.value.endsWith(body) ? addressRecipient(body, document.documentElement.lang) : '';
       const line = change ? draft.value.slice(0,-body.length) + change : '';
       alternative.textContent = line;
@@ -722,15 +858,28 @@ export function installConversation() {
       refresh();
       if (locked || area.hidden || switching || (draft.value && !generated)) return;
       const repair = more[0].getAttribute('aria-pressed') === 'true';
-      const suggestionInfo = messageDraft(own.hidden ? '' : goal.value,t);
+      const suggestionInfo = messageDraft(own.hidden ? '' : goal.value,t,own.hidden?'':original.value);
       const direct = !repair && !privateInvite && !pending && !own.hidden;
       const advice = direct ? suggestionInfo.hint : 'Tweak any word to match your voice, then copy when ready.';
       output.querySelector('p')!.textContent = advice;
       label.textContent = direct && suggestionInfo.kind!=='draft' ? 'Your reply' : 'Your draft';
-      tip.hidden = !direct || !goal.value.trim() || !suggestionInfo.line;
+      tip.hidden = sensitive(goal.value) || !direct || !goal.value.trim() || respectsSpace(goal.value) || respectsSpace(original.value) || (!suggestionInfo.line&&!afterthought(goal.value)&&!practiceReply(observe(goal.value,original.value)));
       tip.replaceChildren();
-      if (!tip.hidden && !suggestionInfo.topic) {
-        tip.append('A draft can clarify what you meant. Only the other person can tell you how it landed. If your first message still says what you want, you can leave it there.');
+      const focus=focusQuestion(goal.value,original.value,suggestionInfo.line);
+      const thought=focus?null:practiceReply(observe(goal.value,original.value))||afterthought(goal.value);
+      if (!tip.hidden && thought) {
+        const rehearsal=document.createElement('details');
+        const heading=document.createElement('summary');
+        heading.textContent=localText('If they push back','Se houver resistência','Se houver resistência','En cas de désaccord','Si insiste');
+        const objection=document.createElement('blockquote');
+        objection.textContent='“'+thought[1]+'”';
+        const reply=document.createElement('p');
+        reply.textContent=thought[2];
+        rehearsal.append(heading,objection,reply);
+        const point=document.createElement('span');point.className='vd-point';point.textContent=thought[0];
+        tip.append(point,rehearsal);
+      } else if (!tip.hidden && !suggestionInfo.topic) {
+        tip.append(focus||feelingPrompt(observe(goal.value,original.value))||'A draft can clarify what you meant. Only the other person can tell you how it landed. If your first message still says what you want, you can leave it there.');
       } else if (!tip.hidden) {
         const links = {
           split: ['aquarius-exterior','See how to share the work'],
@@ -754,15 +903,20 @@ export function installConversation() {
         pending ? urgentDraft(original.value, suggestionInfo.line, t) :
         own.hidden ? wording.textContent : goal.value.trim() ? proposal.querySelector('p')!.textContent : '';
       hideOffer();
+      helper.hidden=true;
+      fragment.value='';
       if (direct && suggestionInfo.kind==='question') {
+        helper.hidden = !!focus||respectsSpace(original.value)||['repair','respect','belonging','permission'].includes(observe(goal.value,original.value).situation)||sensitive(goal.value) || respectsSpace(goal.value) || !goal.value.trim() || !/(?:how (?:do|can|should)|ask|request|pedir|demander|pido|preguntar|solicitar)/iu.test(goal.value) || /(?:volunteered|signed me up|every |weekly|appointment|prioriti|date\b)/iu.test(goal.value);
+        if (!helper.hidden) setHelperCopy();
         proposal.hidden = true;
+        if (generated) put('');
         draft.placeholder=t('What would you like to say about that?');
         return;
       }
       draft.removeAttribute('placeholder');
       if (value) {
         put(value, true);
-        const candidate = direct ? earlierOffer(original.value,value,t) : '';
+        const candidate = direct && !focus && !['terms','repair','respect','belonging','permission'].includes(observe(goal.value,original.value).situation) ? earlierOffer(original.value,value,t) : '';
         if (candidate && (draft.maxLength<0 || candidate.length+1+value.length<=draft.maxLength)) {
           offerText.textContent = candidate;
           prior.hidden = false;
@@ -784,7 +938,7 @@ export function installConversation() {
     });
     quote.addEventListener('input', () => {
       if (generated && !locked) {
-        put(repairOpening(original.value, messageDraft(goal.value,t).line, quote.value, t, kind), true);
+        put(repairOpening(original.value, messageDraft(goal.value,t,original.value).line, quote.value, t, kind), true);
         syncRepair(true);
         showTone(true);
         suggestRecipient();
@@ -873,29 +1027,287 @@ export function installConversation() {
     const top = panel.querySelector<HTMLElement>(':scope > summary')!;
     top.textContent = 'Write a clearer message';
     const progress = document.createElement('ol');
-    progress.className = 'task-track';
-    progress.innerHTML = '<li>Your words</li><li>Your draft</li>';
+    progress.className = 'task-track task-track-five';
+    progress.translate = false;
+    const renderProgress = () => {
+      const labels = [
+        localText('What you said', 'O que disseste', 'O que você disse', 'Ce que tu as dit', 'Lo que dijiste'),
+        localText('How it may land', 'Como pode soar', 'Como pode soar', 'Comment ça sonne', 'Cómo pudo sonar'),
+        localText('What you meant', 'O que quiseste dizer', 'O que você quis dizer', 'Ton intention', 'Lo que querías decir'),
+        localText('Your sign lens', 'O teu signo', 'Seu signo', 'Ton signe', 'Tu signo'),
+        localText('What to say now', 'O que dizer agora', 'O que dizer agora', 'Quoi dire maintenant', 'Qué decir ahora'),
+      ];
+      progress.replaceChildren(...labels.map((label, i) => {
+        const li = document.createElement('li');
+        li.dataset.step = String(i + 1);
+        li.textContent = label;
+        return li;
+      }));
+    };
+    renderProgress();
     const prompt = document.createElement('p');
     prompt.className = 'start-prompt';
-    prompt.textContent = 'Drop your rough thoughts below—even in third person. We’ll shape them into one calm first-person reply you can edit and copy, while private notes stay just for you.';
+    prompt.translate = false;
+    prompt.textContent = localText(
+      'Start with what you sent (optional) to see how it might have landed, then add what you actually meant. Your sign shows why you may phrase things this way.',
+      'Começa pelo que enviaste (opcional) para veres como pode ter soado e escreve o que querias dizer. O teu signo ajuda a perceber o teu estilo.',
+      'Comece pelo que você enviou (opcional) para ver como pode ter soado e escreva o que quis dizer. Seu signo ajuda a entender seu estilo.',
+      'Commence par ce que tu as envoyé (facultatif) pour voir comment ça a pu sonner, puis écris ton intention. Ton signe éclaire ton style.',
+      'Empieza por lo que enviaste (opcional) para ver cómo pudo sonar y escribe lo que realmente querías decir. Tu signo aclara tu estilo.',
+    );
     examples.before(progress,prompt);
     const saidLabel = own.querySelectorAll('label')[0];
     const meantLabel = own.querySelectorAll('label')[1];
     saidLabel.textContent = 'What did you send? (optional)';
-    meantLabel.textContent = 'What did you mean to say?';
-    // Put the required message intent FIRST visually and in Tab order so users
-    // who haven't sent anything yet never type into the optional box by mistake.
-    own.prepend(meantLabel, goal);
+    meantLabel.translate = false;
+    const syncFieldCopy = () => {
+      meantLabel.textContent = localText(
+        'What did you actually mean?',
+        'O que querias dizer de facto?',
+        'O que você realmente quis dizer?',
+        'Ce que tu voulais vraiment dire',
+        '¿Qué querías decir en realidad?',
+      );
+      original.placeholder = localText(
+        'e.g., “yeah idk if we should submit this anymore” or “let’s play it by ear”',
+        'ex.: «não sei se devíamos enviar isto» ou «vamos vendo»',
+        'ex.: “não sei se devíamos enviar isso” ou “vamos vendo”',
+        'ex. : « je sais pas si on devrait envoyer ça » ou « on verra »',
+        'ej.: «no sé si deberíamos enviar esto» o «ya veremos»',
+      );
+      if (!sample) {
+        goal.placeholder = localText(
+          'What you feel, intend, or need—even in rough notes. E.g., “I do want to submit it, just after removing a private voicemail.”',
+          'O que sentes, queres ou precisas—mesmo em notas soltas. Ex.: «Quero ir, mas não quero falar de trabalho.»',
+          'O que você sente, quer ou precisa—mesmo em notas soltas. Ex.: “Quero ir, mas não quero falar de trabalho.”',
+          'Ce que tu ressens, veux ou limites—même en vrac. Ex. : « Je veux bien venir, mais sans parler boulot. »',
+          'Lo que sientes, quieres o necesitas—aunque sean notas sueltas. Ej.: «Sí quiero ir, pero sin hablar de trabajo.»',
+        );
+      }
+    };
+    // Present the five connected elements in natural order:
+    // 1. What you said -> 2. What they might have heard -> 3. What you actually meant -> 4. Your 4-sign lens -> 5. What you could say now.
+    own.prepend(saidLabel, original);
+    const heardMirror = document.createElement('section');
+    heardMirror.className = 'vd-heard-mirror';
+    heardMirror.setAttribute('aria-live', 'polite');
+    heardMirror.translate = false;
+    heardMirror.hidden = true;
+    original.after(heardMirror, meantLabel, goal);
     const sample = host.closest('.essay-reply')?.querySelector('blockquote');
+    syncFieldCopy();
+    window.addEventListener('astral-language', syncFieldCopy);
     if (sample) {
-      original.removeAttribute('placeholder');
       const matchEssay = () => { goal.placeholder = sample.textContent || ''; };
       matchEssay();
       window.addEventListener('astral-language', matchEssay);
-    } else goal.placeholder = 'I can help find someone, but I can’t cover Saturday.';
+    }
     privateNote.querySelector('summary')!.textContent = 'Private note (just for you)';
     privateNote.querySelector('label')!.textContent = 'What feels hard to say out loud?';
-    original.after(privateNote);
+    goal.after(privateNote);
+
+    // Step 4: Always-reachable inline four-sign personalization bar + birthday quick-finder.
+    const signRibbon = document.createElement('section');
+    signRibbon.className = 'vd-sign-ribbon';
+    signRibbon.translate = false;
+    const ribbonHead = document.createElement('div');
+    ribbonHead.className = 'vd-sign-ribbon-head';
+    const ribbonTitle = document.createElement('strong');
+    const ribbonControls = document.createElement('div');
+    ribbonControls.className = 'vd-sign-ribbon-controls';
+    const ribbonSelect = document.createElement('select');
+    ribbonSelect.className = 'vd-ribbon-sign';
+    ribbonSelect.autocomplete = 'off';
+    const ribbonSave = document.createElement('button');
+    ribbonSave.type = 'button';
+    ribbonSave.className = 'vd-ribbon-save';
+    const bdayDetails = document.createElement('details');
+    bdayDetails.className = 'vd-bday-lookup';
+    const bdaySummary = document.createElement('summary');
+    const bdayRow = document.createElement('div');
+    bdayRow.className = 'vd-bday-row';
+    const bdayMonth = document.createElement('select');
+    bdayMonth.autocomplete = 'off';
+    const bdayDay = document.createElement('select');
+    bdayDay.autocomplete = 'off';
+    const bdayApply = document.createElement('button');
+    bdayApply.type = 'button';
+    bdayRow.append(bdayMonth, bdayDay, bdayApply);
+    bdayDetails.append(bdaySummary, bdayRow);
+    ribbonControls.append(ribbonSelect, ribbonSave);
+    ribbonHead.append(ribbonTitle, ribbonControls);
+    const signBridgeCard = document.createElement('div');
+    signBridgeCard.className = 'vd-sign-bridge-card';
+    signRibbon.append(ribbonHead, bdayDetails, signBridgeCard);
+    privateNote.after(signRibbon);
+
+    const activeSignIndex = (): number => {
+      const val = sign?.value ?? ribbonSelect.value;
+      if (val !== '' && !Number.isNaN(Number(val))) return Number(val);
+      const stored = savedSign();
+      return stored !== '' ? Number(stored) : -1;
+    };
+
+    const populateRibbonOptions = () => {
+      const current = activeSignIndex();
+      ribbonSelect.replaceChildren();
+      ribbonSelect.add(new Option(localText('Choose your sign (optional)', 'Escolhe o teu signo (opcional)', 'Escolha seu signo (opcional)', 'Choisis ton signe (facultatif)', 'Elige tu signo (opcional)'), ''));
+      signNames.forEach((name, idx) => ribbonSelect.add(new Option(t(name), String(idx))));
+      if (current >= 0) ribbonSelect.value = String(current);
+      const prevMonth = bdayMonth.value;
+      const prevDay = bdayDay.value;
+      bdayMonth.replaceChildren();
+      bdayMonth.add(new Option(localText('Month', 'Mês', 'Mês', 'Mois', 'Mes'), ''));
+      BIRTH_MONTHS.forEach(m => bdayMonth.add(new Option(t(m.label), String(m.value))));
+      if (prevMonth) bdayMonth.value = prevMonth;
+      const syncDays = () => {
+        const mVal = Number(bdayMonth.value);
+        const max = BIRTH_MONTHS[mVal - 1]?.days || 31;
+        const keep = Number(bdayDay.value);
+        bdayDay.replaceChildren();
+        bdayDay.add(new Option(localText('Day', 'Dia', 'Dia', 'Jour', 'Día'), ''));
+        for (let d = 1; d <= max; d++) bdayDay.add(new Option(String(d), String(d)));
+        if (keep >= 1 && keep <= max) bdayDay.value = String(keep);
+      };
+      syncDays();
+      if (prevDay && Number(prevDay) <= 31) bdayDay.value = prevDay;
+      bdayMonth.onchange = syncDays;
+    };
+
+    const syncHeardAndSign = () => {
+      const idx = activeSignIndex();
+      if (sign && idx >= 0 && sign.value !== String(idx)) {
+        sign.value = String(idx);
+      }
+      if (ribbonSelect.value !== (idx >= 0 ? String(idx) : '')) {
+        ribbonSelect.value = idx >= 0 ? String(idx) : '';
+      }
+      ribbonTitle.textContent = localText(
+        'Why you might communicate this way',
+        'Porque comunicas assim',
+        'Por que você comunica assim',
+        'Pourquoi tu formules ça ainsi',
+        'Por qué te expresas así',
+      );
+      bdaySummary.textContent = localText('Find by birthday', 'Descobrir pela data de nascimento', 'Descobrir pelo aniversário', 'Trouver par date de naissance', 'Buscar por cumpleaños');
+      bdayApply.textContent = localText('Use my sign', 'Usar o meu signo', 'Usar meu signo', 'Utiliser mon signe', 'Usar mi signo');
+      ribbonSelect.setAttribute('aria-label', localText('Your sign', 'O teu signo', 'Seu signo', 'Ton signe', 'Tu signo'));
+      bdayMonth.setAttribute('aria-label', localText('Birth month', 'Mês de nascimento', 'Mês de nascimento', 'Mois de naissance', 'Mes de nacimiento'));
+      bdayDay.setAttribute('aria-label', localText('Birth day', 'Dia de nascimento', 'Dia de nascimento', 'Jour de naissance', 'Día de nacimiento'));
+      ribbonSave.hidden = idx < 0;
+      const isSaved = idx >= 0 && savedSign() === String(idx);
+      ribbonSave.textContent = isSaved
+        ? localText('Saved on device', 'Guardado aqui', 'Salvo aqui', 'Enregistré ici', 'Guardado aquí')
+        : localText('Remember sign', 'Guardar signo', 'Salvar signo', 'Mémoriser', 'Recordar signo');
+      ribbonSave.setAttribute('aria-pressed', String(isSaved));
+
+      // Update Step 2: What they might have heard (live possibilities)
+      const reading = (!locked && !own.hidden) ? interpretMessage(original.value, goal.value, idx) : null;
+      heardMirror.hidden = !reading;
+      if (reading) {
+        const titleEl = document.createElement('strong');
+        titleEl.className = 'vd-heard-title';
+        titleEl.textContent = localText(
+          'What they might have heard',
+          'Como pode ter soado para a outra pessoa',
+          'Como pode ter soado para a outra pessoa',
+          'Ce que l’autre a pu entendre',
+          'Cómo pudo haberles sonado',
+        );
+        const noteEl = document.createElement('p');
+        noteEl.className = 'vd-heard-note';
+        noteEl.textContent = reading.disclaimer;
+        const headEl = document.createElement('p');
+        headEl.className = 'vd-heard-headline';
+        headEl.textContent = reading.headline;
+        const list = document.createElement('ul');
+        list.className = 'vd-heard-angles';
+        for (const angle of reading.angles) {
+          const li = document.createElement('li');
+          const b = document.createElement('b');
+          b.textContent = angle.title;
+          const span = document.createElement('span');
+          span.textContent = angle.body;
+          li.append(b, span);
+          list.append(li);
+        }
+        heardMirror.replaceChildren(titleEl, noteEl, headEl, list);
+      } else {
+        heardMirror.replaceChildren();
+      }
+
+      // Update Step 4: Four-sign personalized bridge card
+      const bridge = idx >= 0 ? buildSignBridge(idx, original.value, goal.value) : null;
+      if (bridge) {
+        const h = document.createElement('p');
+        h.className = 'vd-bridge-head';
+        h.textContent = bridge.heading;
+        const pCore = document.createElement('p');
+        pCore.className = 'vd-bridge-line';
+        const bCore = document.createElement('b');
+        bCore.textContent = localText('Inner motive: ', 'Motivo interno: ', 'Motivo interno: ', 'Intention intérieure : ', 'Motivo interno: ');
+        pCore.append(bCore, bridge.coreLine);
+        const pExt = document.createElement('p');
+        pExt.className = 'vd-bridge-line';
+        const bExt = document.createElement('b');
+        bExt.textContent = localText('How it can land: ', 'Como pode soar: ', 'Como pode soar: ', 'Comment ça peut sonner : ', 'Cómo puede sonar: ');
+        pExt.append(bExt, bridge.exteriorLine);
+        const pBal = document.createElement('p');
+        pBal.className = 'vd-bridge-check';
+        pBal.textContent = bridge.checkQuestion;
+        signBridgeCard.replaceChildren(h, pCore, pExt, pBal);
+      } else {
+        const invite = document.createElement('p');
+        invite.className = 'vd-bridge-invite';
+        invite.textContent = localText(
+          'Pick your sign (or birthday) to see why a phrase like “let’s play it by ear” or “I’m fine” carries a different meaning inside than on their screen.',
+          'Escolhe o teu signo (ou aniversário) para veres porque uma frase como «vamos vendo» ou «está tudo bem» significa uma coisa por dentro e outra no ecrã.',
+          'Escolha seu signo (ou aniversário) para ver por que frases como “vamos vendo” ou “tudo bem” dizem uma coisa por dentro e outra na tela.',
+          'Choisis ton signe (ou ta date de naissance) pour voir pourquoi une phrase comme « on verra » ou « ça va » porte un autre sens à l’écran.',
+          'Elige tu signo (o cumpleaños) para ver por qué frases como «ya veremos» o «estoy bien» suenan distinto en pantalla que por dentro.',
+        );
+        signBridgeCard.replaceChildren(invite);
+      }
+      signRibbon.hidden = locked || own.hidden;
+    };
+
+    const setSignChoice = (val: string) => {
+      if (sign) {
+        sign.value = val;
+        sign.dispatchEvent(new Event('change', { bubbles: true }));
+      } else {
+        ribbonSelect.value = val;
+      }
+      syncHeardAndSign();
+    };
+    ribbonSelect.addEventListener('change', () => setSignChoice(ribbonSelect.value));
+    ribbonSave.addEventListener('click', () => {
+      const idx = activeSignIndex();
+      if (idx < 0) return;
+      const next = savedSign() === String(idx) ? '' : String(idx);
+      rememberSign(next);
+      syncHeardAndSign();
+    });
+    bdayApply.addEventListener('click', () => {
+      const m = Number(bdayMonth.value);
+      const d = Number(bdayDay.value);
+      if (!m || !d) return;
+      const { coreIndex } = resolveBirthDateToCore(m, d);
+      setSignChoice(String(coreIndex));
+      rememberSign(String(coreIndex));
+      bdayDetails.open = false;
+    });
+    sign?.addEventListener('change', syncHeardAndSign);
+    original.addEventListener('input', syncHeardAndSign);
+    goal.addEventListener('input', syncHeardAndSign);
+    window.addEventListener('venus-return', syncHeardAndSign);
+    window.addEventListener('astral-language', () => {
+      renderProgress();
+      populateRibbonOptions();
+      syncHeardAndSign();
+    });
+    populateRibbonOptions();
+    syncHeardAndSign();
     panel.querySelector(':scope > div > small')!.textContent = 'Private on your device.';
     const context = document.createElement('details');
     context.className = 'context-options';
@@ -920,11 +1332,51 @@ export function installConversation() {
       if (!panel.classList.toggle('revising')) {draft.focus();return;}
       (own.hidden ? panel.querySelector<HTMLElement>('.intent-options button')! : goal).focus();
     };
+    const draftRecap = document.createElement('aside');
+    draftRecap.className = 'vd-draft-recap';
+    draftRecap.translate = false;
+    draftRecap.hidden = true;
     const output = document.createElement('div');
     output.className = 'draft-heading';
     output.innerHTML = '<p>Tweak any word to match your voice, then copy when ready.</p>';
     label.textContent = 'Your draft';
-    label.before(output);
+    label.before(draftRecap, output);
+    // A single missing action is safer to ask for than guessing from a story.
+    const helper=document.createElement('div');
+    helper.className='intent-helper';
+    helper.hidden=true;
+    const promptLabel=document.createElement('label');
+    const fragment=document.createElement('input');
+    fragment.autocomplete='off';
+    fragment.maxLength=200;
+    fragment.dataset.personal='';
+    const makeRequest=document.createElement('button');
+    makeRequest.type='button';
+    const setHelperCopy=()=>{
+      promptLabel.textContent=localText('Need to ask for something? Name the action.','O que queres pedir à pessoa que faça?','O que você quer pedir que a pessoa faça?','Quelle action veux-tu demander ?','¿Qué quieres pedirle que haga?');
+      fragment.placeholder=localText('send me the dates by Friday','enviar-me as datas até sexta','me enviar as datas até sexta','m’envoyer les dates avant vendredi','enviarme las fechas antes del viernes');
+      makeRequest.textContent=localText('Turn this into a request','Formular o pedido','Criar pedido','Formuler ma demande','Formular la petición');
+      promptLabel.append(fragment);
+      makeRequest.disabled=true;
+    };
+    fragment.oninput=()=>{makeRequest.disabled=!fragment.value.trim() || containsInstructions(fragment.value) || respectsSpace(fragment.value);};
+    makeRequest.onclick=()=>{
+      if(locked || helper.hidden || area.hidden || draft.value || !fragment.value.trim() || makeRequest.disabled)return;
+      const action=fragment.value.trim().replace(/[.?!]+$/,'');
+      const prefix=localText('Could you ','Podes ','Você pode ','Est-ce que tu pourrais ','¿Podrías ');
+      const request=prefix+action+localText('?','?','?',' ?','?');
+      if(draft.maxLength>0 && request.length>draft.maxLength)return;
+      helper.hidden=true;
+      fragment.value='';
+      put(request);
+      draft.focus();
+    };
+    helper.append(promptLabel,makeRequest);
+    window.addEventListener('astral-language',()=>{if(!helper.hidden){setHelperCopy();fragment.dispatchEvent(new Event('input'));}});
+    panel.querySelector('.confirm button:last-child')!.addEventListener('click',()=>{fragment.value='';helper.hidden=true;});
+    output.after(helper);
+    draft.addEventListener('input',()=>{if(draft.value)helper.hidden=true;});
+    goal.addEventListener('input',()=>{helper.hidden=true;fragment.value='';});
     const prior = document.createElement('aside');
     prior.className = 'recipient-check prior-offer';
     prior.hidden = true;
@@ -964,6 +1416,8 @@ export function installConversation() {
     lens.before(moreHelp);
     moreHelp.append(context,examples,tools);
     moreHelp.before(lens);
+    panel.querySelector('.reply-area .keep-private')!.after(lens);
+    const extras=installSecondLook(panel,goal,draft,paused,put,()=>Boolean(locked || respectsSpace(original.value) || own.hidden || area.hidden || pending || privateInvite));
     moreHelp.append(tradeoffs);
     const comparePosition = document.createComment('planner');
     moreHelp.before(comparePosition);
@@ -985,9 +1439,37 @@ export function installConversation() {
         !check.querySelector<HTMLElement>('.leave')!.hidden || !note.hidden);
       const result = !area.hidden && !panel.classList.contains('revising');
       progress.hidden = locked || own.hidden || (!result && panel.classList.contains('has-outcome'));
-      progress.querySelectorAll('li').forEach((item,i)=>item.toggleAttribute('data-current',i===Number(result)));
+      const activeStep = result ? 4 : activeSignIndex() >= 0 && goal.value.trim() ? 3 : goal.value.trim() ? 2 : original.value.trim() ? 1 : 0;
+      progress.querySelectorAll('li').forEach((item, i) => {
+        item.toggleAttribute('data-current', i === activeStep);
+        item.toggleAttribute('data-complete', i < activeStep);
+      });
       tools.hidden = proposal.hidden;
-      lens.hidden = !result && !locked;
+      lens.hidden = !result || locked || own.hidden;
+      signRibbon.hidden = locked || own.hidden || result;
+      if (result && !heardMirror.hidden) heardMirror.hidden = true;
+      else if (!result) syncHeardAndSign();
+      const recapReading = result && !locked && !own.hidden ? interpretMessage(original.value, goal.value, activeSignIndex()) : null;
+      draftRecap.hidden = !recapReading;
+      if (recapReading) {
+        const q = document.createElement('p');
+        q.className = 'vd-recap-said';
+        const qb = document.createElement('b');
+        qb.textContent = localText('What you said: ', 'O que disseste: ', 'O que você disse: ', 'Ce que tu as dit : ', 'Lo que dijiste: ');
+        const qVal = document.createElement('span');
+        qVal.dataset.personal = '';
+        qVal.textContent = '“' + original.value.trim().slice(0, 140) + '”';
+        q.append(qb, qVal);
+        const h = document.createElement('p');
+        h.className = 'vd-recap-heard';
+        const hb = document.createElement('b');
+        hb.textContent = localText('How it may have landed: ', 'Como pode ter soado: ', 'Como pode ter soado: ', 'Comment ça a pu sonner : ', 'Cómo pudo sonar: ');
+        h.append(hb, recapReading.headline);
+        draftRecap.replaceChildren(q, h);
+      } else {
+        draftRecap.replaceChildren();
+      }
+      extras.sync();
       tradeoffs.hidden = !result || locked || !draft.value.trim() || privateInvite || more[0].getAttribute('aria-pressed')==='true';
       const split = !tip.hidden && !!tip.querySelector('a[href="/aquarius-exterior/"]');
       if (split && tradeoffs.parentElement===moreHelp) comparePosition.before(tradeoffs);
@@ -1010,8 +1492,22 @@ export function installConversation() {
     const inlineDemo = document.createElement('button');
     inlineDemo.type = 'button';
     inlineDemo.className = 'inline-demo-btn';
-    inlineDemo.textContent = 'See messy notes become one calm reply';
-    meantLabel.before(inlineDemo);
+    inlineDemo.translate = false;
+    const syncInlineDemo = () => {
+      inlineDemo.textContent = localText(
+        'Try an example: see how a text gets misread',
+        'Ver um exemplo: como uma mensagem pode ser mal entendida',
+        'Ver um exemplo: como uma mensagem pode ser mal interpretada',
+        'Voir un exemple : comment un message peut être mal compris',
+        'Ver un ejemplo: cómo un mensaje puede malinterpretarse',
+      );
+    };
+    syncInlineDemo();
+    window.addEventListener('astral-language', () => {
+      syncInlineDemo();
+      if (!panel.classList.contains('demo-mode')) stopDemo();
+    });
+    saidLabel.before(inlineDemo);
     const useOwn = document.createElement('button');
     useOwn.textContent = 'Use my own message';
     useOwn.type = 'button';
@@ -1021,7 +1517,13 @@ export function installConversation() {
     const stopDemo = () => {
       panel.classList.remove('demo-mode');
       useOwn.hidden = true;
-      prompt.textContent = 'Drop your rough thoughts below—even in third person. We’ll shape them into one calm first-person reply you can edit and copy, while private notes stay just for you.';
+      prompt.textContent = localText(
+        'Start with what you sent (optional) to see how it might have landed, then add what you actually meant. Your sign shows why you may phrase things this way.',
+        'Começa pelo que enviaste (opcional) para veres como pode ter soado e escreve o que querias dizer. O teu signo ajuda a perceber o teu estilo.',
+        'Comece pelo que você enviou (opcional) para ver como pode ter soado e escreva o que quis dizer. Seu signo ajuda a entender seu estilo.',
+        'Commence par ce que tu as envoyé (facultatif) pour voir comment ça a pu sonner, puis écris ton intention. Ton signe éclaire ton style.',
+        'Empieza por lo que enviaste (opcional) para ver cómo pudo sonar y escribe lo que realmente querías decir. Tu signo aclara tu estilo.',
+      );
     };
     const clear = panel.querySelector<HTMLButtonElement>('.clear')!;
     const refreshDemo = () => {
@@ -1034,11 +1536,30 @@ export function installConversation() {
     const runDemoSample = () => {
       refreshDemo();
       if (locked) return;
-      original.value = '';
-      goal.value = t('Need to tell Alex I can’t cover Saturday night, I’m exhausted from this week, still happy to swap next Friday');
+      original.value = localText(
+        'yeah idk if we should submit this anymore',
+        'não sei se devíamos enviar isto ainda',
+        'não sei se a gente devia enviar isso ainda',
+        'ouais je sais pas si on devrait encore soumettre ça',
+        'no sé si deberíamos enviar esto ya',
+      );
+      goal.value = localText(
+        'I actually want to submit our short film after removing a private voicemail from my mother. I’m not ready for strangers to hear her voice.',
+        'Quero mesmo enviar a nossa curta-metragem depois de tirar uma mensagem de voz privada da minha mãe. Não estou pronta para que estranhos ouçam a voz dela.',
+        'Eu quero sim enviar nosso curta depois de tirar um áudio privado da minha mãe. Não estou pronta para estranhos ouvirem a voz dela.',
+        'Je veux vraiment soumettre notre court-métrage après avoir retiré un message vocal privé de ma mère. Je ne suis pas prête à ce que des inconnus entendent sa voix.',
+        'Sí quiero enviar nuestro cortometraje después de quitar un audio privado de mi madre. No estoy lista para que desconocidos escuchen su voz.',
+      );
+      original.dispatchEvent(new Event('input',{bubbles:true}));
       goal.dispatchEvent(new Event('input',{bubbles:true}));
       panel.classList.add('demo-mode');
-      prompt.textContent = 'Here’s a rough third-person note. Tap “Draft my reply” to see it become a calm, sendable first-person boundary.';
+      prompt.textContent = localText(
+        'Example loaded: see how “idk if we should submit this anymore” can be misread below, then tap “Draft my reply” to bridge what was said with what was meant.',
+        'Exemplo carregado: vê abaixo como a mensagem pode ser mal interpretada e toca em «Redigir resposta» para ligar o que disseste ao que querias dizer.',
+        'Exemplo carregado: veja abaixo como a mensagem pode ser mal interpretada e toque em “Rascunhar resposta” para ligar o que disse ao que quis dizer.',
+        'Exemple chargé : vois ci-dessous comment ce message peut être interprété, puis clique sur « Rédiger » pour relier tes mots à ton intention.',
+        'Ejemplo cargado: mira abajo cómo pudo malinterpretarse el mensaje y pulsa «Redactar respuesta» para unir lo que dijiste con lo que querías decir.',
+      );
       useOwn.hidden = false;
       inlineDemo.hidden = true;
       (panel as HTMLDetailsElement).open = true;
