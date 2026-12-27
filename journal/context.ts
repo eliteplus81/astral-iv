@@ -167,22 +167,26 @@ function permission(s:string):DraftAdjustment{
    if(okMatch&&!/\b(?:she|he|they|her|him|their|his)\b/i.test(okMatch[1])){
      const allowed=okMatch[1].trim().replace(/\btheir\b/gi,'your').replace(/\b(?:her|his)\b/gi,'your');
      if(/\bi (?:meant|said)\b/i.test(okMatch[0])){
-       const notPart=notOkMatch?`, ${notOkMatch[0].replace(/^i (?:don't|do not) want /i,'not ')}`:'';
+       const notPart=notOkMatch?`, ${notOkMatch[0].replace(/^(?:i )?(?:don['’]t|do not) want /i,'not ')}`:'';
        pieces.push(`I meant you could ${allowed}${notPart}.`);
      }else{
-       pieces.push(`I’m fine with ${allowed} staying up${notOkMatch?`, but I’d rather not have ${notOkMatch[0].replace(/^(?:not |i (?:don't|do not) want )/i,'')}${platform&&!notOkMatch[0].toLowerCase().includes(platform.toLowerCase())?' '+formatPlatform(platform):''}`:''}.`);
+       const cleanedNot=notOkMatch?notOkMatch[0].replace(/^(?:not |(?:i )?(?:don['’]t|do not) want )/i,''):'';
+       pieces.push(`I’m fine with ${allowed} staying up${cleanedNot?`, but I’d rather not have ${cleanedNot}${platform&&!cleanedNot.toLowerCase().includes(platform.toLowerCase())?' '+formatPlatform(platform):''}`:''}.`);
      }
    }else if(/\bwithout asking\b/i.test(s)){
      pieces.push(`I wasn’t expecting my ${mediaWord} to be shared ${platform?formatPlatform(platform)+' ':''}without checking with me first.`);
    }else if(notOkMatch){
      pieces.push(`I’m not comfortable having my ${mediaWord} ${platform?formatPlatform(platform):'shared like that'}.`);
    }
+   const formatTakeDown=(target:string)=>{
+     if(/\bremove\b/i.test(s))return `remove ${target}`;
+     return /^(?:it|them)$/i.test(target)?`take ${target} down`:`take down ${target}`;
+   };
    const asks:string[]=[];
    if(wantsUntag&&wantsTakeDown){
-     asks.push(`untag me and take down ${specificRemove||(mediaWord.endsWith('s')?'them':'it')}`);
+     asks.push(`untag me and ${formatTakeDown(specificRemove||(mediaWord.endsWith('s')?'them':'it'))}`);
    }else if(wantsTakeDown){
-     const target=specificRemove||(mediaWord.endsWith('s')?'them':'it');
-     asks.push((/\bremove\b/i.test(s)?'remove ':'take down ')+target);
+     asks.push(formatTakeDown(specificRemove||(mediaWord.endsWith('s')?'them':'it')));
    }else if(wantsUntag){
      asks.push('untag me');
    }

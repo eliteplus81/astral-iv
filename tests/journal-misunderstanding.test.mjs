@@ -74,7 +74,7 @@ test('Graduation photograph permissions produce clean recipient-ready drafts ins
     const res = messageDraft(input, (s) => s);
     assert.equal(res.kind, 'draft', `Expected draft, got ${res.kind}: ${input}`);
     assert.match(res.line, expected, `Unexpected line for ${input}: ${res.line}`);
-    assert.doesNotMatch(res.line, /\bmy cousin\b|\bmy mom\b|\bcan she\b|\bwant her to\b/i);
+    assert.doesNotMatch(res.line, /\bmy cousin\b|\bmy mom\b|\bcan she\b|\bwant her to\b|have don[’']t want|take down (?:it|them)\b/i);
   }
 });
 
