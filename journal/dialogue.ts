@@ -43,13 +43,44 @@ const hidden=/(?:note to self|between us|don't tell|afraid|scared|i worry|i'm wo
 // available for review rather than being pasted into someone's message.
 export function composeDialogue(raw:string,before:string){
  const s=clean(raw),prior=clean(before),m=meaning(s,prior);
- if(!s||sensitive(s)||sensitive(prior)||respectsSpace(s)||respectsSpace(prior)||thirdParty(s)||hidden.test(s))return null;
+ if(!s||sensitive(s)||sensitive(prior)||respectsSpace(s)||respectsSpace(prior)||thirdParty(s))return null;
  const finish=(line:string)=>{
   if(!line||line.length>900||gaps(s,line).length||contradicts(s,line))return null;
   const facts=s.match(/\d+(?:[.,:]\d+)*|\b(?:today|tomorrow|tonight|[a-z]+day|demain|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/giu)||[];
   if(facts.some(x=>!line.toLowerCase().includes(x.toLowerCase())))return null;
   return {line,hint:l('Check that this keeps what matters to you. You can edit every word.','Confirma se ficou o essencial. Podes mudar qualquer palavra.','Veja se ficou o que importa para você. Dá para editar tudo.','Vérifie que l’essentiel y est. Tu peux tout modifier.','Comprueba que diga lo importante para ti. Puedes cambiar lo que quieras.')};
  };
+ // Sarcastic joke -> warm vulnerability repair (runs before generic `hidden` filter because
+ // "afraid of losing our Sunday breakfasts" is the honest feeling the writer wants to share).
+ if(prior&&!/(?:note to self|between us|don't tell|judge me)/iu.test(s)
+    &&/(?:\b(?:guess i(?:'ll| will) have to|make an appointment|squeeze me in|must be nice|sympa de prévenir|faudra prendre rendez-vous|tendré que pedir cita|vou ter (?:de|que) marcar)\b|(?:\b(?:lol|haha|mdr|jaja|kkk)\b))/iu.test(prior)
+    &&/(?:excited for|happy for|glad for|proud of|love|care about|contente pour|heureuse pour|feliz por|alegro por)/iu.test(s)
+    &&/(?:afraid|scared|worried|sad|miss|lose|losing|drifting|peur|triste|perdre|miedo|perder|medo)/iu.test(s)){
+   const toDirect=(c:string)=>{
+     const out=c.replace(/\b(?:i am|i'm) actually /gi,'I’m ');
+     const partnerKeep=out.match(/\bfor (her|him)\b[^.!?;]*\bwith (him|her)\b/i);
+     if(partnerKeep&&partnerKeep[1].toLowerCase()!==partnerKeep[2].toLowerCase()){
+       const addressee=partnerKeep[1].toLowerCase();
+       return out
+         .replace(new RegExp(`\\b(for|see|losing|miss(?:ing)?) ${addressee}\\b`,'gi'),(_,v:string)=>v+' you')
+         .replace(/\bmy friend\b/gi,'you')
+         .replace(new RegExp(`\\b${addressee}\\b`,'gi'),'you');
+     }
+     return out
+       .replace(/\bfor (?:her|him|them|my friend)\b/gi,'for you')
+       .replace(/\bwith (?:her|him|them|my friend)\b/gi,'with you')
+       .replace(/\b(?:see|losing|miss(?:ing)?) (?:her|him|them)\b/gi,(_,v:string)=>v+' you')
+       .replace(/\bmy friend\b/gi,'you')
+       .replace(/\b(?:her|him|them)\b/gi,'you');
+   };
+   const cleanBody=toDirect(s.replace(/^(?:my friend [^.!?;]+[.!;]\s*)/i,''));
+   if(!/\b(?:my friend|she|he|they)\b/i.test(cleanBody)){
+     const lead=l('My joke came out sharper than I meant. ','A minha piada saiu mais seca do que eu queria. ','Minha brincadeira saiu mais atravessada do que eu queria. ','Ma blague est sortie plus sèche que je ne voulais. ','Mi broma salió más cortante de lo que quería. ');
+     const parts2=cleanBody.split(/,\s*(?=i(?:'m| am| just| don't)\b)/i).map(sentence).join(' ');
+     return finish(lead+parts2);
+   }
+ }
+ if(hidden.test(s))return null;
  const segments=m.clauses;
  // Separate the speaker's description of their own behaviour from what
  // the other person asked for. Only offer an apology when explicitly wanted.
@@ -94,6 +125,85 @@ export function composeDialogue(raw:string,before:string){
  // with what the writer actually wants and the specific reason behind their hesitation.
  const hesitationBridge=bridgeHesitationDraft(prior,s);
  if(hesitationBridge)return hesitationBridge;
+ // Lending a car or item with restrictions (preserves every day, time, and condition without returning blank).
+ if(/\b(?:borrow|lend(?:ing)?)\s+(?:my |the )?(?:car|truck|van|bike|bicycle|camera|laptop|tools?|apartment|place|keys?|dress|jacket|equipment)\b/iu.test(s)
+    &&!/(?:unless|maybe|not sure|don't want to lend)/iu.test(s)){
+   const item=s.match(/\b(?:my |the )?(car|truck|van|bike|bicycle|camera|laptop|tools?|apartment|place|keys?|dress|jacket|equipment)\b/iu)?.[1]?.toLowerCase()||'car';
+   const offerMatch=s.match(/\bI can (?:only )?lend (?:it|my [\p{L}]+|the [\p{L}]+)(?: to (?:him|her|them|you))?\s*([^.!?;,]*)/iu);
+   const tailMatch=s.match(/(?:,\s*but |,\s*just |[.!;]\s*(?:but |just |please )?)(.+)$/iu);
+   if(offerMatch){
+     const when=offerMatch[1].trim().replace(/\s*(?:,\s*)?(?:but|just)\s*$/i,'');
+     const first=`I can lend you my ${item}${when?' '+when:''}.`;
+     let rawRest=tailMatch?tailMatch[1].trim():'';
+     if(rawRest.toLowerCase().startsWith('i can lend'))rawRest=rawRest.replace(/^I can (?:only )?lend[^.!?;,]+(?:,\s*(?:but|just)\s*|[.!?;]\s*)/i,'').trim();
+     const rest=rawRest
+       .replace(/\b(?:he|she|they) (replaces|fills|returns|brings|keeps|drives|leaves|pays|checks)\b/gi,(_,v:string)=>'you '+v.toLowerCase().replace(/es$/,'e').replace(/s$/,''))
+       .replace(/\b(?:he|she|they) (?:can't|cannot|won't)\b/gi,'you can’t')
+       .replace(/\b(?:need|want) (?:him|her|them) to\b/gi,'need you to')
+       .replace(/\b(?:him|her|them)\b/gi,'you')
+       .replace(/^no smoking\b/i,'Please no smoking')
+       .replace(/^not out of town\b/i,'Please keep it in town')
+       .replace(/^back by /i,'Please bring it back by ')
+       .replace(/^nobody else can drive it\b/i,'Please don’t let anyone else drive it');
+     const second=rest?sentence(rest):'';
+     if(!/\b(?:my brother|my sister|my roommate|my friend|my cousin|she|he|they)\b/i.test(first+' '+second)){
+       return finish([first,second].filter(Boolean).join(' '));
+     }
+   }
+ }
+ // Social plan with a clear spending / budget limit (e.g. dinner with a $25 limit).
+ if(/(?:[$£€]\s*\d+|\d+\s*(?:dollars?|euros?|pounds?|bucks?)|budget)/iu.test(s)
+    &&/\b(?:dinner|lunch|brunch|drinks?|coffee|restaurant|trip|concert|gift|outing|birthday|eat out|grab food|jantar|almoço|cena|dîner)\b/iu.test(s)
+    &&/(?:want to (?:go|come|join)|would love to|'d love to|still want|can (?:only )?spend|budget (?:is|of)|keep (?:it|my spend) (?:under|around|at)|max\b|limit\b|separate checks?)/iu.test(s)
+    &&!/(?:unless|only if|maybe|not sure)/iu.test(s)){
+   const moneyTok=s.match(/(?:[$£€]\s*\d+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?\s*(?:dollars?|euros?|pounds?|bucks?))/iu)?.[0]||'';
+   const eventName=s.match(/\b(birthday dinner|dinner|lunch|brunch|drinks?|coffee|concert|trip|outing|birthday)\b/iu)?.[1]||'dinner';
+   const dayMatch=s.match(/\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|tonight|tomorrow|this weekend|next week)\b/iu)?.[1]||'';
+   const eventPhrase=dayMatch&&!eventName.toLowerCase().includes(dayMatch.toLowerCase())?`${eventName} ${dayMatch}`:eventName;
+   const wantsCome=/\b(?:want to (?:go|come|join)|would love to|'d love to|still want|love to join|love to come)\b/iu.test(s);
+   const noSplitDrinks=/\b(?:don't|do not|can't) want to split (?:expensive )?drinks\b|\bno (?:splitting )?drinks\b/iu.test(s);
+   const skipDrinks=/\b(?:skip(?:ping)? drinks?|won't (?:be )?(?:having|ordering|getting) drinks?|not (?:having|ordering) drinks?)\b/iu.test(s);
+   const separateChecks=/\b(?:separate checks?|separate bills?|pay for what i order|cover my own|pay for my own)\b/iu.test(s);
+   const askSeparate=/\b(?:can|could) we (?:do |get )?separate checks?\b/iu.test(s);
+   if(moneyTok){
+     const parts2:string[]=[];
+     if(wantsCome)parts2.push(`I’d love to come to ${eventPhrase}.`);
+     const cap=/\b(?:under|around|at|max)\b/i.test(s)?`I need to keep my spend around ${moneyTok}`:`My budget is ${moneyTok}`;
+     if(skipDrinks&&separateChecks){
+       parts2.push(`${cap}, so I’ll skip drinks and just pay for my own meal.`);
+     }else if(noSplitDrinks&&!separateChecks){
+       parts2.push(`${cap}, so I’d rather not split drinks and just cover my own food.`);
+     }else if(separateChecks&&!askSeparate){
+       parts2.push(`${cap}, so I’ll just cover what I order on a separate check.`);
+     }else{
+       parts2.push(`${cap}.`);
+     }
+     if(askSeparate)parts2.push('Can we do separate checks?');
+     return finish(parts2.join(' '));
+   }
+ }
+ // Warmly declining a relative's or contact's professional introduction / referral (conversational, never a stiff business email).
+ if(/\b(?:introduc(?:e|tion)|connect me|put me in touch|refer(?:ral)?|networking|set up a (?:call|chat|coffee) with)\b/iu.test(s)
+    &&/\b(?:aunt|uncle|cousin|mom|mum|dad|mother|father|sister|brother|relative|family friend|friend|boss|manager|colleague|recruiter|firm|company|role|job|position|field)\b/iu.test(s)
+    &&/(?:decline|pass\b|hold off|not looking|not interested|don't want|do not want|would rather not|'d rather not|on my own|different (?:field|direction|path)|not ready|not the right|right now)/iu.test(s)
+    &&!/(?:unless|only if|maybe|not sure)/iu.test(s)){
+   const reasonMatch=s.match(/\b(?:i(?:'m| am) (?:just )?(?:not looking[^.!?;,]+|not interested[^.!?;,]+|focusing on[^.!?;,]+|exploring[^.!?;,]+|happy where[^.!?;,]+|taking a break[^.!?;,]+)|i (?:just )?(?:want to look|want to explore|prefer to look|'d rather look)[^.!?;,]+|that (?:field|role|direction) isn't[^.!?;,]+)/iu)?.[0]||'';
+   const cleanReason=reasonMatch
+     .replace(/^i'm just /i,'I’m ')
+     .replace(/^i am just /i,'I’m ')
+     .replace(/^i just /i,'I ')
+     .replace(/\s+(?:and|so)\s+(?:i\s+)?(?:want to|need to|would like to|'d like to)\s+(?:decline|pass|say no|turn it down|let (?:her|him|them) know)[^.!?;]*/i,'')
+     .replace(/\s*(?:right now\s*){2,}/i,' right now')
+     .replace(/\s+without (?:hurting|offending)[^.!?;]*/i,'')
+     .replace(/(\p{L})'(\p{L})/gu,'$1’$2')
+     .trim();
+   const thanks='Thank you so much for thinking of me and offering to make that introduction.';
+   const leadPass=/\bright now\b/i.test(cleanReason)?'I’m going to pass on it—':'I’m going to pass on it for now—';
+   const decline=cleanReason
+     ? `${leadPass}${cleanReason.charAt(0)==='I'?cleanReason:cleanReason.charAt(0).toLowerCase()+cleanReason.slice(1)}.`
+     : 'I’m going to pass on the introduction for now, but I really appreciate you offering.';
+   return finish(`${thanks} ${decline}`);
+ }
  // Apology + held boundary notes (e.g. "I owe my sister an apology for snapping at her. I still need her to check with me before she lends my stuff to anyone.").
  const enApology=s.match(/^(?:I owe (?:my [\p{L} -]+?|her|him|them|[\p{Lu}][\p{L}-]+) an apology|I (?:need|want|should|have|'d like|would like) to apologi[sz]e(?: to (?:my [\p{L} -]+?|her|him|them|[\p{Lu}][\p{L}-]+))?)(?: for ([^.!?;]+?))?(?:[.!;]\s*|,?\s+(?:but|and|though)\s+)(.*)$/iu);
  if(enApology&&!/\b(?:unless|maybe|not sure)\b/i.test(s)){

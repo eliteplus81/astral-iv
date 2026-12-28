@@ -141,3 +141,92 @@ test('InterpretMessage detects deferrals like "let’s just play it by ear" and 
     assert.ok(bridge.heading.includes('→'));
   }
 });
+
+test('Emotional interpretation never misclassifies shock/refusals as yes, catches EN/FR sarcasm, and asks a clarifying question when uncertain', () => {
+  setLang('en');
+  // 1. Direct shock / accusation (previously matched "I can" inside "I can't"!)
+  const shock = interpretMessage('I can’t believe you did that.');
+  assert.ok(shock);
+  assert.equal(shock.kind, 'accusation');
+  assert.doesNotMatch(shock.headline, /warm, easy yes/i);
+  assert.match(shock.cue, /I can['’]t believe/i);
+
+  // 2. Explicit refusal vs enthusiastic permission vs uncertain statement produce 3 distinct readings
+  const refusal = interpretMessage('I can’t make it Friday.');
+  const perm = interpretMessage('Sure, use whichever photos you like!');
+  const ambiguous = interpretMessage('We talked about this last Tuesday.');
+  assert.equal(refusal.kind, 'refusal');
+  assert.equal(perm.kind, 'permissionYes');
+  assert.equal(ambiguous.kind, 'uncertain');
+  assert.equal(ambiguous.uncertain, true);
+  assert.ok(ambiguous.clarifyingQuestion.length > 10);
+  assert.equal(ambiguous.clarifyOptions.length, 3);
+  assert.equal(new Set([refusal.headline, perm.headline, ambiguous.headline]).size, 3);
+
+  // User tone override immediately refines an uncertain reading
+  const clarified = interpretMessage('We talked about this last Tuesday.', '', -1, 'sarcasm');
+  assert.equal(clarified.kind, 'sarcasm');
+  assert.equal(clarified.uncertain, false);
+
+  // 3. Friendship sarcasm + guilt-trip double reading + repair draft
+  const sarcasticLine = 'Guess I’ll have to make an appointment to see you once you move in with him lol.';
+  const sarcasticMeant = "I'm actually really excited for her, I'm just afraid of losing our Sunday breakfasts.";
+  const sarcInterp = interpretMessage(sarcasticLine, sarcasticMeant);
+  assert.equal(sarcInterp.kind, 'sarcasm');
+  assert.match(sarcInterp.headline, /guilt trip/i);
+  assert.ok(sarcInterp.cue.length > 0);
+  const sarcDraft = messageDraft(sarcasticMeant, (s) => s, sarcasticLine);
+  assert.equal(sarcDraft.kind, 'draft');
+  assert.match(sarcDraft.line, /sharper than I meant.*excited for you.*Sunday breakfasts/i);
+
+  // 4. French sarcasm (pottery / friendship)
+  setLang('fr');
+  const frSarc = interpretMessage('Sympa de prévenir au dernier moment mdr');
+  assert.equal(frSarc.kind, 'sarcasm');
+  assert.match(frSarc.cue, /Sympa de prévenir/i);
+  const frSarc2 = interpretMessage('Merci d’avoir demandé avant de toucher à ma pièce mdr');
+  assert.equal(frSarc2.kind, 'sarcasm');
+});
+
+test('Unfamiliar situations (car lending, $25 dinner limit, declining aunt introduction) produce natural drafts instead of blanks', () => {
+  setLang('en');
+  const car = messageDraft(
+    'My brother wants to borrow my car this weekend. I can lend it Saturday until 6pm, but no smoking and I need it back with a full tank.',
+    (s) => s,
+  );
+  assert.equal(car.kind, 'draft');
+  assert.match(car.line, /lend you my car Saturday until 6pm.*smoking.*full tank/i);
+  assert.doesNotMatch(car.line, /\bmy brother\b/i);
+
+  const dinner = messageDraft(
+    "I want to go to dinner with my friends Friday, but I can only spend $25 and don't want to split drinks.",
+    (s) => s,
+  );
+  assert.equal(dinner.kind, 'draft');
+  assert.match(dinner.line, /dinner Friday.*\$25.*drinks/i);
+
+  const aunt = messageDraft(
+    "My aunt offered to introduce me to her boss at the firm. I appreciate the thought, I'm just not looking to switch jobs right now.",
+    (s) => s,
+  );
+  assert.equal(aunt.kind, 'draft');
+  assert.match(aunt.line, /Thank you.*introduction.*pass.*not looking to switch jobs right now/i);
+  assert.doesNotMatch(aunt.line, /\bmy aunt\b|\bDear\b|Best regards/i);
+});
+
+test('All twelve signs give distinct, disappointment-specific reflections instead of generic fallback prompts', async () => {
+  setLang('en');
+  const { observe } = await server.ssrLoadModule('/journal/context.ts');
+  const { situationReading } = await server.ssrLoadModule('/journal/perspective.ts');
+  const scene = observe('My date gave away my concert ticket and my sister forgot to pick me up after work. I felt really disappointed.', 'No worries, it’s fine!');
+  assert.equal(scene.situation, 'disappointment');
+  const readings = Array.from({ length: 12 }, (_, i) => situationReading(scene, i, 0));
+  assert.equal(new Set(readings).size, 12);
+  // Virgo (5), Sagittarius (8), Pisces (11) must all be grounded in disappointment, never generic prompts.
+  assert.match(readings[5], /let down|hurt/i);
+  assert.match(readings[8], /disappointment|hurt/i);
+  assert.match(readings[11], /disappointment|guilty/i);
+  assert.doesNotMatch(readings[5], /Which one detail makes the next step possible/i);
+  assert.doesNotMatch(readings[8], /Does the promise leave you the freedom you need/i);
+});
+

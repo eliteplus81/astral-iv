@@ -118,6 +118,7 @@ export function returnPrompt(index:number){
  if(!rows.length)return '';
  if(trajectory(rows).length)return l('You have enough check-ins to compare. Open your patterns to see what changed.','Já podes comparar registos. Abre os teus padrões para ver o que mudou.','Já dá para comparar registros. Abra seus padrões para ver o que mudou.','Tu peux maintenant comparer tes échanges. Ouvre ton historique pour voir ce qui a changé.','Ya puedes comparar tus conversaciones. Abre el historial para ver qué cambió.');
  if(rows.some(x=>!x.result))return l('How did it land? Add what happened when you’re ready.','Como correu? Regista o que aconteceu quando quiseres.','Como foi? Quando quiser, registre o que aconteceu.','Comment ça s’est passé ? Tu peux ajouter la suite quand tu veux.','¿Cómo fue? Cuando quieras, añade lo que pasó.');
+ if(rows.length>=2)return l('You have '+rows.length+' check-ins ready to compare. Open your patterns to see what repeats.','Tens '+rows.length+' registos prontos para comparar. Abre os teus padrões para ver o que se repete.','Você tem '+rows.length+' registros prontos para comparar. Abra seus padrões para ver o que se repete.','Tu as '+rows.length+' bilans à comparer. Ouvre tes habitudes pour voir ce qui revient.','Tienes '+rows.length+' registros para comparar. Abre tus hábitos para ver qué se repite.');
  return l('If you could change one sentence from last time, which would it be?','Se pudesses mudar uma frase da última conversa, qual seria?','Se pudesse mudar uma frase da última conversa, qual seria?','Si tu pouvais changer une phrase de la dernière conversation, laquelle choisirais-tu ?','Si pudieras cambiar una frase de la última conversación, ¿cuál sería?');
 }
 export function installPatterns(home:Element|null,portrait:Element|null){
@@ -126,8 +127,22 @@ export function installPatterns(home:Element|null,portrait:Element|null){
  function refresh(){
   const rows=read();holder.hidden=!rows.length;holder.replaceChildren();if(!rows.length)return;
   const open=rows.filter(r=>!r.result).length;
-  holder.append(el('summary',title()+' · '+open+' '+l('open','em aberto','em aberto','en attente','pendientes')));
   const series=trajectory(rows);
+  const openingCounts=new Map<number,number>();
+  const heldCounts=new Map<number,number>();
+  for(const r of rows){
+   if(r.opening!==undefined)openingCounts.set(r.opening,(openingCounts.get(r.opening)||0)+1);
+   heldCounts.set(r.held,(heldCounts.get(r.held)||0)+1);
+  }
+  const topOpening=[...openingCounts.entries()].sort((a,b)=>b[1]-a[1]).find(([,n])=>n>=2);
+  const topHeld=[...heldCounts.entries()].sort((a,b)=>b[1]-a[1]).find(([,n])=>n>=2);
+  const habitCount=series.length+(topOpening&&!series.length?1:0)+(topHeld&&!series.length?1:0);
+  const summaryParts=[
+   title(),
+   rows.length>=2?rows.length+' '+l('check-ins','registos','registros','bilans','registros'):'',
+   habitCount?l('habit spotted','padrão detectado','padrão notado','habitude repérée','hábito detectado'):(open+' '+l('open','em aberto','em aberto','en attente','pendientes'))
+  ].filter(Boolean);
+  holder.append(el('summary',summaryParts.join(' · ')));
   if(series.length){
    holder.append(el('h2',l('What keeps coming up?','O que se repete?','O que se repete?','Qu’est-ce qui revient ?','¿Qué se repite?')));
    for(const message of series){const p=el('p',message);p.className='vd-insight vd-series';holder.append(p)}
@@ -135,8 +150,19 @@ export function installPatterns(home:Element|null,portrait:Element|null){
   }
   const meaning=series.length?'':insight(rows);
   if(meaning){const story=el('p',meaning);story.className='vd-insight';holder.append(story)}
-  const previous=rows.slice(1).filter(r=>r.held===rows[0].held);
-  if(!series.length&&!meaning&&previous.length)holder.append(el('p',held()[rows[0].held]+' · '+(previous.length+1)+' / '+rows.length+'\n'+lesson(rows[0].held)));
+  if(!series.length&&(topOpening||topHeld)){
+   const card=el('section');card.className='vd-early-habit';
+   card.append(el('h3',l('Early habit comparison','Primeira comparação de hábitos','Primeira comparação de hábitos','Première comparaison d’habitudes','Primera comparación de hábitos')));
+   if(topOpening){
+    const [kind,count]=topOpening;
+    card.append(el('p',l(`In ${count} of ${rows.length} check-ins, you started with: “${openings()[kind]}”.`,`Em ${count} de ${rows.length} registos começaste por: «${openings()[kind]}».`,`Em ${count} de ${rows.length} registros você começou com: “${openings()[kind]}”.`,`Dans ${count} bilans sur ${rows.length}, tu as commencé par : « ${openings()[kind]} ».`,`En ${count} de ${rows.length} registros empezaste con: «${openings()[kind]}».`)));
+   }
+   if(topHeld){
+    const [kind,count]=topHeld;
+    card.append(el('p',l(`What you held back most often (${count}/${rows.length}): ${held()[kind]}. ${lesson(kind)}`,`O que mais guardaste para ti (${count}/${rows.length}): ${held()[kind]}. ${lesson(kind)}`,`O que você mais guardou (${count}/${rows.length}): ${held()[kind]}. ${lesson(kind)}`,`Ce que tu as le plus gardé pour toi (${count}/${rows.length}) : ${held()[kind]}. ${lesson(kind)}`,`Lo que más te callaste (${count}/${rows.length}): ${held()[kind]}. ${lesson(kind)}`)));
+   }
+   holder.append(card);
+  }
   // Compare only explicit feedback. Silence and unsent entries never count
   // as evidence of how another person interpreted the message.
   for(const [i,aim] of aims().entries()){

@@ -97,3 +97,12 @@ test('Two-stage Worker passes only the submitted text and candidates to the revi
  assert.deepEqual(JSON.parse(requests[1].messages[1].content),{source:text,a:'Would you let me know by noon?',b:'Please let me know by noon.'});
  assert.deepEqual(await result.json(),{warm:'',direct:'Please let me know by noon.',why:''});
 });
+
+test('AI strips unsolicited confirmation requests and rejects formal corporate email voice for family',async()=>{
+ const env={PILOT:{list:async()=>({keys:[]}),put:async()=>{}},AI:{run:async()=>({response:{warm:'Dear Aunt, Thank you for offering to facilitate an introduction. Best regards.',direct:'Thank you for offering to connect us, I am going to pass for now. Please let me know if that works for you.'}})}};
+ const res=await post(env,{action:'draft',lang:'en',consent:true,text:'My aunt offered to introduce me to her boss. I want to thank her and pass for now.'});
+ assert.equal(res.status,200);
+ const body=await res.json();
+ assert.equal(body.warm,'');
+ assert.equal(body.direct,'Thank you for offering to connect us, I am going to pass for now.');
+});

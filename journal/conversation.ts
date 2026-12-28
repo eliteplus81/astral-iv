@@ -10,7 +10,7 @@ import {observe,feelingPrompt} from './context';
 import {situationReading,practiceReply} from './perspective';
 import {pathway} from './pathways';
 import { afterthought, contextualLens, localText, respectsSpace, containsInstructions } from './intent';
-import { buildSignBridge, interpretMessage } from './interpret';
+import { buildSignBridge, interpretMessage, type ToneClarifier } from './interpret';
 import { BIRTH_MONTHS } from '../src/framework/birthDate';
 import { resolveBirthDateToCore } from '../src/framework/zodiac';
 import { journalScenes as scenes } from '../src/replay';
@@ -283,14 +283,23 @@ export function installConversation() {
     signMirror.translate = false;
     signMirror.hidden = true;
     part('before').closest('label')?.after(signMirror);
+    let portraitTone: ToneClarifier = '';
     const renderPortraitMirror = () => {
       const idx = pattern ? signNames.indexOf(pattern) : -1;
-      const reading = !locked ? interpretMessage(part('before').value, source.value, idx) : null;
+      const reading = !locked ? interpretMessage(part('before').value, source.value, idx, portraitTone) : null;
       signMirror.hidden = !reading;
       if (!reading) { signMirror.replaceChildren(); return; }
+      const nodes: HTMLElement[] = [];
       const heading = document.createElement('strong');
       heading.className = 'vd-heard-title';
       heading.textContent = localText('What they might have heard', 'Como pode ter soado', 'Como pode ter soado', 'Ce que l’autre a pu entendre', 'Cómo pudo sonarles');
+      nodes.push(heading);
+      if (reading.cue) {
+        const cueEl = document.createElement('p');
+        cueEl.className = 'vd-heard-cue';
+        cueEl.textContent = localText('Key phrasing: ', 'Expressão-chave: ', 'Expressão-chave: ', 'Formule clé : ', 'Expresión clave: ') + reading.cue;
+        nodes.push(cueEl);
+      }
       const noteLine = document.createElement('p');
       noteLine.className = 'vd-heard-note';
       noteLine.textContent = reading.disclaimer;
@@ -308,11 +317,37 @@ export function installConversation() {
         li.append(h, p);
         list.append(li);
       }
-      signMirror.replaceChildren(heading, noteLine, leadLine, list);
+      nodes.push(noteLine, leadLine, list);
+      if (reading.uncertain && reading.clarifyOptions.length) {
+        const clarBox = document.createElement('div');
+        clarBox.className = 'vd-heard-clarify';
+        const q = document.createElement('p');
+        q.textContent = reading.clarifyingQuestion;
+        const row = document.createElement('div');
+        row.className = 'vd-heard-clarify-btns';
+        for (const opt of reading.clarifyOptions) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'vd-clarify-btn';
+          btn.textContent = opt.label;
+          btn.onclick = () => { portraitTone = opt.id; renderPortraitMirror(); };
+          row.append(btn);
+        }
+        clarBox.append(q, row);
+        nodes.push(clarBox);
+      } else if (portraitTone) {
+        const resetTone = document.createElement('button');
+        resetTone.type = 'button';
+        resetTone.className = 'vd-clarify-reset';
+        resetTone.textContent = localText('Change tone', 'Mudar o tom', 'Mudar o tom', 'Changer le ton', 'Cambiar el tono');
+        resetTone.onclick = () => { portraitTone = ''; renderPortraitMirror(); };
+        nodes.push(resetTone);
+      }
+      signMirror.replaceChildren(...nodes);
     };
-    part('before').addEventListener('input', renderPortraitMirror);
+    part('before').addEventListener('input', () => { portraitTone = ''; renderPortraitMirror(); });
     source.addEventListener('input', renderPortraitMirror);
-    panel.querySelector('.erase')?.addEventListener('click', renderPortraitMirror);
+    panel.querySelector('.erase')?.addEventListener('click', () => { portraitTone = ''; renderPortraitMirror(); });
     window.addEventListener('astral-language', renderPortraitMirror);
     renderPortraitMirror();
     if(comparison && pattern){
@@ -1174,6 +1209,74 @@ export function installConversation() {
       bdayMonth.onchange = syncDays;
     };
 
+    let toneOverride: ToneClarifier = '';
+    const renderHeardCard = (target: HTMLElement, reading: ReturnType<typeof interpretMessage>, onClarify?: (choice: ToneClarifier) => void) => {
+      target.hidden = !reading;
+      if (!reading) { target.replaceChildren(); return; }
+      const nodes: HTMLElement[] = [];
+      const titleEl = document.createElement('strong');
+      titleEl.className = 'vd-heard-title';
+      titleEl.textContent = localText(
+        'What they might have heard',
+        'Como pode ter soado para a outra pessoa',
+        'Como pode ter soado para a outra pessoa',
+        'Ce que l’autre a pu entendre',
+        'Cómo pudo haberles sonado',
+      );
+      nodes.push(titleEl);
+      if (reading.cue) {
+        const cueEl = document.createElement('p');
+        cueEl.className = 'vd-heard-cue';
+        cueEl.textContent = localText('Key phrasing: ', 'Expressão-chave: ', 'Expressão-chave: ', 'Formule clé : ', 'Expresión clave: ') + reading.cue;
+        nodes.push(cueEl);
+      }
+      const noteEl = document.createElement('p');
+      noteEl.className = 'vd-heard-note';
+      noteEl.textContent = reading.disclaimer;
+      const headEl = document.createElement('p');
+      headEl.className = 'vd-heard-headline';
+      headEl.textContent = reading.headline;
+      const list = document.createElement('ul');
+      list.className = 'vd-heard-angles';
+      for (const angle of reading.angles) {
+        const li = document.createElement('li');
+        const b = document.createElement('b');
+        b.textContent = angle.title;
+        const span = document.createElement('span');
+        span.textContent = angle.body;
+        li.append(b, span);
+        list.append(li);
+      }
+      nodes.push(noteEl, headEl, list);
+      if (onClarify && reading.uncertain && reading.clarifyingQuestion) {
+        const clarifyBox = document.createElement('div');
+        clarifyBox.className = 'vd-heard-clarify';
+        const q = document.createElement('p');
+        q.className = 'vd-clarify-q';
+        q.textContent = reading.clarifyingQuestion;
+        const row = document.createElement('div');
+        row.className = 'vd-clarify-row';
+        for (const opt of reading.clarifyOptions) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'vd-clarify-btn';
+          btn.textContent = opt.label;
+          btn.onclick = () => onClarify(opt.id);
+          row.append(btn);
+        }
+        clarifyBox.append(q, row);
+        nodes.push(clarifyBox);
+      } else if (onClarify && toneOverride) {
+        const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.className = 'vd-clarify-reset';
+        resetBtn.textContent = localText('Try another tone', 'Escolher outro tom', 'Escolher outro tom', 'Essayer un autre ton', 'Probar otro tono');
+        resetBtn.onclick = () => onClarify('');
+        nodes.push(resetBtn);
+      }
+      target.replaceChildren(...nodes);
+    };
+
     const syncHeardAndSign = () => {
       const idx = activeSignIndex();
       if (sign && idx >= 0 && sign.value !== String(idx)) {
@@ -1201,40 +1304,12 @@ export function installConversation() {
         : localText('Remember sign', 'Guardar signo', 'Salvar signo', 'Mémoriser', 'Recordar signo');
       ribbonSave.setAttribute('aria-pressed', String(isSaved));
 
-      // Update Step 2: What they might have heard (live possibilities)
-      const reading = (!locked && !own.hidden) ? interpretMessage(original.value, goal.value, idx) : null;
-      heardMirror.hidden = !reading;
-      if (reading) {
-        const titleEl = document.createElement('strong');
-        titleEl.className = 'vd-heard-title';
-        titleEl.textContent = localText(
-          'What they might have heard',
-          'Como pode ter soado para a outra pessoa',
-          'Como pode ter soado para a outra pessoa',
-          'Ce que l’autre a pu entendre',
-          'Cómo pudo haberles sonado',
-        );
-        const noteEl = document.createElement('p');
-        noteEl.className = 'vd-heard-note';
-        noteEl.textContent = reading.disclaimer;
-        const headEl = document.createElement('p');
-        headEl.className = 'vd-heard-headline';
-        headEl.textContent = reading.headline;
-        const list = document.createElement('ul');
-        list.className = 'vd-heard-angles';
-        for (const angle of reading.angles) {
-          const li = document.createElement('li');
-          const b = document.createElement('b');
-          b.textContent = angle.title;
-          const span = document.createElement('span');
-          span.textContent = angle.body;
-          li.append(b, span);
-          list.append(li);
-        }
-        heardMirror.replaceChildren(titleEl, noteEl, headEl, list);
-      } else {
-        heardMirror.replaceChildren();
-      }
+      // Update Step 2: What they might have heard (live possibilities + clarifying question on uncertain phrasing)
+      const reading = (!locked && !own.hidden) ? interpretMessage(original.value, goal.value, idx, toneOverride) : null;
+      renderHeardCard(heardMirror, reading, (choice) => {
+        toneOverride = choice;
+        syncHeardAndSign();
+      });
 
       // Update Step 4: Four-sign personalized bridge card
       const bridge = idx >= 0 ? buildSignBridge(idx, original.value, goal.value) : null;
@@ -1298,7 +1373,7 @@ export function installConversation() {
       bdayDetails.open = false;
     });
     sign?.addEventListener('change', syncHeardAndSign);
-    original.addEventListener('input', syncHeardAndSign);
+    original.addEventListener('input', () => { toneOverride = ''; syncHeardAndSign(); });
     goal.addEventListener('input', syncHeardAndSign);
     window.addEventListener('venus-return', syncHeardAndSign);
     window.addEventListener('astral-language', () => {
@@ -1449,7 +1524,7 @@ export function installConversation() {
       signRibbon.hidden = locked || own.hidden || result;
       if (result && !heardMirror.hidden) heardMirror.hidden = true;
       else if (!result) syncHeardAndSign();
-      const recapReading = result && !locked && !own.hidden ? interpretMessage(original.value, goal.value, activeSignIndex()) : null;
+      const recapReading = result && !locked && !own.hidden ? interpretMessage(original.value, goal.value, activeSignIndex(), toneOverride) : null;
       draftRecap.hidden = !recapReading;
       if (recapReading) {
         const q = document.createElement('p');

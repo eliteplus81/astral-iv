@@ -4,7 +4,7 @@ import { sensitive } from './message-roles';
 
 // Local only. "before" is the reader's sent message. It may establish a
 // commitment or a tone cue, never new facts to copy out of a private note.
-export type Situation='listen'|'connection'|'disclosure'|'revisit'|'repair'|'belonging'|'respect'|'terms'|'permission'|'load'|'other';
+export type Situation='listen'|'connection'|'disclosure'|'revisit'|'repair'|'belonging'|'respect'|'terms'|'permission'|'load'|'disappointment'|'sarcasm'|'declining'|'friction'|'other';
 export type Feeling='shame'|'guilt'|'excluded'|'resentment'|'affection'|'fear'|'hurt'|'';
 export type Scene={
  situation:Situation; feeling:Feeling; audience:'work'|'family'|'friends'|'home'|'';
@@ -23,6 +23,10 @@ const restricted=/(?:didn.t mean|not (?:for|to)|without asking|permission|paid a
 const dissemination=/(?:post(?:ed|ing)?|forward|share|publish|use|used|tag(?:ged|ging)?|untag|photos?|pictures?|pics?|video|clip|footage|advert|ad\b|publ|partag|diffus|annonc|vidéo|vídeo|compart|divulg|fotos?|reenvi|usar|utilis|publicar)/iu;
 const soften=/(?:no worries|no stress|it.s fine|all good|don.t worry|sem problema|tranquil[oa]|não faz mal|não te preocupes|t'inquiète|pas de souci|c'est rien|no pasa nada|no te preocupes)/iu;
 const yes=/^(?:(?:oh|haha|ok|hey|yeah|yes|sim|sí|oui|d'accord|vale|claro|okey)[!,.\s]*)*(?:sure|let.s|i can|i.ll|we can|count me in|i.m in|sounds good|posso|combinado|vamos|bora|pode ser|on peut|on partage|je peux|je vais|ça marche|cuenta conmigo|podemos|dale|vamos a|lo dividimos)/iu;
+const sarcasmCue=/(?:\bguess i(?:'ll| will) have to\b|\bmake an appointment\b|\bsqueeze me in\b|\bmust be nice\b|\bsarcas\w*\b|\bironi\w*\b|\bguilt trip\b|\bsympa de prévenir\b|\bfaudra prendre rendez-vous\b|\btendré que pedir cita\b|\bvou ter (?:de|que) marcar\b|(?:\b(?:lol|haha|mdr|jaja|kkk)\b).{0,80}(?:\b(?:afraid|sad|miss|lose|losing|hurt|frustrat|upset|triste|peur|miedo|mago)\b))/iu;
+const disappointmentCue=/(?:\b(?:disappoint\w*|let me down|let down|forgot to (?:pick|collect|meet|call|text|tell)|gave away (?:my|the)|stood me up|flaked|cancelled on me|canceled on me|didn't show|losing our|drifting apart|missed my|decepc\w*|desilus\w*|déçue?|oublié de|esqueceu de|olvidó|canceló)\b)/iu;
+const decliningCue=/(?:\b(?:introduc(?:e|tion)|networking|referral|borrow my|lend (?:my|it|the)|only spend|budget (?:is|of)|keep it (?:under|around)|pass on|turn down|declin(?:e|ing)|emprunter|prêter|présenter à|prestar|emprestar|orçamento|presupuesto)\b)/iu;
+const frictionCue=/(?:\b(?:can't believe|cannot believe|snapp(?:ed|ing)|owe .{0,25}an apology|yelled at|argued|dishes|chores|platos|j'en reviens pas|no me puedo creer|não acredito)\b)/iu;
 const no=/\b(?:not|never|no|can't|cannot|don't|won't|não|nunca|pas|jamais|unless|maybe|might|talvez|quizás|peut-être|if|si|se)\b|[?¿]/iu;
 export function observe(intention:string,before=''):Scene{
  const s=normalize(intention), prior=normalize(before), all=s+' '+prior;
@@ -45,7 +49,11 @@ export function observe(intention:string,before=''):Scene{
  publicSetting.test(all)&&correction.test(all)&&revising.test(s)?'repair':
  restricted.test(s)&&dissemination.test(s)?'permission':
  money.test(s)&&(split.test(all)||denied&&agreed)?'terms':
- (agreed&&denied)||feeling==='resentment'?'load':'other');
+ (agreed&&denied)||feeling==='resentment'?'load':
+ sarcasmCue.test(all)?'sarcasm':
+ disappointmentCue.test(all)||(reassured&&feeling==='hurt')?'disappointment':
+ decliningCue.test(s)?'declining':
+ frictionCue.test(all)?'friction':'other');
  return {situation,feeling,audience:situation==='connection'&&/friend|amig|copine/i.test(s)?'friends':audience,agreed,reassured,authority,denied};
 }
 
