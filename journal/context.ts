@@ -4,7 +4,7 @@ import { sensitive } from './message-roles';
 
 // Local only. "before" is the reader's sent message. It may establish a
 // commitment or a tone cue, never new facts to copy out of a private note.
-export type Situation='listen'|'connection'|'disclosure'|'revisit'|'repair'|'belonging'|'respect'|'terms'|'permission'|'load'|'disappointment'|'sarcasm'|'declining'|'friction'|'other';
+export type Situation='listen'|'connection'|'disclosure'|'revisit'|'repair'|'belonging'|'respect'|'terms'|'permission'|'load'|'disappointment'|'sarcasm'|'declining'|'friction'|'ownership'|'other';
 export type Feeling='shame'|'guilt'|'excluded'|'resentment'|'affection'|'fear'|'hurt'|'';
 export type Scene={
  situation:Situation; feeling:Feeling; audience:'work'|'family'|'friends'|'home'|'';
@@ -27,10 +27,11 @@ const sarcasmCue=/(?:\bguess i(?:'ll| will) have to\b|\bmake an appointment\b|\b
 const disappointmentCue=/(?:\b(?:disappoint\w*|let me down|let down|forgot to (?:pick|collect|meet|call|text|tell)|gave away (?:my|the)|stood me up|flaked|cancelled on me|canceled on me|didn't show|losing our|drifting apart|missed my|decepc\w*|desilus\w*|déçue?|oublié de|esqueceu de|olvidó|canceló)\b)/iu;
 const decliningCue=/(?:\b(?:introduc(?:e|tion)|networking|referral|borrow my|lend (?:my|it|the)|only spend|budget (?:is|of)|keep it (?:under|around)|pass on|turn down|declin(?:e|ing)|emprunter|prêter|présenter à|prestar|emprestar|orçamento|presupuesto)\b)/iu;
 const frictionCue=/(?:\b(?:can't believe|cannot believe|snapp(?:ed|ing)|owe .{0,25}an apology|yelled at|argued|dishes|chores|platos|j'en reviens pas|no me puedo creer|não acredito)\b)/iu;
+const ownershipCue=/(?:\b(?:estágio|estagio|internship|my (?:own )?(?:project|presentation)|meu (?:projecto|projeto)|mon projet|mi proyecto)\b.*\b(?:apresent|present|reclaim|conduzir|ser eu a|eu mesm[ao]|présenter|presentar)\b|\b(?:apresent|present|reclaim)\b.*\b(?:estágio|estagio|internship|meu (?:projecto|projeto)|mon projet|mi proyecto)\b)/iu;
 const no=/\b(?:not|never|no|can't|cannot|don't|won't|não|nunca|pas|jamais|unless|maybe|might|talvez|quizás|peut-être|if|si|se)\b|[?¿]/iu;
 export function observe(intention:string,before=''):Scene{
  const s=normalize(intention), prior=normalize(before), all=s+' '+prior;
- const authority=/(?:my boss|my manager|team lead|supervisor|director|professor|chef[e]?|responsable|supérieur|gerente|diretor|jef[ea]|encargad[oa])/iu.test(s);
+ const authority=/(?:my boss|my manager|team lead|supervisor|orientador[a]?|director|professor|chef[e]?|responsable|supérieur|gerente|diretor|jef[ea]|encargad[oa])/iu.test(s);
  const audience=authority||/\b(?:work|colleague|client|team|coworker|co-worker|job|trabalho|cliente|équ[ií]pe|équipe|collègue|boulot|bureau|trabajo|equipo|equipe|equipa|colega)\b/iu.test(s)?'work':
  /\b(?:sister|brother|mum|mom|dad|cousins?|family|grandma|parents|família|irmã|irmão|mãe|pai|famille|sœur|soeur|frère|mère|père|familia|herman[oa]|madre|padre)\b/iu.test(s)?'family':
  /(?:roommate|flatmate|housemate|coloc|colega de casa|colega de quarto|compañer[oa] de piso)/iu.test(s)?'home':
@@ -48,6 +49,7 @@ export function observe(intention:string,before=''):Scene{
  const situation:Situation=track(s,prior)|| (exclusion.test(s)?'belonging':humour.test(s)?'respect':
  publicSetting.test(all)&&correction.test(all)&&revising.test(s)?'repair':
  restricted.test(s)&&dissemination.test(s)?'permission':
+ ownershipCue.test(s)&&!/\b(?:não (?:consigo|posso) apresentar|can['’]?t present|cannot present|ne peux pas présenter|no puedo presentar)\b/iu.test(s)?'ownership':
  money.test(s)&&(split.test(all)||denied&&agreed)?'terms':
  (agreed&&denied)||feeling==='resentment'?'load':
  sarcasmCue.test(all)?'sarcasm':

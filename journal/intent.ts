@@ -239,7 +239,7 @@ export function secondThought(raw:string){
 }
 
 export function backgroundOnly(s:string){
-  return /\b(?:my (?:cousin|aunt|uncle|friend|friends|boss|brother|sister|colleague|neighbor|neighbour|mom|mum|roommate|flatmate) (?:wants|asked|needs|posted|keeps)|i owe (?:my [\p{L}-]+|her|him|them|[\p{Lu}][\p{L}-]+) an apology|i feel guilty|i (?:still |just )?(?:want|need|wish|would like) (?:her|him|them|my [\p{L}-]+) to|scared (?:she|he|they)|i (?:said|told) (?:yes|she|he|they)|how (?:do|can) i (?:ask|explain)|i keep replaying|i don't want to (?:make it|sound|seem)|(?:she|he) (?:told|called|wants|thinks|asked) me|quero que (?:ela|ele)|je voudrais qu.(?:il|elle)|quiero que (?:ella|él))\b/iu.test(s);
+  return /\b(?:my (?:cousin|aunt|uncle|friend|friends|boss|supervisor|manager|brother|sister|colleague|neighbor|neighbour|mom|mum|roommate|flatmate) (?:wants|asked|needs|posted|keeps|decided|took)|i owe (?:my [\p{L}-]+|her|him|them|[\p{Lu}][\p{L}-]+) an apology|i feel guilty|i (?:still |just )?(?:want|need|wish|would like) (?:her|him|them|my [\p{L}-]+) to|scared (?:she|he|they)|i (?:said|told) (?:yes|she|he|they)|how (?:do|can) i (?:ask|explain)|i keep replaying|i don't want to (?:make it|sound|seem)|(?:she|he) (?:told|called|wants|thinks|asked) me|(?:o |a )?(?:meu|minha) (?:orientador[a]?|supervisor[a]?|chefe|gestor[a]?)\b|quero que (?:ela|ele)|je voudrais qu.(?:il|elle)|quiero que (?:ella|él))\b/iu.test(s);
 }
 
 

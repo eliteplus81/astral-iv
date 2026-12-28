@@ -230,3 +230,84 @@ test('All twelve signs give distinct, disappointment-specific reflections instea
   assert.doesNotMatch(readings[8], /Does the promise leave you the freedom you need/i);
 });
 
+test('Context-sensitive interpretation distinguishes gratitude from anger on the same words', () => {
+  setLang('en');
+  const anger = interpretMessage('I can’t believe you did that.', 'Anger over borrowed belongings');
+  assert.equal(anger.kind, 'accusation');
+  assert.match(anger.headline, /blame|heat/i);
+  assert.ok(anger.contradiction.length > 0);
+
+  const gratitude = interpretMessage('I can’t believe you did that.', 'Gratitude for travelling to my graduation');
+  assert.equal(gratitude.kind, 'warmShock');
+  assert.match(gratitude.headline, /gratitude|amazement/i);
+  assert.match(gratitude.contradiction, /gratitude/i);
+
+  const gratDraft = messageDraft('Gratitude for travelling to my graduation', (s) => s, 'I can’t believe you did that.');
+  assert.equal(gratDraft.kind, 'draft');
+  assert.match(gratDraft.line, /best way.*thank you.*travelling to my graduation/i);
+});
+
+test('Aquarius sarcasm + $85 groceries debt drafts a repair owning the joke and asking directly', () => {
+  setLang('en');
+  const said = 'must be nice to have concert money lol';
+  const meant = 'My sister owes me $85 and I need it for groceries.';
+  const interp = interpretMessage(said, meant, 10);
+  assert.equal(interp.kind, 'sarcasm');
+  assert.match(interp.contradiction, /practical need/i);
+
+  const draft = messageDraft(meant, (s) => s, said);
+  assert.equal(draft.kind, 'draft');
+  assert.match(draft.line, /sharper than I meant.*\$85.*groceries/i);
+  assert.doesNotMatch(draft.line, /\bmy sister\b|\bshe\b/i);
+});
+
+test('Capricorn cool boundary reveals unspoken affection and signGuidedDraft actively improves the reply', async () => {
+  setLang('en');
+  const { signGuidedDraft } = await server.ssrLoadModule('/journal/interpret.ts');
+  const said = 'You can head home after dinner. I like sleeping alone on Sundays.';
+  const meant = 'I want emotional closeness with him while keeping my independence to sleep alone on Sundays.';
+  const interp = interpretMessage(said, meant, 9);
+  assert.equal(interp.kind, 'coolBoundary');
+  assert.match(interp.contradiction, /closeness.*exit time/i);
+
+  const draft = messageDraft(meant, (s) => s, said);
+  assert.equal(draft.kind, 'draft');
+  assert.match(draft.line, /stay close.*sleep alone on Sundays.*after dinner/i);
+
+  // Even when a user writes a raw cool boundary draft, Capricorn's signGuidedDraft actively adds their stated closeness!
+  const upgraded = signGuidedDraft(9, said, meant, 'You can head home after dinner. I like sleeping alone on Sundays.');
+  assert.ok(upgraded);
+  assert.equal(upgraded.signName, 'Capricorn');
+  assert.match(upgraded.why, /Capricorn lens.*affection/i);
+  assert.match(upgraded.line, /love spending time together.*stay close.*sleeping alone on Sundays/i);
+});
+
+test('Portuguese internship ownership drafts professional direct speech and never suggests handing off work', async () => {
+  setLang('pt-PT');
+  const { observe } = await server.ssrLoadModule('/journal/context.ts');
+  const { pathway } = await server.ssrLoadModule('/journal/pathways.ts');
+  const { localText } = await server.ssrLoadModule('/journal/intent.ts');
+  const ptNote = 'O meu orientador disse que ia apresentar o meu projecto de estágio na sexta, mas fui eu que o desenvolvi e quero ser eu a apresentá-lo.';
+  const ptDraft = messageDraft(ptNote, (s) => s);
+  assert.equal(ptDraft.kind, 'draft');
+  assert.match(ptDraft.line, /projecto de estágio.*sexta/i);
+  assert.doesNotMatch(ptDraft.line, /\borientador\b|\bele\b/i);
+
+  const scene = observe(ptNote, '');
+  assert.equal(scene.situation, 'ownership');
+  const leoPath = pathway(ptNote, 4, localText);
+  assert.doesNotMatch(leoPath, /etapa seguinte|outra pessoa/i);
+  assert.match(leoPath, /apresentar/i);
+
+  // Also test PT-BR supervisor variant and verify bare third-person supervisor background never passes as clear!
+  setLang('pt-BR');
+  const brNote = 'Quero falar com meu supervisor que gostaria de apresentar meu projeto de estágio porque eu desenvolvi o projeto.';
+  const brDraft = messageDraft(brNote, (s) => s);
+  assert.equal(brDraft.kind, 'draft');
+  assert.match(brDraft.line, /projeto de estágio/i);
+  assert.doesNotMatch(brDraft.line, /\bsupervisor\b|\bele\b/i);
+
+  const rawSup = messageDraft('O meu orientador decidiu mudar tudo.', (s) => s);
+  assert.notEqual(rawSup.kind, 'clear');
+});
+

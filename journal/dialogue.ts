@@ -80,6 +80,93 @@ export function composeDialogue(raw:string,before:string){
      return finish(lead+parts2);
    }
  }
+ // Money owed / reimbursement + optional sarcasm ownership (e.g. "must be nice to have concert money lol" + sister owes $85 for groceries).
+ if(!/(?:note to self|between us|don't tell|unless|maybe|not sure)/iu.test(s)
+    &&/(?:[$£€]\s*\d+|\bR\$\s*\d+|\b\d+\s*(?:dollars?|euros?|pounds?|bucks?|reais)\b)/iu.test(s)
+    &&/\b(?:owes? me|owed me|pay me back|send me back|reimburse me|borrow(?:ed)? from me|lent (?:her|him|them|you)|deve-me|me deve|me doit|me debe)\b/iu.test(s)){
+   const amount=s.match(/(?:R\$\s*\d+(?:[.,]\d{1,2})?|[$£€]\s*\d+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?\s*(?:dollars?|euros?|pounds?|bucks?|reais))/iu)?.[0]||'';
+   const reason=s.match(/\b((?:for|para|pour)\s+(?:groceries|food|rent|bills?|utilities|gas|petrol|dinner|lunch|the tickets?|tickets?|the trip|as compras|o mercado|o aluguel|a renda|les courses|la compra))\b/iu)?.[1]||'';
+   const when=s.match(/\b((?:by|before|until)\s+(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|tomorrow|tonight|the end of the week|this weekend)|today|tomorrow|tonight|this week|hoje|amanhã|esta semana|aujourd['’]hui|demain|cette semaine|hoy|mañana|esta semana)\b/iu)?.[1]||'';
+   const wasSarc=/(?:\b(?:must be nice|guess i(?:'ll| will) have to|make an appointment|squeeze me in|sympa de prévenir|qué suerte)\b|(?:\b(?:lol|haha|mdr|jaja|kkk)\b))/iu.test(prior)
+     ||/\b(?:sarcasm|sarcastic|snarky|sharp joke|my joke|own the joke|acknowledge the sarcasm)\b/iu.test(s);
+   if(amount){
+     const jokeLead=wasSarc?l('My joke came out sharper than I meant. ','A minha piada saiu mais seca do que eu queria. ','Minha brincadeira saiu mais atravessada do que eu queria. ','Ma blague est sortie plus sèche que je ne voulais. ','Mi broma salió más cortante de lo que quería. '):'';
+     const body=l(
+       `I need the ${amount} you owe me${reason?' '+reason:''}—could you send it${when?' '+when:' when you can'}?`,
+       `Preciso dos ${amount} que me deves${reason?' '+reason:''}—podes transferir${when?' '+when:' assim que puderes'}?`,
+       `Preciso dos ${amount} que você me deve${reason?' '+reason:''}—consegue me mandar${when?' '+when:' quando puder'}?`,
+       `J’ai besoin des ${amount} que tu me dois${reason?' '+reason:''}—tu peux me les envoyer${when?' '+when:' dès que possible'} ?`,
+       `Necesito los ${amount} que me debes${reason?' '+reason:''}—¿me los puedes pasar${when?' '+when:' cuando puedas'}?`,
+     );
+     return finish(jokeLead+body);
+   }
+ }
+ // Emotional closeness alongside personal space / sleeping alone (e.g. Capricorn: "head home after dinner / sleep alone on Sundays").
+ if(!/(?:unless|only if|maybe|not sure)/iu.test(s)
+    &&/\b(?:sleep(?:ing)? alone|my own bed|nights? to myself|space to recharge|independence|personal space|head home after|go home after|dormir sozinh[ao]|dormir seul[e]?|dormir sol[ao])\b/iu.test(s+' '+prior)
+    &&/\b(?:closeness|close|affection|intima(?:cy|te)|love spending|really like|care about|warmth|enjoy|want (?:him|her|them|you) to know|not pushing|didn't mean to sound cold|carinho|proximidade|affection|proche|cariño|cercanía)\b/iu.test(s)){
+   const dayMatch=(s+' '+prior).match(/\b((?:on\s+)?(?:Mondays?|Tuesdays?|Wednesdays?|Thursdays?|Fridays?|Saturdays?|Sundays?|weeknights?|weekends?)|aos domingos|le dimanche|los domingos)\b/iu)?.[1]||'';
+   const afterMatch=(s+' '+prior).match(/\b(after (?:dinner|lunch|hanging out|spending the evening|the movie)|depois do jantar|après le dîner|después de cenar)\b/iu)?.[1]||'';
+   const priorCool=/\b(?:head home|go home|sleep(?:ing)? alone|leave after|voltar para casa|rentrer après|irte después)\b/iu.test(prior);
+   const dayPhrase=dayMatch?(/^(?:on|aos|le|los)\b/i.test(dayMatch)?dayMatch:'on '+dayMatch):'';
+   const soloEn=/\bsleep(?:ing)? alone\b/i.test(s+' '+prior)
+     ?`I just recharge best when I sleep alone${dayPhrase?' '+dayPhrase:''}`
+     :`I just need my own space to recharge${dayPhrase?' '+dayPhrase:''}`;
+   const body=l(
+     `${priorCool?'I didn’t mean that to sound distant—':''}I love spending time together and want us to stay close. ${soloEn}${afterMatch?`, so wrapping up ${afterMatch} works best for me`:''}.`,
+     `${priorCool?'Não quis parecer distante—':''}gosto muito de estar contigo e quero manter a nossa proximidade. Só recarrego melhor quando durmo sozinha${dayPhrase?' '+dayPhrase:''}${afterMatch?`, por isso despedirmo-nos ${afterMatch} resulta melhor para mim`:''}.`,
+     `${priorCool?'Não quis soar distante—':''}adoro estar com você e quero manter nossa proximidade. Só recarrego melhor dormindo sozinha${dayPhrase?' '+dayPhrase:''}${afterMatch?`, então encerrar ${afterMatch} funciona melhor para mim`:''}.`,
+     `${priorCool?'Je ne voulais pas paraître distante—':''}j’aime vraiment nos moments ensemble et je tiens à notre proximité. J’ai juste besoin de dormir seule${dayPhrase?' '+dayPhrase:''} pour me ressourcer${afterMatch?`, donc finir ${afterMatch} me convient mieux`:''}.`,
+     `${priorCool?'No quería sonar distante—':''}me encanta pasar tiempo juntos y quiero mantener nuestra cercanía. Solo recargo mejor durmiendo sola${dayPhrase?' '+dayPhrase:''}${afterMatch?`, así que terminar ${afterMatch} me funciona mejor`:''}.`,
+   );
+   return finish(body);
+ }
+ // Warm disbelief meant as gratitude (e.g. "I can't believe you did that." + "Gratitude for travelling to my graduation").
+ if(prior&&/\b(?:i can't believe|i cannot believe|how could you|are you kidding|j'en reviens pas|no me (?:lo )?puedo creer|não acredito)\b/iu.test(prior)
+    &&/\b(?:gratitude|grateful|thank|appreciat|moved|touched|travel(?:l)?(?:ed|ing)|flew in|came all (?:this|the) way|graduation|gift|thoughtful|obrigad|gratidão|merci|gracias|gratitud)\b/iu.test(s)
+    &&!/\b(?:ang(?:er|ry)|mad|upset|hurt|borrowed|stole|rude|unfair|raiva|colère|enfadad)\b/iu.test(s)){
+   const forPart=s.match(/\b(for\s+[^.!?;]+|por\s+[^.!?;]+|pour\s+[^.!?;]+|d['’]avoir\s+[^.!?;]+)/iu)?.[1]?.trim()||'';
+   const cleanFor=forPart
+     .replace(/\b(?:her|him|them)\b/gi,'you')
+     .replace(/\b(?:she|he|they) (?:travel(?:l)?ed|came|flew|made|got|did|sent|bought)\b/gi,(_,v:string)=>'you '+v);
+   const line=l(
+     `I meant that in the best way—thank you so much ${cleanFor||'for doing that'}. It meant a lot to me.`,
+     `Disse aquilo da melhor forma—muito obrigada ${cleanFor||'por tudo'}. Significou muito para mim.`,
+     `Falei aquilo no melhor sentido—muito obrigada ${cleanFor||'por isso'}. Significou muito para mim.`,
+     `Je voulais dire ça dans le meilleur sens—merci beaucoup ${cleanFor||'pour ce geste'}. Ça m’a vraiment touchée.`,
+     `Lo dije en el mejor sentido—muchísimas gracias ${cleanFor||'por eso'}. Significó mucho para mí.`,
+   );
+   return finish(line);
+ }
+ // Reclaiming ownership of presenting one's own internship / work project (PT-PT, PT-BR, EN, FR, ES).
+ if(!/(?:unless|only if|maybe|not sure|não (?:consigo|posso) apresentar|can't present|cannot present|ne peux pas présenter|no puedo presentar)/iu.test(s)
+    &&/(?:\b(?:estágio|estagio|internship|prácticas|stage)\b.*\b(?:apresent|present|reclaim|conduzir|présenter|presentar)\b|\b(?:apresent|present|reclaim|conduzir|présenter|presentar)\b.*\b(?:estágio|estagio|internship|prácticas|stage|meu (?:projecto|projeto)|my (?:own )?project|mon projet|mi proyecto)\b)/iu.test(s)){
+   const built=/\b(?:built|created|developed|did the work|my own|fui eu|desenvolvi|construí|fiz|elaborei|trabalhei|construit|réalisé|desarrollé|construí|hice)\b/iu.test(s);
+   const day=s.match(/\b((?:na |no |em |on |el |le )?(?:segunda(?:-feira)?|terça(?:-feira)?|quarta(?:-feira)?|quinta(?:-feira)?|sexta(?:-feira)?|sábado|domingo|amanhã|hoje|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|tomorrow|today|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|demain|lunes|martes|miércoles|jueves|viernes|mañana))\b/iu)?.[1]||'';
+   const isPt=/\b(?:estágio|estagio|orientador|supervisor|apresent|projeto|projecto|gostaria|gostava|quero|queria)\b/iu.test(s);
+   const isBr=isPt&&(/\b(?:você|pra|pro|projeto|equipe|meu supervisor|minha supervisora|gostaria)\b/iu.test(s)||(typeof document!=='undefined'&&document.documentElement.lang==='pt-BR'));
+   const isFr=/\b(?:stage|tuteur|présenter|projet|j'aimerais|je veux|vendredi|lundi)\b/iu.test(s);
+   const isEs=/\b(?:prácticas|presentar|proyecto|jefe|quiero|gustaría|viernes|lunes)\b/iu.test(s);
+   const isIntern=/\b(?:estágio|estagio|internship|prácticas|stage)\b/iu.test(s);
+   let ownLine='';
+   if(isPt){
+     const proj=isIntern?(isBr?'meu projeto de estágio':'o meu projecto de estágio'):(isBr?'meu projeto':'o meu projecto');
+     const pre=built?`Como desenvolvi ${proj}, `:'';
+     ownLine=isBr
+       ?`${pre}gostaria de conduzir pessoalmente a apresentação${built?'':` do ${proj}`}${day?' '+day:''}. Podemos alinhar como vou apresentar?`
+       :`${pre}gostava de ser eu a ${built?'apresentá-lo':`apresentar ${proj}`}${day?' '+day:''}. Podemos alinhar como conduzo a apresentação?`;
+   }else if(isFr){
+     const proj=isIntern?'mon projet de stage':'mon projet';
+     ownLine=`${built?`Comme j’ai construit ${proj}, `:''}j’aimerais le présenter moi-même${day?' '+day:''}. Peut-on caler comment je mène la présentation ?`;
+   }else if(isEs){
+     const proj=isIntern?'mi proyecto de prácticas':'mi proyecto';
+     ownLine=`${built?`Como desarrollé ${proj}, `:''}me gustaría presentarlo yo${day?' '+day:''}. ¿Podemos coordinar cómo llevo la presentación?`;
+   }else{
+     const proj=isIntern?'my internship project':'my project';
+     ownLine=`${built?`Since I built ${proj}, `:''}I’d like to present it myself${day?' '+day:''}. Could we align on how I’ll walk everyone through it?`;
+   }
+   return finish(sentence(ownLine));
+ }
  if(hidden.test(s))return null;
  const segments=m.clauses;
  // Separate the speaker's description of their own behaviour from what

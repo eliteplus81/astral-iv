@@ -83,7 +83,15 @@ export function installReturn(){
       shelf.append(action(remove(),()=>rememberSign('')));
     }
     if(saved){
-      const holder=node('details'),summary=node('summary',l('Saved reply · expires','Resposta guardada · expira','Resposta salva · expira','Réponse enregistrée · expire','Respuesta guardada · caduca')+' '+new Date(saved.until).toLocaleString(document.documentElement.lang,{dateStyle:'short',timeStyle:'short'}));
+      const holder=node('details');
+      const summary=node('summary');
+      summary.className='vd-saved-summary';
+      const expTime=new Date(saved.until).toLocaleString(document.documentElement.lang,{dateStyle:'short',timeStyle:'short'});
+      const expSpan=node('span',l('Expires ','Expira ','Expira ','Expire ','Caduca ')+expTime);
+      expSpan.className='vd-saved-exp';
+      const labelSpan=node('span',l('Saved reply','Resposta guardada','Resposta salva','Réponse enregistrée','Respuesta guardada'));
+      labelSpan.className='vd-saved-label';
+      summary.append(labelSpan,expSpan);
       holder.append(summary);
       holder.ontoggle=()=>{
         holder.replaceChildren(summary);

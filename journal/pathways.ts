@@ -30,6 +30,8 @@ const tension:Words[]=[
  ['A rule that works for everyone can miss what you need today.','Uma regra geral pode não servir para o que precisas hoje.','Uma regra geral pode deixar de fora o que você precisa hoje.','Une règle commune peut oublier ton besoin du jour.','Una regla común puede pasar por alto lo que necesitas hoy.'],
  ['Imagining their disappointment can make it hard to say what you need.','Imaginar a desilusão da outra pessoa pode dificultar o pedido.','Imaginar a decepção da pessoa pode dificultar seu pedido.','Imaginer sa déception peut rendre ta demande difficile.','Imaginar su decepción puede dificultar tu petición.']
 ];
+const ownershipRe=/(?:\b(?:estágio|estagio|internship|my (?:own )?(?:project|presentation|work)|o meu (?:projecto|projeto)|meu projeto|mon projet|mi proyecto)\b.*\b(?:apresent|present|lead|reclaim|conduzir|ser eu a|eu mesm[ao]|présenter|presentar)\b|\b(?:apresent|present|reclaim)\b.*\b(?:estágio|estagio|internship|meu (?:projecto|projeto)|mon projet|mi proyecto)\b)/iu;
+const cantPresentRe=/\b(?:não (?:consigo|posso) apresentar|can['’]?t present|cannot present|ne peux pas présenter|no puedo presentar)\b/iu;
 const contexts:[RegExp,Words][]=[
  [/pregnan|miscarriage|grávid|gravidez|aborto|fausse couche|enceinte|embaraz|grief|luto|deuil|duelo/iu,['What would you like to celebrate, and what can stay private?','O que queres celebrar e o que preferes guardar para ti?','O que quer celebrar e o que prefere guardar para você?','Que veux-tu célébrer et que préfères-tu garder pour toi ?','¿Qué quieres celebrar y qué prefieres reservarte?']],
  [/host |guests?|parents|visitas|hóspedes|invités|invitados|hospedar|receber |accueillir|recibir /iu,['When should the visit end, and who needs to hear that time?','Quando termina a visita e quem precisa de saber a hora?','Quando termina a visita e quem precisa saber o horário?','Quand la visite doit-elle finir et qui doit connaître l’heure ?','¿Cuándo termina la visita y quién necesita saber la hora?']],
@@ -41,6 +43,15 @@ const contexts:[RegExp,Words][]=[
 export function pathway(text:string,index:number,l:Local,angleOnly=false){
  if(!tension[index])return '';
  if(/caregiv|look after (?:mum|mom|dad|grand)|care for (?:mum|mom|dad|grand)|appointments?|consultas?|cuidar (?:do|da|de)|rendez-vous médical|soins|citas médicas|cuidar a /iu.test(text))return l(...care[index]);
+ if(ownershipRe.test(text)&&!cantPresentRe.test(text)){
+   return [l(...tension[index]),angleOnly?'':l(
+     'Asking to present what you built isn’t overstepping—name the project clearly and say you’d like to lead it.',
+     'Pedir para apresentar o trabalho que fizeste não é excesso—nomeia o projecto e diz claramente que gostavas de o apresentar.',
+     'Pedir para apresentar o trabalho que você construiu não é exagero—nomeie o projeto e diga com clareza que gostaria de apresentar.',
+     'Demander à présenter ton propre travail est légitime—nomme le projet et dis clairement que tu veux le présenter.',
+     'Pedir presentar el trabajo que construiste es legítimo—nombra el proyecto y di claramente que quieres presentarlo.',
+   )].filter(Boolean).join(' ');
+ }
  const match=contexts.find(([re])=>re.test(text));
  return match?[l(...tension[index]),angleOnly?'':l(...match[1])].filter(Boolean).join(' '):'';
 }

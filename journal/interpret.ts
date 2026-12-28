@@ -7,8 +7,10 @@ import { getPoliteAmbiguityMirror } from '../src/framework/politeAmbiguity';
 import { t } from '../src/locale';
 
 export type InterpretationKind =
+  | 'warmShock'
   | 'accusation'
   | 'sarcasm'
+  | 'coolBoundary'
   | 'refusal'
   | 'retreat'
   | 'deferral'
@@ -35,9 +37,16 @@ export interface SignBridge {
   checkQuestion: string;
 }
 
+export interface SignDraftSuggestion {
+  signName: string;
+  why: string;
+  line: string;
+}
+
 export interface MessageInterpretation {
   kind: InterpretationKind;
   cue: string;
+  contradiction: string;
   headline: string;
   disclaimer: string;
   angles: ReadingAngle[];
@@ -48,6 +57,13 @@ export interface MessageInterpretation {
 }
 
 const clean = (s: string) => s.trim().replaceAll('’', "'").replace(/\s+/g, ' ');
+
+// Context-sensitive intention signals (used so "I can't believe you did that" adapts to gratitude vs. anger!)
+const warmIntentRe = /(?<![\p{L}\p{N}])(?:gratitude|grateful|thank(?:s|ful|ing)?|appreciat\w*|moved|touched|amazed|thrilled|surprised|sweet|thoughtful|kind(?:ness)?|generous|travel(?:l)?(?:ed|ing)|flew in|came all (?:this|the) way|graduation|birthday|gift|love[ds]?|affection|closeness|close to|obrigad[ao]|gratidão|grata|agradec|emocionad[ao]|surpresa|carinho|merci|reconnaiss|touchée?|émue?|voyag|gratitud|agradecid[ao]|emocionad[ao]|cariño|viaj[oó])(?![\p{L}\p{N}])/iu;
+const angerIntentRe = /(?<![\p{L}\p{N}])(?:ang(?:er|ry)|mad\b|furious|upset|hurt|betray|borrowed|stole|took my|without asking|lied|broke|rude|unfair|disrespect|raiva|mago|zangad|colère|blessé|enfadad|dolió|sin permiso|sem pedir)/iu;
+const coolBoundaryRe = /(?<![\p{L}\p{N}])(?:head home after|go home after|leave after|sleep(?:ing)? alone|my own bed|night(?:s)? to myself|need to be alone|don't stay over|not staying over|voltar para casa|ir para casa depois|dormir sozinh[ao]|rentrer après|dormir seul[e]?|irte después|dormir sol[ao])(?![\p{L}\p{N}])/iu;
+const closenessIntentRe = /(?<![\p{L}\p{N}])(?:closeness|close|affection|intima(?:cy|te)|love spending|really like|care about|want (?:him|her|them|you) to know|enjoy|special|not pushing|not cold|warmth|proximidade|carinho|gosto muito|intimité|affection|proche|cercanía|cariño|intimidad)/iu;
+const moneyOwedIntentRe = /(?<![\p{L}\p{N}])(?:owes? me|owed me|pay me back|groceries|rent|bills?|money back|[$£€]\s*\d+|deve-me|me deve|me doit|me debe)/iu;
 
 // 1. Direct shock / accusation / heat (checked BEFORE yes/permission!)
 const accusationRe = /(?<![\p{L}\p{N}])(?:i can't believe|i cannot believe|how could you|why would you|you (?:never|always)|are you (?:kidding|serious)|seriously\?|what were you thinking|that was (?:so )?(?:rude|unfair|selfish|inconsiderate|mean)|j'en reviens pas|je n'arrive pas à croire|comment tu (?:as pu|peux)|tu (?:fais|oublies) toujours|tu ne .{0,18} jamais|no me (?:lo )?puedo creer|cómo pudiste|siempre haces|nunca me|não acredito que|como (?:pudeste|você pôde)|você nunca|tu nunca)(?![\p{L}\p{N}])/iu;
@@ -189,10 +205,39 @@ export function interpretMessage(
   const signBridge = buildSignBridge(signIndex, s, m);
   const base = {
     disclaimer,
+    contradiction: '',
     uncertain: false,
     clarifyingQuestion: '',
     clarifyOptions: [] as { id: Exclude<ToneClarifier, ''>; label: string }[],
     signBridge,
+  };
+  const contradictionFor = (kind: InterpretationKind): string => {
+    if (!m && kind !== 'coolBoundary') return '';
+    switch (kind) {
+      case 'warmShock':
+        return l('You meant gratitude and amazement, while the words alone look like complaint until you name what moved you.', 'Quiseste mostrar gratidão, mas as palavras sozinhas parecem queixa até dizeres o que te emocionou.', 'Você quis mostrar gratidão, mas as palavras sozinhas parecem reclamação até dizer o que emocionou.', 'Tu voulais exprimer ta gratitude, mais ces mots seuls ressemblent à un reproche sans dire ce qui t’a touchée.', 'Querías expresar gratitud, pero esas palabras solas parecen queja hasta que dices qué te emocionó.');
+      case 'accusation':
+        return l('The heat arrives on screen before the concrete boundary or hurt behind it.', 'A força do tom chega ao ecrã antes do limite concreto que importa.', 'O peso do tom chega antes do limite concreto que importa.', 'La charge arrive à l’écran avant le fait concret qui compte.', 'La carga llega primero a la pantalla, antes del hecho concreto que importa.');
+      case 'sarcasm':
+        return moneyOwedIntentRe.test(m)
+          ? l('You have a real practical need underneath, while the joke wraps your ask in a sting.', 'Há uma necessidade prática real por trás, mas a piada embrulha o pedido numa alfinetada.', 'Há uma necessidade prática real por trás, mas a piada embrulha o pedido numa alfinetada.', 'Tu as un vrai besoin concret dessous, mais la blague enveloppe ta demande d’une pique.', 'Hay una necesidad práctica real detrás, pero la broma envuelve tu petición en una pulla.')
+          : l('Your real feeling sits underneath, while text only carries the surface edge.', 'O teu sentimento real fica escondido, enquanto o texto só leva a ponta afiada.', 'Seu sentimento real fica escondido, enquanto o texto só carrega a ponta afiada.', 'Ton vrai ressenti reste caché dessous, tandis que le texte ne porte que la pique.', 'Tu sentimiento real queda debajo, mientras el texto solo muestra el filo.');
+      case 'coolBoundary':
+        return l('You want closeness alongside personal space, while the message only states an exit time.', 'Queres proximidade junto com espaço pessoal, mas a mensagem só marca uma hora de saída.', 'Você quer proximidade junto com espaço pessoal, mas a mensagem só marca uma hora para ir embora.', 'Tu veux de la proximité tout en gardant ton espace, mais le message ne donne qu’une heure de départ.', 'Quieres cercanía junto con tu espacio, pero el mensaje solo marca una hora de salida.');
+      case 'refusal':
+        return l('Your no is clear on screen; any care or wish for another time stays unspoken.', 'O teu não é claro no ecrã; o carinho ou vontade de outra altura fica por dizer.', 'Seu não é claro na tela; o carinho ou vontade de outro dia fica por dizer.', 'Ton non est clair ; l’affection ou l’envie d’un autre moment restent invisibles.', 'Tu no queda claro; el cariño o las ganas de otro momento siguen sin decirse.');
+      case 'retreat':
+        return l('You only want one safeguard or adjustment, while broad hesitation sounds like walking away.', 'Só queres um ajuste concreto, mas o recuo vago soa a desistir de tudo.', 'Você só quer um ajuste concreto, mas o recuo vago soa como desistir de tudo.', 'Tu veux juste un ajustement précis, mais l’hésitation large donne l’impression de tout lâcher.', 'Solo quieres un ajuste concreto, pero dudar de todo suena a abandonar el plan.');
+      case 'reassurance':
+        return l('You’re keeping the surface smooth while still carrying hurt or a limit underneath.', 'Estás a suavizar a superfície enquanto ainda guardas mágoa ou um limite por dentro.', 'Você está suavizando a superfície enquanto guarda mágoa ou um limite por dentro.', 'Tu adoucis la surface tout en gardant une peine ou une limite dessous.', 'Suavizas la superficie mientras guardas un dolor o un límite por dentro.');
+      case 'deferral':
+        return l('You want breathing room without disappointing them, while open wording makes them guess.', 'Queres espaço sem desiludir, mas deixar em aberto obriga a outra pessoa a adivinhar.', 'Você quer espaço sem decepcionar, mas deixar em aberto faz a pessoa adivinhar.', 'Tu veux garder de la marge sans décevoir, mais le flou laisse l’autre deviner.', 'Quieres margen sin decepcionar, pero dejarlo abierto les obliga a adivinar.');
+      case 'broadYes':
+      case 'permissionYes':
+        return l('Your yes looks unlimited on screen, while your real ceiling stays inside your head.', 'O teu sim parece sem limites no ecrã, enquanto o teu tecto real fica por dizer.', 'Seu sim parece sem limites na tela, enquanto seu teto real fica só na sua cabeça.', 'Ton oui paraît sans limite à l’écran, alors que ton vrai plafond reste tacite.', 'Tu sí parece ilimitado en pantalla, mientras tu límite real sigue en tu cabeza.');
+      default:
+        return '';
+    }
   };
 
   // Explicit user clarifier overrides take immediate priority when chosen.
@@ -309,13 +354,51 @@ export function interpretMessage(
     };
   }
 
-  // Priority 1: Direct shock / accusation / heat
+  // Priority 1: Direct disbelief / shock — CONTEXT-SENSITIVE (gratitude vs. blame!)
   if (accusationRe.test(s)) {
     const cue = formatCue(extractCue(s, accusationRe));
+    if (m && warmIntentRe.test(m) && !angerIntentRe.test(m)) {
+      return {
+        ...base,
+        kind: 'warmShock',
+        cue,
+        contradiction: contradictionFor('warmShock'),
+        headline: l(
+          `${cue} can look like anger on screen — even when you meant gratitude and amazement.`,
+          `${cue} pode parecer zanga no ecrã — mesmo quando querias mostrar gratidão.`,
+          `${cue} pode parecer bronca na tela — mesmo quando você quis mostrar gratidão.`,
+          `${cue} peut ressembler à un reproche à l’écrit — même quand tu voulais dire merci.`,
+          `${cue} puede parecer enfado en pantalla — incluso cuando querías agradecer.`,
+        ),
+        angles: [
+          {
+            title: l('Misread as frustration on first glance', 'Lido como zanga à primeira vista', 'Lido como bronca à primeira vista', 'Pris pour de l’agacement au premier coup d’œil', 'Leído como enfado a primera vista'),
+            body: l(
+              `Without tone of voice or what moved you, ${cue} looks identical to a complaint until you add one warm line.`,
+              `Sem o tom de voz nem o motivo, ${cue} parece idêntico a uma queixa até juntares uma frase calorosa.`,
+              `Sem tom de voz nem o motivo, ${cue} parece idêntico a uma reclamação até colocar uma frase carinhosa.`,
+              `Sans intonation ni contexte, ${cue} ressemble à une plainte tant que tu ne nommes pas ce qui t’a touchée.`,
+              `Sin tono de voz ni contexto, ${cue} suena igual que una queja hasta que nombras qué te emocionó.`,
+            ),
+          },
+          {
+            title: l('Heard as moved delight', 'Ouvido como alegria emocionada', 'Ouvido como alegria emocionada', 'Entendu comme une vraie émotion', 'Escuchado como alegría emocionada'),
+            body: l(
+              'If they already know how excited you were, they may hear the warmth—adding one concrete thank-you removes all doubt.',
+              'Se já sabem o quanto ficaste feliz, podem ouvir o carinho—um obrigado concreto tira qualquer dúvida.',
+              'Se já sabem o quanto você ficou feliz, podem ouvir o carinho—um obrigado concreto tira qualquer dúvida.',
+              'S’ils connaissent ton enthousiasme, ils peuvent sentir la chaleur—un merci précis lève tout doute.',
+              'Si ya saben cuánto te ilusionaba, notarán el cariño—un gracias concreto despeja toda duda.',
+            ),
+          },
+        ],
+      };
+    }
     return {
       ...base,
       kind: 'accusation',
       cue,
+      contradiction: contradictionFor('accusation'),
       headline: l(
         `${cue} lands with real heat — they may hear blame before they hear what hurt you.`,
         `${cue} chega com força — podem ouvir acusação antes de perceberem o que te magoou.`,
@@ -373,22 +456,27 @@ export function interpretMessage(
         ),
       },
     ];
-    if (m.length > 10 && /(?:miss|afraid|scared|sad|lose|losing|excited|happy for|disappoint|frustrat|hurt|saudade|medo|triste|feliz por|peur|triste|contente|déçue|miedo|feliz por|extrañ|perder)/iu.test(m)) {
+    if (m.length > 10 && /(?:miss|afraid|scared|sad|lose|losing|excited|happy for|disappoint|frustrat|hurt|owes?|groceries|rent|saudade|medo|triste|feliz por|peur|triste|contente|déçue|miedo|feliz por|extrañ|perder)/iu.test(m)) {
       angles.push({
-        title: l('Vulnerability hidden behind humour', 'Vulnerabilidade escondida na piada', 'Vulnerabilidade escondida no humor', 'Vulnérabilité cachée derrière l’humour', 'Vulnerabilidad detrás del humor'),
-        body: l(
-          'What you actually meant — caring deeply while feeling uneasy about what changes — isn’t visible inside a sarcastic line.',
-          'O que querias mesmo dizer — o carinho misturado com o receio de perder proximidade — fica invisível numa piada irónica.',
-          'O que você realmente sentiu — carinho misturado com medo de perder proximidade — fica invisível numa piada irônica.',
-          'Ce que tu voulais vraiment exprimer — ton attachement ou ta crainte — reste invisible derrière l’ironie.',
-          'Lo que realmente sentías — cariño mezclado con miedo a distanciarse — queda invisible detrás de la ironía.',
-        ),
+        title: moneyOwedIntentRe.test(m)
+          ? l('Practical ask buried inside a dig', 'Pedido prático escondido na ironia', 'Pedido prático escondido na ironia', 'Demande concrète cachée sous la pique', 'Petición práctica oculta en la ironía')
+          : l('Vulnerability hidden behind humour', 'Vulnerabilidade escondida na piada', 'Vulnerabilidade escondida no humor', 'Vulnérabilité cachée derrière l’humour', 'Vulnerabilidad detrás del humor'),
+        body: moneyOwedIntentRe.test(m)
+          ? l('They hear the sting about spending before hearing that you genuinely need what’s owed.', 'Ouvem a crítica aos gastos antes de perceberem que precisas mesmo do que te devem.', 'Ouvem a alfinetada antes de entender que você precisa do que te devem.', 'L’autre entend la pique sur ses dépenses avant ton vrai besoin concret.', 'Escuchan la pulla antes de entender que realmente necesitas lo que te deben.')
+          : l(
+            'What you actually meant — caring deeply while feeling uneasy about what changes — isn’t visible inside a sarcastic line.',
+            'O que querias mesmo dizer — o carinho misturado com o receio de perder proximidade — fica invisível numa piada irónica.',
+            'O que você realmente sentiu — carinho misturado com medo de perder proximidade — fica invisível numa piada irônica.',
+            'Ce que tu voulais vraiment exprimer — ton attachement ou ta crainte — reste invisible derrière l’ironie.',
+            'Lo que realmente sentías — cariño mezclado con miedo a distanciarse — queda invisible detrás de la ironía.',
+          ),
       });
     }
     return {
       ...base,
       kind: 'sarcasm',
       cue: sarcasm.cue,
+      contradiction: contradictionFor('sarcasm'),
       headline: l(
         'A joke wrapped around a sting can read like a guilt trip — or get laughed off completely.',
         'Uma piada em torno de uma mágoa pode soar a cobrança — ou ser levada só na brincadeira.',
@@ -400,6 +488,46 @@ export function interpretMessage(
     };
   }
 
+  // Priority 2b: Cool logistical departure / solo limit that leaves affection off-screen
+  if (coolBoundaryRe.test(s) && (closenessIntentRe.test(m) || !warmIntentRe.test(s))) {
+    const cue = formatCue(extractCue(s, coolBoundaryRe));
+    return {
+      ...base,
+      kind: 'coolBoundary',
+      cue,
+      contradiction: contradictionFor('coolBoundary'),
+      headline: l(
+        `Your plan (${cue}) comes through clearly — the affection behind it stays off-screen.`,
+        `O teu plano (${cue}) passa com clareza — o carinho por trás fica fora do ecrã.`,
+        `Seu plano (${cue}) fica claro — o carinho por trás fica fora da tela.`,
+        `Ton plan (${cue}) est clair — l’affection qui l’accompagne reste hors écran.`,
+        `Tu plan (${cue}) queda claro — el cariño detrás se queda fuera de pantalla.`,
+      ),
+      angles: [
+        {
+          title: l('Heard as cooling off or pushing them out', 'Lido como distância ou frieza', 'Lido como distância ou frieza', 'Entendu comme une prise de distance', 'Leído como frialdad o distancia'),
+          body: l(
+            'Naming when they should leave without naming that you enjoy being close can sound like you want distance rather than rest.',
+            'Marcar a hora de saída sem dizer que gostas da proximidade pode soar a afastamento e não a descanso.',
+            'Marcar a hora de ir embora sem dizer que gosta da companhia pode soar como distância em vez de descanso.',
+            'Donner l’heure du départ sans dire ton attachement peut sonner comme un recul plutôt qu’un besoin de repos.',
+            'Marcar la hora de salida sin nombrar el cariño puede sonar a distancia y no a descanso.',
+          ),
+        },
+        {
+          title: l('Taken plainly as a routine', 'Entendido apenas como rotina', 'Entendido só como rotina', 'Pris simplement comme une habitude', 'Entendido solo como una rutina'),
+          body: l(
+            'They may respect your routine and still wonder privately how close you want to be.',
+            'Podem respeitar a tua rotina e ainda assim perguntar-se o quanto queres estar próxima.',
+            'Podem respeitar sua rotina e ainda ficar em dúvida sobre o quanto você quer proximidade.',
+            'L’autre peut respecter ton rythme tout en se demandant quelle place il a vraiment.',
+            'Pueden respetar tu rutina y aun así dudar de cuánta cercanía quieres.',
+          ),
+        },
+      ],
+    };
+  }
+
   // Priority 3: Explicit refusal / boundary (NEVER misclassified as broad yes!)
   if (refusalRe.test(s)) {
     const cue = formatCue(extractCue(s, refusalRe));
@@ -407,6 +535,7 @@ export function interpretMessage(
       ...base,
       kind: 'refusal',
       cue,
+      contradiction: contradictionFor('refusal'),
       headline: l(
         `Your limit (${cue}) is clear — the only ambiguity is whether it sounds personal.`,
         `O teu limite (${cue}) está claro — a única dúvida é se soa pessoal.`,
@@ -480,6 +609,7 @@ export function interpretMessage(
       ...base,
       kind: 'retreat',
       cue,
+      contradiction: contradictionFor('retreat'),
       headline: l(
         'A broad hesitation can sound like a full no.',
         'Uma hesitação vaga pode soar a um não definitivo.',
@@ -498,6 +628,7 @@ export function interpretMessage(
       ...base,
       kind: 'deferral',
       cue,
+      contradiction: contradictionFor('deferral'),
       headline: l(
         `${cue} splits neatly into two opposite readings.`,
         `${cue} divide-se facilmente em duas leituras opostas.`,
@@ -537,6 +668,7 @@ export function interpretMessage(
       ...base,
       kind: 'reassurance',
       cue,
+      contradiction: contradictionFor('reassurance'),
       headline: l(
         `Saying ${cue} often hides the part that still matters to you.`,
         `Dizer ${cue} esconde muitas vezes o que ainda te pesa.`,
@@ -654,6 +786,7 @@ export function interpretMessage(
       ...base,
       kind: 'permissionYes',
       cue,
+      contradiction: contradictionFor('permissionYes'),
       headline: l(
         `Open permission (${cue}) can sound like an unlimited green light.`,
         `Uma autorização aberta (${cue}) pode soar a luz verde sem limites.`,
@@ -693,6 +826,7 @@ export function interpretMessage(
       ...base,
       kind: 'broadYes',
       cue,
+      contradiction: contradictionFor('broadYes'),
       headline: l(
         `A warm, easy yes (${cue}) can stretch wider than the part you meant.`,
         `Um sim fácil (${cue}) pode esticar-se para além da parte que tinhas em mente.`,
@@ -969,6 +1103,165 @@ export function bridgeHesitationDraft(said: string, meant: string): { line: stri
     return {
       line: [open, cond, tail].filter(Boolean).join(' '),
       hint: l('', 'Liga a tua hesitação anterior ao que queres de facto—confirma os pormenores antes de copiar.', 'Liga sua hesitação anterior ao que você quer de fato—confira os detalhes antes de copiar.', '', ''),
+    };
+  }
+
+  return null;
+}
+
+/**
+ * Actively connect the user's selected sign lens to their reply draft.
+ * Uses ONLY facts and feelings already present in `said`, `meant`, and `currentDraft`.
+ */
+export function signGuidedDraft(
+  signIndex: number,
+  said: string,
+  meant: string,
+  currentDraft: string,
+): SignDraftSuggestion | null {
+  if (!Number.isInteger(signIndex) || signIndex < 0 || signIndex > 11) return null;
+  const draft = currentDraft.trim();
+  const s = clean(said);
+  const m = clean(meant);
+  if (!draft || respectsSpace(s) || respectsSpace(m) || sensitive(s) || sensitive(m)) return null;
+
+  const arch = getArchetypeByCore(signIndex);
+  const signName = t(arch.core.name);
+  const hasWarmLead = /(?:\b(?:love|care|close|closeness|enjoy|appreciate|grateful|thank|excited|happy for|glad|proud|mean(?:s|t) a lot|carinho|gosto|proxim|obrigad|adoro|j’aime|merci|proche|affection|cariño|cercan|gracias|me encanta)\b)/iu.test(draft);
+  const hasJokeOwn = /(?:\b(?:joke|sharper|snarky|sarcas|piada|brincadeira|blague|pique|broma|cortante)\b)/iu.test(draft);
+  const hasRevisitBridge = /^(?:i know i said|i said (?:it was|no worries|i was) fine|disse que|falei que|j’ai dit|dije que)/iu.test(draft);
+  const lcFirst = (x: string) => x.startsWith('I ') || x.startsWith('I’') ? x : x.charAt(0).toLowerCase() + x.slice(1);
+
+  // 1. Cool boundary + unspoken affection (e.g. Capricorn: "head home after dinner / sleep alone on Sundays")
+  if ((coolBoundaryRe.test(s) || coolBoundaryRe.test(draft) || coolBoundaryRe.test(m)) && closenessIntentRe.test(m) && !hasWarmLead) {
+    const lead = l(
+      'I love spending time together and want us to stay close. ',
+      'Gosto muito de estar contigo e quero que continuemos próximos. ',
+      'Adoro estar com você e quero que a gente continue próximo. ',
+      'J’aime vraiment nos moments ensemble et je tiens à notre proximité. ',
+      'Me encanta pasar tiempo juntos y quiero que sigamos cerca. ',
+    );
+    return {
+      signName,
+      why: l(
+        `${signName} lens: your boundary is clear—opening with why closeness matters ensures they hear your affection as well as the plan.`,
+        `Lente de ${signName}: o limite está claro—começar pelo carinho garante que ouvem a proximidade além do plano.`,
+        `Lente de ${signName}: seu limite está claro—começar pelo carinho garante que ouvem a proximidade além do plano.`,
+        `Regard ${signName} : ta limite est claire—ouvrir sur ton attachement permet d’entendre le lien autant que le plan.`,
+        `Mirada ${signName}: tu límite es claro—empezar por el cariño asegura que escuchen el afecto además del plan.`,
+      ),
+      line: lead + draft,
+    };
+  }
+
+  // 2. Sarcastic prior message whose current draft doesn't yet own the edge
+  if (isSarcasticMessage(s).hit && !hasJokeOwn) {
+    const lead = l(
+      'My joke came out sharper than I meant. ',
+      'A minha piada saiu mais seca do que eu queria. ',
+      'Minha brincadeira saiu mais atravessada do que eu queria. ',
+      'Ma blague est sortie plus sèche que je ne voulais. ',
+      'Mi broma salió más cortante de lo que quería. ',
+    );
+    return {
+      signName,
+      why: l(
+        `${signName} lens: owning the dry joke in one short line clears defensiveness so your real ask lands cleanly.`,
+        `Lente de ${signName}: assumir a ironia numa frase curta reduz a defensiva para que o pedido real chegue claro.`,
+        `Lente de ${signName}: assumir a ironia em uma frase curta tira a defensiva para o pedido real chegar claro.`,
+        `Regard ${signName} : reconnaître la pique en une phrase désamorce la défensive pour laisser passer ta vraie demande.`,
+        `Mirada ${signName}: reconocer la broma en una frase baja la defensiva para que tu petición llegue clara.`,
+      ),
+      line: lead + draft,
+    };
+  }
+
+  // 3. Reassuring signs (Cancer 3, Libra 6, Pisces 11) softening a real boundary or hurt
+  if ([3, 6, 11].includes(signIndex)) {
+    const softLead = /^(?:no worries(?: at all)?[!.,\s]+|it['’]s (?:totally )?fine[!.,\s]+|all good[!.,\s]+|sorry to bother(?: you)?[!.,\s]+|tudo bem[!.,\s]+|sem problema[!.,\s]+|pas de souci[!.,\s]+|no pasa nada[!.,\s]+)/iu;
+    if (softLead.test(draft) && draft.replace(softLead, '').trim().length > 10) {
+      const stripped = draft.replace(softLead, '').trim();
+      const crisp = stripped.charAt(0).toUpperCase() + stripped.slice(1);
+      return {
+        signName,
+        why: l(
+          `${signName} lens: dropping the reflexive reassurance lets your actual boundary be heard the first time.`,
+          `Lente de ${signName}: retirar o apaziguamento automático ajuda a que o teu limite seja ouvido à primeira.`,
+          `Lente de ${signName}: tirar o “tudo bem” automático ajuda seu limite real a ser ouvido de primeira.`,
+          `Regard ${signName} : retirer l’apaisement réflexe permet à ta vraie limite d’être entendue du premier coup.`,
+          `Mirada ${signName}: quitar el apaciguamiento reflejo permite que tu límite real se escuche a la primera.`,
+        ),
+        line: crisp,
+      };
+    }
+    if (reassuranceRe.test(s) && !hasRevisitBridge && /(?:hurt|disappoint|need|limit|prefer|mago|decepc|blessé|déçue|dolió)/iu.test(m)) {
+      const bridge = l('I know I said it was fine earlier, but ', 'Sei que disse que estava tudo bem antes, mas ', 'Sei que falei que estava tudo bem antes, mas ', 'Je sais que j’ai dit que ça allait tout à l’heure, mais ', 'Sé que antes dije que no pasaba nada, pero ');
+      return {
+        signName,
+        why: l(
+          `${signName} lens: naming that you smoothed it over first makes it safe to bring up what actually mattered.`,
+          `Lente de ${signName}: reconhecer que suavizaste antes abre espaço para dizer o que realmente importou.`,
+          `Lente de ${signName}: reconhecer que suavizou antes abre espaço para dizer o que realmente importou.`,
+          `Regard ${signName} : nommer que tu avais d’abord lissé les choses rend plus simple de dire ce qui compte.`,
+          `Mirada ${signName}: nombrar que antes lo suavizaste abre espacio para decir lo que realmente importó.`,
+        ),
+        line: bridge + lcFirst(draft),
+      };
+    }
+  }
+
+  // 4. Warm shock ("I can't believe you did that." meant as gratitude)
+  if (accusationRe.test(s) && warmIntentRe.test(m) && !angerIntentRe.test(m) && !/(?:best way|meant that|thank|obrigad|merci|gracias)/iu.test(draft)) {
+    const lead = l('I meant that in the best way—', 'Disse aquilo da melhor forma—', 'Falei aquilo no melhor sentido—', 'Je voulais dire ça dans le meilleur sens—', 'Lo dije en el mejor sentido—');
+    return {
+      signName,
+      why: l(
+        `${signName} lens: adding one explicit cue of gratitude keeps your disbelief from being misread as frustration.`,
+        `Lente de ${signName}: juntar um sinal claro de gratidão evita que o espanto seja lido como zanga.`,
+        `Lente de ${signName}: colocar um sinal claro de gratidão evita que o espanto pareça bronca.`,
+        `Regard ${signName} : ajouter une marque claire de gratitude évite que ta surprise soit lue comme un reproche.`,
+        `Mirada ${signName}: añadir una señal clara de gratitud evita que tu sorpresa se lea como enfado.`,
+      ),
+      line: lead + lcFirst(draft),
+    };
+  }
+
+  // 5. Practical / assertive signs (Capricorn 9, Virgo 5, Aquarius 10, Aries 0, Scorpio 7) setting a limit while still valuing the person
+  if ([0, 5, 7, 9, 10].includes(signIndex) && !hasWarmLead && /\b(?:can['’]t|cannot|won['’]t|pass on|decline|don['’]t want|não posso|não consigo|ne peux pas|no puedo)\b/iu.test(draft) && /\b(?:appreciate|care|love|value|excited|happy for|grateful|enjoy|gosto|carinho|aprecio|tiens à|cariño)\b/iu.test(m)) {
+    const warmOpen = l(
+      'I really value our time together. ',
+      'Valorizo muito o nosso tempo juntos. ',
+      'Valorizo muito nosso tempo juntos. ',
+      'Je tiens beaucoup à notre lien. ',
+      'Valoro mucho nuestro tiempo juntos. ',
+    );
+    return {
+      signName,
+      why: l(
+        `${signName} lens: your limit is crisp—adding one brief line of warmth keeps directness from sounding cold.`,
+        `Lente de ${signName}: o teu limite está nítido—juntar uma frase curta de proximidade evita soar frio.`,
+        `Lente de ${signName}: seu limite está nítido—colocar uma frase curta de carinho evita soar frio.`,
+        `Regard ${signName} : ta limite est nette—une phrase chaleureuse évite que la franchise paraisse froide.`,
+        `Mirada ${signName}: tu límite es nítido—añadir una frase breve de cercanía evita que suene frío.`,
+      ),
+      line: warmOpen + draft,
+    };
+  }
+
+  // 6. Leo (4) / Ownership framing — keep confidence crisp without apologizing for taking credit
+  if (signIndex === 4 && /\b(?:sorry to ask|desculpa pedir|desculpe pedir|pardon de demander|perdón por pedir)\b/iu.test(draft)) {
+    const cleaned = draft.replace(/^(?:sorry to ask,?\s*but\s*|desculp[ae] pedir,?\s*mas\s*|pardon de demander,?\s*mais\s*|perdón por pedir,?\s*pero\s*)/iu, '');
+    const crisp = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+    return {
+      signName,
+      why: l(
+        `${signName} lens: you don’t need to apologize for owning your work—lead plainly with what you built.`,
+        `Lente de ${signName}: não precisas de pedir desculpa por assumir o teu trabalho—começa directamente pelo que fizeste.`,
+        `Lente de ${signName}: você não precisa pedir desculpa por assumir seu trabalho—vá direto ao que construiu.`,
+        `Regard ${signName} : tu n’as pas à t’excuser de porter ton travail—commence simplement par ta contribution.`,
+        `Mirada ${signName}: no hace falta disculparte por defender tu trabajo—empieza directamente por lo que hiciste.`,
+      ),
+      line: crisp,
     };
   }
 

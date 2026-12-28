@@ -10,7 +10,7 @@ import {observe,feelingPrompt} from './context';
 import {situationReading,practiceReply} from './perspective';
 import {pathway} from './pathways';
 import { afterthought, contextualLens, localText, respectsSpace, containsInstructions } from './intent';
-import { buildSignBridge, interpretMessage, type ToneClarifier } from './interpret';
+import { buildSignBridge, interpretMessage, signGuidedDraft, type ToneClarifier } from './interpret';
 import { BIRTH_MONTHS } from '../src/framework/birthDate';
 import { resolveBirthDateToCore } from '../src/framework/zodiac';
 import { journalScenes as scenes } from '../src/replay';
@@ -729,7 +729,7 @@ export function installConversation() {
       const scene=observe(text,original.value);
       const personal = sign && sign.selectedIndex>0 ? (situationReading(scene,Number(sign.value),0)||contextualLens(text,Number(sign.value))) : '';
       const prompt = personal || feelingPrompt(scene) || (more[0].getAttribute('aria-pressed') === 'true' ? 'What can you take responsibility for without asking them to comfort you?' :
-        /(?:presentaras|présenter|apresentar|introduce|se enteren|contou em casa|coming out)/iu.test(text) ? 'Would it help to agree on what to say in front of other people?' :
+        (/(?:presentaras|présenter|apresentar|introduce|se enteren|contou em casa|coming out)/iu.test(text) && !/\b(?:estágio|estagio|projeto|projecto|trabalho|slides|relatório|relatorio|proposta|internship|presentation|project|reunião|orientador|supervisor)\b/iu.test(text)) ? 'Would it help to agree on what to say in front of other people?' :
         isPersonal(text) && needsCare(text) ? 'What belongs in a private conversation rather than on someone’s lock screen?' :
 
         conflict(text) ? 'What can you offer without agreeing to the part that feels wrong?' : '');
@@ -1090,7 +1090,10 @@ export function installConversation() {
       'Commence par ce que tu as envoyé (facultatif) pour voir comment ça a pu sonner, puis écris ton intention. Ton signe éclaire ton style.',
       'Empieza por lo que enviaste (opcional) para ver cómo pudo sonar y escribe lo que realmente querías decir. Tu signo aclara tu estilo.',
     );
-    examples.before(progress,prompt);
+    const stepCaption = document.createElement('p');
+    stepCaption.className = 'vd-step-caption';
+    stepCaption.translate = false;
+    examples.before(stepCaption, progress, prompt);
     const saidLabel = own.querySelectorAll('label')[0];
     const meantLabel = own.querySelectorAll('label')[1];
     saidLabel.textContent = 'What did you send? (optional)';
@@ -1230,6 +1233,14 @@ export function installConversation() {
         cueEl.textContent = localText('Key phrasing: ', 'Expressão-chave: ', 'Expressão-chave: ', 'Formule clé : ', 'Expresión clave: ') + reading.cue;
         nodes.push(cueEl);
       }
+      if (reading.contradiction) {
+        const gapEl = document.createElement('p');
+        gapEl.className = 'vd-heard-contradiction';
+        const gb = document.createElement('b');
+        gb.textContent = localText('The gap: ', 'O desencontro: ', 'O desencontro: ', 'Le décalage : ', 'El desajuste: ');
+        gapEl.append(gb, reading.contradiction);
+        nodes.push(gapEl);
+      }
       const noteEl = document.createElement('p');
       noteEl.className = 'vd-heard-note';
       noteEl.textContent = reading.disclaimer;
@@ -1248,6 +1259,14 @@ export function installConversation() {
         list.append(li);
       }
       nodes.push(noteEl, headEl, list);
+      if (reading.signBridge) {
+        const signLine = document.createElement('p');
+        signLine.className = 'vd-heard-sign-inline';
+        const sb = document.createElement('b');
+        sb.textContent = reading.signBridge.heading + ': ';
+        signLine.append(sb, reading.signBridge.coreLine);
+        nodes.push(signLine);
+      }
       if (onClarify && reading.uncertain && reading.clarifyingQuestion) {
         const clarifyBox = document.createElement('div');
         clarifyBox.className = 'vd-heard-clarify';
@@ -1411,11 +1430,15 @@ export function installConversation() {
     draftRecap.className = 'vd-draft-recap';
     draftRecap.translate = false;
     draftRecap.hidden = true;
+    const signUpgrade = document.createElement('aside');
+    signUpgrade.className = 'vd-sign-upgrade';
+    signUpgrade.translate = false;
+    signUpgrade.hidden = true;
     const output = document.createElement('div');
     output.className = 'draft-heading';
     output.innerHTML = '<p>Tweak any word to match your voice, then copy when ready.</p>';
     label.textContent = 'Your draft';
-    label.before(draftRecap, output);
+    label.before(draftRecap, signUpgrade, output);
     // A single missing action is safer to ask for than guessing from a story.
     const helper=document.createElement('div');
     helper.className='intent-helper';
@@ -1514,11 +1537,21 @@ export function installConversation() {
         !check.querySelector<HTMLElement>('.leave')!.hidden || !note.hidden);
       const result = !area.hidden && !panel.classList.contains('revising');
       progress.hidden = locked || own.hidden || (!result && panel.classList.contains('has-outcome'));
+      stepCaption.hidden = progress.hidden;
       const activeStep = result ? 4 : activeSignIndex() >= 0 && goal.value.trim() ? 3 : goal.value.trim() ? 2 : original.value.trim() ? 1 : 0;
-      progress.querySelectorAll('li').forEach((item, i) => {
+      const stepItems = progress.querySelectorAll('li');
+      stepItems.forEach((item, i) => {
         item.toggleAttribute('data-current', i === activeStep);
         item.toggleAttribute('data-complete', i < activeStep);
       });
+      const stepLabel = stepItems[activeStep]?.textContent || '';
+      stepCaption.textContent = localText(
+        `Step ${activeStep + 1} of 5 · ${stepLabel}`,
+        `Passo ${activeStep + 1} de 5 · ${stepLabel}`,
+        `Passo ${activeStep + 1} de 5 · ${stepLabel}`,
+        `Étape ${activeStep + 1} sur 5 · ${stepLabel}`,
+        `Paso ${activeStep + 1} de 5 · ${stepLabel}`,
+      );
       tools.hidden = proposal.hidden;
       lens.hidden = !result || locked || own.hidden;
       signRibbon.hidden = locked || own.hidden || result;
@@ -1527,6 +1560,7 @@ export function installConversation() {
       const recapReading = result && !locked && !own.hidden ? interpretMessage(original.value, goal.value, activeSignIndex(), toneOverride) : null;
       draftRecap.hidden = !recapReading;
       if (recapReading) {
+        const recapNodes: HTMLElement[] = [];
         const q = document.createElement('p');
         q.className = 'vd-recap-said';
         const qb = document.createElement('b');
@@ -1535,14 +1569,56 @@ export function installConversation() {
         qVal.dataset.personal = '';
         qVal.textContent = '“' + original.value.trim().slice(0, 140) + '”';
         q.append(qb, qVal);
-        const h = document.createElement('p');
-        h.className = 'vd-recap-heard';
-        const hb = document.createElement('b');
-        hb.textContent = localText('How it may have landed: ', 'Como pode ter soado: ', 'Como pode ter soado: ', 'Comment ça a pu sonner : ', 'Cómo pudo sonar: ');
-        h.append(hb, recapReading.headline);
-        draftRecap.replaceChildren(q, h);
+        recapNodes.push(q);
+        if (recapReading.contradiction) {
+          const c = document.createElement('p');
+          c.className = 'vd-recap-gap';
+          const cb = document.createElement('b');
+          cb.textContent = localText('The gap: ', 'O desencontro: ', 'O desencontro: ', 'Le décalage : ', 'El desajuste: ');
+          c.append(cb, recapReading.contradiction);
+          recapNodes.push(c);
+        } else {
+          const h = document.createElement('p');
+          h.className = 'vd-recap-heard';
+          const hb = document.createElement('b');
+          hb.textContent = localText('How it may have landed: ', 'Como pode ter soado: ', 'Como pode ter soado: ', 'Comment ça a pu sonner : ', 'Cómo pudo sonar: ');
+          h.append(hb, recapReading.headline);
+          recapNodes.push(h);
+        }
+        draftRecap.replaceChildren(...recapNodes);
       } else {
         draftRecap.replaceChildren();
+      }
+      const guided = result && !locked && !own.hidden ? signGuidedDraft(activeSignIndex(), original.value, goal.value, draft.value) : null;
+      const canApply = Boolean(guided && guided.line.trim() && guided.line.trim() !== draft.value.trim());
+      signUpgrade.hidden = !canApply;
+      if (canApply && guided) {
+        const whyP = document.createElement('p');
+        whyP.className = 'vd-sign-upgrade-why';
+        whyP.textContent = guided.why;
+        const previewP = document.createElement('p');
+        previewP.className = 'vd-sign-upgrade-line';
+        previewP.dataset.personal = '';
+        previewP.textContent = '“' + guided.line + '”';
+        const applyBtn = document.createElement('button');
+        applyBtn.type = 'button';
+        applyBtn.className = 'vd-sign-apply';
+        applyBtn.textContent = localText(
+          `Apply your ${guided.signName} insight`,
+          `Aplicar a lente de ${guided.signName}`,
+          `Aplicar o ajuste de ${guided.signName}`,
+          `Appliquer l’ajustement ${guided.signName}`,
+          `Aplicar tu ajuste de ${guided.signName}`,
+        );
+        applyBtn.onclick = () => {
+          if (locked) return;
+          put(guided.line);
+          draft.focus({ preventScroll: true });
+          syncStage();
+        };
+        signUpgrade.replaceChildren(whyP, previewP, applyBtn);
+      } else {
+        signUpgrade.replaceChildren();
       }
       extras.sync();
       tradeoffs.hidden = !result || locked || !draft.value.trim() || privateInvite || more[0].getAttribute('aria-pressed')==='true';
@@ -1660,6 +1736,8 @@ export function installConversation() {
     panel.addEventListener('toggle',refreshDemo);
     goal.addEventListener('input',syncStage);
     original.addEventListener('input',syncStage);
+    draft.addEventListener('input',syncStage);
+    sign?.addEventListener('change',syncStage);
     refreshDemo();
     panel.addEventListener('click',event => {
       if (!(event.target instanceof Element)) return;
