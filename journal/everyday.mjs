@@ -33,6 +33,7 @@ export function journalTranslations(locale) {
   const i = ['en', 'pt-PT', 'pt-BR', 'fr', 'es'].indexOf(locale);
   const rows = [...labels, ...readerLabels, ...Object.values(items).flat(), ...Object.values(edits).flat(), ...Object.values(articles).flatMap(a => [...a.fields,...a.another])];
   rows.push(...replayLines,...caseRows,...lessonRows,...photoRows,...essayRows,...exercisePhrases,...Object.values(practiceDrafts),...Object.values(situations).flatMap(group => Object.values(group)), ...evidenceRows,...moments.openings,...moments.work,...moments.outward,...moments.labels,...Object.values(moments.frames),...moments.actions,...fieldwork.labels,...fieldwork.portraits,...Object.values(fieldwork.topics).flat());
+  rows.push(...read('./voice.json'));
   if (i < 0 || rows.some(row => row.length !== 5 || row.some(s => !s.trim()))) throw Error('Missing conversation translation');
   const dict = Object.fromEntries(rows.map(row => [row[0], row[i]]));
   const names = i ? read('../src/translations/'+locale+'.json') : {};

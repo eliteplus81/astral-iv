@@ -1,3 +1,4 @@
+import {localVersions} from './local-versions';
 import {gaps,contradicts} from './meaning-check.js';
 import { earlierOffer, messageDraft, toneOptions, addressRecipient, repairOpening, urgentDraft, toneCue, withQuestion } from './reply';
 import { conflict, isPersonal, needsCare } from './emotions';
@@ -494,9 +495,12 @@ export function installConversation() {
     const showTone = (repair:boolean) => {
       quickTones.replaceChildren();
       quickTones.hidden = true;
-      if(observe(goal.value,original.value).tension||track(goal.value,original.value)||['terms','respect','repair','permission','belonging'].includes(observe(goal.value,original.value).situation)){tone.hidden=true;return}
+      const versions=localVersions(goal.value,original.value);
+      const ownVersion=versions.includes(draft.value);
+      if(!ownVersion&&(observe(goal.value,original.value).tension||track(goal.value,original.value)||['terms','respect','repair','permission','belonging'].includes(observe(goal.value,original.value).situation))){tone.hidden=true;return}
       if (locked || own.hidden || pending || privateInvite || area.hidden) return;
-      const opts = toneOptions(original.value, draft.value, t, repair).filter(([,line])=>!contradicts(goal.value,line)&&!gaps(goal.value,line).length);
+      const options:[string,string][]=ownVersion?versions.map((line,i)=>[i?localText('More direct','Mais directa','Mais direta','Plus direct','Más directo'):localText('Warmer','Mais próxima','Mais acolhedora','Plus doux','Más cálido'),line]):toneOptions(original.value, draft.value, t, repair);
+      const opts = options.filter(([,line])=>line!==draft.value).filter(([,line])=>!contradicts(goal.value,line)&&!gaps(goal.value,line).length);
       for (const [name, version] of opts) {
         const button = document.createElement('button');
         button.type = 'button';
@@ -1046,7 +1050,9 @@ export function installConversation() {
       draft.focus({preventScroll:true});
       requestAnimationFrame(() => {
         syncCopyGuard();
-        (!copyGuard.hidden ? copyGuard : draft).scrollIntoView({block:'center'});
+        if (!panel.querySelector('details.vd-inline[open]')) {
+          (!copyGuard.hidden ? copyGuard : draft).scrollIntoView({block:'center'});
+        }
       });
     };
     goal.addEventListener('input', clearValidation);

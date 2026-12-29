@@ -6,18 +6,18 @@ const writer={warm:'Can you come on Sunday?',direct:'Are you coming on Sunday?'}
 const review={aFacts:true,aMeaning:true,bFacts:true,bMeaning:true};
 const origin='https://venus-in-drafts.pages.dev';
 async function run(sequence,input={}){
- const calls=[],keys=[];
+ const calls=[],keys=[],payloads=[];
  const body=JSON.stringify({action:'draft',lang:'en',text:'Will you come on Sunday?',consent:true,...input});
  const result=await onRequest({request:new Request(origin+'/api/studio',{method:'POST',headers:{origin,'content-type':'application/json','content-length':String(body.length)},body}),env:{
   PILOT:{list:async()=>({keys:[]}),put:async k=>keys.push(k)},
   AI:{run:async(model,options)=>{
-   calls.push(model);assert.equal(options.reasoning_effort,model===primary?'none':'low');
+   calls.push(model);payloads.push(options);assert.equal(options.reasoning_effort,model===primary?'none':'low');
    const v=sequence.shift();
    if(v instanceof Error)throw v;
    return {response:v};
   }}
  }});
- return {calls,keys,status:result.status,body:await result.json(),headers:result.headers};
+ return {calls,keys,payloads,status:result.status,body:await result.json(),headers:result.headers};
 }
 test('Uses Flash on both stages in all editions without availability probes',async()=>{
  for(const lang of ['en','fr','es','pt-BR','pt-PT']){
@@ -152,4 +152,32 @@ test('5-language safeguards: accent-free PT-BR/ES weekdays, natural ES/FR refusa
  assert.equal(esFeel.status,200);
  assert.equal(esFeel.body.warm,'');
  assert.match(esFeel.body.direct,/Me dolió/i);
+
+ // PT-PT: rejects third-person "pede-te que" / bureaucratic "pede-se que", strips robotic "Irmã," vocative, and passes role for pronoun-only addressee
+ const ptGuard=await run([{
+   warm:'Gosto muito de ir almoçar ao domingo, mas pede-te que não voltes a falar do meu peso à mesa.',
+   direct:'Gosto muito de ir almoçar ao domingo, mas peço-te que não voltes a falar do meu peso à mesa.'
+ },review],{lang:'pt-PT',text:'A minha mãe anda a comentar o meu peso. Gosto muito de ir almoçar ao domingo, mas quero pedir-lhe para não voltar a falar do meu corpo à mesa.'});
+ assert.equal(ptGuard.status,200);
+ assert.equal(ptGuard.body.warm,'');
+ assert.match(ptGuard.body.direct,/peço-te que/i);
+
+ const ptPronoun=await run([{
+   warm:'Estou completamente esgotada esta semana e não consigo ir ao teu aniversário no sábado à noite. Não quero que penses que estou chateada, só preciso de descansar e gostava de te pagar um almoço na próxima semana.',
+   direct:'Estou esgotada esta semana e não vou conseguir ir ao teu aniversário no sábado à noite. Quero pagar-te um almoço na próxima semana.'
+ },review],{lang:'pt-PT',text:'Estou completamente esgotada esta semana e não consigo ir ao aniversário dela no sábado à noite. Não quero que pense que estou chateada, só preciso de descansar e quero pagar-lhe um almoço na próxima semana.'});
+ assert.equal(ptPronoun.status,200);
+ assert.match(ptPronoun.body.warm,/ao teu aniversário/);
+ assert.match(ptPronoun.body.direct,/pagar-te/);
+ const writerPayload=JSON.parse(ptPronoun.payloads[0].messages[1].content);
+ assert.ok(writerPayload.addressTo,'pronoun-only addressee should include Writer addressTo role hint');
+
+ // FR: "Je veux m'excuser" authorizes natural "Pardon" / "Je suis désolée" without false apology rejection
+ const frApology=await run([{
+   warm:'Pardon d’être partie direct en mode solutions après ta journée horrible. Je suis là juste pour t’écouter.',
+   direct:'Je suis désolée d’avoir voulu régler ton problème tout de suite. Je suis là juste pour t’écouter.'
+ },review],{lang:'fr',text:"Je crois que mon amie voulait juste vider son sac après sa journée horrible et j'ai tout de suite voulu régler son problème. Je veux m'excuser d'être partie direct en mode solutions et lui dire que je suis là juste pour l'écouter."});
+ assert.equal(frApology.status,200);
+ assert.match(frApology.body.warm,/Pardon/);
+ assert.match(frApology.body.direct,/désolée/);
 });

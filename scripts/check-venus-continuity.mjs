@@ -33,12 +33,16 @@ for(const [lang,message,expected] of [
  await click('.vd-source button:first-of-type');
  assert.equal(sent.length,0);
  await click('.vd-inline>button');
- await first('.vd-parts[open]').waitFor();
+ // A valid private draft remains editable after a rejected AI reply.
+ await first('.vd-inline div button:visible').waitFor();
+ assert.equal(await first('.vd-parts').evaluate(e=>e.open),false);
  assert.deepEqual(sent,[{action:'draft',consent:true,text:message,lang}]);
  const draft=first('[id$="-clarify"]:visible');
  assert.equal(await draft.inputValue(),expected);
- await click('.vd-inline summary');
  await click('.vd-parts summary');
+ await first('.vd-parts[open]').waitFor();
+ await click('.vd-inline summary');
+ assert.ok(await first('.vd-parts[open]').isVisible());
  await click('.sign-view summary');
  await first('.sign-view select').selectOption('1');
  await click('.vd-pattern.vd-links summary');

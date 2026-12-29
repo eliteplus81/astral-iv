@@ -1,3 +1,4 @@
+import {readExchange} from './exchange-reading';
 import { localText as l, respectsSpace, contextualLens } from './intent';
 import { observe } from './context';
 import { situationReading } from './perspective';
@@ -155,7 +156,7 @@ const refusalRe = /(?<![\p{L}\p{N}])(?:i (?:can't|cannot|won't|will not|don't wa
 const retreatRe = /(?<![\p{L}\p{N}])(?:idk|i don't know|not sure|unsure|don't think|maybe we shouldn't|maybe we should skip|shouldn't do this|forget it|never ?mind|i'm good lol|skip it|call it off|anymore|não sei se|talvez não dev[\p{L}]*|deixa (?:pra|para) lá|esquece|melhor não|je (?:ne )?sais pas si|on devrait peut-être pas|laisse tomber|oublie|laisse faire|no sé si|quizá no deberíamos|mejor no|da igual|déjalo|olvídalo)(?![\p{L}\p{N}])/iu;
 
 // 5. Vague deferral / hedging
-const deferralRe = /(?<![\p{L}\p{N}])(?:play it by ear|we'll see|see how it goes|maybe next|whatever works|up to you|either works|either one|i'm easy|whenever works|we can figure it out|let's see|tanto faz|vamos vendo|logo se vê|vemos depois|como preferires|como você preferir|tanto me faz|comme tu veux|on verra|comme ça t'arrange|peu importe|quand tu veux|me da igual|ya veremos|como quieras|lo que te venga bien|a ver qué tal)(?![\p{L}\p{N}])/iu;
+const deferralRe = /(?<![\p{L}\p{N}])(?:play it by ear|we'll see|see how it goes|maybe next|whatever works|up to you|either works|either one|i'm easy|whenever works|we can figure it out|let's see|tanto faz|vamos vendo|logo se vê|vemos depois|como preferires|como você preferir|por mim tudo bem|o que decidirem|tanto me faz|comme tu veux|on verra|comme ça t'arrange|ce que vous voulez|peu importe|quand tu veux|me da igual|ya veremos|como quieras|por mí lo que|lo que digan|lo que te venga bien|a ver qué tal)(?![\p{L}\p{N}])/iu;
 
 // 6. Casual reassurance masking hurt or limits
 const reassuranceRe = /(?<![\p{L}\p{N}])(?:no worries|all good|it's fine|i'm fine|don't worry|no stress|no problem|no big deal|totally fine|totally get it|you're fine|sem problema|tudo bem|tranquil[oa]|não faz mal|não te preocupes|não se preocupe|tá tudo bem|pas de souci|t'inquiète|c'est rien|c'est pas grave|tout va bien|tkt|no pasa nada|no te preocupes|todo bien|tranqui|sin problema|no es nada)(?![\p{L}\p{N}])/iu;
@@ -171,7 +172,7 @@ const permissionYesRe = /(?:\b(?:go ahead|use whichever|use whatever|feel free|o
 
 // 10. Broad / reflexive yes to work, plans, or splitting costs (STRICTLY negation-safe: i can(?!['’]t))
 const negationGuardRe = /(?:\b(?:can't|cannot|won't|will not|don't|do not|didn't|never|not |nope|nah)\b|\b(?:não|nunca|nem)\b|\b(?:ne |pas |jamais|non)\b|\b(?:no |nunca|tampoco)\b)/iu;
-const broadYesRe = /^(?:(?:oh|hey|yeah|yes|yep|ok|okay|sim|sí|oui|vale|claro|bora|d'accord)[!,.\s]*)*(?:sure|yes|yeah|let's|i can(?!['’]t)\b|i'll|we can(?!['’]t)\b|count me in|i'm in|sounds great|sounds good|happy to|of course|i'll handle|i'll figure it out|posso\b|combinado|vamos|bora|claro|com certeza|pode ser|oui\b|je m'en occupe|je peux\b|ça marche|bien sûr|d'accord|cuenta conmigo|podemos|dale|por supuesto|lo dividimos|vale\b)/iu;
+const broadYesRe = /^(?:(?:oh|hey|yeah|yes|yep|ok|okay|sim|sí|oui|vale|claro|bora|d'accord)[!,.\s]*)*(?:sure|yes|yeah|let's|i can(?!['’]t)\b|i'll|we can(?!['’]t)\b|count me in|i'm in|sounds great|sounds good|happy to|of course|i'll handle|i'll figure it out|pode deixar|deixa comigo|eu dou uma olhada|eu vejo isso|posso\b|combinado|vamos|bora|claro|com certeza|pode ser|oui\b|je m'en occupe|je peux\b|ça marche|bien sûr|d'accord|cuenta conmigo|podemos|dale|por supuesto|está perfecto|lo dividimos|vale\b)/iu;
 
 // 11. Pure laugh-off
 const laughOffRe = /^(?:(?:oh|ah|eh|well|pois|bon|bueno)[,\s]*)?(?:haha+|he+he+|lol+|lmao+|rs+|kkk+|ahaha+|jaja+|mdr+|ptdr)(?:[\s,!.]*(?:fair|true|same|wow|ok|okay|sure|fine|classic|claro|vale|né|oui))?[!.\s?]*$/iu;
@@ -246,7 +247,7 @@ export function buildSignBridge(signIndex: number, said: string, meant: string):
     `${coreName} inside → ${extName} on screen`,
     `${coreName} por dentro → ${extName} no ecrã`,
     `${coreName} por dentro → ${extName} na tela`,
-    `${coreName} à l’intérieur → ${extName} à l’écran`,
+    `${coreName} · ton intention → ${extName} · ce qui peut se lire`,
     `${coreName} por dentro → ${extName} en pantalla`,
   );
   const coreLine = specificCore || t(mirror.privateMeaning);
@@ -380,7 +381,16 @@ export function missingDetailPrompt(
   };
 }
 
-export function interpretMessage(
+export function interpretMessage(said:string,meant='',signIndex=-1,toneOverride:ToneClarifier=''):MessageInterpretation|null {
+  const reading=baseReading(said,meant,signIndex,toneOverride);
+  if(!reading||reading.kind==='mixedJoyHurt'||reading.kind==='warmShock'||toneOverride==='literal')return reading;
+  const focused=readExchange(said,meant,toneOverride);
+  if(!focused)return reading;
+  if(reading.kind!=='uncertain'&&reading.kind!=='laughOff'&&!focused.contrast)return reading;
+  return {...reading,headline:focused.headline,cue:focused.cue,angles:focused.angles,contradiction:reading.kind==='sarcasm'?reading.contradiction:''};
+}
+
+function baseReading(
   said: string,
   meant = '',
   signIndex = -1,

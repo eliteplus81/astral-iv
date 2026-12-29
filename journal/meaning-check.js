@@ -14,8 +14,8 @@ const hurtOut=/(?:\b(?:hurt|sad|upset|disappointed|stung|miss(?:ed|ing)?|painful
 export function meaning(raw,before=''){
  const s=clean(raw),previous=clean(before);
  const flags=Object.fromEntries(Object.entries(cues).map(([k,r])=>[k,r.test(s)]));
- // A wish to avoid pressuring someone describes tone. Preserve other asks.
- flags.request=cues.request.test(s.replace(/não quero que (?:te sintas|se sinta|você se sinta) (?:obrigad[ao]|pressionad[ao])|no quiero que te sientas (?:obligad[ao]|presionad[ao])/gu,''));
+ // A wish to avoid pressuring or worrying about how someone feels describes tone/worry, not a request to act.
+ flags.request=cues.request.test(s.replace(/não quero que (?:(?:te |você |se )?(?:sinta[ms]?|pense[ms]?|ache[ms]?|fique[ms]?)|(?:ele|ela) (?:pense|ache|fique))[^.!?;]*|no quiero que (?:(?:te )?(?:sientas|sienta|pienses|piense|creas|crea))[^.!?;]*/gu,''));
  const contrast=flags.connection&&flags.boundary;
  const audience=/(?:my friend|minha amiga|meu amigo|ma copine|mon amie?|mi amig[ao])/u.test(s)?'friend':
  /(?:my (?:mom|mum|mother|father|dad|sister|brother)|minha (?:mãe|irmã)|meu (?:pai|irmão)|ma (?:mère|sœur)|mi (?:madre|mamá|hermana))/u.test(s)?'family':
@@ -38,18 +38,20 @@ const anchors=[
 export function gaps(raw,line){
  const s=clean(raw),out=clean(line),plan=meaning(raw),lost=new Set();
  if(!s||!out)return [];
+ const mixedCongrats=/(?:engaged|engagement|wedding|noiv[ao]|noivado|casamento|fiançailles|mariage|compromiso|boda)/u.test(s)&&/(?:happy (?:for|that|she|he|they|you)|congrat|feliz (?:por|que)|parabéns|contente? (?:pour|que)|félicitations|enhorabuena)/u.test(s);
  for(const [kind,rx] of anchors){
    if((kind==='boundary'&&rx===cues.boundary||kind==='reassure')&&!plan.contrast)continue;
    if(kind==='permission'&&!plan.permission&&!plan.privacy)continue;
    if(kind==='listen'&&!plan.listening)continue;
    if(kind==='feeling'){
+     if(mixedCongrats&&/(?:congrat|happy for you|parabéns|félicitations|enhorabuena|felicidades)/u.test(out))continue;
      if(!plan.request&&!plan.hurt)continue;
      if(rx.test(s)&&!hurtOut.test(out))lost.add(kind);
      continue;
    }
    if(rx.test(s)&&!rx.test(out))lost.add(kind);
  }
- if(plan.request&&!(/[?¿]|please |peux-tu|tu peux|tu pourrais|on peut|merci de|podes |você pode|consegue |poderia |por favor|s'il te plaît|i need |they need to |i want |could you|can you|i'd like |preciso que|te peço|peço-te|peço que|gostaria que|gostava que|me avisa|avisa-me|me pergunta|me fala|me consulte|fala comigo|fale comigo|me manda|me devolve|me diz|diz-me|pergunta-me|perguntes|quiero que|necesito|te pido|avísame|dime|devuélveme|mándame|je voudrais|je te demande|please\b|\b(?:send|tell|give|call|text|share|leave|bring|take|use|let|keep|confirm|remove) (?:me|my|the|this|that|it|us)\b|let me know|check with me|ask me |don't |do not |não faç|no hagas|n'envoie pas|ne fais pas|stop /u.test(out)))lost.add('request');
+ if(plan.request&&!(/[?¿]|please |peux-tu|tu peux|tu pourrais|on peut|merci de|podes |você pode|consegue |poderia |por favor|s'il te plaît|i need |they need to |i want |could you|can you|i'd like |preciso que|te peço|peço-te|peço que|gostaria que|gostava que|queria que|sugere |sugira |sugerir |pode sugerir|marca outro|marcar outro|propõe |proponha |me avisa|avisa-me|me pergunta|me fala|me consulte|fala comigo|fale comigo|me manda|me devolve|me diz|diz-me|pergunta-me|perguntes|quiero que|necesito|te pido|avísame|dime|devuélveme|mándame|je voudrais|je te demande|please\b|\b(?:send|tell|give|call|text|share|leave|bring|take|use|let|keep|confirm|remove) (?:me|my|the|this|that|it|us)\b|let me know|check with me|ask me |don't |do not |não faç|no hagas|n'envoie pas|ne fais pas|stop /u.test(out)))lost.add('request');
  return [...lost];
 }
 // A rewrite must not turn the sender's response into the recipient's

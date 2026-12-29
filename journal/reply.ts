@@ -1,3 +1,5 @@
+import {localVersions} from './local-versions';
+import {addressProblem} from './exchange.js';
 import { conflict, isPersonal, multiplePeople, needsCare, separateThoughts } from './emotions';
 // Work only with what the reader explicitly wants to communicate.
 // Never read the original message, an interpretation, or a private note here.
@@ -231,9 +233,9 @@ export function toneOptions(original:string, body:string, t:(s:string)=>string, 
   if(request && !repair && !/\b(?:sex|consent|unsafe|hurt|afraid)\b/i.test(body)){
     const [,before,who,action,after]=request;
     const warmLine=who==='you'?'Could you please '+action+'?':'Would it be okay for '+(who==='I'?'me':'us')+' to '+action+'?';
-    variants.push([localText('Warmer','Mais calorosa','Mais acolhedora','Plus chaleureux','Más cálido'),before+warmLine+after]);
+    variants.push([localText('Warmer','Mais calorosa','Mais acolhedora','Plus chaleureux','Más cálido'),before+(/—\s*$/.test(before)?warmLine.replace(/^./,c=>c.toLowerCase()):warmLine)+after]);
     const direct=who==='you'?'Please '+action+'.':who==='I'?'Can I '+action+'?':'Can we '+action+'?';
-    variants.push([localText('More direct','Mais directa','Mais direta','Plus direct','Más directo'),before+direct+after]);
+    variants.push([localText('More direct','Mais directa','Mais direta','Plus direct','Más directo'),before+(/—\s*$/.test(before)?direct.replace(/^./,c=>c.toLowerCase()):direct)+after]);
   }
   if(!repair){
     const options=[
@@ -725,7 +727,14 @@ function baseDraft(input:string, t:(s:string)=>string) {
     const sentence = strippedBullet;
     if (!sentence) return [];
     if (discretion.test(sentence) && !/tell (?:anyone|anybody|the others|them) to /iu.test(sentence)) return [t('Please keep this between us.')];
-    if (aside.test(sentence)) return [];
+    if (aside.test(sentence)) {
+      const salvage = sentence.match(/^[^.!?,;]{0,95},?\s+(?:but|mas|mais|pero)\s+(.+)$/iu);
+      if (salvage && !aside.test(salvage[1]) && salvage[1].trim().length > 8) {
+        const rest = salvage[1].trim();
+        return [rest.charAt(0).toUpperCase() + rest.slice(1)];
+      }
+      return [];
+    }
     const wrapped = stripDirectiveWrapper(sentence, lang);
     if (wrapped.wrapped) {
       fromNotes = true;
@@ -837,6 +846,8 @@ function suggest(input:string,t:(s:string)=>string,before='') {
   const result=baseDraft(raw,t);
   const question = (hint:string)=>({...result,line:'',hint,kind:'question' as const});
   if (respectsSpace(raw)||respectsSpace(before)) return question(localText('They asked for space. Leave this unsent.','Pediram espaço. Não envies a mensagem.','Pediram espaço. Não envie a mensagem.','La personne a demandé de l’espace. N’envoie rien.','Te han pedido espacio. No envíes nada.'));
+  const local=localVersions(raw,before)[0];
+  if(local)return {...result,line:local,topic:'',kind:'draft' as const,fromNotes:true,hint:localText('Check that this says what you want them to hear.','Confirma que é isto que queres dizer.','Veja se era isso que você queria dizer.','Vérifie que ça dit bien ce que tu veux lui dire.','Comprueba si expresa lo que querías decir.')};
   const change=reframe(raw,before)||composeDialogue(raw,before)||adjust(raw,before);
   if(change)return change.line?{...result,line:change.line,hint:change.hint,fromNotes:true,kind:'draft' as const,topic:''}:question(change.hint);
   const context=readMeaning(raw,typeof document==='undefined'?'en':document.documentElement.lang);
@@ -887,7 +898,8 @@ export function earlierOffer(previous:string, line:string, t:(s:string)=>string)
 export function messageDraft(input:string,t:(s:string)=>string,before=''){
   const proposal=suggest(input,t,before);
   if(!proposal.line)return proposal;
-  const unsafeReason=unsafeRecipientDraft(proposal.line)||(proposal.kind==='clear'?unsafeRecipientDraft(input):'');
+  const concern=addressProblem(input,proposal.line);
+  const unsafeReason=(concern==='recipient'?'third-person':concern==='private'?'private-fear':'')||unsafeRecipientDraft(proposal.line)||(proposal.kind==='clear'?unsafeRecipientDraft(input):'');
   if(unsafeReason){
     const msg=unsafeReason==='private-fear'
       ? localText('This still includes private fears meant for you, not them. Keep this as a private note, write one direct line below, or try the opt-in AI rewrite.','Isto ainda inclui receios privados para ti, não para enviar. Mantém como nota privada, escreve uma frase directa abaixo ou experimenta a revisão opcional com IA.','Isso ainda inclui medos privados para você, não para enviar. Mantenha como nota privada, escreva uma frase direta abaixo ou teste a revisão opcional com IA.','Cela contient encore des craintes privées pour toi, pas à envoyer. Garde-le comme note privée, écris une phrase directe ci-dessous ou essaie la reformulation IA optionnelle.','Esto aún incluye miedos privados para ti, no para enviar. Guárdalo como nota privada, escribe una frase directa abajo o prueba la opción de IA.')
@@ -898,7 +910,7 @@ export function messageDraft(input:string,t:(s:string)=>string,before=''){
   }
   const intent=meaning(input,before);
   const missing=gaps(input,proposal.line);
-  if(lostCommitment(input,proposal.line)||contradicts(input,proposal.line)||missing.some(k=>k==='identity'||k==='reassure'||k==='permission'||k==='boundary'&&intent.contrast)
+  if(concern==='affection'||lostCommitment(input,proposal.line)||contradicts(input,proposal.line)||missing.some(k=>k==='identity'||k==='reassure'||k==='permission'||k==='boundary'&&intent.contrast)
       ||intent.privacy&&intent.audience==='family'&&/^(minha mãe|ma mère|mi madre|my mom|my mother) /iu.test(proposal.line)){
     return {...proposal,line:'',kind:'question' as const,hint:localText('One quick detail will make this clearer—answer the question below, or try the opt-in AI rewrite.','Um detalhe rápido torna isto mais claro—responde à pergunta abaixo ou usa a revisão opcional com IA.','Um detalhe rápido deixa isso mais claro—responda à pergunta abaixo ou use a revisão opcional com IA.','Un détail rapide va clarifier ton message—réponds à la question ci-dessous ou essaie l’IA optionnelle.','Un detalle rápido aclarará tu mensaje—responde la pregunta de abajo o prueba la opción de IA.')};
   }

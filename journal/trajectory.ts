@@ -101,3 +101,25 @@ export function trajectory(history:Entry[]){
  return insights;
 }
 
+
+// Compare two different openings only within the same setting and aim.
+// Omit guesses, silence and unsent texts. Return evidence, never a diagnosis.
+export function openingComparison(rows:Entry[]){
+ const groups=new Map<string,Map<number,Entry[]>>();
+ for(const row of rows.slice().sort((a,b)=>b.at-a.at)){
+   if(row.step===4||row.result<1||row.result>3||row.where===undefined||row.where>=5||row.opening===undefined||row.opening>=5)continue;
+   const key=row.where+'-'+row.aim;
+   const group=groups.get(key)??new Map<number,Entry[]>();
+   const sample=group.get(row.opening)??[];
+   sample.push(row);group.set(row.opening,sample);groups.set(key,group);
+ }
+ for(const group of groups.values()){
+   const eligible=[...group.values()].filter(evidence);
+   if(eligible.length<2)continue;
+   const [a,b]=eligible;
+   return {aim:a[0].aim,where:a[0].where!,counts:[a,b].map(sample=>({
+     opening:sample[0].opening!,total:sample.length,understood:sample.filter(x=>x.result===1).length
+   }))};
+ }
+ return null;
+}

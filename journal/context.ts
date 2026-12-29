@@ -1,3 +1,4 @@
+import {exchange} from './exchange.js';
 import {frame} from './meaning-check.js';
 import { localText as l, respectsSpace } from './intent';
 import {track} from './dialogue';
@@ -8,6 +9,7 @@ import { sensitive } from './message-roles';
 export type Situation='listen'|'connection'|'disclosure'|'revisit'|'repair'|'belonging'|'respect'|'terms'|'permission'|'load'|'disappointment'|'sarcasm'|'declining'|'friction'|'ownership'|'other';
 export type Feeling='shame'|'guilt'|'excluded'|'resentment'|'affection'|'fear'|'hurt'|'';
 export type Scene={
+ topic?:string;
  tension?:string;
  situation:Situation; feeling:Feeling; audience:'work'|'family'|'friends'|'home'|'';
  agreed:boolean; reassured:boolean; authority:boolean; denied:boolean;
@@ -24,10 +26,10 @@ const revising=/(?:tone|too harsh|sounded|came across|embarrass|apologi|didn.t m
 const restricted=/(?:didn.t mean|not (?:for|to)|without asking|permission|paid ad|consent|only for|don.t want .{0,35}(?:posted|shared|tagged|up|online|public|website)|untag|pas pour|publicité|sans mon accord|sem pedir|anúncio|não autorizei|não para|sin permiso|no para|anuncio|sin preguntarme)/iu;
 const dissemination=/(?:post(?:ed|ing)?|forward|share|publish|use|used|tag(?:ged|ging)?|untag|photos?|pictures?|pics?|video|clip|footage|advert|ad\b|publ|partag|diffus|annonc|vidéo|vídeo|compart|divulg|fotos?|reenvi|usar|utilis|publicar)/iu;
 const soften=/(?:no worries|no stress|it.s fine|all good|don.t worry|sem problema|tranquil[oa]|não faz mal|não te preocupes|t'inquiète|pas de souci|c'est rien|no pasa nada|no te preocupes)/iu;
-const yes=/^(?:(?:oh|haha|ok|hey|yeah|yes|sim|sí|oui|d'accord|vale|claro|okey)[!,.\s]*)*(?:sure|let.s|i can|i.ll|we can|count me in|i.m in|sounds good|posso|combinado|vamos|bora|pode ser|on peut|on partage|je peux|je vais|ça marche|cuenta conmigo|podemos|dale|vamos a|lo dividimos)/iu;
+const yes=/^(?:(?:oh|haha|ok|hey|yeah|yes|sim|sí|oui|d'accord|vale|claro|okey)[!,.\s]*)*(?:sure|let.s|i can|i.ll|we can|count me in|i.m in|sounds good|posso|combinado|vamos(?!\s+vendo\b)|bora|pode ser|on peut|on partage|je peux|je vais|ça marche|cuenta conmigo|podemos|dale|vamos a|lo dividimos)/iu;
 const sarcasmCue=/(?:\bguess i(?:'ll| will) have to\b|\bmake an appointment\b|\bsqueeze me in\b|\bmust be nice\b|\bsarcas\w*\b|\bironi\w*\b|\bguilt trip\b|\bsympa de prévenir\b|\bfaudra prendre rendez-vous\b|\btendré que pedir cita\b|\bvou ter (?:de|que) marcar\b|(?:\b(?:lol|haha|mdr|jaja|kkk)\b).{0,80}(?:\b(?:afraid|sad|miss|lose|losing|hurt|frustrat|upset|triste|peur|miedo|mago)\b))/iu;
-const disappointmentCue=/(?:\b(?:disappoint\w*|let me down|let down|forgot to (?:pick|collect|meet|call|text|tell)|gave away (?:my|the)|stood me up|flaked|cancelled on me|canceled on me|didn't show|losing our|drifting apart|missed my|decepc\w*|desilus\w*|déçue?|oublié de|esqueceu de|olvidó|canceló)\b)/iu;
-const decliningCue=/(?:\b(?:introduc(?:e|tion)|networking|referral|borrow my|lend (?:my|it|the)|only spend|budget (?:is|of)|keep it (?:under|around)|pass on|turn down|declin(?:e|ing)|emprunter|prêter|présenter à|prestar|emprestar|orçamento|presupuesto)\b)/iu;
+const disappointmentCue=/(?:\b(?:disappoint\w*|let me down|let down|forgot to (?:pick|collect|meet|call|text|tell)|gave away (?:my|the)|stood me up|flaked|cancelled (?:on me|twenty|last-minute|again)|canceled (?:on me|twenty|last-minute|again)|second time this month|terceira vez|desmarca em cima da hora|didn't show|losing our|drifting apart|missed my|decepc\w*|desilus\w*|déçue?|oublié de|esqueceu de|olvidó|canceló)\b)/iu;
+const decliningCue=/(?:\b(?:introduc(?:e|tion)|networking|referral|borrow my|lend (?:my|it|the)|only spend|budget (?:is|of)|keep it (?:under|around)|pass on|turn down|declin(?:e|ing)|esgotad[ao]|exhausted|burnt out|burned out|preciso de descansar|need to rest|épuisée?|agotad[ao]|emprunter|prêter|présenter à|prestar|emprestar|orçamento|presupuesto)\b)/iu;
 const frictionCue=/(?:\b(?:can't believe|cannot believe|snapp(?:ed|ing)|owe .{0,25}an apology|yelled at|argued|dishes|chores|platos|j'en reviens pas|no me puedo creer|não acredito)\b)/iu;
 const ownershipCue=/(?:\b(?:estágio|estagio|internship|my (?:own )?(?:project|presentation)|meu (?:projecto|projeto)|mon projet|mi proyecto)\b.*\b(?:apresent|present|reclaim|conduzir|ser eu a|eu mesm[ao]|présenter|presentar)\b|\b(?:apresent|present|reclaim)\b.*\b(?:estágio|estagio|internship|meu (?:projecto|projeto)|mon projet|mi proyecto)\b)/iu;
 const no=/\b(?:not|never|no|can't|cannot|don't|won't|não|nunca|pas|jamais|unless|maybe|might|talvez|quizás|peut-être|if|si|se)\b|[?¿]/iu;
@@ -48,17 +50,20 @@ export function observe(intention:string,before=''):Scene{
  /(?:afraid|scared|terrified|worried|peur|medo|miedo|temo|préoccupée)/iu.test(s)?'fear':
  /(?:felt hurt|i was hurt|i.m hurt|disappointed|mago[ou]|decepc|blessée|déçue|dolió|decepcion)/iu.test(s)?'hurt':
  /(?:i love|care about|i miss|j'aime|me manques|adoro|saudade|gosto de|te quiero|echo de menos)/iu.test(s)?'affection':'';
+ const treatOffer=/(?:pagar(?:-lhe)? (?:um |uma |o )?(?:almoço|jantar|café)|buy (?:you|her|him) (?:a )?(?:lunch|dinner|coffee)|treat (?:you|her|him)|t'offrir (?:un |le )?(?:déjeuner|dîner|café)|invitar(?:te|la|lo) a )/iu.test(s);
  const situation:Situation=track(s,prior)|| (exclusion.test(s)?'belonging':humour.test(s)?'respect':
  publicSetting.test(all)&&correction.test(all)&&revising.test(s)?'repair':
  restricted.test(s)&&dissemination.test(s)?'permission':
  ownershipCue.test(s)&&!/\b(?:não (?:consigo|posso) apresentar|can['’]?t present|cannot present|ne peux pas présenter|no puedo presentar)\b/iu.test(s)?'ownership':
- money.test(s)&&(split.test(all)||denied&&agreed)?'terms':
+ disappointmentCue.test(all)||(reassured&&feeling==='hurt')?'disappointment':
+ (money.test(s)&&!treatOffer)&&(split.test(all)||denied&&agreed)?'terms':
  (agreed&&denied)||feeling==='resentment'?'load':
  sarcasmCue.test(all)?'sarcasm':
- disappointmentCue.test(all)||(reassured&&feeling==='hurt')?'disappointment':
  decliningCue.test(s)?'declining':
  frictionCue.test(all)?'friction':'other');
- return {situation,feeling,tension:frame(s,prior).tension,audience:situation==='connection'&&/friend|amig|copine/i.test(s)?'friends':audience,agreed,reassured,authority,denied};
+ const cues=exchange(s,prior);
+ const topic=cues.topic==='belonging'&&!cues.givingWay?'':cues.topic;
+ return {topic,situation,feeling,tension:frame(s,prior).tension,audience:situation==='connection'&&/friend|amig|copine/i.test(s)?'friends':audience,agreed,reassured,authority,denied};
 }
 
 export function feelingPrompt(scene:Scene){
@@ -288,7 +293,7 @@ export function lineLabels(scene:Scene){
   l('What my first reply left out','O que ficou por dizer','O que deixei de dizer','Ce que je n’ai pas dit','Lo que me callé'),
   l('Why being there mattered','Porque era importante estar presente','Por que era importante estar lá','Pourquoi j’avais envie de venir','Por qué me importaba estar allí'),
   l('What I’d like next time','O que gostaria da próxima vez','O que eu gostaria da próxima vez','Ce que j’aimerais la prochaine fois','Qué me gustaría la próxima vez')];
- default:return [l('What I can offer','O que posso oferecer','O que posso oferecer','Ce que je peux proposer','Lo que puedo ofrecer'),l('My limit or deadline','O meu limite ou prazo','Meu limite ou prazo','Ma limite ou mon délai','Mi límite o plazo'),l('What I want to ask','O que quero pedir','O que quero pedir','Ma demande','Lo que quiero pedir')];
+ default:return [l('What I want them to know','O que quero que saibam','O que quero dizer','Ce que je veux dire','Lo que quiero decir'),l('My limit or deadline','O meu limite ou prazo','Meu limite ou prazo','Ma limite ou mon délai','Mi límite o plazo'),l('What I want to ask','O que quero pedir','O que quero pedir','Ma demande','Lo que quiero pedir')];
  }
 }
 

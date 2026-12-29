@@ -4397,7 +4397,7 @@ html[data-theme="light"] body .replay-panel[open] .copy:disabled{
 html[data-theme="light"] body .replay-panel[open] button.keep-private,
 html[data-theme="light"] body .replay-panel[open] button.clear,
 html[data-theme="light"] body .replay-panel[open] .recipient-check button:last-child,
-html[data-theme="light"] body .replay-panel[open] .check button:not(.vd-preview):not(.draft-now):not(.copy):not(.space-first):not(.edit-intent){
+html[data-theme="light"] body .replay-panel[open] .check button:where(:not(.vd-preview):not(.draft-now):not(.copy):not(.space-first):not(.edit-intent):not([aria-pressed="true"])){
   background:#ffffff!important;color:#271546!important;border:1px solid rgba(68,36,114,.24)!important;
   text-decoration:none!important;
 }
@@ -5362,7 +5362,10 @@ html.keeping-space :is(.vd-pattern,.vd-parts,.vd-preview){display:none!important
 body .vd-inline .vd-source{border:0;min-width:0;margin:.85rem 0;padding:0;display:flex;flex-wrap:wrap;gap:.45rem}
 body .vd-inline .vd-source[hidden]{display:none}
 body .vd-inline .vd-source legend{font:600 1rem/1.45 var(--ui);padding:0 0 .5rem}
-html body .replay-panel[open] .vd-source button[aria-pressed=true]{background:#692355!important;color:white!important;box-shadow:inset 0 0 0 2px #e9afd3}
+html body .replay-panel[open] .vd-source button[aria-pressed=false]{background:transparent!important;color:var(--vd-fg)!important;border:1px solid var(--vd-edge)!important;box-shadow:none!important}
+html body .replay-panel[open] .vd-source button[aria-pressed=true]{background:#692355!important;color:#fff!important;border:1px solid #e9afd3!important;box-shadow:inset 0 0 0 1px #e9afd3!important}
+html[data-theme=light] body .replay-panel[open] .vd-source button[aria-pressed=true]{background:#681947!important;color:#fff!important;border-color:#681947!important;box-shadow:none!important}
+html[data-theme=light] body .replay-panel[open] .vd-inline > button:not([hidden]){background:#681947!important;color:#fff!important;border-color:#681947!important;font-weight:650}
 body .vd-pattern .vd-insight{border:1px solid var(--vd-edge);border-radius:.85rem;padding:.75rem .95rem}
 
 /* ============================================================================
@@ -5798,3 +5801,10 @@ html[data-theme="light"] .va-copy-guard .va-guard-ai{
 .practice-inline-link:hover,.practice-inline-link:focus-visible{text-decoration-thickness:2px;opacity:1}
 html[data-theme="light"] .practice-inline-link{color:#491b42}
 html[data-theme="dark"] .practice-inline-link,html:not([data-theme="light"]) .practice-inline-link{color:#e7d7f7}
+
+/* Keep recipient context beside the exact notes being shared. */
+body .vd-inline label.vd-address:not([hidden]){display:grid;gap:.35rem;line-height:1.45;margin:.8rem 0;max-width:100%;min-width:0}
+body .vd-inline .vd-address select{display:block;width:100%;min-width:0;max-width:100%;padding:.65rem .8rem;font:inherit;font-size:1rem;color:inherit;border:1px solid var(--vd-edge);border-radius:.65rem;background-color:transparent;min-height:46px}
+body .vd-inline .vd-address option{color:CanvasText;background-color:Canvas}
+body .vd-inline textarea:focus-visible,body .vd-inline select:focus-visible{outline-offset:3px;outline:2px solid currentColor}
+body .vd-inline .vd-address[hidden]{display:none!important}

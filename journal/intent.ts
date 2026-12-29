@@ -16,7 +16,7 @@ export function subjectOf(s:string) {
   if (/\b(?:apologi[sz]|sorry|made it about me|desculp|disculp|perd[oó]n|excuse|pardon)/iu.test(s)) return 'repair';
   if (/\b(?:credit|recap|contribution|reconhecimento|crédito|mérito|contribui|contribución)/iu.test(s)) return 'credit';
   if (/\b(?:overnight|guests?|nights? (?:a week|alone|without)|visitas?|invités?|noites?|noches?)\b/iu.test(s)) return 'guests';
-  if (/\b(?:notice|ride|lift|driving|pick.?up|avisar|avisarme|prévenir|boleia|carona)\b/iu.test(s)) return 'notice';
+  if (/\b(?:ride|lift|driving|pick.?up|boleia|carona|buscar de carro|trajet|conduire|llevarte en coche)\b/iu.test(s)) return 'notice';
   return '';
 }
 // A summary is safe only when we can account for the request, the offer

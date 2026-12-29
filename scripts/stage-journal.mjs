@@ -47,7 +47,7 @@ try {
   }
   if (expected.size) throw Error('Missing credited art ' + [...expected].join(', '));
   await mkdir(join(staging, 'journal'));
-  for (const name of ['client.ts', 'avatar.ts', 'avatar-brain.ts', 'avatar-therapy.ts', 'conversation.ts', 'interpret.ts', 'intent.ts', 'context.ts','reframe.ts','meaning-check.js','dialogue.ts', 'perspective.ts', 'trajectory.ts', 'message-roles.ts', 'pathways.ts', 'patterns.ts', 'return.ts', 'second-look.ts', 'reply.ts', 'emotions.ts', 'browse.ts', 'studio.ts', 'drafts.ts', 'planner.ts', 'compare.ts', 'recall.ts', 'meaning.ts', 'styles.css','venus.css']) {
+  for (const name of ['client.ts', 'avatar.ts', 'avatar-brain.ts', 'avatar-therapy.ts', 'conversation.ts', 'interpret.ts', 'intent.ts', 'context.ts','reframe.ts','meaning-check.js','exchange.js','exchange-reading.ts','local-versions.ts','dialogue.ts', 'perspective.ts', 'trajectory.ts', 'message-roles.ts', 'pathways.ts', 'patterns.ts', 'return.ts', 'second-look.ts', 'reply.ts', 'emotions.ts', 'browse.ts', 'studio.ts', 'drafts.ts', 'planner.ts', 'compare.ts', 'recall.ts', 'meaning.ts', 'styles.css','venus.css']) {
     await copyFile(join(root, 'journal', name), join(staging, 'journal', name));
   }
 

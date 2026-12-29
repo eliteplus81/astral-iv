@@ -475,8 +475,8 @@ export function candidateParts(raw:string,before:string){
  for(const segment of plan.clauses){
   const part=clean(segment).replace(/^(?:but |mas |mais |pero )/iu,'');
   if(part.length>158||/(?:\b(?:he|she|they|them|her|him|their|his|ela|ele|ela|dela|dele|él|ella|elle|lui|il|my friend|my mother|tell|mention|maybe|unless|secret|afraid|si jamais|peut-être|talvez|quizás)\b|je voudrais que|i want to ask|i need to tell|quero (?:pedir|dizer)|quiero (?:pedir|decir))/iu.test(part))continue;
-  const index=patterns[2].test(part)?2:patterns[1].test(part)?1:patterns[0].test(part)?0:-1;
-  if(index>=0&&!slots[index])slots[index]=sentence(part);
+  const index=patterns[2].test(part)||/^(?:quero que|quiero que|queria que|je veux que|i want you to) /iu.test(part)?2:patterns[1].test(part)?1:patterns[0].test(part)?0:-1;
+  if(index>=0){const joined=[slots[index],sentence(part)].filter(Boolean).join(' ');if(joined.length<=160)slots[index]=joined}
  }
  return slots;
 }

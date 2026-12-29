@@ -1,3 +1,4 @@
+import {exchange} from './exchange.js';
 import {localText as l,respectsSpace,backgroundOnly,containsInstructions} from './intent';
 import {unsafeNotes,sensitive} from './message-roles';
 import {observe,lineLabels} from './context';
@@ -39,6 +40,26 @@ export function installSecondLook(panel:HTMLElement,goal:HTMLTextAreaElement,dra
   const notes=document.createElement('button'),edited=document.createElement('button');
   notes.type=edited.type='button';
   choices.append(legend,notes,edited);preview.before(choices);
+  const who=document.createElement('label'),to=document.createElement('select'),question=document.createElement('span');
+  who.className='vd-address';who.hidden=true;who.append(question,to);
+  preview.after(who);
+  // This only uses the exact text being previewed. No access to private notes,
+  // remembered signs, relationship history or the optional previous message.
+  function refreshAddress(){
+    const x=exchange(preview.value);
+    const targetName=x.person||x.groupMention;
+    who.hidden=!targetName;
+    if(who.hidden){to.replaceChildren();question.textContent='';return}
+    question.textContent=l('Who will read this?','Quem vai ler a mensagem?','Quem vai ler a mensagem?','À qui écris-tu ?','¿A quién le escribes?');
+    to.replaceChildren(
+      new Option(l('Decide from my text','Usar o contexto','Usar o contexto','Déduire du texte','Deducirlo del texto'),''),
+      ...(x.person?[new Option(l('Directly to','Directamente a','Direto para','Directement à','Directamente a')+' “'+x.person+'”','person')]:[]),
+      new Option(l('Someone else','Outra pessoa','Outra pessoa','Une autre personne','Otra persona'),'other'),
+      new Option(l('A group','Um grupo','Um grupo','Un groupe','Un grupo')+(x.groupMention?' (“'+x.groupMention+'”)':''),'group')
+    );
+    to.value=x.audience;
+  }
+  to.onchange=()=>reset();
   const undo=document.createElement('button');
   undo.type='button';undo.hidden=true;
   const quick=panel.querySelector<HTMLButtonElement>('.draft-now')!;
@@ -98,7 +119,7 @@ export function installSecondLook(panel:HTMLElement,goal:HTMLTextAreaElement,dra
   const review=document.createElement('p');review.translate=false;review.className='vd-review';review.setAttribute('role','status');draft.before(review);
   const check=()=>{
     const raw=goal.value.trim(),line=draft.value.trim();
-    const tokens=(s:string):string[]=>s.toLowerCase().match(/(?:[$£€]\s*)?\d+(?:[:.,]\d+)*|\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|today|segunda|terça|quarta|quinta|sexta|sábado|domingo|lunes|martes|miércoles|jueves|viernes|mañana|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|demain)\b|amanhã/giu)||[];
+    const tokens=(s:string):string[]=>s.toLowerCase().match(/(?:[$£€]\s*)?\d+(?:[:.,]\d+)*|\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|today|segunda(?! (?:vez|cita|oportunidad|parte))|terça|quarta|quinta|sexta|sábado|domingo|lunes|martes|miércoles|jueves|viernes|mañana|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|demain)\b|amanhã/giu)||[];
     const missing=tokens(raw).filter(x=>!tokens(line).includes(x));
     if(raw.includes('?')&&!line.includes('?'))missing.push(l('the question','a pergunta','a pergunta','la question','la pregunta'));
     if(!sensitive(raw))missing.push(...gaps(raw,line).map(gapLabel));
@@ -113,7 +134,7 @@ export function installSecondLook(panel:HTMLElement,goal:HTMLTextAreaElement,dra
   };
   const syncStart=()=>{start.hidden=quick.hidden||!goal.value.trim()||respectsSpace(goal.value)||document.documentElement.classList.contains('keeping-space')};
   new MutationObserver(syncStart).observe(quick,{attributes:true,attributeFilter:['hidden']});
-  goal.addEventListener('input',()=>{clearParts();refreshParts();syncStart();check()});
+  goal.addEventListener('input',()=>{if(ai.open)clear();clearParts();refreshParts();syncStart();check()});
   earlier?.addEventListener('input',()=>{clear();clearParts();refreshParts();syncStart();check()});
   draft.addEventListener('input',check);
   panel.querySelector('.confirm button:last-child')?.addEventListener('click',()=>{clearParts();log.render()});
@@ -135,10 +156,10 @@ export function installSecondLook(panel:HTMLElement,goal:HTMLTextAreaElement,dra
     legend.textContent=l('Which text should AI review?','Que texto queres rever com IA?','Qual texto a IA deve revisar?','Quel texte veux-tu faire relire ?','¿Qué texto debe revisar la IA?');
     notes.textContent=l('What I meant','O que quis dizer','O que quis dizer','Mon intention','Lo que quise decir');
     edited.textContent=l('Current draft','Rascunho actual','Rascunho atual','Brouillon actuel','Borrador actual');
-    quick.textContent=l('Draft on this device','Escrever neste dispositivo','Escrever neste aparelho','Rédiger sur cet appareil','Redactar en este dispositivo');
+    quick.textContent=l('Draft on this device','Escrever sem IA','Escrever sem IA','Rédiger sans IA','Redactar sin IA');
     captionPrior.textContent=l('Include my earlier message for context','Incluir a minha mensagem anterior','Incluir minha mensagem anterior','Joindre mon message précédent','Incluir mi mensaje anterior');
     prior.setAttribute('aria-label',captionPrior.textContent!);
-    start.textContent=l('Review notes for AI','Rever notas para IA','Revisar notas para IA','Relire avant l’IA','Revisar notas para IA');
+    start.textContent=l('Draft with AI · review first','Escrever com IA · rever primeiro','Escrever com IA · revisar antes','Rédiger avec l’IA · vérifier d’abord','Redactar con IA · revisar antes');
     parts.querySelector('summary')!.textContent=l('Build it line by line','Escrever frase a frase','Escrever frase por frase','Écrire phrase par phrase','Escribir frase a frase');
     parts.querySelector('p')!.textContent=l('Write directly to them. Skip any line you don’t need. Only the preview becomes your draft.','Escreve à pessoa. Salta o que não se aplica. Só a pré-visualização passa ao rascunho.','Escreva para a pessoa. Pule o que não precisar. Só a prévia vira rascunho.','Écris à la personne. Saute les lignes inutiles. Seul l’aperçu devient ton brouillon.','Escríbele directamente. Omite lo que no necesites. Solo la vista previa pasa al borrador.');
     emptyHelp=parts.querySelector('p')!.textContent||'';
@@ -148,7 +169,12 @@ export function installSecondLook(panel:HTMLElement,goal:HTMLTextAreaElement,dra
     syncStart();
     if(note)note.textContent=l('Local by default. AI only if you ask.','Local por defeito. IA só se pedires.','Local por padrão. IA só se você pedir.','En local par défaut. IA sur demande.','Local por defecto. IA solo si la pides.');
     summary.textContent=l('Try an AI rewrite','Experimentar uma versão com IA','Testar uma versão com IA','Essayer une version avec IA','Probar otra versión con IA');
-    ai.querySelector('p')!.textContent=l('When you press Send, Cloudflare Workers AI uses the text below and your language to draft and check replies. Remove names and sensitive details. Check the reply before using it.','Ao carregares em Enviar, o Cloudflare Workers AI usa só o texto abaixo para redigir e rever as respostas. Retira nomes e dados sensíveis. Revê a resposta.','Ao tocar em Enviar, o Cloudflare Workers AI usa só o texto abaixo para escrever e revisar as respostas. Remova nomes e dados sensíveis. Confira a resposta.','Quand tu appuies sur Envoyer, Cloudflare Workers AI utilise uniquement le texte ci-dessous pour rédiger et vérifier les réponses. Retire les noms et les informations sensibles. Vérifie la réponse.','Al pulsar Enviar, Cloudflare Workers AI usa solo el texto de abajo para redactar y revisar las respuestas. Quita nombres y datos sensibles. Revisa la respuesta.');
+    ai.querySelector('p')!.textContent=l(
+      'Review before sending. Cloudflare Workers AI gets the text below, your language and any recipient choice. Remove sensitive details. Nothing goes to your contact.',
+      'Revê antes de enviar. A Cloudflare Workers AI recebe o texto abaixo, o idioma e a opção de destinatário, se a escolheres. Retira dados sensíveis. A pessoa não recebe nada.',
+      'Confira antes de enviar. A Cloudflare Workers AI recebe o texto abaixo, o idioma e a opção de destinatário, se você escolher uma. Remova dados sensíveis. Ninguém recebe a mensagem.',
+      'Relis avant l’envoi. Cloudflare Workers AI reçoit le texte ci-dessous, la langue et ton choix de destinataire éventuel. Retire les détails sensibles. Ton contact ne reçoit rien.',
+      'Revisa antes de enviar. Cloudflare Workers AI recibe el texto de abajo, el idioma y el tipo de destinatario que elijas. Quita los datos sensibles. Tu contacto no recibe nada.');
     preview.setAttribute('aria-label',l('Text to share with AI','Texto para a IA','Texto para a IA','Texte pour l’IA','Texto para la IA'));
     run.textContent=l('Send this text to AI','Enviar este texto à IA','Enviar este texto à IA','Envoyer ce texte à l’IA','Enviar este texto a la IA');
     undo.textContent=l('Restore my wording','Repor a minha versão','Restaurar minha versão','Rétablir mon texte','Recuperar mi versión');
@@ -193,31 +219,35 @@ export function installSecondLook(panel:HTMLElement,goal:HTMLTextAreaElement,dra
     request?.abort();request=undefined;run.disabled=false;
     results.replaceChildren();status.textContent='';
   }
-  function clear(){reset();forgetPrior();ai.open=false;preview.value='';previous='';undo.hidden=true;saved.textContent=''}
+  function clear(){reset();forgetPrior();ai.open=false;preview.value='';refreshAddress();previous='';undo.hidden=true;saved.textContent=''}
   const choose=(original:boolean)=>{
     reset();
     preview.value=original?goal.value.trim():draft.value.trim();
+    refreshAddress();
     notes.setAttribute('aria-pressed',String(original));
     edited.setAttribute('aria-pressed',String(!original));
   };
   notes.onclick=()=>choose(true);
   edited.onclick=()=>choose(false);
-  preview.oninput=()=>{reset();notes.setAttribute('aria-pressed','false');edited.setAttribute('aria-pressed','false')};
+  preview.oninput=()=>{reset();refreshAddress();notes.setAttribute('aria-pressed','false');edited.setAttribute('aria-pressed','false')};
   ai.ontoggle=()=>{
     reset();
     refreshParts();
     forgetPrior();
-    if(!ai.open){preview.value='';return}
+    if(!ai.open){preview.value='';refreshAddress();return}
     share.hidden=!earlier?.value.trim()||respectsSpace(earlier.value);
+    const priorContext=exchange(goal.value,earlier?.value||'');
     const hasPriorPromise=/(?:\b(?:yes|yeah|sure|i can|i'll|count me in|oui|d'accord|je peux|je vais|je m'en occupe|bien sûr|pas de souci|sim|posso|combinado|pode deixar|sí|puedo|cuenta conmigo|vale)\b)/iu.test(earlier?.value||'');
     captionPrior.textContent=hasPriorPromise
-      ? l('Include my earlier message (so AI acknowledges what I promised)','Incluir a minha mensagem anterior (para reconhecer o que prometi)','Incluir minha mensagem anterior (para reconhecer o que combinei)','Joindre mon message précédent (pour tenir compte de mon engagement)','Incluir mi mensaje anterior (para reconocer lo que prometí)')
+      ? l('Include my earlier message (recommended so AI acknowledges what I promised)','Incluir a minha mensagem anterior (para reconhecer o que prometi)','Incluir minha mensagem anterior (para reconhecer o que combinei)','Joindre mon message précédent (recommandé pour tenir compte de mon engagement)','Incluir mi mensaje anterior (recomendado para reconocer lo que prometí)')
+      : (priorContext.humour||priorContext.givingWay||priorContext.changedWork)
+      ? l('Include my earlier message (recommended so AI bridges what I already sent)','Incluir a minha mensagem anterior (recomendado para ligar ao que já enviei)','Incluir minha mensagem anterior (recomendado para ligar ao que já enviei)','Joindre mon message précédent (recommandé pour faire le lien avec ce que j’ai déjà envoyé)','Incluir mi mensaje anterior (recomendado para conectar con lo que ya envié)')
       : l('Include my earlier message for context','Incluir a minha mensagem anterior','Incluir minha mensagem anterior','Joindre mon message précédent','Incluir mi mensaje anterior');
     const hasDraft=!!draft.value.trim();
     choices.hidden=!hasDraft||draft.value.trim()===goal.value.trim();
     choose(!hasDraft||(!sensitive(goal.value)&&goal.value.length<=900));
     if(!hasDraft&&sensitive(goal.value)){
-      preview.value='';
+      preview.value='';refreshAddress();
       status.textContent=l('Add only the details you want to share.','Inclui só os pormenores que queres partilhar.','Inclua só os detalhes que quiser compartilhar.','Ajoute seulement ce que tu veux partager.','Incluye solo los detalles que quieras compartir.');
     }
   };
@@ -262,7 +292,7 @@ export function installSecondLook(panel:HTMLElement,goal:HTMLTextAreaElement,dra
     },6000);
     status.textContent=l('Writing…','A escrever…','Escrevendo…','Rédaction…','Redactando…');
     try{
-      const response=await fetch('/api/studio',{method:'POST',credentials:'omit',referrerPolicy:'origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'draft',consent:true,text,...(opt.checked&&prior.value.trim()?{before:prior.value.trim(),shareBefore:true}:{}),lang:document.documentElement.lang}),signal:abort.signal});
+      const response=await fetch('/api/studio',{method:'POST',credentials:'omit',referrerPolicy:'origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'draft',consent:true,text,...(!who.hidden&&to.value?{address:to.value}:{}),...(opt.checked&&prior.value.trim()?{before:prior.value.trim(),shareBefore:true}:{}),lang:document.documentElement.lang}),signal:abort.signal});
       if(response.status===422){
         if(request!==abort||blocked()||!ai.open)return;
         status.textContent=unavailable();
