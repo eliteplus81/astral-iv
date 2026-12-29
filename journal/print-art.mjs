@@ -205,9 +205,9 @@ export const cover = `<div class="venus-cover-stage" data-slideshow="cover" data
  <div class="slide-controls">
   <button type="button" class="slide-btn" data-slide-prev aria-label="Previous slide">←</button>
   <div class="slide-dots" role="tablist" aria-label="Cover plates">
-   <button type="button" class="slide-dot has-thumb" data-slide-to="0" aria-selected="true" aria-label="01"><img class="dot-thumb" src="/art/print-stage.webp" width="28" height="28" alt="" decoding="async"><span translate="no">01</span><i></i></button>
-   <button type="button" class="slide-dot has-thumb" data-slide-to="1" aria-selected="false" aria-label="02"><img class="dot-thumb" src="/art/print-cover-guest.webp" width="28" height="28" alt="" decoding="async"><span translate="no">02</span><i></i></button>
-   <button type="button" class="slide-dot has-thumb" data-slide-to="2" aria-selected="false" aria-label="03"><img class="dot-thumb" src="/art/print-cover-signs.webp" width="28" height="28" alt="" decoding="async"><span translate="no">03</span><i></i></button>
+   <button type="button" class="slide-dot has-thumb" data-slide-to="0" aria-selected="true" aria-label="01"><img class="dot-thumb" fetchpriority="low" src="/art/small/print-stage.webp" width="28" height="28" alt="" decoding="async"><span translate="no">01</span><i></i></button>
+   <button type="button" class="slide-dot has-thumb" data-slide-to="1" aria-selected="false" aria-label="02"><img class="dot-thumb" fetchpriority="low" src="/art/small/print-cover-guest.webp" width="28" height="28" alt="" decoding="async"><span translate="no">02</span><i></i></button>
+   <button type="button" class="slide-dot has-thumb" data-slide-to="2" aria-selected="false" aria-label="03"><img class="dot-thumb" fetchpriority="low" src="/art/small/print-cover-signs.webp" width="28" height="28" alt="" decoding="async"><span translate="no">03</span><i></i></button>
   </div>
   <button type="button" class="slide-btn" data-slide-next aria-label="Next slide">→</button>
   <button type="button" class="slide-btn slide-toggle" data-slide-toggle data-state="playing" aria-pressed="false" aria-label="Pause slideshow">${playPauseIcons}</button>

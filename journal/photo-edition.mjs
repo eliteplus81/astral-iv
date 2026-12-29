@@ -110,7 +110,7 @@ const signCarousel = `<section class="sign-carousel-band" aria-labelledby="carou
   <div class="sign-carousel-track" tabindex="0" role="region" aria-label="${slideText(6)}">
     ${portraitList.map((s, i) => `<article class="sign-plate-card" data-print="${swatches[i % 4]}" data-preview-img="/art/print-portrait-${s.name.toLowerCase()}.webp">
       <a class="sign-plate-main" draggable="false" href="/signs/${s.name.toLowerCase()}/">
-        <div class="sign-plate-top">${seal(i)}<span class="sign-cutout-cameo" data-print="${swatches[i % 4]}" aria-hidden="true"><img draggable="false" src="/art/print-portrait-${s.name.toLowerCase()}.webp" width="120" height="106" alt="" ${i < 6 ? 'loading="eager"' : 'loading="lazy"'} decoding="async"></span><span class="sign-plate-num" translate="no">${String(i + 1).padStart(2, '0')}</span></div>
+        <div class="sign-plate-top">${seal(i)}<span class="sign-cutout-cameo" data-print="${swatches[i % 4]}" aria-hidden="true"><img draggable="false" src="/art/small/print-portrait-${s.name.toLowerCase()}.webp" width="120" height="106" alt="" loading="lazy" fetchpriority="low" decoding="async"></span><span class="sign-plate-num" translate="no">${String(i + 1).padStart(2, '0')}</span></div>
         <strong class="pattern-lead-title">${slideText(42 + i)}</strong>
         <span class="sign-pattern-tag">${s.name}</span>
         <p>${esc(fieldworkData.portraits[i][0])}</p>

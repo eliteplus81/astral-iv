@@ -16,7 +16,20 @@ npx.cmd wrangler pages deploy --branch=main
 
 Deploying the static output on its own omits the Function. Keep the AI and PILOT bindings in wrangler.toml. Both environments use the same Workers AI allowance and KV namespace. Never put an API key in the browser bundle.
 
-The editor, Vesper and sign reflection work locally. The AI panel submits the text displayed in its review field, consent, locale and action only after a click. The provider processes that excerpt. The application does not persist submitted text in KV. The model can still misunderstand details. The editor asks the reader to accept an alternative explicitly and supports undo. If a request fails or the reader changes drafts, the original stays editable.
+## Automatic model selection
+
+The editor, Vesper and sign reflection work locally. The optional AI panel sends the reviewed text, consent, locale and action only after a click. Readers can separately opt into sharing the displayed earlier message. An earlier message without explicit consent is rejected.
+
+All five editions use the Workers AI binding through editor-model.js. Each consented request runs @cf/deepseek-ai/deepseek-v4.1-flash-1214 with reasoning_effort set to none, generating only the two drafts. A separate inference checks them against the original material. Availability errors switch remaining work to @cf/openai/gpt-oss-120b with low reasoning effort for that request only. Negative reviews and quota errors do not trigger fallback.
+
+Run `node scripts/bench-venus-ai.mjs https://venus-in-drafts.pages.dev 0 15` from the repo root for a synthetic five-edition sample. This uses live AI quota. Timings include the full POST response and both stages. Inspect returned text and rejected cases before comparing medians. Use `node scripts/bench-venus-ai.mjs https://venus-in-drafts.pages.dev 0 5 --browser` for isolated mobile-width Chrome sessions measuring from click to visible result. Both commands use invented inputs. Keep customer data out of these scripts.
+
+Quota limits, refusals and failed meaning checks do not trigger retries with a different model. If the reviewer cannot run, no AI wording is released. Check X-Editor-Writer and X-Editor-Reviewer on POST /api/studio in the browser network panel. Each label identifies the last attempted model for that stage. A successful 200 with both labels shows that both stages completed. A rejected request may lack one or both labels.
+
+Server-Timing reports elapsed milliseconds by model stage. The two stages share a 30-second wait budget. Stop waiting in the browser discards late results. It cannot retract submitted text or guarantee a running inference stops. Check a preview rejection with X-Editor-Checks for broad categories only. This header is omitted on the production domain. Never log messages, generated replies or private notes.
+
+Run node --test tests/venus-model-routing.test.mjs from the repository root for simulated failure and recovery tests. Use synthetic text for live checks. A successful request can incur two inference charges, including reasoning tokens. A model outage can add a failed attempt. The binding follows Cloudflare account access automatically. This setting does not change the account plan.
+ The application does not persist submitted text in KV. The model can still misunderstand details. The editor asks the reader to accept an alternative explicitly and supports undo. If a request fails or the reader changes drafts, the original stays editable.
 
 The optional 24-hour save stores one unencrypted reply plus an expiry time on this browser. Expired data is cleared by the open page timer or on the next visit. The remembered sign and a poll completion flag are separate. Clearing site storage removes these preferences. A shared browser is not private storage.
 

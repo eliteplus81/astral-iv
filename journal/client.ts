@@ -6,7 +6,40 @@ import { resolveBirthDateToCore, ZODIAC_SIGNS } from '../src/framework/zodiac';
 
 import './browse';
 import { installConversation } from './conversation';
-import { installAvatarAgent } from './avatar';
+// Keep the optional guide out of the initial editor and reading bundle.
+// A tap during startup takes priority over the idle load.
+function scheduleGuide(){
+  const triggers=['venus-open-session','venus-open-grounding'];
+  let pending:Promise<void>|undefined;
+  let queued:CustomEvent|undefined;
+  function load(){
+    pending??=import('./avatar').then(({installAvatarAgent})=>{
+      installAvatarAgent();
+      triggers.forEach(type=>window.removeEventListener(type,launch));
+      if(queued)window.dispatchEvent(new CustomEvent(queued.type,{detail:queued.detail}));
+      queued=undefined;
+    }).catch(()=>{
+      pending=undefined;
+      if(queued){
+        const host=document.querySelector('[data-checkin]')?.parentElement;
+        if(host&&!host.querySelector('.guide-retry')){
+          const retry=document.createElement('button');
+          retry.type='button';retry.className='guide-retry';
+          retry.textContent=({'pt-BR':'Tentar novamente','pt-PT':'Tentar de novo',fr:'Réessayer',es:'Reintentar'} as Record<string,string>)[document.documentElement.lang]||'Try again';
+          retry.onclick=()=>location.reload();host.append(retry);
+        }
+      }
+    });
+  }
+  function launch(e:Event){queued=e as CustomEvent;load()}
+  triggers.forEach(type=>window.addEventListener(type,launch));
+  // Let the first frame reach the screen before optional code competes
+  // with the chosen language, typefaces or artwork. Taps still load now.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if('requestIdleCallback' in window)window.requestIdleCallback(load,{timeout:1100});
+    else setTimeout(load,150);
+  }));
+}
 
 // Lesson headings must exist before building the table of contents.
 export function startJournal(installRecall?: () => void) {
@@ -1573,8 +1606,9 @@ export function startJournal(installRecall?: () => void) {
     show(0);
     startTimer();
     const warmSlides = () => {
-      for (let i = 1; i < slides.length; i++) {
-        const img = slides[i].querySelector<HTMLImageElement>('img');
+      if(document.hidden || !host.getClientRects().length || (navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData)return;
+      if(slides.length>1&&inView){
+        const img = slides[(current+1)%slides.length].querySelector<HTMLImageElement>('img');
         if (img && img.loading === 'lazy') img.loading = 'eager';
         img?.decode?.().catch(() => { /* ignore */ });
       }
@@ -2013,5 +2047,5 @@ export function startJournal(installRecall?: () => void) {
     sheet.querySelector<HTMLElement>(':scope > summary')?.focus();
   });
 
-  installAvatarAgent();
+  scheduleGuide();
 }

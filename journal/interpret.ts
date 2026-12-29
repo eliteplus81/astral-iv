@@ -182,7 +182,7 @@ export function buildSignBridge(signIndex: number, said: string, meant: string):
     `Points d’équilibre (${balA} et ${balB}) : tes mots protègent-ils à la fois ce qui compte pour toi et ce que l’autre doit comprendre ?`,
     `Equilibrio (${balA} y ${balB}): ¿tus palabras protegen lo que te importa y dejan claro lo que la otra persona necesita saber?`,
   );
-  return { heading, coreLine, exteriorLine, checkQuestion };
+  return { heading, coreLine, exteriorLine, checkQuestion:scene.tension?[balA+' · '+situationReading(scene,signIndex,1),balB+' · '+situationReading(scene,signIndex,2)].join('\n'):checkQuestion };
 }
 
 export function interpretMessage(

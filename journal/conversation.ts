@@ -1,3 +1,4 @@
+import {gaps,contradicts} from './meaning-check.js';
 import { earlierOffer, messageDraft, toneOptions, addressRecipient, repairOpening, urgentDraft, toneCue, withQuestion } from './reply';
 import { conflict, isPersonal, needsCare } from './emotions';
 import { t } from '../src/locale';
@@ -7,7 +8,7 @@ import {tracker} from './patterns';
 import {sensitive} from './message-roles';
 import {focusQuestion,track} from './dialogue';
 import {observe,feelingPrompt} from './context';
-import {situationReading,practiceReply} from './perspective';
+import {reflectionQuestion,situationReading,practiceReply} from './perspective';
 import {pathway} from './pathways';
 import { afterthought, contextualLens, localText, respectsSpace, containsInstructions } from './intent';
 import { buildSignBridge, interpretMessage, signGuidedDraft, type ToneClarifier } from './interpret';
@@ -493,9 +494,9 @@ export function installConversation() {
     const showTone = (repair:boolean) => {
       quickTones.replaceChildren();
       quickTones.hidden = true;
-      if(track(goal.value,original.value)||['terms','respect','repair','permission','belonging'].includes(observe(goal.value,original.value).situation)){tone.hidden=true;return}
+      if(observe(goal.value,original.value).tension||track(goal.value,original.value)||['terms','respect','repair','permission','belonging'].includes(observe(goal.value,original.value).situation)){tone.hidden=true;return}
       if (locked || own.hidden || pending || privateInvite || area.hidden) return;
-      const opts = toneOptions(original.value, draft.value, t, repair);
+      const opts = toneOptions(original.value, draft.value, t, repair).filter(([,line])=>!contradicts(goal.value,line)&&!gaps(goal.value,line).length);
       for (const [name, version] of opts) {
         const button = document.createElement('button');
         button.type = 'button';
@@ -752,8 +753,26 @@ export function installConversation() {
     sign?.addEventListener('change',syncReflection);
     window.addEventListener('astral-language',syncReflection);
     lens.addEventListener('toggle',syncReflection);
-    goal.addEventListener('input',syncReflection);
-    original.addEventListener('input',syncReflection);
+    // Only explanatory text waits for a pause. Keep draft safety, copy
+    // eligibility and no-contact state synchronous with every input.
+    let reflectionTimer=0;
+    const queueReflection=()=>{
+      clearTimeout(reflectionTimer);
+      reflectionTimer=window.setTimeout(()=>{
+        reflectionTimer=0;
+        syncReflection();
+        syncHeardAndSign();
+      },90);
+    };
+    goal.addEventListener('input',queueReflection);
+    original.addEventListener('input',queueReflection);
+    const flushReflection=()=>{
+      if(!reflectionTimer)return;
+      clearTimeout(reflectionTimer);reflectionTimer=0;
+      syncReflection();syncHeardAndSign();
+    };
+    original.addEventListener('blur',flushReflection);
+    goal.addEventListener('blur',flushReflection);
     goal.addEventListener('change',syncReflection);
     panel.addEventListener('click',syncReflection);
     const recipient = feedback.querySelector<HTMLElement>('.recipient-check')!;
@@ -763,8 +782,8 @@ export function installConversation() {
       const body = messageDraft(goal.value,t,original.value).line;
       const change = body && draft.value.endsWith(body) ? addressRecipient(body, document.documentElement.lang) : '';
       const line = change ? draft.value.slice(0,-body.length) + change : '';
-      alternative.textContent = line;
-      recipient.hidden = !line || locked || !generated || own.hidden;
+      alternative.textContent = contradicts(goal.value,line)||gaps(goal.value,line).length?'':line;
+      recipient.hidden = !alternative.textContent || locked || !generated || own.hidden;
     };
     recipient.querySelector('button')!.onclick = () => {
       if (locked || !generated || area.hidden || !alternative.textContent) return;
@@ -900,7 +919,7 @@ export function installConversation() {
       label.textContent = direct && suggestionInfo.kind!=='draft' ? 'Your reply' : 'Your draft';
       tip.hidden = sensitive(goal.value) || !direct || !goal.value.trim() || respectsSpace(goal.value) || respectsSpace(original.value) || (!suggestionInfo.line&&!afterthought(goal.value)&&!practiceReply(observe(goal.value,original.value)));
       tip.replaceChildren();
-      const focus=focusQuestion(goal.value,original.value,suggestionInfo.line);
+      const focus=reflectionQuestion(observe(goal.value,original.value),3)||focusQuestion(goal.value,original.value,suggestionInfo.line);
       const thought=focus?null:practiceReply(observe(goal.value,original.value))||afterthought(goal.value);
       if (!tip.hidden && thought) {
         const rehearsal=document.createElement('details');
@@ -1177,7 +1196,7 @@ export function installConversation() {
     const signBridgeCard = document.createElement('div');
     signBridgeCard.className = 'vd-sign-bridge-card';
     signRibbon.append(ribbonHead, bdayDetails, signBridgeCard);
-    privateNote.after(signRibbon);
+    quick.after(signRibbon);
 
     const activeSignIndex = (): number => {
       const val = sign?.value ?? ribbonSelect.value;
@@ -1392,8 +1411,7 @@ export function installConversation() {
       bdayDetails.open = false;
     });
     sign?.addEventListener('change', syncHeardAndSign);
-    original.addEventListener('input', () => { toneOverride = ''; syncHeardAndSign(); });
-    goal.addEventListener('input', syncHeardAndSign);
+    original.addEventListener('input', () => { toneOverride = ''; });
     window.addEventListener('venus-return', syncHeardAndSign);
     window.addEventListener('astral-language', () => {
       renderProgress();
@@ -1590,7 +1608,7 @@ export function installConversation() {
         draftRecap.replaceChildren();
       }
       const guided = result && !locked && !own.hidden ? signGuidedDraft(activeSignIndex(), original.value, goal.value, draft.value) : null;
-      const canApply = Boolean(guided && guided.line.trim() && guided.line.trim() !== draft.value.trim());
+      const canApply = Boolean(guided && !contradicts(goal.value,guided.line) && !gaps(goal.value,guided.line).length && guided.line.trim() && guided.line.trim() !== draft.value.trim());
       signUpgrade.hidden = !canApply;
       if (canApply && guided) {
         const whyP = document.createElement('p');

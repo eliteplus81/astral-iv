@@ -1,7 +1,7 @@
 import {localText as l,respectsSpace,backgroundOnly,containsInstructions} from './intent';
 import {unsafeNotes,sensitive} from './message-roles';
 import {observe,lineLabels} from './context';
-import {gaps,contradicts} from './meaning-check.js';
+import {frame,gaps,contradicts} from './meaning-check.js';
 import {gapLabel,candidateParts} from './dialogue';
 import {tracker} from './patterns';
 import {rememberSign,saveForLater,savedSign,signNames} from './return';
@@ -43,7 +43,20 @@ export function installSecondLook(panel:HTMLElement,goal:HTMLTextAreaElement,dra
   undo.type='button';undo.hidden=true;
   const quick=panel.querySelector<HTMLButtonElement>('.draft-now')!;
   const start=document.createElement('button');
-  start.type='button';start.translate=false;start.className='vd-preview';quick.after(start);
+  start.type='button';start.translate=false;start.className='vd-preview';quick.before(start);
+  quick.translate=false;
+  const share=document.createElement('label'), opt=document.createElement('input'), captionPrior=document.createElement('span'),prior=document.createElement('textarea');
+  share.className='vd-history-choice';
+  opt.type='checkbox';opt.autocomplete='off';share.append(opt,captionPrior);
+  prior.rows=3;prior.maxLength=900;prior.autocomplete='off';prior.translate=false;prior.dataset.personal='';prior.hidden=true;
+  run.before(share);
+  function forgetPrior(){opt.checked=false;prior.hidden=true;prior.value='';prior.remove();share.hidden=true}
+  opt.onchange=()=>{
+    reset();prior.hidden=!opt.checked;
+    prior.value=opt.checked?earlier.value.trim():'';
+    if(opt.checked){run.before(prior);prior.focus()}else prior.remove();
+  };
+  prior.oninput=reset;
   const log=tracker(lens,goal,()=>sign?.value?+sign.value:-1,blocked);
   lens.before(ai,undo);
   const parts=document.createElement('details');
@@ -125,6 +138,9 @@ export function installSecondLook(panel:HTMLElement,goal:HTMLTextAreaElement,dra
     legend.textContent=l('Which text should AI review?','Que texto queres rever com IA?','Qual texto a IA deve revisar?','Quel texte veux-tu faire relire ?','¿Qué texto debe revisar la IA?');
     notes.textContent=l('What I meant','O que quis dizer','O que quis dizer','Mon intention','Lo que quise decir');
     edited.textContent=l('Current draft','Rascunho actual','Rascunho atual','Brouillon actuel','Borrador actual');
+    quick.textContent=l('Draft on this device','Escrever neste dispositivo','Escrever neste aparelho','Rédiger sur cet appareil','Redactar en este dispositivo');
+    captionPrior.textContent=l('Include my earlier message for context','Incluir a minha mensagem anterior','Incluir minha mensagem anterior','Joindre mon message précédent','Incluir mi mensaje anterior');
+    prior.setAttribute('aria-label',captionPrior.textContent!);
     start.textContent=l('Review notes for AI','Rever notas para IA','Revisar notas para IA','Relire avant l’IA','Revisar notas para IA');
     parts.querySelector('summary')!.textContent=l('Build it line by line','Escrever frase a frase','Escrever frase por frase','Écrire phrase par phrase','Escribir frase a frase');
     parts.querySelector('p')!.textContent=l('Write directly to them. Skip any line you don’t need. Only the preview becomes your draft.','Escreve à pessoa. Salta o que não se aplica. Só a pré-visualização passa ao rascunho.','Escreva para a pessoa. Pule o que não precisar. Só a prévia vira rascunho.','Écris à la personne. Saute les lignes inutiles. Seul l’aperçu devient ton brouillon.','Escríbele directamente. Omite lo que no necesites. Solo la vista previa pasa al borrador.');
@@ -135,7 +151,7 @@ export function installSecondLook(panel:HTMLElement,goal:HTMLTextAreaElement,dra
     syncStart();
     if(note)note.textContent=l('Local by default. AI only if you ask.','Local por defeito. IA só se pedires.','Local por padrão. IA só se você pedir.','En local par défaut. IA sur demande.','Local por defecto. IA solo si la pides.');
     summary.textContent=l('Try an AI rewrite','Experimentar uma versão com IA','Testar uma versão com IA','Essayer une version avec IA','Probar otra versión con IA');
-    ai.querySelector('p')!.textContent=l('When you press Send, Cloudflare Workers AI uses only this box to draft and check replies. Remove names and sensitive details. Check the reply before using it.','Ao carregares em Enviar, o Cloudflare Workers AI usa só o texto abaixo para redigir e rever as respostas. Retira nomes e dados sensíveis. Revê a resposta.','Ao tocar em Enviar, o Cloudflare Workers AI usa só o texto abaixo para escrever e revisar as respostas. Remova nomes e dados sensíveis. Confira a resposta.','Quand tu appuies sur Envoyer, Cloudflare Workers AI utilise uniquement le texte ci-dessous pour rédiger et vérifier les réponses. Retire les noms et les informations sensibles. Vérifie la réponse.','Al pulsar Enviar, Cloudflare Workers AI usa solo el texto de abajo para redactar y revisar las respuestas. Quita nombres y datos sensibles. Revisa la respuesta.');
+    ai.querySelector('p')!.textContent=l('When you press Send, Cloudflare Workers AI uses the text below and your language to draft and check replies. Remove names and sensitive details. Check the reply before using it.','Ao carregares em Enviar, o Cloudflare Workers AI usa só o texto abaixo para redigir e rever as respostas. Retira nomes e dados sensíveis. Revê a resposta.','Ao tocar em Enviar, o Cloudflare Workers AI usa só o texto abaixo para escrever e revisar as respostas. Remova nomes e dados sensíveis. Confira a resposta.','Quand tu appuies sur Envoyer, Cloudflare Workers AI utilise uniquement le texte ci-dessous pour rédiger et vérifier les réponses. Retire les noms et les informations sensibles. Vérifie la réponse.','Al pulsar Enviar, Cloudflare Workers AI usa solo el texto de abajo para redactar y revisar las respuestas. Quita nombres y datos sensibles. Revisa la respuesta.');
     preview.setAttribute('aria-label',l('Text to share with AI','Texto para a IA','Texto para a IA','Texte pour l’IA','Texto para la IA'));
     run.textContent=l('Send this text to AI','Enviar este texto à IA','Enviar este texto à IA','Envoyer ce texte à l’IA','Enviar este texto a la IA');
     undo.textContent=l('Restore my wording','Repor a minha versão','Restaurar minha versão','Rétablir mon texte','Recuperar mi versión');
@@ -149,11 +165,38 @@ export function installSecondLook(panel:HTMLElement,goal:HTMLTextAreaElement,dra
   const preferred=savedSign();
   if(sign&&preferred!==''&&signNames[+preferred]&&!sign.value){sign.value=preferred;sign.dispatchEvent(new Event('change'))}
   let previous='',request:AbortController|undefined;
+  const stop=document.createElement('button');
+  stop.type='button';stop.hidden=true;stop.className='vd-stop';
+  const waitControls=document.createElement('span');
+  const immediate=document.createElement('button');
+  immediate.type='button';immediate.hidden=true;
+  const compareNow=document.createElement('button');
+  compareNow.type='button';compareNow.hidden=true;
+
+  draft.after(compareNow);
+  immediate.onclick=()=>{
+    if(!request||blocked())return;
+    const target=draft.value.trim()?draft:fields[1];
+    if(target!==draft){seed();parts.open=true}
+    target.focus({preventScroll:true});target.scrollIntoView({block:'center'});
+  };
+  waitControls.append(immediate,stop);status.after(waitControls);
+  function hideWait(){
+    immediate.hidden=stop.hidden=true;
+    compareNow.hidden=true;
+  }
+  stop.onclick=()=>{
+    reset();
+    status.textContent=l('Stopped waiting. Your text has already been sent to AI.','Deixaste de esperar. O texto já foi enviado à IA.','Você parou de esperar. O texto já foi enviado à IA.','Tu as arrêté d’attendre. Ton texte a déjà été envoyé à l’IA.','Has dejado de esperar. El texto ya se envió a la IA.');
+    recover();
+    (results.querySelector('button')||run).focus();
+  };
   function reset(){
+    hideWait();
     request?.abort();request=undefined;run.disabled=false;
     results.replaceChildren();status.textContent='';
   }
-  function clear(){reset();ai.open=false;preview.value='';previous='';undo.hidden=true;saved.textContent=''}
+  function clear(){reset();forgetPrior();ai.open=false;preview.value='';previous='';undo.hidden=true;saved.textContent=''}
   const choose=(original:boolean)=>{
     reset();
     preview.value=original?goal.value.trim():draft.value.trim();
@@ -166,7 +209,9 @@ export function installSecondLook(panel:HTMLElement,goal:HTMLTextAreaElement,dra
   ai.ontoggle=()=>{
     reset();
     refreshParts();
+    forgetPrior();
     if(!ai.open){preview.value='';return}
+    share.hidden=!earlier?.value.trim()||respectsSpace(earlier.value);
     const hasDraft=!!draft.value.trim();
     choices.hidden=!hasDraft||draft.value.trim()===goal.value.trim();
     choose(!hasDraft||(!sensitive(goal.value)&&goal.value.length<=900));
@@ -176,27 +221,56 @@ export function installSecondLook(panel:HTMLElement,goal:HTMLTextAreaElement,dra
     }
   };
   const unavailable=()=>l('No reliable rewrite this time. Your original is unchanged.','Sem versão fiável desta vez. O original mantém-se.','Não foi possível criar uma versão confiável. O original está intacto.','Pas de proposition fiable cette fois. Ton texte reste inchangé.','No hay una versión fiable esta vez. Tu texto no ha cambiado.');
+  function recover(){
+        if(draft.value.trim()){
+          const back=document.createElement('button');
+          back.type='button';
+          back.textContent=l('Review my draft above','Rever o rascunho acima','Revisar meu rascunho acima','Relire mon brouillon plus haut','Revisar mi borrador de arriba');
+          back.onclick=()=>{ai.open=false;draft.focus();draft.scrollIntoView({block:'center'})};
+          results.append(back);
+        }else seed();
+        parts.open=true;
+  }
   run.onclick=async()=>{
+    if(request)return;
     if(blocked()||!ai.open||respectsSpace(goal.value))return;
-    if(respectsSpace(preview.value)){reset();status.textContent=l('Respect the pause. Nothing was sent.','Respeita a pausa. Nada foi enviado.','Respeite a pausa. Nada foi enviado.','Respecte la pause. Rien n’a été envoyé.','Respeta la pausa. No se envió nada.');return}
+    if(respectsSpace(preview.value)||respectsSpace(earlier?.value||"")||respectsSpace(prior.value)){reset();status.textContent=l('Respect the pause. Nothing was sent.','Respeita a pausa. Nada foi enviado.','Respeite a pausa. Nada foi enviado.','Respecte la pause. Rien n’a été envoyé.','Respeta la pausa. No se envió nada.');return}
     const text=preview.value.trim();
     reset();
-    if(text.length<6||text.length>900){status.textContent=l('Use 6–900 characters.','Usa 6 a 900 caracteres.','Use de 6 a 900 caracteres.','Utilise 6 à 900 caractères.','Usa de 6 a 900 caracteres.');return}
+    if(prior.value.length>900||text.length<6||text.length>900){status.textContent=l('Use 6–900 characters.','Usa 6 a 900 caracteres.','Use de 6 a 900 caracteres.','Utilise 6 à 900 caractères.','Usa de 6 a 900 caracteres.');return}
     const abort=new AbortController();request=abort;run.disabled=true;
     const timer=setTimeout(()=>abort.abort(),34000);
+    stop.textContent=l('Stop waiting','Parar de esperar','Parar de esperar','Arrêter d’attendre','Dejar de esperar');
+    immediate.textContent=draft.value.trim()
+      ?l('Edit my draft now','Editar já o rascunho','Editar meu rascunho agora','Modifier mon brouillon maintenant','Editar mi borrador ahora')
+      :l('Start writing now','Começar já a escrever','Começar a escrever agora','Commencer à écrire','Empezar a escribir');
+    compareNow.textContent=l('AI review in progress','Revisão em curso','Revisão em andamento','Relecture en cours','Revisión en curso');
+    compareNow.onclick=()=>{ai.scrollIntoView({block:'center'});stop.focus({preventScroll:true})};
+    compareNow.hidden=!draft.value.trim();
+    immediate.hidden=stop.hidden=false;
+    const update=setTimeout(()=>{
+      if(request!==abort||!ai.open||blocked())return;
+      status.textContent=l('Still working on your reply. Your draft stays here if you stop waiting.','Ainda estamos a preparar a resposta. Se parares de esperar, o rascunho fica aqui.','Ainda estamos preparando a resposta. Se parar de esperar, seu rascunho fica aqui.','La réponse est en préparation. Si tu arrêtes d’attendre, ton brouillon reste ici.','Seguimos preparando la respuesta. Si dejas de esperar, tu borrador se queda aquí.');
+    },6000);
     status.textContent=l('Writing…','A escrever…','Escrevendo…','Rédaction…','Redactando…');
     try{
-      const response=await fetch('/api/studio',{method:'POST',credentials:'omit',referrerPolicy:'origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'draft',consent:true,text,lang:document.documentElement.lang}),signal:abort.signal});
+      const response=await fetch('/api/studio',{method:'POST',credentials:'omit',referrerPolicy:'origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'draft',consent:true,text,...(opt.checked&&prior.value.trim()?{before:prior.value.trim(),shareBefore:true}:{}),lang:document.documentElement.lang}),signal:abort.signal});
+      if(response.status===422){
+        if(request!==abort||blocked()||!ai.open)return;
+        status.textContent=unavailable();
+        recover();
+        return;
+      }
       if(response.status===429||response.status===503){
         if(request!==abort||blocked()||!ai.open)return;
         const normalized=(v:string)=>v.toLowerCase().replace(/[’']/g,"'").replace(/[.,!?\s]+/g,' ').trim();
         const localMain=messageDraft(text,t,earlier?.value||'');
-        const baseForTones=localMain.line||draft.value.trim()||text;
+        const baseForTones=frame(text,earlier?.value||'').tension?'':localMain.line;
         const localCandidates:[string,string][]=[];
         if(localMain.line&&normalized(localMain.line)!==normalized(text)){
           localCandidates.push([l('Clear','Clara','Clara','Clair','Claro'),localMain.line]);
         }
-        for(const [label,line] of toneOptions(earlier?.value||'',baseForTones,t,false)){
+        for(const [label,line] of baseForTones?toneOptions(earlier?.value||'',baseForTones,t,false):[]){
           if(line&&!localCandidates.some(([,seen])=>normalized(seen)===normalized(line))){
             localCandidates.push([label,line]);
           }
@@ -218,6 +292,7 @@ export function installSecondLook(panel:HTMLElement,goal:HTMLTextAreaElement,dra
         }
         return;
       }
+
       if(!response.ok)throw Error();
       const data=await response.json();
       if(request!==abort||blocked()||!ai.open)return;
@@ -244,11 +319,28 @@ export function installSecondLook(panel:HTMLElement,goal:HTMLTextAreaElement,dra
         hint.textContent=l('Read both aloud. Which one sounds like you?','Lê as duas em voz alta. Qual dirias tu?','Leia as duas em voz alta. Qual parece mais com você?','Lis les deux à voix haute. Laquelle te ressemble ?','Lee las dos en voz alta. ¿Cuál suena más a ti?');
         results.append(hint);
       }
-    }catch{if(request===abort){status.textContent=unavailable()+' '+l('Use the prompts below to shape your own reply.','Usa as sugestões abaixo para escrever a tua resposta.','Use as sugestões abaixo para escrever sua resposta.','Aide-toi des pistes ci-dessous pour rédiger ta réponse.','Usa las pistas de abajo para escribir tu respuesta.');if(!draft.value.trim())seed();parts.open=true;}}
-    finally{clearTimeout(timer);if(request===abort){run.disabled=false;request=undefined}}
+    }catch{
+      if(request===abort&&!blocked()&&ai.open){
+        results.replaceChildren();
+        status.textContent=unavailable();
+        recover();
+      }
+    }
+    finally{
+      clearTimeout(timer);clearTimeout(update);
+      if(request===abort){
+        hideWait();run.disabled=false;request=undefined;
+        if(draft.value.trim()&&results.querySelector('blockquote')){
+          compareNow.hidden=false;
+          compareNow.textContent=l('Compare AI suggestions','Comparar sugestões da IA','Comparar sugestões da IA','Comparer les propositions de l’IA','Comparar sugerencias de la IA');
+          compareNow.onclick=()=>{const next=results.querySelector('button');next?.focus({preventScroll:true});results.scrollIntoView({block:'center'})};
+        }
+      }
+    }
   };
   undo.onclick=()=>{if(!blocked()){put(previous);draft.focus()}};
   goal.addEventListener('input',clear);
+  earlier?.addEventListener('input',clear);
   draft.addEventListener('input',clear);
   sign?.addEventListener('change',updateSign);
   window.addEventListener('astral-language',()=>{clear();labels()});

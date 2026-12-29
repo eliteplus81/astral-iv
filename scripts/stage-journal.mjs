@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import { stageAudio } from './audio/stage.mjs';
 import { splitTranslations } from './journal-locales.mjs';
 import { publishReadingLinks } from '../journal/reading-links.mjs';
@@ -25,6 +26,7 @@ try {
   const staticFiles = join(staging, 'public');
   await mkdir(join(staticFiles, 'fonts'), { recursive: true });
   await mkdir(join(staticFiles, 'art'), { recursive: true });
+  await mkdir(join(staticFiles,'art','small'),{recursive:true});
   const paintings = join(root, 'journal', 'paintings');
   const sources = JSON.parse(await readFile(join(paintings, 'credits.json'), 'utf8'));
   // The composite is made from the twelve credited sign paintings and zodiac type.
@@ -37,10 +39,15 @@ try {
     if (!expected.delete(file) || hash !== createHash('sha256').update(data).digest('hex'))
       throw Error('Check artwork attribution for ' + file);
     await writeFile(join(staticFiles,'art',file), data);
+    // The small carousel uses the same verified artwork, up to 3x density.
+    if(/^print-(portrait-|cover-(guest|signs)\.|stage\.)/.test(file)){
+      const width=file.startsWith('print-portrait-')?256:144;
+      await sharp(data).resize({width,withoutEnlargement:true}).webp({quality:84}).toFile(join(staticFiles,'art','small',file));
+    }
   }
   if (expected.size) throw Error('Missing credited art ' + [...expected].join(', '));
   await mkdir(join(staging, 'journal'));
-  for (const name of ['client.ts', 'avatar.ts', 'avatar-brain.ts', 'avatar-therapy.ts', 'conversation.ts', 'interpret.ts', 'intent.ts', 'context.ts','meaning-check.js','dialogue.ts', 'perspective.ts', 'trajectory.ts', 'message-roles.ts', 'pathways.ts', 'patterns.ts', 'return.ts', 'second-look.ts', 'reply.ts', 'emotions.ts', 'browse.ts', 'studio.ts', 'drafts.ts', 'planner.ts', 'compare.ts', 'recall.ts', 'meaning.ts', 'styles.css','venus.css']) {
+  for (const name of ['client.ts', 'avatar.ts', 'avatar-brain.ts', 'avatar-therapy.ts', 'conversation.ts', 'interpret.ts', 'intent.ts', 'context.ts','reframe.ts','meaning-check.js','dialogue.ts', 'perspective.ts', 'trajectory.ts', 'message-roles.ts', 'pathways.ts', 'patterns.ts', 'return.ts', 'second-look.ts', 'reply.ts', 'emotions.ts', 'browse.ts', 'studio.ts', 'drafts.ts', 'planner.ts', 'compare.ts', 'recall.ts', 'meaning.ts', 'styles.css','venus.css']) {
     await copyFile(join(root, 'journal', name), join(staging, 'journal', name));
   }
 
@@ -134,7 +141,7 @@ try {
       .replace(/\s*↗(?=<\/a>)/g, ' ' + extArrowSvg)
       .replace('<meta name="viewport" content="width=device-width, initial-scale=1">', '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">')
       .replace('<meta name="viewport" content="width=device-width,initial-scale=1">', '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">')
-      .replace('</head>', '<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/dm-sans-latin-wght-normal.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/instrument-serif-latin-400-normal.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/instrument-serif-latin-400-italic.woff2"><script>try{var d=document.documentElement,t=localStorage.getItem("venus.theme");d.dataset.theme=(t==="light"||t==="dark")?t:(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");var h=(location.hash||"").slice(1).split("?")[0];if(h==="map"||h==="reading")d.dataset.view="map";else if(h==="archive")d.dataset.view="archive";}catch{}</script><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#120a22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Venus in Drafts"><meta property="og:site_name" content="Venus in Drafts"></head>');
+      .replace('</head>', '<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/instrument-serif-latin-400-normal.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/instrument-serif-latin-400-italic.woff2"><script>try{var d=document.documentElement,t=localStorage.getItem("venus.theme");d.dataset.theme=(t==="light"||t==="dark")?t:(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");var h=(location.hash||"").slice(1).split("?")[0];if(h==="map"||h==="reading")d.dataset.view="map";else if(h==="archive")d.dataset.view="archive";}catch{}</script><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#120a22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Venus in Drafts"><meta property="og:site_name" content="Venus in Drafts"></head>');
     if (entry.name === 'index.html') {
       const pageTitle = (branded.match(/<title>([^<]*)<\/title>/)?.[1] || 'Venus in Drafts').replaceAll('&amp;', '&');
       const pageDesc = (branded.match(/<meta name="description" content="([^"]*)"/)?.[1] || '').replaceAll('&amp;', '&').replaceAll('&quot;', '"');

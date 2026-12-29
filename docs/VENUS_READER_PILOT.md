@@ -73,3 +73,14 @@ Offer the matching card after consent. Let the reader choose her own situation. 
 
 Report counts with denominators by language. Separate witnessed first visits from self-reported returns. A simulated response, a click and a payment belong in different columns. Do not combine them.
 
+
+## Moderator worksheet
+
+Open [the offline observation form](venus-pilot.html) locally after the participant stops. Use the same release for each cohort. The participant sees only the public homepage. Do not introduce the AI, sign selector or journal first. If she asks for help, record the point of hesitation by category, then offer help if requested. Never ask her to paste a real private conversation. Stop immediately if she withdraws.
+
+Before showing any results to the participant, ask her to identify the intended recipient, anything she needed to preserve and anything she wanted to keep private. Ask her to compare these herself with the result. An accurate decision to leave a conversation alone is a valid completion. For AI use, ask what she believes was shared and at what point. If she chooses to continue, use a second unfamiliar situation with the same first sentence and a different intention.
+
+Print the anonymous session report before closing. For consenting follow-ups only, update the printed row after seven days, counting spontaneous returns among respondents and reporting missing responses separately. Destroy the sheet after aggregation within 14 days, or sooner if requested. Do not merge these observations with automated QA.
+
+Pause expansion for any disclosure, invented commitment, wrong recipient or breached request for space. Reproduce with a synthetic equivalent and retest before recruiting the next cohort. Treat repeated requests for help as a navigation issue. Report differences by edition and route. A small qualitative cohort can uncover failure modes. It cannot establish demand or justify paid access on its own.
+

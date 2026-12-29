@@ -1,3 +1,4 @@
+import {frame} from './meaning-check.js';
 import { localText as l, respectsSpace } from './intent';
 import {track} from './dialogue';
 import { sensitive } from './message-roles';
@@ -7,6 +8,7 @@ import { sensitive } from './message-roles';
 export type Situation='listen'|'connection'|'disclosure'|'revisit'|'repair'|'belonging'|'respect'|'terms'|'permission'|'load'|'disappointment'|'sarcasm'|'declining'|'friction'|'ownership'|'other';
 export type Feeling='shame'|'guilt'|'excluded'|'resentment'|'affection'|'fear'|'hurt'|'';
 export type Scene={
+ tension?:string;
  situation:Situation; feeling:Feeling; audience:'work'|'family'|'friends'|'home'|'';
  agreed:boolean; reassured:boolean; authority:boolean; denied:boolean;
 };
@@ -56,7 +58,7 @@ export function observe(intention:string,before=''):Scene{
  disappointmentCue.test(all)||(reassured&&feeling==='hurt')?'disappointment':
  decliningCue.test(s)?'declining':
  frictionCue.test(all)?'friction':'other');
- return {situation,feeling,audience:situation==='connection'&&/friend|amig|copine/i.test(s)?'friends':audience,agreed,reassured,authority,denied};
+ return {situation,feeling,tension:frame(s,prior).tension,audience:situation==='connection'&&/friend|amig|copine/i.test(s)?'friends':audience,agreed,reassured,authority,denied};
 }
 
 export function feelingPrompt(scene:Scene){

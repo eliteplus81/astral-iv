@@ -157,7 +157,7 @@ export function publish(html, route, origin, _mirrors) {
         </div>
       </div>
       <div class="qp-body" id="qp-body">
-        <figure class="qp-media"><img id="qp-img" draggable="false" src="/art/print-portrait-aries.webp" width="700" height="420" alt="" decoding="sync"></figure>
+        <figure class="qp-media"><img id="qp-img" draggable="false" src="/art/print-portrait-aries.webp" width="700" height="420" alt="" decoding="async" loading="lazy"></figure>
         <div class="qp-copy">
           <h3 id="qp-title"></h3>
           <p id="qp-desc"></p>

@@ -106,3 +106,15 @@ test('AI strips unsolicited confirmation requests and rejects formal corporate e
  assert.equal(body.warm,'');
  assert.equal(body.direct,'Thank you for offering to connect us, I am going to pass for now.');
 });
+
+test('Reject unsupported addresses or renewed criticism even when the reviewer approves',async()=>{
+ for(const [lang,before,text,warm,direct] of [
+ ['es','Sin prisa','Necesito la llave antes del sábado.','Mamá, necesito la llave antes del sábado.','Necesito la llave antes del sábado, aunque dije que no había prisa.'],
+ ['pt-BR','Dá uma olhada na aba de custos antes de pedir de novo.','Quero mostrar pra colega onde estão os valores sem fazer ela passar vergonha no grupo da equipe.','Olha a aba de custos antes de pedir de novo.','Os valores estão na aba de custos.'],
+ ['en','Hi','I need the key by Friday.','Hey Sophie, I need the key by Friday.','I need the key by Friday.']
+ ]){
+ const env={PILOT:{list:async()=>({keys:[]}),put:async()=>{}},AI:{run:async()=>({response:{warm,direct}})}};
+ const res=await post(env,{action:'draft',lang,text,before,shareBefore:true,consent:true});
+ assert.equal(res.status,200);assert.deepEqual(await res.json(),{warm:'',direct,why:''});
+ }
+});

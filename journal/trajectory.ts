@@ -61,6 +61,43 @@ export function trajectory(history:Entry[]){
  if(evidence(recent)&&evidence(earlier)&&recent[0].at-earlier[2].at>=7*86400000&&recent.filter(direct).length-earlier.filter(direct).length>=2){
    insights.push(l('Direct requests','Pedidos directos','Pedidos diretos','Demandes directes','Peticiones directas')+' · '+rate(earlier,direct)+' → '+rate(recent,direct)+'\n'+l('You recorded more direct requests in your latest three conversations than in the previous three. Did it feel easier, or were the situations different?','Nos últimos três registos fizeste mais pedidos directos do que nos três anteriores. Foi mais fácil ou as situações eram diferentes?','Você fez mais pedidos diretos nos últimos três registros do que nos três anteriores. Foi mais fácil ou as situações eram diferentes?','Tu as noté davantage de demandes directes dans tes trois derniers échanges que dans les trois précédents. Était-ce plus facile, ou les situations étaient-elles différentes ?','Anotaste más peticiones directas en las tres últimas conversaciones que en las tres anteriores. ¿Fue más fácil o eran situaciones distintas?'));
  }
+ // Hold intention and opening constant. Compare only reported feedback.
+ const known=sent.filter(r=>r.result>=1&&r.result<=3&&r.where!==undefined&&r.where<5&&r.opening!==undefined&&r.opening<5);
+ const understood=(r:Entry)=>r.result===1;
+ const cohorts=new Map<string,Entry[]>();
+ for(const r of known){
+   const key=r.aim+'-'+r.opening;
+   if(!cohorts.has(key))cohorts.set(key,[]);
+   cohorts.get(key)!.push(r);
+ }
+ for(const match of cohorts.values()){
+   const contexts=settings().map((_,i)=>match.filter(r=>r.where===i)).filter(evidence);
+   const difference=([a,b]:Entry[][])=>Math.abs(a.filter(understood).length/a.length-b.filter(understood).length/b.length);
+   const contrast=contexts.flatMap((a,i)=>contexts.slice(i+1).map(b=>[a,b])).sort((a,b)=>difference(b)-difference(a))[0];
+   if(!contrast||difference(contrast)<1/3)continue;
+   insights.push(openings()[match[0].opening!]+'\n'+l('I felt understood','Senti que me compreenderam','Senti que me entenderam','Je me suis sentie comprise','Sentí que me entendieron')+' · '+contrast.map(group=>settings()[group[0].where!]+' '+rate(group,understood)).join(' · ')+'\n'+l(
+    'You marked the same intention and opening in both settings. What did you spell out in one that you hoped would go without saying in the other?',
+    'Assinalaste a mesma intenção e a mesma forma de começar. O que disseste claramente num caso e esperaste que ficasse subentendido no outro?',
+    'Você marcou a mesma intenção e o mesmo jeito de começar. O que disse com todas as letras em um caso e deixou nas entrelinhas no outro?',
+    'Tu as indiqué la même intention et la même entrée en matière. Qu’as-tu précisé dans un cas et laissé entendre dans l’autre ?',
+    'Marcaste la misma intención y la misma forma de empezar. ¿Qué dijiste con todas las letras en un caso y dejaste entre líneas en el otro?'));
+   break;
+ }
+ // Within one relationship category, show a change only for comparable entries.
+ for(const current of known){
+   const related=known.filter(r=>r.aim===current.aim&&r.where===current.where&&r.held===current.held);
+   const newer=related.slice(0,3),older=related.slice(3,6);
+   if(!evidence(newer)||!evidence(older)||newer[2].at-older[0].at<86400000||newer[0].at-older[2].at<7*86400000)continue;
+   const now=newer[0].opening!,then=older[0].opening!;
+   if(now===then||!newer.every(r=>r.opening===now)||!older.every(r=>r.opening===then))continue;
+   insights.push(settings()[current.where!]+' · '+l('Earlier → recent','Antes → agora','Antes → agora','Avant → récemment','Antes → ahora')+'\n'+openings()[then]+' → '+openings()[now]+'\n'+l('Felt understood','Senti que me compreenderam','Senti que me entenderam','Je me suis sentie comprise','Sentí que me entendieron')+' · '+rate(older,understood)+' → '+rate(newer,understood)+'\n'+l(
+    'You changed how you opened these conversations. Which opening felt more like you, regardless of the response?',
+    'Mudaste a forma de começar estas conversas. Em qual te reconheces mais, seja qual for a resposta?',
+    'Você mudou o jeito de começar essas conversas. Qual combina mais com você, independentemente da resposta?',
+    'Tu as changé ta façon de commencer ces échanges. Laquelle te ressemble le plus, quelle que soit la réponse ?',
+    'Cambiaste tu forma de empezar estas conversaciones. ¿Cuál se parece más a ti, al margen de la respuesta?'));
+   break;
+ }
  return insights;
 }
 

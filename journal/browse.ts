@@ -131,7 +131,7 @@ if (query && category) {
         node.dataset.tags,
       ].join(' '),
     );
-    return { node, link, slug, words, heading: tokens(node.querySelector('h2')!.textContent!) };
+    return { node, link, slug, words, indexed:'', terms:words, heading: tokens(node.querySelector('h2')!.textContent!) };
   });
   const pager = document.querySelector<HTMLElement>('.pager')!;
   const prev = document.querySelector<HTMLButtonElement>('#prev')!;
@@ -279,11 +279,15 @@ if (query && category) {
     const guide = guides[route];
     const scores = cards.map((item) => {
       const { node, link, slug, heading } = item;
-      const words = [
-        ...item.words,
-        ...tokens(node.textContent || ''),
-        ...tokens(labelText(matches[slug] || '')),
-      ];
+      // Re-index only a changed card or a changed translation.
+      if(terms.length){
+        const content=(node.textContent||'')+' '+labelText(matches[slug]||'');
+        if(content!==item.indexed){
+          item.indexed=content;
+          item.terms=Array.from(new Set([...item.words,...tokens(content)]));
+        }
+      }
+      const words=item.terms;
       let inGroup =
         topic.value === 'all' ||
         node.dataset.topic === topic.value ||
@@ -375,11 +379,24 @@ if (query && category) {
     quick.querySelector('strong')!.textContent = guide?.[0] || 'Write about what happened';
     quick.querySelector('span')!.textContent = guide?.[1] || 'Start with your own words';
     const list = document.querySelector('.catalogue')!;
-    for (const item of filtered) list.append(item.node);
+
     const max = Math.max(1, Math.ceil(filtered.length / size));
     page = Math.min(Math.max(1, page), max);
     const visible = new Set(filtered.slice((page - 1) * size, page * size));
-    for (const item of cards) item.node.hidden = !visible.has(item);
+    // Let hidden rows keep their place. Moving 35 results per keystroke
+    // used to trigger translation and mount observers for the whole library.
+    for (const item of cards) {
+      const hidden=!visible.has(item);
+      if(item.node.hidden!==hidden)item.node.hidden=hidden;
+    }
+    let cursor=list.querySelector('li:not([hidden])');
+    for(const item of visible){
+      if(item.node!==cursor)list.insertBefore(item.node,cursor);
+      else{
+        cursor=cursor?.nextElementSibling??null;
+        while(cursor&&cursor.hasAttribute('hidden'))cursor=cursor.nextElementSibling;
+      }
+    }
     for (const t of tabs)
       t.setAttribute('aria-pressed', String(topic.value === t.dataset.category));
     pager.hidden = max === 1;

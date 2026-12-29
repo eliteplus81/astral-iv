@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'">
+<title>Venus in Drafts · Field notes</title>
+<style>
+*{box-sizing:border-box}body{background:#faf6ef;color:#321c36;max-width:60rem;margin:auto;padding:3vw;font:17px/1.5 system-ui}
+h1,h2{font:normal 2.1em Georgia;color:#681947;margin:.6em 0}fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:1em;border:0;padding:0;margin:1em 0}
+select,button{font:inherit;color:inherit;padding:.6em;border-radius:.5em;background:white;border:1px solid #8f7587}select{width:100%}button{cursor:pointer;margin:.25em}button:first-of-type{background:#681947;color:white}article{padding:1em 0;border-top:1px solid #decad8}output{display:block;font-weight:600}small{display:block}
+@media print{form,button,select{display:none}article{break-inside:avoid}}
+</style>
+<header>VENUS IN DRAFTS &nbsp; / &nbsp; MODERATOR COPY</header>
+<h1>What happened without a hint?</h1>
+<p>Use once per consenting adult after the uncoached task. Record categories only. No names, quotations, recordings or message text. This offline page keeps rows in memory until closed or refreshed. Print a copy for the agreed follow-up period only.</p>
+<form autocomplete="off">
+<label><input type="checkbox" required> Adult agreed to anonymous observation and knows she can stop.</label>
+<fieldset id="fields"></fieldset>
+<button>Add observation</button>
+</form>
+<h2>Observed sessions</h2><output id="total" aria-live="polite"></output>
+<div id="list"></div><button type="button" onclick="print()">Print this record</button>
+<script>
+const columns=[
+ ['Edition','en','pt-PT','pt-BR','fr','es'],
+ ['Task','Draft','Decide whether to reply','Learn about myself','Other'],
+ ['Help','Independent','Needed help','Stopped'],
+ ['Route','Device','AI','Both','Neither'],
+ ['Outcome','Would use unchanged','Minor edit','Meaning changed','Chose silence','Insight only','Unresolved','Abandoned'],
+ ['Main problem','None observed','Wrong person','Lost commitment','Invented detail','Exposed private detail','Tone or dialect','No useful wording','Navigation','Other','Unassessed'],
+ ['Understood what leaves device','Yes','No','Unassessed'],
+ ['Sign reflection','Specific insight','Generic','Misleading','Unvisited'],
+ ['Optional price question','Skipped','One-time interest','Free only','Neither'],
+ ['Week later','No permission','Pending','Returned unprompted','After reminder only','Did not return','No answer']
+];
+const rows=[],form=document.querySelector('form'),list=document.querySelector('#list'),total=document.querySelector('#total');
+let id=0;
+function choice(i){
+ const label=document.createElement('label'),s=document.createElement('select');
+ label.append(columns[i][0],s);s.required=true;s.add(new Option('Select…',''));
+ for(const opt of columns[i].slice(1))s.add(new Option(opt,opt));return label
+}
+columns.forEach((_,i)=>document.querySelector('#fields').append(choice(i)));
+form.onsubmit=e=>{e.preventDefault();rows.push({id:++id,v:Array.from(form.querySelectorAll('select'),s=>s.value)});form.reset();draw()};
+function draw(){
+ list.replaceChildren();total.textContent=rows.length+' sessions. Interest is hypothetical. Return is self-reported.';
+ for(const lang of columns[0].slice(1)){
+ const a=rows.map(r=>r.v).filter(v=>v[0]===lang);if(!a.length)continue;
+ const d=a.filter(v=>v[1]==='Draft'),f=a.filter(v=>['Returned unprompted','After reminder only','Did not return'].includes(v[9]));
+ const p=document.createElement('p');p.textContent=lang+' · Independent '+a.filter(v=>v[2]==='Independent'&&!['Unresolved','Abandoned','Meaning changed'].includes(v[4])).length+'/'+a.length+' · Draft unchanged '+d.filter(v=>v[4]==='Would use unchanged').length+'/'+d.length+' · Returned unprompted '+f.filter(v=>v[9]==='Returned unprompted').length+'/'+f.length+' respondents · Follow-up missing or pending '+a.filter(v=>['No answer','Pending'].includes(v[9])).length;list.append(p)
+ }
+ for(const r of rows){
+ const card=document.createElement('article'),line=document.createElement('strong');line.textContent='P'+r.id+' · '+r.v.slice(0,5).join(' / ');card.append(line);
+ r.v.slice(5).forEach((value,i)=>{const note=document.createElement('small');note.textContent=columns[i+5][0]+' — '+value;card.append(note)});
+ if(r.v[9]!=='No permission'){const field=choice(9),s=field.querySelector('select');s.value=r.v[9];s.options[0].disabled=true;s.onchange=()=>{r.v[9]=s.value;draw()};card.append(field)}
+ const remove=document.createElement('button');remove.textContent='Remove P'+r.id;remove.onclick=()=>{rows.splice(rows.indexOf(r),1);draw()};card.append(remove);list.append(card)
+ }
+}
+draw();
+</script></html>

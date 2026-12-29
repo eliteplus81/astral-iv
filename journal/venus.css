@@ -4397,7 +4397,7 @@ html[data-theme="light"] body .replay-panel[open] .copy:disabled{
 html[data-theme="light"] body .replay-panel[open] button.keep-private,
 html[data-theme="light"] body .replay-panel[open] button.clear,
 html[data-theme="light"] body .replay-panel[open] .recipient-check button:last-child,
-html[data-theme="light"] body .replay-panel[open] .check button:not(.draft-now):not(.copy):not(.space-first):not(.edit-intent){
+html[data-theme="light"] body .replay-panel[open] .check button:not(.vd-preview):not(.draft-now):not(.copy):not(.space-first):not(.edit-intent){
   background:#ffffff!important;color:#271546!important;border:1px solid rgba(68,36,114,.24)!important;
   text-decoration:none!important;
 }
@@ -5652,3 +5652,22 @@ body .vd-pattern .vd-early-habit h3{
 html[data-theme="light"] body .vd-pattern .vd-early-habit h3{color:#6b0d37}
 body .vd-pattern .vd-early-habit p{margin:0;font:460 .9rem/1.5 var(--ui);color:var(--vd-fg)}
 
+
+html body .replay-panel[open] .check button.vd-preview {background:#ffca79!important;color:#241934!important;border-color:transparent!important;font-weight:700}
+html[data-theme=light] body .replay-panel[open] .check button.vd-preview {background:#681947!important;color:white!important}
+.vd-inline {scroll-margin-top:5rem}
+body .replay-panel[open] .check button.draft-now.draft-now {background:transparent!important;color:inherit!important;border:1px solid currentColor!important}
+.vd-inline .vd-history-choice:not([hidden]){display:flex;align-items:center;gap:.6rem;min-height:44px;cursor:pointer}
+.vd-inline .vd-history-choice input[type=checkbox]{width:1.2rem;height:1.2rem;flex:none;accent-color:#a44967}
+.vd-inline .vd-history-choice+textarea{margin-block:.35rem .8rem;resize:vertical}
+.vd-inline [hidden]{display:none!important}
+
+/* Skip layout of distant home panels until they approach the viewport. */
+@supports (content-visibility:auto){
+  .index-main .edition-desks,.index-main .sign-carousel-band{
+    content-visibility:auto;contain-intrinsic-block-size:auto 360px;
+  }
+  .index-main .cover-stories{content-visibility:auto;contain-intrinsic-block-size:auto 450px}
+}
+.vd-inline .vd-stop{box-shadow:none!important;background:transparent!important;color:inherit!important}
+.vd-inline .vd-stop:focus-visible{outline:2px solid currentColor}

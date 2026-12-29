@@ -75,7 +75,7 @@ const verbBase: Record<string, string> = {
 export function addressRecipient(line: string, lang: string, fromWrapper = false) {
   // "I love you but I'm worried about her" already addresses a recipient.
   // Never reassign a third person's actions or possessions to that recipient.
-  if (multiplePeople(line)) return '';
+  if (/\b(?:everyone|anyone|people|friends|parents|guests|team|roommates|colleagues)\b.*\b(?:they|their|them)\b/i.test(line)||multiplePeople(line)) return '';
   let next = line;
   if (lang === 'en') {
     next = line
@@ -666,6 +666,7 @@ function isRawThirdPersonNote(text: string): boolean {
 
 import {adjust} from './context';
 import {composeDialogue} from './dialogue';
+import {reframe} from './reframe';
 import {gaps,meaning,contradicts} from './meaning-check.js';
 import {readMeaning,unsafeNotes} from './message-roles';
 import { lostCommitment, needsReview, composeIntent, containsInstructions, respectsSpace, localText, backgroundOnly } from './intent';
@@ -804,7 +805,7 @@ function suggest(input:string,t:(s:string)=>string,before='') {
   const result=baseDraft(raw,t);
   const question = (hint:string)=>({...result,line:'',hint,kind:'question' as const});
   if (respectsSpace(raw)||respectsSpace(before)) return question(localText('They asked for space. Leave this unsent.','Pediram espaço. Não envies a mensagem.','Pediram espaço. Não envie a mensagem.','La personne a demandé de l’espace. N’envoie rien.','Te han pedido espacio. No envíes nada.'));
-  const change=composeDialogue(raw,before)||adjust(raw,before);
+  const change=reframe(raw,before)||composeDialogue(raw,before)||adjust(raw,before);
   if(change)return change.line?{...result,line:change.line,hint:change.hint,fromNotes:true,kind:'draft' as const,topic:''}:question(change.hint);
   const context=readMeaning(raw,typeof document==='undefined'?'en':document.documentElement.lang);
   if(context&&!context.line)return question(context.reason==='private'?localText('How much do you want to share? Write only the part you want them to know.','Quanto queres partilhar? Escreve só o que queres que saibam.','Quanto você quer compartilhar? Escreva só o que quer contar.','Que veux-tu partager ? Écris seulement ce que tu veux dire.','¿Cuánto quieres compartir? Escribe solo lo que quieras contar.'):localText('Who should do what? Name each person in the lines below.','Quem faz o quê? Identifica cada pessoa nas frases abaixo.','Quem faz o quê? Identifique cada pessoa nas frases abaixo.','Qui doit faire quoi ? Nomme chaque personne ci-dessous.','¿Quién hace qué? Nombra a cada persona abajo.'));
@@ -856,7 +857,7 @@ export function messageDraft(input:string,t:(s:string)=>string,before=''){
   if(!proposal.line)return proposal;
   const intent=meaning(input,before);
   const missing=gaps(input,proposal.line);
-  if(contradicts(input,proposal.line)||missing.some(k=>k==='identity'||k==='reassure'||k==='permission'||k==='boundary'&&intent.contrast)
+  if(lostCommitment(input,proposal.line)||contradicts(input,proposal.line)||missing.some(k=>k==='identity'||k==='reassure'||k==='permission'||k==='boundary'&&intent.contrast)
       ||intent.privacy&&intent.audience==='family'&&/^(minha mãe|ma mère|mi madre|my mom|my mother) /iu.test(proposal.line)){
     return {...proposal,line:'',kind:'question' as const,hint:localText('I couldn’t keep every part of this in one reply. Check the pieces below before using them.','Não consegui manter tudo na resposta. Confirma cada parte antes de a usares.','Não consegui manter tudo na resposta. Confira cada parte antes de usar.','Je n’ai pas pu tout garder dans la réponse. Vérifie chaque partie avant de l’utiliser.','No pude conservar todo en la respuesta. Revisa cada parte antes de usarla.')};
   }
