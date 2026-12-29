@@ -686,11 +686,11 @@ body main.gallery>.print-strip{position:relative;display:flex;align-items:stretc
   @keyframes slide-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 }
 
-/* 2. Hero Cover 3-Plate Slideshow + Balanced Desktop Grid */
+/* 2. Hero Cover 3-Plate Stage — Action-first Desktop Grid (calm companion artwork, never competes with CTAs) */
 body #archive .library-intro:not(:has(.replay-panel[open],.reply-check[open]))>div:first-child{
-  max-width:88rem;width:min(94vw,88rem);padding:clamp(1.6rem,3vw,3rem) clamp(.6rem,2vw,1.6rem) clamp(2rem,3.5vw,3.2rem);
+  max-width:86rem;width:min(94vw,86rem);padding:clamp(1.6rem,3vw,3rem) clamp(.6rem,2vw,1.6rem) clamp(2rem,3.5vw,3.2rem);
   column-gap:clamp(1.75rem,4vw,4rem);row-gap:.35rem;
-  grid-template-columns:minmax(0,47fr) minmax(0,53fr);
+  grid-template-columns:minmax(0,58fr) minmax(0,38fr);
   grid-template-rows:auto auto auto auto auto;
   align-items:start;
 }
@@ -701,7 +701,7 @@ body #archive .library-intro .read-cover{padding:.45rem 0;min-height:44px}
 body #archive .library-intro .demo-start{padding:.45rem 0;min-height:44px}
 
 body #archive .library-intro:not(:has(.replay-panel[open],.reply-check[open]))>div:first-child>:not(.venus-cover-stage){grid-column:1}
-.venus-cover-stage{position:relative;grid-column:2;grid-row:1/6;width:100%;display:grid;gap:.85rem;align-self:start;min-width:0}
+.venus-cover-stage{position:relative;grid-column:2;grid-row:1/6;width:100%;max-width:22rem;justify-self:center;display:grid;gap:.75rem;align-self:center;min-width:0}
 body #archive .library-intro>div .venus-cover{
   position:relative;isolation:isolate;width:100%;max-width:none;aspect-ratio:1.125;min-height:0;
   overflow:visible;margin:0;border-radius:0;background:none;
@@ -4939,13 +4939,29 @@ body .research-layout .reading-context p{max-width:54ch}
   body #archive .library-intro .hero-summary .hero-lead{
     font-size:.91rem!important;line-height:1.42!important;max-width:38ch!important;margin:0 auto!important;
   }
-  /* Elevate the signature sculpted medallion right into the first mobile viewport */
+  /* Full-width stacked primary CTAs FIRST above the artwork so urgent actions never compete with art */
+  body #archive .library-intro .quick-paths{
+    order:3!important;width:100%!important;max-width:24rem!important;margin:.45rem auto 0!important;
+    gap:.62rem!important;
+  }
+  body #archive .library-intro .quick-paths:not(:has(.replay-panel[open],.reply-check[open])) :is(.replay-panel,.reply-check)>summary{
+    min-height:2.95rem!important;padding:.68rem 1rem!important;
+    font-size:.94rem!important;line-height:1.22!important;
+    border-radius:.95rem!important;white-space:normal!important;text-wrap:balance!important;
+  }
+  body #archive .library-intro .hero-secondary-row{
+    order:4!important;width:100%!important;justify-content:center!important;margin:.48rem 0 .2rem!important;
+  }
+  body #archive .library-intro .hero-secondary-row .demo-start{
+    min-height:2.4rem!important;padding:.35rem .75rem!important;font-size:.86rem!important;
+  }
+  /* Calm, compact cutout medallion rests cleanly below the two primary actions */
   body #archive .library-intro .venus-cover-stage{
-    order:3!important;width:100%!important;max-width:17.5rem!important;
-    margin:.32rem auto .75rem!important;gap:.44rem!important;
+    order:5!important;width:100%!important;max-width:15.5rem!important;
+    margin:.55rem auto .35rem!important;gap:.4rem!important;
   }
   body #archive .library-intro>div .venus-cover{
-    width:min(52vw,12.2rem)!important;margin:0 auto!important;
+    width:min(44vw,10.2rem)!important;margin:0 auto!important;
   }
   body #archive .library-intro .venus-cover-stage .cover-plate-bar{
     background:rgba(255,255,255,.06)!important;
@@ -4972,25 +4988,9 @@ body .research-layout .reading-context p{max-width:54ch}
   body #archive .library-intro .venus-cover-stage .cover-plate-bar .slide-dot.has-thumb::after{
     content:"";position:absolute;inset:-5px;
   }
-  /* Full-width stacked primary & secondary CTAs on phones (zero text clipping in all 5 languages!) */
-  body #archive .library-intro .quick-paths{
-    order:4!important;width:100%!important;max-width:24rem!important;margin:.28rem auto 0!important;
-    gap:.62rem!important;
-  }
-  body #archive .library-intro .quick-paths:not(:has(.replay-panel[open],.reply-check[open])) :is(.replay-panel,.reply-check)>summary{
-    min-height:2.95rem!important;padding:.68rem 1rem!important;
-    font-size:.94rem!important;line-height:1.22!important;
-    border-radius:.95rem!important;white-space:normal!important;text-wrap:balance!important;
-  }
-  body #archive .library-intro .hero-secondary-row{
-    order:5!important;width:100%!important;justify-content:center!important;margin:.62rem 0 .25rem!important;
-  }
-  body #archive .library-intro .hero-secondary-row .demo-start{
-    min-height:2.4rem!important;padding:.35rem .75rem!important;font-size:.86rem!important;
-  }
   /* Check-In card sits cleanly below the first screen fold (never sliced under the tab bar or Vesper) */
   body #archive .library-intro .therapy-checkin{
-    order:6!important;width:100%!important;margin-top:3.4rem!important;padding:.95rem .9rem 1rem!important;
+    order:6!important;width:100%!important;margin-top:2.2rem!important;padding:.95rem .9rem 1rem!important;
     gap:.62rem!important;border-radius:1.15rem!important;
   }
   body #archive .library-intro .therapy-checkin .checkin-head h2{

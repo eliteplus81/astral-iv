@@ -16,7 +16,7 @@ import {
   type QuickTabId,
 } from './avatar-therapy';
 
-export { getTherapyStudioMenu, L, runTherapyCommand, STUDIO_DECK, STUDIO_UI, type QuickTabId };
+export { getTherapyStudioMenu, L, runTherapyCommand, STUDIO_DECK, STUDIO_UI, tryInlineDraftFromNotes, type QuickTabId };
 
 export type AppLocale = 'en' | 'pt-BR' | 'pt-PT' | 'fr' | 'es';
 export const APP_LOCALES: readonly AppLocale[] = ['en', 'pt-BR', 'pt-PT', 'fr', 'es'];

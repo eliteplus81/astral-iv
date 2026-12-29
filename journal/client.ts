@@ -1480,7 +1480,7 @@ export function startJournal(installRecall?: () => void) {
     const intervalMs = Math.max(3500, Number(host.dataset.interval) || 6800);
     host.style.setProperty('--slide-ms', `${intervalMs}ms`);
     let current = 0;
-    let paused = reduceMotion.matches;
+    let paused = reduceMotion.matches || host.classList.contains('venus-cover-stage');
     let hovering = false;
     let focused = false;
     let dragging = false;

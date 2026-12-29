@@ -351,5 +351,31 @@ test('P0 dating regression: blocks third-person notes, mixed pronouns, and priva
   for (const ok of safeTexts) {
     assert.equal(unsafeRecipientDraft(ok), '', `Legitimate reply falsely flagged: ${ok}`);
   }
+
+  // 4. Reviewer exact messy dating note: wanting to see someone again, Thursday after 6 for an hour, worrying about sounding desperate
+  const { addressRecipient } = await server.ssrLoadModule('/journal/reply.ts');
+  const messyThirdPersonCases = [
+    'She wants to see him again, is available Thursday after 6 for an hour, and is worrying about sounding desperate.',
+    'I want to see him again. I’m available Thursday after 6 for an hour, and I’m worried about sounding desperate.',
+    'She is available Thursday after 6 for an hour and wants to see him again.',
+    'I want to see him again and I’m available Thursday after 6 for an hour.',
+  ];
+  for (const messy of messyThirdPersonCases) {
+    assert.notEqual(unsafeRecipientDraft(messy), '', `Messy dating note must be flagged unsafe: ${messy}`);
+    const draft = messageDraft(messy, (s) => s);
+    assert.notEqual(draft.kind, 'clear', `Messy dating note must NEVER be labelled clear: ${messy}`);
+    if (draft.line) {
+      assert.equal(unsafeRecipientDraft(draft.line), '', `Draft leaked unsafe text: ${draft.line}`);
+    }
+    const addr = addressRecipient(messy, 'en');
+    if (addr) {
+      assert.notEqual(unsafeRecipientDraft(addr), 'mixed-pronouns', `addressRecipient produced mixed pronouns: ${addr}`);
+    }
+  }
+  // Explicitly verify addressRecipient never produces a mixed she/him/you hybrid
+  assert.equal(
+    addressRecipient('She wants to see him again and she is available Thursday after 6 for an hour.', 'en'),
+    '',
+  );
 });
 

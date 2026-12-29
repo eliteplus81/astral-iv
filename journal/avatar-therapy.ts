@@ -2775,9 +2775,84 @@ export function runTherapyCommand(
   return { reply: getTherapyStudioMenu(opts.name || 'Vesper', loc), tab: 'studio' };
 }
 
+/** Extract a clean, recipient-ready invitation or strip meta "draft/write a message" wrappers. */
+function draftInvitationOrPrompt(rawInput: string, loc?: AppLocale): AvatarReply | null {
+  const input = rawInput.trim();
+  const activeLoc = activeAppLocale(loc);
+
+  // 1. Direct invitation prompts ("draft a coffee invitation", "coffee invitation for Thursday after 6", "invite Maya for coffee")
+  const inviteMatch = input.match(
+    /^(?:(?:please|can you|could you|help me)\s+)?(?:(?:draft|write|compose|make|create|send)\s+(?:me\s+)?(?:a|an|one)?\s*(?:quick|short|casual|warm|simple|calm|friendly)?\s*)?(?:(?:(coffee|tea|lunch|dinner|drinks?|walk|brunch|catch[- ]?up)\s+(?:invitation|invite|text|message|note))|(?:(?:invitation|invite|text|message)\s+(?:for|to)\s+(?:grab\s+|get\s+|have\s+|go for\s+)?(?:a\s+)?(coffee|tea|lunch|dinner|drinks?|walk|brunch|catch[- ]?up))|(?:invite\s+(?:[\p{L}'’-]+\s+){0,3}(?:for|to)\s+(?:a\s+)?(coffee|tea|lunch|dinner|drinks?|walk|brunch|catch[- ]?up)))\b(.*)$/iu,
+  );
+  if (inviteMatch) {
+    const rawAct = (inviteMatch[1] || inviteMatch[2] || inviteMatch[3] || 'coffee').toLowerCase();
+    const rest = (inviteMatch[4] || '')
+      // Strip private worries / meta instructions so they never leak into the invitation
+      .replace(/(?:,?\s*(?:and\s+)?(?:i(?:'m|’m| am)?\s+)?(?:worr(?:y|ies|ied|ying)|afraid|scared|nervous)\b.*)$/iu, '')
+      .replace(/(?:,?\s*without\s+(?:sounding|seeming|looking|appearing|being)\b.*)$/iu, '')
+      // Strip recipient meta labels like "to Maya" / "for a friend" / "for my coworker" while keeping time/day/duration
+      .replace(/^\s*(?:to|for|with)\s+(?:my\s+(?:friend|date|crush|colleague|coworker|sister|brother|neighbor|neighbour|partner|boss|manager)|a\s+(?:friend|colleague|coworker|neighbor|neighbour)|someone|him|her|them)\b/iu, '')
+      .replace(/^\s*to\s+[A-Z][\p{L}'’-]+\b/u, '')
+      .replace(/^[\s,—–:-]+/, '')
+      .replace(/[.!?]+$/, '')
+      .trim();
+
+    // Extract clean timing phrase if present (day, time, duration, week, weekend, tomorrow, tonight)
+    const timingMatch = rest.match(
+      /\b((?:(?:on|for|this|next)\s+)?(?:(?:mon|tue(?:s)?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?|today|tonight|tomorrow|this week|next week|this weekend|next weekend|sometime this week|sometime next week)(?:\s+(?:morning|afternoon|evening|night|(?:at|after|around|before)\s+\d+(?::\d\d)?(?:\s*(?:am|pm))?))?(?:\s+for\s+(?:about\s+)?(?:an?\s+hour|\d+\s*(?:min(?:utes?)?|hours?|hrs?)))?)\b/i,
+    );
+    const when = timingMatch ? timingMatch[1].replace(/^(?:on|for)\s+/i, '').trim() : '';
+
+    const actPhrase =
+      rawAct === 'coffee' ? L(['grab coffee', 'tomar um café', 'tomar um café', 'prendre un café', 'tomar un café'], activeLoc)
+      : rawAct === 'tea' ? L(['grab tea', 'tomar um chá', 'tomar um chá', 'prendre un thé', 'tomar un té'], activeLoc)
+      : rawAct === 'lunch' ? L(['grab lunch', 'almoçar', 'almoçar', 'déjeuner ensemble', 'comer juntos'], activeLoc)
+      : rawAct === 'dinner' ? L(['get dinner', 'jantar', 'jantar', 'dîner ensemble', 'cenar juntos'], activeLoc)
+      : rawAct.startsWith('drink') ? L(['grab a drink', 'beber um copo', 'tomar um drink', 'prendre un verre', 'tomar algo'], activeLoc)
+      : rawAct === 'walk' ? L(['go for a walk', 'dar uma volta', 'dar uma caminhada', 'aller marcher', 'dar un paseo'], activeLoc)
+      : rawAct === 'brunch' ? L(['get brunch', 'ir ao brunch', 'tomar um brunch', 'faire un brunch', 'ir a un brunch'], activeLoc)
+      : L(['catch up', 'pôr a conversa em dia', 'colocar o papo em dia', 'se voir un moment', 'ponernos al día'], activeLoc);
+
+    const line = when
+      ? L([
+          `Would you like to ${actPhrase} ${when}?`,
+          `Queres ${actPhrase} ${when}?`,
+          `Você topa ${actPhrase} ${when}?`,
+          `Ça te dirait de ${actPhrase} ${when} ?`,
+          `¿Te apetece ${actPhrase} ${when}?`,
+        ], activeLoc)
+      : L([
+          `Would you like to ${actPhrase} sometime this week?`,
+          `Queres ${actPhrase} esta semana?`,
+          `Você topa ${actPhrase} essa semana?`,
+          `Ça te dirait de ${actPhrase} cette semaine ?`,
+          `¿Te apetece ${actPhrase} esta semana?`,
+        ], activeLoc);
+
+    return buildInlineDraftReply(line, loc);
+  }
+
+  // 2. General "draft / write a message saying ..." wrappers
+  const wrapMatch = input.match(
+    /^(?:(?:please|can you|could you|help me)\s+)?(?:draft|write|compose)\s+(?:me\s+)?(?:a|an|one)?\s*(?:quick|short|casual|warm|calm|simple|polite)?\s*(?:text|message|reply|note|email)\s+(?:saying|that|to\s+say)\s+(.+)$/iu,
+  );
+  if (wrapMatch && wrapMatch[1].trim().length >= 8) {
+    const inner = wrapMatch[1].trim();
+    const res = messageDraft(inner, t);
+    if (res.line && (res.kind === 'draft' || res.kind === 'clear')) {
+      return buildInlineDraftReply(res.line, loc);
+    }
+  }
+
+  return null;
+}
+
 /** Try turning freeform messy user notes or constraint-bearing questions directly into an in-bubble draft. */
 export function tryInlineDraftFromNotes(rawInput: string, loc?: AppLocale): AvatarReply | null {
   const input = rawInput.trim();
+  if (input.length < 12) return null;
+  const directPrompt = draftInvitationOrPrompt(input, loc);
+  if (directPrompt) return directPrompt;
   if (input.length < 24) return null;
   // Pure short coaching questions without personal facts/recipients belong to guided coaching, not auto-drafting.
   const isQuestion = /\?$/.test(input) || /^(?:how|what|should|can|is|do|como|comment|que|qu['’]|est-ce)\b/i.test(input);

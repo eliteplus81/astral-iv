@@ -680,7 +680,11 @@ export function installConversation() {
     copyGuard.hidden = true;
     draftCopyBtn.before(copyGuard);
     const syncCopyGuard = () => {
-      const reason = !locked ? unsafeRecipientDraft(draft.value) : '';
+      const draftReason = !locked ? unsafeRecipientDraft(draft.value) : '';
+      const noteReason = !locked && !draftReason && !draft.value.trim() && !own.hidden && !area.hidden
+        ? unsafeRecipientDraft(goal.value)
+        : '';
+      const reason = draftReason || noteReason;
       if (!reason) {
         copyGuard.hidden = true;
         copyGuard.replaceChildren();
@@ -699,43 +703,49 @@ export function installConversation() {
       const detail = document.createElement('p');
       detail.textContent = reason === 'private-fear'
         ? localText(
-            'This box still holds private worries or self-doubt. Edit it into one calm line to them—or review your private note with opt-in AI.',
-            'Esta caixa ainda contém receios privados. Edita para uma frase directa—ou revê a nota privada com IA opcional.',
-            'Essa caixa ainda tem medos privados. Edite para uma frase direta—ou revise a nota privada com IA opcional.',
-            'Ce texte contient encore des craintes privées. Modifie-le en une phrase directe—ou passe par la reformulation IA optionnelle.',
-            'Este texto aún tiene miedos privados. Edítalo en una frase directa—o revisa tu nota privada con IA opcional.',
+            'Your notes still hold private worries or self-doubt. Write one direct line to them—or use the opt-in AI rewrite right now.',
+            'As tuas notas ainda contêm receios privados. Escreve uma frase directa—ou usa a revisão opcional com IA agora.',
+            'Suas notas ainda têm medos privados. Escreva uma frase direta—ou use a revisão opcional com IA agora.',
+            'Tes notes contiennent encore des craintes privées. Écris une phrase directe—ou lance la reformulation IA optionnelle maintenant.',
+            'Tus notas aún tienen miedos privados. Escribe una frase directa—o usa la opción de IA ahora.',
           )
         : reason === 'mixed-pronouns'
         ? localText(
-            'This mixes second person (“you”) and third person (“him/her”). Address them directly in one voice—or review your note with opt-in AI.',
-            'Isto mistura segunda e terceira pessoa. Dirige-te à pessoa directamente—ou revê a nota com IA opcional.',
-            'Isso mistura “você” e terceira pessoa (“ele/ela”). Fale direto com a pessoa—ou revise a nota com IA opcional.',
-            'Ce texte mélange « tu » et « il/elle ». Adresse-toi directement à la personne—ou passe par l’IA optionnelle.',
-            'Este texto mezcla «tú» y «él/ella». Dirígete directamente a la persona—o revisa tu nota con IA opcional.',
+            'This mixes second person (“you”) and third person (“she/he/him/her”). Clarify who you’re texting in one voice—or use the opt-in AI rewrite right now.',
+            'Isto mistura segunda e terceira pessoa. Clarifica a quem escreves numa só voz—ou usa a revisão opcional com IA agora.',
+            'Isso mistura “você” e terceira pessoa. Fale direto com a pessoa em uma só voz—ou use a revisão opcional com IA agora.',
+            'Ce texte mélange « tu » et la troisième personne. Adresse-toi directement à la personne—ou lance l’IA optionnelle maintenant.',
+            'Esto mezcla «tú» y tercera persona. Escríbele directamente en una sola voz—o usa la opción de IA ahora.',
           )
         : localText(
-            'This still reads like third-person background notes, not a message to send. Address them directly—or review your note with opt-in AI.',
-            'Isto ainda soa a notas na terceira pessoa, não a uma mensagem para enviar. Dirige-te directamente—ou revê com IA opcional.',
-            'Isso ainda parece nota em terceira pessoa, não uma mensagem para enviar. Fale direto com a pessoa—ou revise com IA opcional.',
-            'Ce texte ressemble encore à des notes à la troisième personne. Adresse-toi directement à la personne—ou passe par l’IA optionnelle.',
-            'Esto aún suena a notas en tercera persona, no a un mensaje listo. Escríbele directamente—o revisa con IA opcional.',
+            'Speaker identity is ambiguous or written in third-person notes. Write one direct first-person line to them—or use the opt-in AI rewrite right now.',
+            'Isto ainda está na terceira pessoa ou com quem fala ambíguo. Escreve directamente na primeira pessoa—ou usa a revisão opcional com IA agora.',
+            'Isso ainda está em terceira pessoa ou com quem fala ambíguo. Escreva direto na primeira pessoa—ou use a revisão opcional com IA agora.',
+            'Ce texte reste à la troisième personne ou ambigu. Écris directement à la première personne—ou lance l’IA optionnelle maintenant.',
+            'Esto sigue en tercera persona o con hablante ambiguo. Escribe directamente en primera persona—o usa la opción de IA ahora.',
           );
       const aiBtn = document.createElement('button');
       aiBtn.type = 'button';
       aiBtn.className = 'vd-guard-ai';
       aiBtn.textContent = localText(
-        'Review as private note with AI',
-        'Rever nota privada com IA',
-        'Revisar nota privada com IA',
-        'Relire cette note avec l’IA',
-        'Revisar nota privada con IA',
+        'Rewrite with opt-in AI',
+        'Reescrever com IA opcional',
+        'Reescrever com IA opcional',
+        'Reformuler avec l’IA optionnelle',
+        'Reescribir con IA opcional',
       );
       aiBtn.onclick = () => {
         const aiBox = panel.querySelector<HTMLDetailsElement>('details.vd-inline');
         if (aiBox) {
           aiBox.hidden = false;
           aiBox.open = true;
-          aiBox.querySelector('summary')?.focus({ preventScroll: true });
+          const aiField = aiBox.querySelector<HTMLTextAreaElement>('textarea');
+          if (aiField && !aiField.value.trim()) {
+            aiField.value = (draft.value.trim() || goal.value.trim());
+            aiField.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          const runBtn = aiBox.querySelector<HTMLButtonElement>(':scope > button') || aiBox.querySelector('summary');
+          runBtn?.focus({ preventScroll: true });
           aiBox.scrollIntoView({ block: 'start' });
         }
       };
@@ -858,11 +868,11 @@ export function installConversation() {
     const recipient = feedback.querySelector<HTMLElement>('.recipient-check')!;
     const alternative = recipient.querySelector('p')!;
     const suggestRecipient = () => {
-      // Never rewrite the quoted apology or count its pronouns as part of the reader’s intent.
+      // Never rewrite the quoted apology or offer a suggestion that still mixes pronouns or leaks private fears.
       const body = messageDraft(goal.value,t,original.value).line;
       const change = body && draft.value.endsWith(body) ? addressRecipient(body, document.documentElement.lang) : '';
       const line = change ? draft.value.slice(0,-body.length) + change : '';
-      alternative.textContent = contradicts(goal.value,line)||gaps(goal.value,line).length?'':line;
+      alternative.textContent = !line || unsafeRecipientDraft(line) || contradicts(goal.value,line) || gaps(goal.value,line).length ? '' : line;
       recipient.hidden = !alternative.textContent || locked || !generated || own.hidden;
     };
     recipient.querySelector('button')!.onclick = () => {
@@ -913,8 +923,12 @@ export function installConversation() {
       }
       clearValidation();
       more[2].click();
+      syncCopyGuard();
       draft.focus({preventScroll:true});
-      draft.scrollIntoView({block:'center'});
+      requestAnimationFrame(() => {
+        syncCopyGuard();
+        (!copyGuard.hidden ? copyGuard : draft).scrollIntoView({block:'center'});
+      });
     };
     goal.addEventListener('input', clearValidation);
     panel.querySelector('.confirm button:last-child')!.addEventListener('click', clearValidation);
@@ -1045,6 +1059,7 @@ export function installConversation() {
         proposal.hidden = true;
         if (generated) put('');
         draft.placeholder=t('What would you like to say about that?');
+        syncCopyGuard();
         return;
       }
       draft.removeAttribute('placeholder');
@@ -1096,9 +1111,9 @@ export function installConversation() {
       if (target?.closest('.next-options button,.pause-options button,.more-outcomes button,.question-toggle')) prepare();
       else if (!generated) refresh();
       if (event.isTrusted && target?.closest('.next-options button,.pause-options button,.more-outcomes button')) {
-        const result = !area.hidden ? area : !note.hidden ? note :
+        const result = !area.hidden ? (!copyGuard.hidden ? copyGuard : area) : !note.hidden ? note :
           check.querySelector<HTMLElement>('.space:not([hidden]),.pause:not([hidden]),.leave:not([hidden])');
-        result?.scrollIntoView({block:'nearest'});
+        result?.scrollIntoView({block:'start'});
       }
     });
     panel.addEventListener('click', event => {
@@ -1854,7 +1869,7 @@ export function installConversation() {
       refreshDemo();
       if (event.target.closest('.space-first,.pause-options button,.more-outcomes button,.next-options button')) {
         const visible = check.querySelector<HTMLElement>('.space:not([hidden]),.pause:not([hidden]),.leave:not([hidden]),.outcome-note:not([hidden]),.reply-area:not([hidden])');
-        visible?.scrollIntoView({block:'nearest'});
+        (visible === area && !copyGuard.hidden ? copyGuard : visible)?.scrollIntoView({block:'start'});
       }
     });
     window.addEventListener('astral-language', () => {

@@ -392,4 +392,28 @@ test('Full in-bubble avatar therapy studio runs all 8 modalities without leaving
       assert.doesNotMatch(blob, physRe, `Physiological guarantee found in ${cmd} (${locale}): ${blob}`);
     }
   }
+
+  // 13. P1 Vesper first-try coffee invitation drafting (never asks user to paste details again!)
+  const { answerAvatarQuery: askAvatar, DEFAULT_CONFIG: baseCfg } = await server.ssrLoadModule('/journal/avatar.ts');
+  const coffeeBare = askAvatar('Draft a coffee invitation', { kind: 'home' }, baseCfg);
+  assert.ok(coffeeBare.draft, 'Vesper should return an immediate editable draft for a coffee invitation');
+  assert.match(coffeeBare.draft, /coffee/i);
+  assert.doesNotMatch(coffeeBare.text, /paste your rough/i);
+
+  const coffeeTimed = askAvatar(
+    'Draft a coffee invitation for Thursday after 6 for an hour, worried about sounding desperate',
+    { kind: 'home' },
+    baseCfg,
+  );
+  assert.ok(coffeeTimed.draft);
+  assert.match(coffeeTimed.draft, /coffee.*Thursday after 6 for an hour/i);
+  assert.doesNotMatch(coffeeTimed.draft, /desperate|worried/i);
+
+  const coffeeMaya = askAvatar(
+    'Help me draft a coffee invitation to Maya for Saturday morning',
+    { kind: 'home' },
+    baseCfg,
+  );
+  assert.ok(coffeeMaya.draft);
+  assert.match(coffeeMaya.draft, /coffee.*Saturday morning/i);
 });

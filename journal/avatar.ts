@@ -16,6 +16,7 @@ import {
   getTherapyStudioMenu,
   runTherapyCommand,
   summarizeCurrentPage,
+  tryInlineDraftFromNotes,
   type AppLocale,
   type AuraId,
   type AvatarAction,
@@ -44,6 +45,7 @@ export {
   getTherapyStudioMenu,
   runTherapyCommand,
   summarizeCurrentPage,
+  tryInlineDraftFromNotes,
   type AppLocale,
   type AuraId,
   type AvatarAction,
@@ -1755,11 +1757,23 @@ export function installAvatarAgent(): void {
     if (cmd.startsWith('tx:')) {
       if (cmd === 'tx:draft:0') {
         const carried = extractPageDraftText(document);
-        if (carried) {
-          activeDraftSource = carried.source;
+        const priorChat = !carried && activeDraftSource.trim().length >= 12 &&
+          !/^(?:draft|write a clearer message|open (?:message )?drafter|help me (?:write|draft)(?: a message)?|dark mode|light mode|switch to|mute|speak|search |show |what is)/i.test(activeDraftSource.trim())
+          ? activeDraftSource.trim()
+          : '';
+        if (carried || priorChat) {
+          const sourceText = carried ? carried.source : priorChat;
+          activeDraftSource = sourceText;
           activeTherapyCmd = 'tx:draft:0';
           activeToneMode = 'base';
-          if (carried.draft && !unsafeRecipientDraft(carried.draft)) {
+          if (priorChat) {
+            const directFromChat = tryInlineDraftFromNotes(priorChat);
+            if (directFromChat) {
+              setMode('bubble', directFromChat, true, false);
+              return;
+            }
+          }
+          if (carried && carried.draft && !unsafeRecipientDraft(carried.draft)) {
             setMode('bubble', {
               stage: localText(
                 'Message Drafter · From Your Page',
@@ -1783,7 +1797,7 @@ export function installAvatarAgent(): void {
             }, true, false);
             return;
           }
-          const shaped = messageDraft(carried.meant || carried.draft, t, carried.said);
+          const shaped = messageDraft(carried ? (carried.meant || carried.draft) : priorChat, t, carried ? carried.said : '');
           if (shaped.kind === 'draft' && shaped.line && !unsafeRecipientDraft(shaped.line)) {
             setMode('bubble', {
               stage: localText(
@@ -1794,11 +1808,36 @@ export function installAvatarAgent(): void {
                 'Redactar · Desde tus Notas',
               ),
               text: localText(
-                'I carried over your notes from the page and shaped them into a calm first draft—edit any word below:',
-                'Trouxe as tuas notas da página e transformei-as num rascunho calmo—edita o que quiseres abaixo:',
-                'Trouxe suas notas da página e transformei em um rascunho calmo—edite o que quiser abaixo:',
-                'J’ai repris tes notes de la page pour en faire un premier brouillon calme—modifie-le ci-dessous :',
-                'Traje tus notas de la página y las convertí en un borrador tranquilo—edítalo abajo:',
+                'I carried over your notes and shaped them into a calm first draft—edit any word below:',
+                'Trouxe as tuas notas e transformei-as num rascunho calmo—edita o que quiseres abaixo:',
+                'Trouxe suas notas e transformei em um rascunho calmo—edite o que quiser abaixo:',
+                'J’ai repris tes notes pour en faire un premier brouillon calme—modifie-le ci-dessous :',
+                'Traje tus notas y las convertí en un borrador tranquilo—edítalo abajo:',
+              ),
+              draft: shaped.line,
+              actions: [
+                { label: L(STUDIO_UI.copyDraft), run: 'act:copy-inline-draft', primary: true },
+                { label: L(STUDIO_UI.addQuestion), run: 'tx:draft:ask' },
+              ],
+            }, true, false);
+            return;
+          }
+          const isUnsafe = Boolean(unsafeRecipientDraft(sourceText));
+          if (!isUnsafe && priorChat && shaped.kind === 'clear' && shaped.line) {
+            setMode('bubble', {
+              stage: localText(
+                'Message Drafter · Carried Over',
+                'Redigir Mensagem · Retomado',
+                'Escrever Mensagem · Retomado',
+                'Rédaction · Repris',
+                'Redactar · Retomado',
+              ),
+              text: localText(
+                'I kept what you wrote—adjust the tone or tweak any wording directly below:',
+                'Mantive o que escreveste—ajusta o tom ou edita directamente abaixo:',
+                'Mantive o que você escreveu—ajuste o tom ou edite direto abaixo:',
+                'J’ai gardé ton texte—ajuste le ton ou modifie directement ci-dessous :',
+                'Conservé lo que escribiste—ajusta el tono o edita abajo:',
               ),
               draft: shaped.line,
               actions: [
@@ -1810,29 +1849,29 @@ export function installAvatarAgent(): void {
           }
           setMode('bubble', {
             stage: localText(
-              'Private Note · From Your Page',
-              'Nota Privada · Da Tua Página',
-              'Nota Privada · Da Sua Página',
-              'Note Privée · Depuis ta Page',
-              'Nota Privada · Desde tu Página',
+              'Private Note · Carried Over',
+              'Nota Privada · Retomada',
+              'Nota Privada · Retomada',
+              'Note Privée · Reprise',
+              'Nota Privada · Retomada',
             ),
             text: shaped.hint || localText(
-              'I brought over what you entered on the page, kept as a private note so it cannot be copied as a reply yet. Write one direct line to them—or review it with opt-in AI.',
-              'Trouxe o que escreveste na página como nota privada para não ser copiada por engano. Escreve uma frase directa—ou revê com IA opcional.',
-              'Trouxe o que você escreveu na página como nota privada para não ser copiada por engano. Escreva uma frase direta—ou revise com IA opcional.',
-              'J’ai repris ton texte comme note privée afin qu’il ne soit pas copié par erreur. Écris une phrase directe—ou passe par l’IA optionnelle.',
-              'Traje tu texto como nota privada para que no se copie por error. Escribe una frase directa—o revísalo con IA opcional.',
+              'I carried over your notes, kept as a private note so they cannot be copied as a reply yet. Write one direct line to them—or review with opt-in AI.',
+              'Trouxe as tuas notas como nota privada para não serem copiadas por engano. Escreve uma frase directa—ou revê com IA opcional.',
+              'Trouxe suas notas como nota privada para não serem copiadas por engano. Escreva uma frase direta—ou revise com IA opcional.',
+              'J’ai repris tes notes comme note privée afin qu’elles ne soient pas copiées par erreur. Écris une phrase directe—ou passe par l’IA optionnelle.',
+              'Traje tus notas como nota privada para que no se copien por error. Escribe una frase directa—o revísala con IA opcional.',
             ),
-            draft: carried.source,
+            draft: sourceText,
             privateDraft: true,
             actions: [
               {
                 label: localText(
-                  'Review as private note with AI',
-                  'Rever nota privada com IA',
-                  'Revisar nota privada com IA',
-                  'Relire cette note avec l’IA',
-                  'Revisar nota privada con IA',
+                  'Rewrite with opt-in AI',
+                  'Reescrever com IA opcional',
+                  'Reescrever com IA opcional',
+                  'Reformuler avec l’IA optionnelle',
+                  'Reescribir con IA opcional',
                 ),
                 run: 'act:compose-notes',
                 primary: true,
@@ -2286,7 +2325,9 @@ export function installAvatarAgent(): void {
     if (!q) return;
     askInput.value = '';
     activeTherapyCmd = '';
-    activeDraftSource = q;
+    if (!/^(?:switch to |dark mode|light mode|mute|unmute|speak |call yourself|search |crystal orb)/i.test(q)) {
+      activeDraftSource = q;
+    }
     const ctx = detectPageContext(location.pathname, location.hash, document);
     const reply = answerAvatarQuery(q, ctx, cfg, document);
     renderReply(reply, true, q);
