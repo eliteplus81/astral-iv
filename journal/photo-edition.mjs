@@ -123,8 +123,8 @@ const signCarousel = `<section class="sign-carousel-band" aria-labelledby="carou
   </div>
 </section>`;
 const editionDesks = `<section class="edition-desks" aria-label="${slideText(38)}">
-  <a class="desk-tile" data-print="vermillion" href="/#archive"><span class="desk-mark" aria-hidden="true">${deskIcons.library}</span><strong>${slideText(60)}</strong><p>${slideText(37)}</p></a>
   <a class="desk-tile" data-print="garden" href="/casebook/"><span class="desk-mark" aria-hidden="true">${deskIcons.plan}</span><strong>${slideText(61)}</strong><p>${slideText(39)}</p></a>
+  <a class="desk-tile" data-print="vermillion" href="/#archive"><span class="desk-mark" aria-hidden="true">${deskIcons.library}</span><strong>${slideText(60)}</strong><p>${slideText(37)}</p></a>
   <a class="desk-tile" data-print="lagoon" href="/research/"><span class="desk-mark" aria-hidden="true">${deskIcons.research}</span><strong>${slideText(62)}</strong><p>${slideText(40)}</p></a>
 </section>`;
 const optionalPatterns = `<details class="patterns-optional">
@@ -138,7 +138,7 @@ export const coverIntro = `<div class="library-intro"><div>
   <div class="hero-summary"><p class="hero-lead">${f(2)}</p></div>
   <div class="quick-paths"><div data-replay="" data-own-first></div>${replyCheck}</div>
   ${replyCompanion}
-  <div class="hero-secondary-row"><button type="button" class="demo-start" hidden>${label(7)}</button></div>
+  <div class="hero-secondary-row"><button type="button" class="demo-start" hidden>${label(7)}</button><a class="practice-inline-link" href="/casebook/">${slideText(66)}</a></div>
   ${therapyCheckIn}
   ${cover}
   </div>

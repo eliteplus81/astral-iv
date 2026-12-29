@@ -331,11 +331,11 @@ function runGrounding(step: string, loc?: AppLocale): AvatarReply {
         'Ancla primero el cuerpo: apoya ambos pies en el suelo, suelta el teclado y ubica 3 objetos firmes a tu alrededor.',
       ], loc),
       why: L([
-        'Your nervous system settles faster through physical cues than through re-reading a tense thread. Stepping out of the screen breaks the urge to fire off a defensive text. Next, we’ll separate raw facts from what anxiety is guessing.',
-        'O sistema nervoso acalma mais depressa com sinais físicos do que a reler uma conversa tensa. Afastar os olhos do ecrã trava o impulso de responder na defensiva. A seguir, separamos factos reais do que o receio imagina.',
-        'Seu sistema nervoso acalma mais rápido com sinais físicos do que relendo uma conversa tensa. Soltar o teclado freia o impulso de mandar uma resposta defensiva. Em seguida, separamos fatos reais do que a ansiedade supõe.',
-        'Ton système nerveux s’apaise plus vite par des repères physiques qu’en relisant un fil tendu. Poser les mains freine l’envie d’envoyer un message défensif. Ensuite, on sépare les faits réels de ce que la peur imagine.',
-        'Tu sistema nervioso se calma antes con señales físicas que releyendo un chat tenso. Soltar el teclado frena el impulso de responder a la defensiva. Luego separaremos hechos reales de lo que supone la ansiedad.',
+        'Looking away from the screen and noticing the room around you gives you a steadier pause than re-reading a tense thread. Stepping out of the chat breaks the urge to fire off a defensive text. Next, we’ll separate raw facts from what anxiety is guessing.',
+        'Desviar os olhos do ecrã e reparar na sala à tua volta dá uma pausa mais firme do que reler uma conversa tensa. Afastar as mãos do teclado trava o impulso de responder na defensiva. A seguir, separamos factos reais do que o receio imagina.',
+        'Tirar os olhos da tela e reparar no ambiente à sua volta dá uma pausa mais firme do que reler uma conversa tensa. Soltar o teclado freia o impulso de mandar uma resposta defensiva. Em seguida, separamos fatos reais do que a ansiedade supõe.',
+        'Détacher ton regard de l’écran et repérer la pièce autour de toi offre une pause plus stable que relire un fil tendu. Poser les mains freine l’envie d’envoyer un message défensif. Ensuite, on sépare les faits réels de ce que la peur imagine.',
+        'Apartar la vista de la pantalla y notar la habitación a tu alrededor te da una pausa más firme que releer un chat tenso. Soltar el teclado frena el impulso de responder a la defensiva. Luego separaremos hechos reales de lo que supone la ansiedad.',
       ], loc),
       actions: [
         { label: L(['Next: Facts vs. story', 'Seguinte: Factos vs. história', 'Próximo: Fatos vs. história', 'Suivant : Faits vs scénario', 'Siguiente: Hechos vs. historia'], loc), run: 'tx:ground:2', primary: true },
@@ -429,11 +429,11 @@ function runGrounding(step: string, loc?: AppLocale): AvatarReply {
       'Sigue el círculo de arriba durante treinta segundos lentos—baja los hombros y relaja la mandíbula. La urgencia en el pecho no significa que alguien necesite respuesta en este minuto.',
     ], loc),
     why: L([
-      'What’s happening: three slow 10-second breath cycles shift your body out of fight-or-flight adrenaline so you don’t send words you’ll replay later. When the ring finishes (or whenever you feel ready), tap below for Step 2.',
-      'O que está a acontecer: três ciclos lentos de 10 segundos baixam a adrenalina de alerta para não enviares palavras de que te arrependas. Quando o círculo terminar (ou quando te sentires pronto), segue para o Passo 2.',
-      'O que está acontecendo: três ciclos lentos de 10 segundos tiram o corpo do modo de alerta para você não enviar palavras no impulso. Quando o círculo terminar (ou quando quiser), siga para o Passo 2.',
-      'Ce qui se passe : trois cycles lents de 10 secondes font baisser l’adrénaline de stress pour éviter d’écrire sous le coup de l’émotion. Quand le cercle s’achève (ou dès que tu es prêt), passe à l’étape 2.',
-      'Qué ocurre aquí: tres ciclos lentos de 10 segundos bajan la adrenalina de alerta para no escribir por impulso. Cuando termine el círculo (o cuando estés listo), pasa al Paso 2.',
+      'Three slow 10-second breath cycles give you a brief pause so you don’t send words you’ll replay later. When the ring finishes (or whenever you feel ready), tap below for Step 2.',
+      'Três ciclos lentos de 10 segundos dão-te uma pausa breve para não enviares palavras de que te arrependas. Quando o círculo terminar (ou quando te sentires pronto), segue para o Passo 2.',
+      'Três ciclos lentos de 10 segundos dão uma pausa breve para você não enviar palavras no impulso. Quando o círculo terminar (ou quando quiser), siga para o Passo 2.',
+      'Trois cycles lents de 10 secondes t’offrent une courte pause pour éviter d’écrire sous le coup de l’émotion. Quand le cercle s’achève (ou dès que tu es prêt), passe à l’étape 2.',
+      'Tres ciclos lentos de 10 segundos te dan una breve pausa para no escribir por impulso. Cuando termine el círculo (o cuando estés listo), pasa al Paso 2.',
     ], loc),
     actions: [
       { label: L(['Next: Body anchor', 'Seguinte: Ancorar o corpo', 'Próximo: Ancorar o corpo', 'Suivant : Ancrage corporel', 'Siguiente: Anclar el cuerpo'], loc), run: 'tx:ground:1', primary: true },
@@ -626,11 +626,11 @@ function runReplyCheck(sub: string, loc?: AppLocale): AvatarReply {
         tourTotal: 2,
         stage: stageStep2,
         text: L([
-          'Pause before replying. Answering while stung turns a passing moment into permanent screenshots. Let your heart rate drop first, then decide whether to drop it or name your boundary once.',
-          'Faz uma pausa antes de responderes. Responder a quente transforma um momento tenso em palavras permanentes. Deixa o pulso baixar primeiro e decide depois se vale resposta ou um limite calmo.',
-          'Faça uma pausa antes de responder. Responder no calor do momento transforma tensão passageira em texto permanente. Deixe o pulso baixar primeiro e decida depois se vale resposta ou um limite calmo.',
-          'Fais une pause avant de répondre. Répondre à vif grave une tension passagère dans le marbre. Laisse ton pouls redescendre d’abord, puis choisis entre laisser passer ou poser une limite calme.',
-          'Haz una pausa antes de responder. Contestar en caliente convierte un mal momento en texto permanente. Deja que baje el pulso primero y luego decide si dejarlo pasar o poner un límite sereno.',
+          'Pause before replying. Answering while stung turns a passing moment into permanent screenshots. Give yourself a few minutes to settle first, then decide whether to drop it or name your boundary once.',
+          'Faz uma pausa antes de responderes. Responder a quente transforma um momento tenso em palavras permanentes. Dá-te uns minutos para assentar primeiro e decide depois se vale resposta ou um limite calmo.',
+          'Faça uma pausa antes de responder. Responder no calor do momento transforma tensão passageira em texto permanente. Dê a si uns minutos para acalmar primeiro e decida depois se vale resposta ou um limite calmo.',
+          'Fais une pause avant de répondre. Répondre à vif grave une tension passagère dans le marbre. Accorde-toi quelques minutes pour souffler d’abord, puis choisis entre laisser passer ou poser une limite calme.',
+          'Haz una pausa antes de responder. Contestar en caliente convierte un mal momento en texto permanente. Date unos minutos para serenarte primero y luego decide si dejarlo pasar o poner un límite tranquilo.',
         ], loc),
         why: L([
           'When you feel hurt or cornered, the defensive brain prioritizes “winning” the exchange over protecting the relationship or your peace. Even 30 seconds of slowing down restores choice.',
@@ -707,11 +707,11 @@ function runReplyCheck(sub: string, loc?: AppLocale): AvatarReply {
           'No necesitas enviar nada esta noche. Nota cuánto se relajan tus hombros al quitar de tu lista la urgencia de calmar el ánimo de otra persona ahora.',
         ], loc),
         why: L([
-          'Texting purely to soothe anxious discomfort gives 30 seconds of relief and hours of waiting for their reaction. Sitting safely with the pause retrains your nervous system that you are okay without an immediate reply.',
-          'Escrever só para aliviar ansiedade dá 30 segundos de alívio e horas de espera tensa. Ficar em paz com a pausa ensina o corpo de que estás seguro sem resposta imediata.',
-          'Escrever só para aliviar a ansiedade dá 30 segundos de alívio e horas de espera tensa. Ficar bem com a pausa ensina ao corpo que você está seguro sem resposta imediata.',
-          'Écrire juste pour calmer l’angoisse soulage 30 secondes puis relance des heures d’attente. Accepter la pause apprend à ton système nerveux que tu es en sécurité sans réponse immédiate.',
-          'Escribir solo para calmar la ansiedad alivia 30 segundos y abre horas de espera tensa. Sostener la pausa entrena a tu sistema nervioso a estar bien sin respuesta inmediata.',
+          'Texting purely to soothe anxious discomfort gives 30 seconds of relief and hours of waiting for their reaction. Staying with the pause makes it easier over time to wait without needing an immediate reply.',
+          'Escrever só para aliviar ansiedade dá 30 segundos de alívio e horas de espera tensa. Ficar em paz com a pausa torna mais fácil, com o tempo, esperar sem precisar de resposta imediata.',
+          'Escrever só para aliviar a ansiedade dá 30 segundos de alívio e horas de espera tensa. Ficar bem com a pausa torna mais fácil, com o tempo, esperar sem precisar de resposta imediata.',
+          'Écrire juste pour calmer l’angoisse soulage 30 secondes puis relance des heures d’attente. Accepter la pause rend peu à peu plus facile d’attendre sans réponse immédiate.',
+          'Escribir solo para calmar la ansiedad alivia 30 segundos y abre horas de espera tensa. Sostener la pausa hace más fácil con el tiempo esperar sin necesitar respuesta inmediata.',
         ], loc),
         actions: [
           { label: L(['Hold the pause & close', 'Manter a pausa e fechar', 'Manter a pausa e fechar', 'Garder la pause et fermer', 'Mantener pausa y cerrar'], loc), run: 'act:close', primary: true },
@@ -730,11 +730,11 @@ function runReplyCheck(sub: string, loc?: AppLocale): AvatarReply {
           'Pausa confirmada. Elegir no enviar es una decisión completa y sana. Deja el teléfono boca abajo 20 minutos y deja que tu versión más serena de mañana decida si aún hacen falta palabras.',
         ], loc),
         fallback: L([
-          'Step away from the thread for 20 minutes. If it still matters tomorrow, come back and draft one calm sentence—not tonight while your pulse is high.',
-          'Afasta-te da conversa durante 20 minutos. Se amanhã ainda importar, volta e escreve uma frase calma—não hoje com o pulso acelerado.',
-          'Afaste-se da conversa por 20 minutos. Se ainda importar amanhã, volte e escreva uma frase calma—não hoje com a mente agitada.',
-          'Éloigne-toi du fil pendant 20 minutes. Si ça compte encore demain, reviens rédiger une phrase calme—pas ce soir sous pression.',
-          'Aléjate del chat 20 minutos. Si mañana sigue importando, vuelve y redacta una frase serena—no hoy con el pulso alto.',
+          'Step away from the thread for 20 minutes. If it still matters tomorrow, come back and draft one calm sentence—not tonight while the moment still feels raw.',
+          'Afasta-te da conversa durante 20 minutos. Se amanhã ainda importar, volta e escreve uma frase calma—não hoje enquanto o momento ainda pesa.',
+          'Afaste-se da conversa por 20 minutos. Se ainda importar amanhã, volte e escreva uma frase calma—não hoje enquanto o assunto ainda está quente.',
+          'Éloigne-toi du fil pendant 20 minutes. Si ça compte encore demain, reviens rédiger une phrase calme—pas ce soir tant que c’est encore à vif.',
+          'Aléjate del chat 20 minutos. Si mañana sigue importando, vuelve y redacta una frase serena—no hoy mientras el momento sigue a flor de piel.',
         ], loc),
         actions: [
           { label: L(STUDIO_UI.donePause, loc), run: 'act:close', primary: true },
@@ -840,6 +840,23 @@ const DRAFT_TEMPLATES: Record<string, { intro: L5; line: L5 }> = {
   },
 };
 
+export type RelationshipTone = 'work' | 'dating' | 'family' | 'friend';
+
+/** Detect relationship context so personal/dating drafts never receive stiff corporate phrasing. */
+export function detectRelationship(text: string): RelationshipTone {
+  const s = text || '';
+  if (/\b(?:boss|manager|supervisor|colleague|coworker|client|team|shift|schedule|deadline|project|slides|invoice|meeting|office|slack|intern|internship|handoff|workday|monday morning|orientador|chefe|equipe|equipa|turno|reunião|planilha|collègue|bureau|réunion|jefe|oficina|reunión|proyecto)\b/iu.test(s)) {
+    return 'work';
+  }
+  if (/\b(?:date|dating|boyfriend|girlfriend|partner|crush|ex|kiss|sex|sleep over|sleeping alone|staying over|seeing each other|texted since|losing interest|clingy|namorad[ao]|ficante|encontro|pareja|cita|copain|copine|rendez-vous)\b/iu.test(s)) {
+    return 'dating';
+  }
+  if (/\b(?:mom|mum|mother|dad|father|sister|brother|parents|grandma|grandpa|aunt|uncle|cousin|family|mãe|pai|irmã|irmão|vó|avó|família|mère|père|sœur|frère|famille|madre|padre|hermana|hermano|familia)\b/iu.test(s)) {
+    return 'family';
+  }
+  return 'friend';
+}
+
 /** Transform any active in-bubble draft cleanly (zero AI, deterministic across all 5 languages). */
 export function transformInlineDraft(
   mode: 'soft' | 'firm' | 'ask' | 'repair' | 'reset',
@@ -850,6 +867,7 @@ export function transformInlineDraft(
 ): AvatarReply {
   const base = (currentDraft || originalDraft || '').trim();
   if (!base) return runDrafter('0', loc);
+  const rel = detectRelationship(`${sourceNote || ''} ${base}`);
 
   if (mode === 'reset') {
     return {
@@ -872,14 +890,30 @@ export function transformInlineDraft(
     let softened = opts.find(([lbl]) => /soft|suav|doux|warmer|afectuosa|acolhedora|chaleureux|cálido/i.test(lbl))?.[1] || '';
     if (!softened || softened === base) {
       const activeLoc = activeAppLocale(loc);
-      const warmLead = L([
-        'Thanks for reaching out—',
-        'Obrigado pela mensagem—',
-        'Obrigada por falar comigo—',
-        'Merci de m’avoir écrit—',
-        'Gracias por escribir—',
-      ], activeLoc);
-      const alreadyWarm = /^(?:thanks|thank you|hey|hi|obrigad|merci|gracias|hola|olá|oi|coucou)/i.test(base);
+      const warmLead = rel === 'work'
+        ? L([
+            'Thanks for reaching out—',
+            'Obrigado pela mensagem—',
+            'Obrigada por falar comigo—',
+            'Merci de m’avoir écrit—',
+            'Gracias por escribir—',
+          ], activeLoc)
+        : rel === 'dating'
+        ? L([
+            'Hey—',
+            'Olha—',
+            'Oi—',
+            'Coucou—',
+            'Oye—',
+          ], activeLoc)
+        : L([
+            'Just wanted to say—',
+            'Queria só dizer-te—',
+            'Queria só te dizer—',
+            'Je voulais juste te dire—',
+            'Solo quería decirte—',
+          ], activeLoc);
+      const alreadyWarm = /^(?:thanks|thank you|hey|hi|just wanted|obrigad|merci|gracias|hola|olá|oi|coucou|oye|olha|queria só|je voulais juste|solo quería)/i.test(base);
       if (!alreadyWarm) {
         const keepCap = activeLoc === 'en' && /^I(?:\s|['’])/.test(base);
         const tail = keepCap ? base : `${base.charAt(0).toLowerCase()}${base.slice(1)}`;
@@ -892,9 +926,11 @@ export function transformInlineDraft(
         } else if (/\bwon['’]t\b(?!\s+be able)/i.test(base)) {
           softened = base.replace(/\bwon['’]t\b/i, 'am not able to');
         } else {
-          softened = /appreciate|smooth week|understanding/i.test(base)
+          softened = /appreciate|smooth week|understanding|hope that’s okay/i.test(base)
             ? base
-            : `${base.replace(/[.!]+$/, '')}. I really appreciate you understanding.`;
+            : rel === 'work'
+              ? `${base.replace(/[.!]+$/, '')}. I really appreciate you understanding.`
+              : `${base.replace(/[.!]+$/, '')}. Hope that feels okay to you.`;
         }
       } else if (activeLoc === 'pt-PT') {
         if (/tenho de dizer não/i.test(base)) {
@@ -956,7 +992,7 @@ export function transformInlineDraft(
 
   if (mode === 'firm') {
     let firmer = base
-      .replace(/^(?:thanks for (?:asking|reaching out|checking in|thinking of me)[—–,.\s]+|obrigad[oa] por (?:perguntares|perguntar|falar comigo|pensares em mim|lembrar de mim)[—–,.\s]+|obrigad[oa] pela mensagem[—–,.\s]+|merci d['’]avoir pensé à moi[—–,.\s]+|merci de m['’]avoir écrit[—–,.\s]+|merci de me demander[—–,.\s]+|gracias por (?:escribir|preguntar|pensar en mí)[—–,.\s]+)/iu, '')
+      .replace(/^(?:thanks for (?:asking|reaching out|checking in|thinking of me|understanding)[—–,.\s]+|hey[—–,.\s]+|just wanted to say[—–,.\s]+|olha[—–,.\s]+|oi[—–,.\s]+|coucou[—–,.\s]+|oye[—–,.\s]+|queria só (?:dizer-te|te dizer)[—–,.\s]+|je voulais juste te dire[—–,.\s]+|solo quería decirte[—–,.\s]+|obrigad[oa] por (?:perguntares|perguntar|falar comigo|pensares em mim|lembrar de mim)[—–,.\s]+|obrigad[oa] pela mensagem[—–,.\s]+|merci d['’]avoir pensé à moi[—–,.\s]+|merci de m['’]avoir écrit[—–,.\s]+|merci de me demander[—–,.\s]+|gracias por (?:escribir|preguntar|pensar en mí)[—–,.\s]+)/iu, '')
       .replace(/\b(?:i’m really sorry,?\s*|i'm really sorry,?\s*|just wanted to say\s+|i just\s+|just wanted to check in\s+)/giu, '')
       .replace(/\s{2,}/g, ' ')
       .trim();
@@ -984,14 +1020,23 @@ export function transformInlineDraft(
 
   if (mode === 'ask') {
     let asked = withQuestion(base, sourceNote || base, t);
-    if (!asked) {
-      const q = L([
-        'Does that work for you?',
-        'Isto funciona para ti?',
-        'Isso funciona para você?',
-        'Est-ce que ça te convient ?',
-        '¿Te funciona así?',
-      ], loc);
+    const genericQ = t('Does that work for you?');
+    if (!asked || (rel !== 'work' && asked.endsWith(genericQ))) {
+      const q = rel === 'work'
+        ? L([
+            'Does that work on your end?',
+            'Funciona do teu lado?',
+            'Isso funciona para você?',
+            'Est-ce que ça fonctionne de ton côté ?',
+            '¿Te encaja así?',
+          ], loc)
+        : L([
+            'How does that sound to you?',
+            'O que achas?',
+            'O que você acha?',
+            'Qu’est-ce que tu en penses ?',
+            '¿Cómo lo ves?',
+          ], loc);
       asked = /[?？]$/.test(base) ? base : `${base.replace(/[.!]+$/, '')}. ${q}`;
     }
     return {

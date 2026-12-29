@@ -245,4 +245,45 @@ await test('Journal custom plan', async (suite) => {
     const blockedPlan = plan({ feasible: 'none' });
     assert.match(blockedPlan.text, /smaller step you control yourself/i);
   });
+
+  await suite.test('P1 planner headings stripped from copied text and apology check shown only when relevant', async () => {
+    const prevDoc = globalThis.document;
+    globalThis.document = { querySelector: () => null, documentElement: { lang: 'en' } };
+    try {
+      const { stripPlannerHeading, needsApologyActionCheck } = await server.ssrLoadModule('/journal/planner.ts');
+      assert.equal(
+        stripPlannerHeading('About the chores\n\nI’d like us to share the work fairly.'),
+        'I’d like us to share the work fairly.',
+      );
+      assert.equal(
+        stripPlannerHeading('I’d like us to share the work fairly.'),
+        'I’d like us to share the work fairly.',
+      );
+
+      // Apology check shows ONLY when an apology claims a concrete repair action
+      assert.equal(
+        needsApologyActionCheck('I didn’t keep my promise. I was wrong. I’m sorry I hurt you. I’ve taken a step to put it right.'),
+        true,
+      );
+      assert.equal(
+        needsApologyActionCheck('I didn’t keep my promise and I’m sorry I hurt you. I’m taking care of my part today—you don’t owe me a reply.'),
+        true,
+      );
+      // "I'm not sure yet" ("before I make any promises") and listen-only starter must NOT trigger action-accuracy check
+      assert.equal(
+        needsApologyActionCheck('What I said was hurtful. I was wrong. I’m sorry I hurt you. I’ll check what I can put right before I make any promises.'),
+        false,
+      );
+      assert.equal(
+        needsApologyActionCheck('What I said earlier was hurtful. I was wrong, and I’m ready to listen whenever you’re open to talking.'),
+        false,
+      );
+      assert.equal(
+        needsApologyActionCheck('I’m at capacity this week, so I won’t be able to take this on.'),
+        false,
+      );
+    } finally {
+      globalThis.document = prevDoc;
+    }
+  });
 });

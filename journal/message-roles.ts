@@ -12,6 +12,30 @@ export function unsafeNotes(raw:string,line:string){
   if(sensitive(line)||thirdParty(raw)&&/\byou (?:to |need to |have to )/i.test(line))return true;
   return looksLikeNotes.test(clean(line));
 }
+
+export type UnsafeDraftReason = '' | 'private-fear' | 'mixed-pronouns' | 'third-person';
+
+const privateFearDraftRe = /(?:\b(?:i(?:['’]m| am) (?:so |really |just )?(?:afraid|scared|terrified|worried|anxious|paranoid|nervous|insecure|ashamed|embarrassed) (?:that )?(?:he|she|they|i(?:['’]m| am| sound| seem| look| will| might)|it['’]?s|we['’]?re)|(?:afraid|scared|terrified|worried|paranoid) (?:that )?(?:he|she|they|you)(?:['’](?:s|re|ll|d)| (?:is|are|will|might|was|were|lost|stopped|doesn['’]t|don['’]t|won['’]t|isn['’]t|aren['’]t)) (?:losing interest|ghosting|pulling away|done with me|over me|seeing someone|going to leave|gonna leave|going to ghost|gonna ghost|mad at me|annoyed with me|tired of me)|(?:afraid|scared|terrified|worried) (?:he|she|they)(?:['’](?:s|re|ll|d)| (?:is|are|will|might|was|were|lost|stopped|doesn['’]t|don['’]t|won['’]t|isn['’]t|aren['’]t))|don['’]t want (?:him|her|them|you) to think i['’]?m (?:too )?(?:clingy|needy|desperate|pushy|weird|obsessed|annoying|dramatic|insecure|intense|mad|angry)|don['’]t want (?:him|her|them) to think|without (?:sounding|seeming|looking|appearing|coming across as|being) (?:too )?(?:clingy|desperate|needy|pushy|weird|cold|mean|rude|harsh|awkward|annoying|dramatic|insecure|intense)|too (?:clingy|needy|desperate)|ghosting me|losing interest|pulling away from me|note to self|private note)\b|\b(?:tenho medo (?:que|de que) (?:ele|ela|você|tu)|estou com medo de parecer|sem parecer (?:carente|desesperad|chata|fria|grosseira)|j['’]ai peur qu['’](?:il|elle)|sans avoir l['’]air|tengo miedo de que (?:él|ella)|sin parecer (?:pesad[ao]|desesperad[ao]|frí[ao]|groser[ao]))\b)/iu;
+const recipientMetaNoteRe = /(?:\b(?:i (?:want|need|would like|have) to (?:tell|ask|text|message|email|dm|call|reply to|respond to|apologize to) (?:my [\p{L}-]+|him|her)\b|i owe (?:my [\p{L}-]+|him|her|[\p{Lu}][\p{L}-]+) an apology|tell (?:him|her|my [\p{L}-]+) (?:that|i['’]?m|i )|ask (?:him|her|my [\p{L}-]+) (?:if|whether|to|about)|my (?:date|crush|ex)\b|(?:this|the) (?:guy|girl|man|woman|person) i['’]?m seeing\b|i (?:still |just )?(?:need|want|would like) (?:him|her) to\b)|(?:quero|preciso|gostaria de) (?:dizer|falar|pedir|escrever|responder) (?:ao|à|a|pro|pra) (?:meu|minha) |(?:o |a )?(?:meu|minha) (?:orientador[a]?|supervisor[a]?|namorad[ao])\b|quiero (?:decirle|pedirle|escribirle) a mi |je (?:veux|voudrais) (?:lui )?(?:dire|demander|écrire) à (?:mon|ma) )/iu;
+const distinctThirdPartyRe = /(?:\byour (?:parents|mom|mum|mother|dad|father|daughter|son|sister|brother|partner|husband|wife|boyfriend|girlfriend|friend|friends|boss|manager|dog|cat|kids|children|family|guests|team)\b|\b(?:moving in|living|staying|married|dating|engaged|together) with (?:him|her|them)\b|\b(?:voicemail|message|call|letter|photo|recipe) from (?:my|our) (?:mother|mum|mom|dad|father|grandma|grandpa)\b|\b(?:my|our) (?:mother|mum|mom|dad|father|grandma|grandpa|vó|avó|mãe|pai|madre|mère)['’]s\b|\b(?:mum|mom|grandma|grandpa|vó|avó)['’]s\b|\b(?:drive|take|look after|care for|watch|pick up|levar) (?:a |o )?(?:grandma|grandpa|vó|avó|my (?:mom|mum|dad|grandma|grandpa|dog|cat|kid|daughter|son))\b|\btua filha\b|\btu madre\b|\bta mère\b)/iu;
+const thirdPersonActionRe = /(?:\b(?:he|she) (?:hasn['’]t|didn['’]t|isn['’]t|wasn['’]t|won['’]t|doesn['’]t|said|told|texted|replied|answered|asked|wants?|needs?|thinks?|seems?|cancelled|canceled|ghosted|posted|keeps?|took|forgot|gave|lent|borrowed|owes?|got|ignored|left)\b|\bif (?:he|she) (?:still |even |actually )?wants? to\b|\b(?:ask|tell|text|message|email|dm|ping|apologize to|reply to|respond to) (?:him|her)\b|\b(?:ele|ela|él|ella|il|elle) (?:não|disse|pediu|quer|decidiu|no |dijo|quiere|a dit|veut)\b)/iu;
+
+/**
+ * Block copying of third-person notes, mixed pronouns, and private fears
+ * as a recipient-facing reply. Returns empty string only when safe to copy.
+ */
+export function unsafeRecipientDraft(text: string): UnsafeDraftReason {
+  const s = clean(text);
+  if (!s) return '';
+  if (privateFearDraftRe.test(s) || sensitive(s)) return 'private-fear';
+  const hasSecond = /\b(?:you|your|you['’]re|you['’]ve|you['’]ll|you['’]d|você|tu|teu|tua|toi|ton|ta|tes|contigo)\b/iu.test(s);
+  const hasThirdSg = /\b(?:he|him|his|he['’]s|she|her|she['’]s|ele|ela|él|ella|il|elle|lui)\b/iu.test(s);
+  const distinctThird = distinctThirdPartyRe.test(s);
+  if (recipientMetaNoteRe.test(s)) return hasSecond ? 'mixed-pronouns' : 'third-person';
+  if (hasSecond && hasThirdSg && !distinctThird) return 'mixed-pronouns';
+  if (thirdPersonActionRe.test(s) && !distinctThird) return 'third-person';
+  return '';
+}
 export function readMeaning(raw:string,lang:string):Reading|null{
  const s=clean(raw);
  if(!s)return null;

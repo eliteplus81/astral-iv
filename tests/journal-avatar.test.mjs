@@ -48,25 +48,29 @@ test('3D volumetric avatar agent covers sculpted + crystal orbs, 5-language natu
   assert.match(crystalSvg, /va-form-crystal/);
   assert.match(crystalSvg, /class="va-mouth-talk"/);
 
-  // 2. Strict 5-language natural voice filtering & human-quality ranking
+  // 2. Strict local-only & 5-language voice filtering (never sends user text to cloud TTS voices!)
   const mockVoices = [
     { name: 'Microsoft David Desktop', lang: 'en-US', localService: true },
+    { name: 'Samantha (Enhanced)', lang: 'en-US', localService: true },
     { name: 'Microsoft Aria Online (Natural)', lang: 'en-US', localService: false },
     { name: 'Anna', lang: 'de-DE', localService: true },
     { name: 'Kyoko', lang: 'ja-JP', localService: true },
+    { name: 'Joana (Enhanced)', lang: 'pt-PT', localService: true },
     { name: 'Microsoft Raquel Online (Natural)', lang: 'pt-PT', localService: false },
+    { name: 'Luciana', lang: 'pt-BR', localService: true },
     { name: 'Microsoft Francisca Online (Natural)', lang: 'pt-BR', localService: false },
     { name: 'Microsoft Hortense Desktop', lang: 'fr-FR', localService: true },
     { name: 'Amélie (Enhanced)', lang: 'fr-FR', localService: true },
     { name: 'Lucía (Enhanced)', lang: 'es-ES', localService: true },
   ];
   const enRanked = filterAndRankAppVoices(mockVoices, 'en');
-  assert.equal(enRanked.length, 7); // Strictly excludes de-DE and ja-JP!
-  assert.equal(enRanked[0].name, 'Microsoft Aria Online (Natural)'); // Natural ranked above David Desktop!
+  assert.equal(enRanked.length, 7); // Strictly excludes cloud Online voices, de-DE, and ja-JP!
+  assert.ok(enRanked.every((v) => v.localService === true), 'Every returned voice must stay strictly on-device');
+  assert.equal(enRanked[0].name, 'Samantha (Enhanced)'); // Enhanced local ranked above David Desktop!
   const ptPtRanked = filterAndRankAppVoices(mockVoices, 'pt-PT');
-  assert.equal(ptPtRanked[0].name, 'Microsoft Raquel Online (Natural)'); // Exact pt-PT before pt-BR!
+  assert.equal(ptPtRanked[0].name, 'Joana (Enhanced)'); // Exact local pt-PT before pt-BR!
   const frRanked = filterAndRankAppVoices(mockVoices, 'fr');
-  assert.equal(frRanked[0].name, 'Amélie (Enhanced)'); // Enhanced ranked above Hortense Desktop!
+  assert.equal(frRanked[0].name, 'Amélie (Enhanced)'); // Enhanced local ranked above Hortense Desktop!
 
   // Clean spoken prose removes UI arrows & dots
   assert.equal(prepareSpokenText('Next → Check · Plan — done'), 'Next Check Plan, done');
@@ -346,4 +350,46 @@ test('Full in-bubble avatar therapy studio runs all 8 modalities without leaving
   assert.match(frCheck?.reply.text || '', / :/);
   const esMenu = getTherapyStudioMenu('Vesper', 'es');
   assert.match(esMenu.text, /te pesa/);
+
+  // 11. P1 relationship-sensitive tone: dating/friends never receive stiff corporate "Thanks for reaching out—"
+  const { detectRelationship } = await server.ssrLoadModule('/journal/avatar-therapy.ts');
+  assert.equal(detectRelationship('My manager asked about the Friday shift schedule'), 'work');
+  assert.equal(detectRelationship('My date has not texted since Saturday'), 'dating');
+  assert.equal(detectRelationship('My sister borrowed my coat again'), 'family');
+  assert.equal(detectRelationship('Dinner on Saturday with Maya'), 'friend');
+
+  const softDating = runTherapyCommand('tx:draft:soft', {
+    locale: 'en',
+    currentDraft: 'I want to see you Thursday.',
+    originalDraft: 'I want to see you Thursday.',
+    sourceNote: 'My date has not texted since Tuesday.',
+  });
+  assert.doesNotMatch(softDating?.reply.draft || '', /thanks for reaching out/i);
+  assert.match(softDating?.reply.draft || '', /^Hey—/);
+
+  const softWork = runTherapyCommand('tx:draft:soft', {
+    locale: 'en',
+    currentDraft: 'I can review the slides Monday.',
+    originalDraft: 'I can review the slides Monday.',
+    sourceNote: 'My manager asked about the slides deadline.',
+  });
+  assert.match(softWork?.reply.draft || '', /^Thanks for reaching out—/);
+
+  const askDating = runTherapyCommand('tx:draft:ask', {
+    locale: 'en',
+    currentDraft: 'I can meet around seven.',
+    originalDraft: 'I can meet around seven.',
+    sourceNote: 'Seeing my boyfriend after dinner.',
+  });
+  assert.match(askDating?.reply.draft || '', /How does that sound to you\?$/);
+
+  // 12. P2 Grounding honesty: zero physiological guarantee claims across all 5 languages
+  const physRe = /adrenaline|adrenalina|adrénaline|fight-or-flight|nervous system|sistema nervoso|système nerveux|sistema nervioso|heart rate|\bpulso\b|\bpouls\b/i;
+  for (const locale of APP_LOCALES) {
+    for (const cmd of ['tx:ground:0', 'tx:ground:1', 'tx:check:stung', 'tx:check:anxious', 'tx:check:wait']) {
+      const step = runTherapyCommand(cmd, { locale });
+      const blob = `${step?.reply.text || ''} ${step?.reply.why || ''} ${step?.reply.fallback || ''}`;
+      assert.doesNotMatch(blob, physRe, `Physiological guarantee found in ${cmd} (${locale}): ${blob}`);
+    }
+  }
 });

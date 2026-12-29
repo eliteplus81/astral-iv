@@ -267,7 +267,9 @@ export function toneOptions(original:string, body:string, t:(s:string)=>string, 
       const m = body.match(/^Necesito que ([^.!?]+)\.$/);
       if (m) addSafe(localText('Warmer','Mais calorosa','Mais acolhedora','Plus chaleureux','Más cálido'), `¿Podrías ayudar con esto? Necesito que ${m[1]}.`);
     } else if (/^I (?:can’t|cannot|won’t)\b/.test(body) && body.includes('. ')) {
-      addSafe(localText('Warmer','Mais calorosa','Mais acolhedora','Plus chaleureux','Más cálido'), `Thanks for understanding—${body}`);
+      const isWork = /\b(?:boss|manager|supervisor|colleague|coworker|client|team|shift|schedule|deadline|project|slides|invoice|meeting|office|slack|intern|handoff)\b/iu.test(`${original} ${body}`);
+      const warmPrefix = isWork ? 'Thanks for understanding—' : 'Hey—';
+      addSafe(localText('Warmer','Mais calorosa','Mais acolhedora','Plus chaleureux','Más cálido'), `${warmPrefix}${body}`);
     } else if (/\bI just\b/.test(body)) {
       addSafe(localText('More direct','Mais directa','Mais direta','Plus direct','Más directo'), body.replace(/\bI just\s+/g, 'I '));
     }
@@ -668,7 +670,7 @@ import {adjust} from './context';
 import {composeDialogue} from './dialogue';
 import {reframe} from './reframe';
 import {gaps,meaning,contradicts} from './meaning-check.js';
-import {readMeaning,unsafeNotes} from './message-roles';
+import {readMeaning,unsafeNotes,unsafeRecipientDraft} from './message-roles';
 import { lostCommitment, needsReview, composeIntent, containsInstructions, respectsSpace, localText, backgroundOnly } from './intent';
 
 function baseDraft(input:string, t:(s:string)=>string) {
@@ -679,7 +681,7 @@ function baseDraft(input:string, t:(s:string)=>string) {
   const narration = /^(?:my (?:co-?worker|boss|friend|sister|brother|manager|colleague|team|partner|roommate|housemate|flatmate)\b|(?:he|she|they) (?:think|assum|thought|said|took|believe|feel|felt)|i (?:don['’]t want to (?:seem|sound|come across|look)|worry (?:that|about)|am afraid (?:he|she|they))|i['’]m (?:worried|scared) (?:he|she|they)|(?:how (?:do|can|should) i|what (?:can|should|do) i) (?:tell|say|explain|write|respond|reply|clarify|phrase)|(?:can you|help me) (?:help me |to )?(?:write|say|draft|reply)|¿?(?:cómo (?:se lo|le|puedo|lo|debería)|qué (?:le |puedo )?(?:digo|respondo|escribo))|(?:mi|minha|meu|mon|ma) (?:herman[ao]|amig[ao]|colega|irmã|irmão|chefe|amie?|sœur|frère|collègue|jef[ae])\b|(?:ela|ele|elas|eles|ella|él|ellos|elle|il|ils|elles) (?:ach|pens|cre|a cru|entend|sint|disse)|(?:eu )?(?:não quero|no quiero) (?:parecer|soar|sonar)|(?:tenho medo|me preocupa) (?:que|de)|como (?:eu |lhe |é que |posso )*(?:digo|explico|respondo|falo|escrevo)|comment (?:lui |je |puis-je |leur )*(?:dir|répond|expliqu|formul)|je (?:ne veux pas (?:avoir l['’]air|paraître)|crains que))/iu;
   // Keep self-directed concerns out of suggestions. If they run into the
   // intended message without punctuation, leave that sentence for the author.
-  const aside = /(?:^|[\s,;:—(])(?:i(?:['’]m| am) (?:afraid|worried|embarrassed|scared|ashamed|anxious)\b|i (?:worry|fear|don['’]t want to (?:sound|seem|come across|look))\b|(?:eu )?(?:tenho (?:medo|vergonha|receio)|estou com (?:medo|vergonha)|não quero (?:parecer|soar))\b|(?:me da (?:miedo|vergüenza)|temo que|tengo miedo|me preocupa|no quiero parecer)\b|j['’]ai (?:peur|honte)\b|je (?:crains|m['’]inquiète|ne veux pas (?:avoir l['’]air|passer pour))\b|private note\b|nota (?:privada|pessoal)|note (?:privée|personnelle))/iu;
+  const aside = /(?:^|[\s,;:—(])(?:i(?:['’]m| am) (?:so |really |just )?(?:afraid|worried|embarrassed|scared|terrified|ashamed|anxious|paranoid|insecure)\b|i (?:worry|fear|don['’]t want to (?:sound|seem|come across|look)|don['’]t want (?:him|her|them) to think)\b|(?:eu )?(?:tenho (?:medo|vergonha|receio)|estou com (?:medo|vergonha)|não quero (?:parecer|soar))\b|(?:me da (?:miedo|vergüenza)|temo que|tengo miedo|me preocupa|no quiero parecer)\b|j['’]ai (?:peur|honte)\b|je (?:crains|m['’]inquiète|ne veux pas (?:avoir l['’]air|passer pour))\b|private note\b|nota (?:privada|pessoal)|note (?:privée|personnelle))/iu;
   // Separate a request for discretion from the sensitive reason behind it.
   const discretion = /^(?:(?:please )?don['’]t tell (?:anyone|anybody|the others|them)|(?:por favor,? )?não (?:digas|conte|contes|fala|fale) (?:a |pra |para )?ninguém|(?:por favor,? )?no (?:le )?(?:digas|cuentes) a nadie|(?:s['’]il te plaît,? )?n['’]en parle à personne|ne dis à personne)(?:\s|[.!]|$)/iu;
   const privateAsk = parts.some(s=>discretion.test(s));
@@ -855,6 +857,15 @@ export function earlierOffer(previous:string, line:string, t:(s:string)=>string)
 export function messageDraft(input:string,t:(s:string)=>string,before=''){
   const proposal=suggest(input,t,before);
   if(!proposal.line)return proposal;
+  const unsafeReason=unsafeRecipientDraft(proposal.line);
+  if(unsafeReason){
+    const msg=unsafeReason==='private-fear'
+      ? localText('This still includes private fears meant for you, not them. Keep this as a private note, write one direct line below, or try the opt-in AI rewrite.','Isto ainda inclui receios privados para ti, não para enviar. Mantém como nota privada, escreve uma frase directa abaixo ou experimenta a revisão opcional com IA.','Isso ainda inclui medos privados para você, não para enviar. Mantenha como nota privada, escreva uma frase direta abaixo ou teste a revisão opcional com IA.','Cela contient encore des craintes privées pour toi, pas à envoyer. Garde-le comme note privée, écris une phrase directe ci-dessous ou essaie la reformulation IA optionnelle.','Esto aún incluye miedos privados para ti, no para enviar. Guárdalo como nota privada, escribe una frase directa abajo o prueba la opción de IA.')
+      : unsafeReason==='mixed-pronouns'
+      ? localText('This mixes “you” with third-person pronouns (“him/her”). Keep it as a private note, clarify who you’re texting directly below, or try the opt-in AI rewrite.','Isto mistura segunda e terceira pessoa. Mantém como nota privada, dirige-te directamente à pessoa abaixo ou experimenta a revisão opcional com IA.','Isso mistura “você” com terceira pessoa (“ele/ela”). Mantenha como nota privada, fale direto com a pessoa abaixo ou teste a revisão opcional com IA.','Cela mélange « tu » et la troisième personne (« il/elle »). Garde-le comme note privée, écris directement à la personne ci-dessous ou essaie l’IA optionnelle.','Esto mezcla «tú» con tercera persona («él/ella»). Guárdalo como nota privada, escríbele directamente abajo o prueba la opción de IA.')
+      : localText('This still reads like third-person notes rather than a text to them. Write one direct line to them below, or try the opt-in AI rewrite.','Isto ainda soa a notas na terceira pessoa. Escreve uma frase directa para a pessoa abaixo ou experimenta a revisão opcional com IA.','Isso ainda parece nota em terceira pessoa. Escreva uma frase direta para a pessoa abaixo ou teste a revisão opcional com IA.','Cela ressemble encore à des notes à la troisième personne. Écris directement à la personne ci-dessous ou essaie l’IA optionnelle.','Esto aún suena a notas en tercera persona. Escribe una frase directa para esa persona abajo o prueba la opción de IA.');
+    return {...proposal,line:'',kind:'question' as const,hint:msg};
+  }
   const intent=meaning(input,before);
   const missing=gaps(input,proposal.line);
   if(lostCommitment(input,proposal.line)||contradicts(input,proposal.line)||missing.some(k=>k==='identity'||k==='reassure'||k==='permission'||k==='boundary'&&intent.contrast)

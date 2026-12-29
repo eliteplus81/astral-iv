@@ -6,6 +6,8 @@ import { resolveBirthDateToCore, ZODIAC_SIGNS } from '../src/framework/zodiac';
 
 import './browse';
 import { installConversation } from './conversation';
+import { unsafeRecipientDraft } from './message-roles';
+import { localText } from './intent';
 // Keep the optional guide out of the initial editor and reading bundle.
 // A tap during startup takes priority over the idle load.
 function scheduleGuide(){
@@ -816,9 +818,16 @@ export function startJournal(installRecall?: () => void) {
     const privacy = panel.querySelector('input')!;
     const copy = panel.querySelector<HTMLButtonElement>('.copy-line')!;
     const status = panel.querySelector<HTMLElement>('[role=status]')!;
+    const copyGuard = document.createElement('aside');
+    copyGuard.className = 'vd-copy-guard';
+    copyGuard.setAttribute('role', 'alert');
+    copyGuard.translate = false;
+    copyGuard.hidden = true;
+    copy.before(copyGuard);
     const update = () => {
       if (privacy.disabled) privacy.checked = true;
       const value = after.value.trim();
+      const unsafeReason = value ? unsafeRecipientDraft(value) : '';
       compare.hidden = !value;
       lines[0].textContent = before.value;
       lines[1].textContent = after.value;
@@ -827,7 +836,20 @@ export function startJournal(installRecall?: () => void) {
         line.textContent = field.value;
         line.parentElement!.hidden = !field.value.trim();
       }
-      copy.disabled = privacy.checked || !value;
+      if (unsafeReason) {
+        copyGuard.hidden = false;
+        copyGuard.textContent = localText(
+          'Private note — copying paused. Edit this into a direct first-person message without third-person notes, mixed pronouns, or private fears before copying.',
+          'Nota privada — cópia em pausa. Edita para uma mensagem directa na primeira pessoa antes de copiar.',
+          'Nota privada — cópia pausada. Edite para uma mensagem direta na primeira pessoa antes de copiar.',
+          'Note privée — copie bloquée. Reformule en message direct à la première personne avant de copier.',
+          'Nota privada — copia bloqueada. Edita esto como un mensaje directo en primera persona antes de copiar.',
+        );
+      } else {
+        copyGuard.hidden = true;
+        copyGuard.textContent = '';
+      }
+      copy.disabled = privacy.checked || !value || !!unsafeReason;
       status.textContent = '';
     };
     panel.addEventListener('input', event => {
@@ -851,7 +873,10 @@ export function startJournal(installRecall?: () => void) {
       before.focus();
     };
     copy.onclick = async () => {
-      if (privacy.disabled || privacy.checked || !after.value.trim()) return;
+      if (privacy.disabled || privacy.checked || !after.value.trim() || unsafeRecipientDraft(after.value)) {
+        update();
+        return;
+      }
       try {
         await navigator.clipboard.writeText(after.value);
         status.textContent = t('Reply copied');

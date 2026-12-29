@@ -5,7 +5,7 @@ import { t } from '../src/locale';
 import { installSecondLook } from './second-look';
 import { installReturn, rememberSign, savedSign, signNames } from './return';
 import {tracker} from './patterns';
-import {sensitive} from './message-roles';
+import {sensitive,unsafeRecipientDraft} from './message-roles';
 import {focusQuestion,track} from './dialogue';
 import {observe,feelingPrompt} from './context';
 import {reflectionQuestion,situationReading,practiceReply} from './perspective';
@@ -672,6 +672,86 @@ export function installConversation() {
     hold.type = 'button';
     hold.className = 'keep-private';
     hold.textContent = 'Keep it private for now';
+    const draftCopyBtn = area.querySelector<HTMLButtonElement>('.copy')!;
+    const copyGuard = document.createElement('aside');
+    copyGuard.className = 'vd-copy-guard';
+    copyGuard.setAttribute('role', 'alert');
+    copyGuard.translate = false;
+    copyGuard.hidden = true;
+    draftCopyBtn.before(copyGuard);
+    const syncCopyGuard = () => {
+      const reason = !locked ? unsafeRecipientDraft(draft.value) : '';
+      if (!reason) {
+        copyGuard.hidden = true;
+        copyGuard.replaceChildren();
+        return;
+      }
+      draftCopyBtn.disabled = true;
+      copyGuard.hidden = false;
+      const head = document.createElement('strong');
+      head.textContent = localText(
+        'Private note — copying paused',
+        'Nota privada — cópia em pausa',
+        'Nota privada — cópia pausada',
+        'Note privée — copie bloquée',
+        'Nota privada — copia bloqueada',
+      );
+      const detail = document.createElement('p');
+      detail.textContent = reason === 'private-fear'
+        ? localText(
+            'This box still holds private worries or self-doubt. Edit it into one calm line to them—or review your private note with opt-in AI.',
+            'Esta caixa ainda contém receios privados. Edita para uma frase directa—ou revê a nota privada com IA opcional.',
+            'Essa caixa ainda tem medos privados. Edite para uma frase direta—ou revise a nota privada com IA opcional.',
+            'Ce texte contient encore des craintes privées. Modifie-le en une phrase directe—ou passe par la reformulation IA optionnelle.',
+            'Este texto aún tiene miedos privados. Edítalo en una frase directa—o revisa tu nota privada con IA opcional.',
+          )
+        : reason === 'mixed-pronouns'
+        ? localText(
+            'This mixes second person (“you”) and third person (“him/her”). Address them directly in one voice—or review your note with opt-in AI.',
+            'Isto mistura segunda e terceira pessoa. Dirige-te à pessoa directamente—ou revê a nota com IA opcional.',
+            'Isso mistura “você” e terceira pessoa (“ele/ela”). Fale direto com a pessoa—ou revise a nota com IA opcional.',
+            'Ce texte mélange « tu » et « il/elle ». Adresse-toi directement à la personne—ou passe par l’IA optionnelle.',
+            'Este texto mezcla «tú» y «él/ella». Dirígete directamente a la persona—o revisa tu nota con IA opcional.',
+          )
+        : localText(
+            'This still reads like third-person background notes, not a message to send. Address them directly—or review your note with opt-in AI.',
+            'Isto ainda soa a notas na terceira pessoa, não a uma mensagem para enviar. Dirige-te directamente—ou revê com IA opcional.',
+            'Isso ainda parece nota em terceira pessoa, não uma mensagem para enviar. Fale direto com a pessoa—ou revise com IA opcional.',
+            'Ce texte ressemble encore à des notes à la troisième personne. Adresse-toi directement à la personne—ou passe par l’IA optionnelle.',
+            'Esto aún suena a notas en tercera persona, no a un mensaje listo. Escríbele directamente—o revisa con IA opcional.',
+          );
+      const aiBtn = document.createElement('button');
+      aiBtn.type = 'button';
+      aiBtn.className = 'vd-guard-ai';
+      aiBtn.textContent = localText(
+        'Review as private note with AI',
+        'Rever nota privada com IA',
+        'Revisar nota privada com IA',
+        'Relire cette note avec l’IA',
+        'Revisar nota privada con IA',
+      );
+      aiBtn.onclick = () => {
+        const aiBox = panel.querySelector<HTMLDetailsElement>('details.vd-inline');
+        if (aiBox) {
+          aiBox.hidden = false;
+          aiBox.open = true;
+          aiBox.querySelector('summary')?.focus({ preventScroll: true });
+          aiBox.scrollIntoView({ block: 'start' });
+        }
+      };
+      copyGuard.replaceChildren(head, detail, aiBtn);
+    };
+    draft.addEventListener('input', syncCopyGuard);
+    panel.addEventListener('click', () => queueMicrotask(syncCopyGuard));
+    draftCopyBtn.addEventListener('click', (e) => {
+      if (unsafeRecipientDraft(draft.value)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        syncCopyGuard();
+        draft.focus();
+      }
+    }, true);
+    window.addEventListener('astral-language', syncCopyGuard);
     area.querySelector('.copy')!.after(hold);
     const paused = document.createElement('div');
     paused.className = 'held-draft';

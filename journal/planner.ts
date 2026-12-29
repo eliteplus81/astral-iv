@@ -1,5 +1,6 @@
 import { t } from '../src/locale';
 import { compare, messages, refusalPlan, replyIssue, type Comparison } from './compare';
+import { localText } from './intent';
 type Choice = [string, ...string[]];
 type Path = {
   goal: Choice;
@@ -19,7 +20,9 @@ const paths: Record<string, Path> = {
       'They won’t take turns',
     ],
     outcome: (g, a, b, task) => {
-      const heading = task ? task.charAt(0).toUpperCase() + task.slice(1) : t('About the chores');
+      const cleanTask = task ? task.trim().replace(/[.!?]+$/, '') : '';
+      const aboutWord = localText('About', 'Sobre', 'Sobre', 'À propos de', 'Sobre');
+      const taskLead = cleanTask ? `${aboutWord} ${cleanTask.charAt(0).toLowerCase() + cleanTask.slice(1)} — ` : '';
       const need = [
         t('I’d like us to get this done on time.'),
         t('I’d like us to share the work fairly.'),
@@ -28,8 +31,7 @@ const paths: Record<string, Path> = {
       if (b === 2) {
         return [
           t('Stop negotiating turns they already refused. State what you will cover and hold a boundary you control yourself.'),
-          heading +
-            '\n\n' +
+          taskLead +
             need +
             ' ' +
             t(
@@ -49,7 +51,7 @@ const paths: Record<string, Path> = {
           ? t('Ask for a time to talk before dividing the work.')
           : t('Agree on who will handle the task and when.'),
         [
-          heading + '\n\n' + need,
+          taskLead + need,
           a
             ? t('We’ve tried one way and it’s been hard to keep up.')
             : t('We haven’t decided who does what yet.'),
@@ -244,6 +246,19 @@ const paths: Record<string, Path> = {
     link: ['disagree-without-leaving-it-open', 'Disagree without leaving the terms open'],
   },
 };
+export function stripPlannerHeading(text: string): string {
+  return text.replace(/^\s*[^\n.!?]{1,80}\n\n+/, '').trim();
+}
+
+export function needsApologyActionCheck(text: string): boolean {
+  const s = (text || '').trim();
+  if (!s) return false;
+  const hasApology = /\b(?:sorry|apologi[sz]|was wrong|hurtful|my mistake|desculpa|errei|errado|perd[oó]n|lo siento|désolée?|pardon|j['’]ai eu tort)\b/iu.test(s);
+  if (!hasApology) return false;
+  if (/\b(?:before i make any promises|antes de fazer promessas|avant de promettre|antes de prometer)\b/iu.test(s)) return false;
+  return /\b(?:i['’]ve taken a step|i took|i['’]m taking care of|i['’]ll cover|i['’]ll correct|limit the spread|put it right|protect your privacy|make amends|tomei um passo|tomei uma medida|já tratei|estou a tratar|estou cuidando|vou cobrir|vou corrigir|j['’]ai pris une mesure|je vais réparer|je vais corriger|he dado un paso|voy a corregir|me encargo hoy)\b/iu.test(s);
+}
+
 export function suggestPath(phrase: string) {
   if (/\b(say no|saying no|decline|turn down|refuse|can t cover)\b/.test(phrase)) return 'decline';
   if (/\b(slack|after hours|capacity|bandwidth|overcommitted|extra work|boundary|scope creep|take on more)\b/.test(phrase))
@@ -415,7 +430,7 @@ if (picker) {
       warning.textContent =
         'Your edited draft belongs to an earlier plan. Compare it and use the updated plan before copying.';
     undo.hidden = state.undo === undefined;
-    const repair = selector.value === 'trust' && !space && !incomplete;
+    const repair = selector.value === 'trust' && !space && !incomplete && needsApologyActionCheck(draft.value);
     get('repair-check').hidden = !repair;
     if (resetConfirmation) accurate.checked = false;
     const needsConfirmation = (check && !quick && !agrees.checked) || (repair && !accurate.checked);
@@ -523,12 +538,15 @@ if (picker) {
   };
   copy.onclick = async () => {
     if (copy.disabled || needsReview() || state.stale || !suggested) return;
-    const value = noContact() ? suggested : draft.value;
-    if (noContact() && (state.pending !== undefined || draft.value !== value)) return;
+    const raw = noContact() ? suggested : draft.value;
+    if (noContact() && (state.pending !== undefined || draft.value !== raw)) return;
+    const value = Object.hasOwn(paths, selector.value) && !noContact() ? stripPlannerHeading(raw) : raw;
     remember();
     try {
       await navigator.clipboard.writeText(value);
-      status.textContent = 'Copied. You can paste your plan into your notes.';
+      status.textContent = Object.hasOwn(paths, selector.value) && !noContact()
+        ? 'Reply copied.'
+        : 'Copied. You can paste your plan into your notes.';
     } catch {
       draft.select();
       status.textContent = 'Text selected. Use Copy on your device.';
@@ -640,9 +658,8 @@ if (picker) {
           state.edited = true;
           state.stale = false;
           get('workshop').classList.add('reviewing');
-          refresh(false);
-          get('reason').textContent = t('Ready to copy — keeps your private notes to yourself.');
-          copy.disabled = false;
+          refresh(true);
+          if (!copy.disabled) get('reason').textContent = t('Ready to copy — keeps your private notes to yourself.');
           get('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
         };
         grid.append(b);

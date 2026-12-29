@@ -311,3 +311,45 @@ test('Portuguese internship ownership drafts professional direct speech and neve
   assert.notEqual(rawSup.kind, 'clear');
 });
 
+test('P0 dating regression: blocks third-person notes, mixed pronouns, and private fears from recipient-facing drafts', async () => {
+  setLang('en');
+  const { unsafeRecipientDraft } = await server.ssrLoadModule('/journal/message-roles.ts');
+
+  // 1. Exact dating scenario: private fears + third-person + mixed pronouns must all be blocked
+  const datingPrivateFear = "He hasn't texted since Saturday and I'm scared he's losing interest. I want to ask if we're still on for Thursday without sounding clingy.";
+  const datingMixedPronouns = "You haven't texted since Saturday and I want to ask him if we're still on for Thursday.";
+  const datingThirdPerson = "He cancelled twice this week and I don't know if he actually wants to see me. Tell him I'm free Friday if he still wants to meet.";
+  const datingDirectWithFear = "Are we still on for Thursday? I'm scared you're losing interest and I don't want to sound clingy.";
+  const rawSisterNotes = "I owe my sister an apology for snapping at her. I still need her to check with me before she lends my stuff to anyone.";
+
+  assert.equal(unsafeRecipientDraft(datingPrivateFear), 'private-fear');
+  assert.equal(unsafeRecipientDraft(datingMixedPronouns), 'mixed-pronouns');
+  assert.equal(unsafeRecipientDraft(datingThirdPerson), 'third-person');
+  assert.equal(unsafeRecipientDraft(datingDirectWithFear), 'private-fear');
+  assert.equal(unsafeRecipientDraft(rawSisterNotes), 'third-person');
+
+  // 2. messageDraft never passes raw dating notes as 'clear' and never leaks unsafe text into .line
+  for (const raw of [datingPrivateFear, datingMixedPronouns, datingThirdPerson, datingDirectWithFear]) {
+    const res = messageDraft(raw, (s) => s);
+    assert.notEqual(res.kind, 'clear', `Dating note must never be declared clear: ${raw}`);
+    if (res.line) {
+      assert.equal(unsafeRecipientDraft(res.line), '', `Draft line leaked unsafe text: ${res.line}`);
+    } else {
+      assert.equal(res.kind, 'question');
+      assert.ok(res.hint && res.hint.length > 20);
+    }
+  }
+
+  // 3. Legitimate first-person texts and legitimate named third parties stay allowed
+  const safeTexts = [
+    'Hey—are we still on for Thursday?',
+    'I’m happy you’re moving in with him, and I’m sad about losing our Sunday breakfasts.',
+    'I can host your parents on Saturday, but I need them to leave by 8.',
+    'I do want to submit our short film. When I said that, I was thinking about Mum’s voicemail. I’m not ready for strangers to hear her voice.',
+    'I’m sorry for snapping at you. I still need you to check with me before you lend my stuff to anyone.',
+  ];
+  for (const ok of safeTexts) {
+    assert.equal(unsafeRecipientDraft(ok), '', `Legitimate reply falsely flagged: ${ok}`);
+  }
+});
+

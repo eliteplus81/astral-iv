@@ -1,4 +1,7 @@
 import { t } from '../src/locale';
+import { unsafeRecipientDraft } from './message-roles';
+import { messageDraft } from './reply';
+import { localText } from './intent';
 import {
   APP_LANGUAGE_LABELS,
   APP_LOCALES,
@@ -554,28 +557,27 @@ export function matchAppLocaleForVoiceLang(voiceLang: string): AppLocale | null 
   return null;
 }
 
-/** Score natural/human TTS voices above flat legacy voices so speech feels organic rather than robotic. */
+/** Score on-device natural/human TTS voices above flat legacy voices so speech stays strictly private. */
 export function scoreVoiceNaturalness(voice: Pick<SpeechSynthesisVoice, 'name' | 'lang' | 'localService'>): number {
   const n = voice.name.toLowerCase();
   let score = 0;
-  if (/\b(?:natural|neural|online|enhanced|premium|siri)\b/.test(n)) score += 60;
+  if (voice.localService) score += 20;
+  if (/\b(?:natural|neural|enhanced|premium|siri)\b/.test(n) && !/\bonline\b/.test(n)) score += 60;
   if (/\b(?:ava|zoe|samantha|nicky|aria|jenny|emma|serena|martha|karen|moira|tessa|francisca|raquel|thalita|denise|amelie|amélie|audrey|vivienne|elvira|lucia|lucía|helena|joana|monica|mónica|paulina)\b/.test(n)) score += 36;
-  if (/\bgoogle\b/.test(n)) score += 28;
-  if (!voice.localService) score += 8;
   if (/\b(?:espeak|compact|desktop|david|zira|mark|hortense|paul|pablo|heloisa|sabina|eloquence|albert|bad news|bells|boing|bubbles|cellos|fred|good news|jester|junior|kathy|organ|ralph|superstar|trinoids|whisper|wobble|zarvox)\b/.test(n)) score -= 55;
   return score;
 }
 
 /**
- * Filter voices STRICTLY to the 5 hand-selected app languages (EN, PT-BR, PT-PT, FR, ES)
- * and rank the active language + most natural human-sounding voices first.
+ * Filter voices STRICTLY to local on-device voices (`localService === true`) in the 5 hand-selected
+ * app languages (EN, PT-BR, PT-PT, FR, ES) so user text never leaves the device via cloud TTS.
  */
 export function filterAndRankAppVoices<T extends Pick<SpeechSynthesisVoice, 'name' | 'lang' | 'localService'>>(
   all: readonly T[],
   activeLang: string,
 ): T[] {
   const activeLocale: AppLocale = (APP_LOCALES.includes(activeLang as AppLocale) ? activeLang : 'en') as AppLocale;
-  const scoped = all.filter((v) => matchAppLocaleForVoiceLang(v.lang) !== null);
+  const scoped = all.filter((v) => v.localService === true && matchAppLocaleForVoiceLang(v.lang) !== null);
   return [...scoped].sort((a, b) => {
     const la = matchAppLocaleForVoiceLang(a.lang)!;
     const lb = matchAppLocaleForVoiceLang(b.lang)!;
@@ -586,6 +588,42 @@ export function filterAndRankAppVoices<T extends Pick<SpeechSynthesisVoice, 'nam
     if (scoreDiff !== 0) return scoreDiff;
     return a.name.localeCompare(b.name);
   });
+}
+
+export type PageEnteredText = {
+  draft: string;
+  meant: string;
+  said: string;
+  source: string;
+};
+
+/** Carry already-entered text from the active page into Vesper's editor so users never retype. */
+export function extractPageDraftText(doc: Document): PageEnteredText | null {
+  const val = (el: HTMLTextAreaElement | HTMLInputElement | null | undefined) => (el?.value || '').trim();
+  const panel = doc.querySelector<HTMLElement>('.replay-panel[open]') || doc.querySelector<HTMLElement>('.replay-panel');
+  if (panel) {
+    const draft = val(panel.querySelector<HTMLTextAreaElement>('.reply-area textarea, textarea[id$="-clarify"]'));
+    const meant = val(panel.querySelector<HTMLTextAreaElement>('textarea[id$="-meant"]'));
+    const said = val(panel.querySelector<HTMLTextAreaElement>('textarea[id$="-said"]'));
+    if (draft || meant || said) {
+      return { draft, meant, said, source: meant || draft || said };
+    }
+  }
+  const ownReading = doc.querySelector<HTMLElement>('.own-reading');
+  if (ownReading) {
+    const after = val(ownReading.querySelector<HTMLTextAreaElement>('[data-part="after"]'));
+    const before = val(ownReading.querySelector<HTMLTextAreaElement>('[data-part="before"]'));
+    if (after || before) {
+      return { draft: after, meant: after, said: before, source: after || before };
+    }
+  }
+  const reply = val(doc.querySelector<HTMLTextAreaElement>('#reply'));
+  const nextAction = val(doc.querySelector<HTMLTextAreaElement>('#next-action'));
+  const goal = val(doc.querySelector<HTMLTextAreaElement>('#goal'));
+  if (reply || nextAction || goal) {
+    return { draft: reply || nextAction, meant: goal, said: '', source: goal || reply || nextAction };
+  }
+  return null;
 }
 
 /** Clean UI symbols and formatting so spoken speech sounds conversational and human. */
@@ -661,8 +699,19 @@ class AvatarVoice {
       const lang = document.documentElement.lang || 'en';
       const voices = this.getVoices(lang);
       const picked = cfg.voiceName ? voices.find((v) => v.name === cfg.voiceName) : voices[0];
+      // Strictly local-only privacy: never fall back to an unset or cloud TTS voice that streams text off-device.
+      if (!picked || picked.localService !== true) {
+        this.speaking = true;
+        this.onSpeakState(true);
+        const ms = Math.min(2400, Math.max(900, clean.length * 14));
+        this.pulseTimer = window.setTimeout(() => {
+          this.speaking = false;
+          this.onSpeakState(false);
+        }, ms);
+        return;
+      }
       const sentences = splitNaturalSentences(clean);
-      const targetLang = picked?.lang || bcp47ForLocale(lang);
+      const targetLang = picked.lang || bcp47ForLocale(lang);
 
       const speakChunk = (idx: number) => {
         if (token !== this.speakToken) return;
@@ -789,6 +838,7 @@ export function installAvatarAgent(): void {
                 </div>
               </div>
               <textarea class="va-inline-draft" id="va-inline-draft" rows="2" translate="no" data-personal></textarea>
+              <aside class="va-copy-guard" id="va-copy-guard" role="alert" translate="no" hidden></aside>
               <div class="va-tone-seg" id="va-tone-seg" role="group" aria-label="Tone"></div>
               <p class="va-tone-explain" id="va-tone-explain" hidden></p>
             </div>
@@ -919,6 +969,7 @@ export function installAvatarAgent(): void {
   const fallbackLabel = root.querySelector<HTMLElement>('#va-fallback-label')!;
   const fallbackText = root.querySelector<HTMLElement>('#va-fallback-text')!;
   const inlineDraft = root.querySelector<HTMLTextAreaElement>('#va-inline-draft')!;
+  const vaCopyGuard = root.querySelector<HTMLElement>('#va-copy-guard')!;
   const chipsEl = root.querySelector<HTMLElement>('#va-chips')!;
   const askForm = root.querySelector<HTMLFormElement>('#va-ask-form')!;
   const askInput = root.querySelector<HTMLInputElement>('#va-ask-input')!;
@@ -971,8 +1022,79 @@ export function installAvatarAgent(): void {
     inlineDraft.style.height = `${Math.min(180, Math.max(54, inlineDraft.scrollHeight + 2))}px`;
   };
 
+  const syncInlineCopyGuard = () => {
+    const val = inlineDraft.value.trim();
+    const unsafeReason = currentReply.privateDraft ? '' : unsafeRecipientDraft(val);
+    if (!unsafeReason) {
+      vaCopyGuard.hidden = true;
+      vaCopyGuard.replaceChildren();
+      if (!currentReply.privateDraft) {
+        draftCopyBtn.disabled = !val;
+        draftCard.classList.remove('is-private');
+        draftBadge.textContent = L(STUDIO_UI.draftBadge);
+        toneSeg.hidden = false;
+        toneExplain.hidden = false;
+      }
+      return;
+    }
+    draftCopyBtn.disabled = true;
+    draftCard.classList.add('is-private');
+    draftBadge.textContent = L(STUDIO_UI.privateBadge);
+    toneSeg.hidden = true;
+    toneExplain.hidden = true;
+    vaCopyGuard.hidden = false;
+    const head = document.createElement('strong');
+    head.textContent = localText(
+      'Private note — copying paused',
+      'Nota privada — cópia em pausa',
+      'Nota privada — cópia pausada',
+      'Note privée — copie bloquée',
+      'Nota privada — copia bloqueada',
+    );
+    const p = document.createElement('p');
+    p.textContent = unsafeReason === 'private-fear'
+      ? localText(
+          'Still holds private fears. Edit into one direct line to them—or review with opt-in AI.',
+          'Ainda contém receios privados. Edita para uma frase directa—ou revê com IA opcional.',
+          'Ainda contém medos privados. Edite para uma frase direta—ou revise com IA opcional.',
+          'Contient encore des craintes privées. Reformule en une phrase directe—ou passe par l’IA optionnelle.',
+          'Aún contiene miedos privados. Edítalo en una frase directa—o revisa con IA opcional.',
+        )
+      : unsafeReason === 'mixed-pronouns'
+      ? localText(
+          'Mixes “you” with third-person pronouns (“him/her”). Edit into one direct voice—or review with opt-in AI.',
+          'Mistura segunda e terceira pessoa. Edita para uma só voz directa—ou revê com IA opcional.',
+          'Mistura “você” e terceira pessoa. Edite em uma só voz direta—ou revise com IA opcional.',
+          'Mélange « tu » et « il/elle ». Adresse-toi directement à la personne—ou passe par l’IA optionnelle.',
+          'Mezcla «tú» y «él/ella». Dirígete directamente a la persona—o revisa con IA opcional.',
+        )
+      : localText(
+          'Still reads like third-person notes. Address them directly—or review with opt-in AI.',
+          'Ainda soa a notas na terceira pessoa. Dirige-te directamente—ou revê com IA opcional.',
+          'Ainda parece nota em terceira pessoa. Fale direto com a pessoa—ou revise com IA opcional.',
+          'Ressemble encore à des notes à la troisième personne. Adresse-toi directement—ou passe par l’IA optionnelle.',
+          'Aún suena a notas en tercera persona. Escríbele directamente—o revisa con IA opcional.',
+        );
+    const aiBtn = document.createElement('button');
+    aiBtn.type = 'button';
+    aiBtn.className = 'va-guard-ai';
+    aiBtn.textContent = localText(
+      'Review as private note with AI',
+      'Rever nota privada com IA',
+      'Revisar nota privada com IA',
+      'Relire cette note avec l’IA',
+      'Revisar nota privada con IA',
+    );
+    aiBtn.onclick = () => {
+      activeDraftSource = activeDraftSource || val;
+      void executeAction('act:compose-notes');
+    };
+    vaCopyGuard.replaceChildren(head, p, aiBtn);
+  };
+
   inlineDraft.addEventListener('input', () => {
     currentReply = { ...currentReply, draft: inlineDraft.value };
+    syncInlineCopyGuard();
     resizeDraftBox();
   });
 
@@ -1150,15 +1272,31 @@ export function installAvatarAgent(): void {
     const lang = document.documentElement.lang || 'en';
     const list = voice.getVoices(lang);
     voiceSelect.replaceChildren();
-    voiceSelect.add(new Option(t('Best natural voice (auto)'), ''));
-    for (const v of list) {
-      const appLoc = matchAppLocaleForVoiceLang(v.lang);
-      const shortLang = appLoc ? APP_LANGUAGE_LABELS[appLoc].split(' (')[0] + (appLoc === 'pt-PT' ? ' PT' : appLoc === 'pt-BR' ? ' BR' : '') : v.lang;
-      const cleanName = v.name.replace(/Microsoft |Google |Apple /g, '').replace(/\s+Online \(Natural\).*/i, ' · Natural');
-      voiceSelect.add(new Option(`${cleanName} (${shortLang})`, v.name));
+    if (!list.length) {
+      voiceSelect.add(new Option(localText(
+        'On-device voices unavailable (visual mode)',
+        'Vozes locais indisponíveis (modo visual)',
+        'Vozes no dispositivo indisponíveis (modo visual)',
+        'Voix locales indisponibles (mode visuel)',
+        'Voces locales no disponibles (modo visual)',
+      ), ''));
+    } else {
+      voiceSelect.add(new Option(localText(
+        'Best on-device voice (auto)',
+        'Melhor voz no dispositivo (auto)',
+        'Melhor voz no dispositivo (auto)',
+        'Meilleure voix locale (auto)',
+        'Mejor voz en el dispositivo (auto)',
+      ), ''));
+      for (const v of list) {
+        const appLoc = matchAppLocaleForVoiceLang(v.lang);
+        const shortLang = appLoc ? APP_LANGUAGE_LABELS[appLoc].split(' (')[0] + (appLoc === 'pt-PT' ? ' PT' : appLoc === 'pt-BR' ? ' BR' : '') : v.lang;
+        const cleanName = v.name.replace(/Microsoft |Google |Apple /g, '').trim();
+        voiceSelect.add(new Option(`${cleanName} (${shortLang})`, v.name));
+      }
     }
     voiceSelect.value = cfg.voiceName && list.some((v) => v.name === cfg.voiceName) ? cfg.voiceName : '';
-    const supported = voice.isSupported();
+    const supported = voice.isSupported() && list.length > 0;
     voiceToggle.disabled = !supported;
     voiceSelect.disabled = !supported;
     testVoiceBtn.disabled = !supported;
@@ -1405,10 +1543,13 @@ export function installAvatarAgent(): void {
       draftCopyBtn.textContent = L(STUDIO_UI.copyShort);
       draftCopyBtn.classList.remove('is-copied');
       if (!isPriv) renderToneSegment();
+      syncInlineCopyGuard();
       draftCard.hidden = false;
       window.requestAnimationFrame(resizeDraftBox);
     } else {
       inlineDraft.value = '';
+      vaCopyGuard.hidden = true;
+      vaCopyGuard.replaceChildren();
       toneExplain.hidden = true;
       draftCard.hidden = true;
     }
@@ -1612,6 +1753,96 @@ export function installAvatarAgent(): void {
       return;
     }
     if (cmd.startsWith('tx:')) {
+      if (cmd === 'tx:draft:0') {
+        const carried = extractPageDraftText(document);
+        if (carried) {
+          activeDraftSource = carried.source;
+          activeTherapyCmd = 'tx:draft:0';
+          activeToneMode = 'base';
+          if (carried.draft && !unsafeRecipientDraft(carried.draft)) {
+            setMode('bubble', {
+              stage: localText(
+                'Message Drafter · From Your Page',
+                'Redigir Mensagem · Da Tua Página',
+                'Escrever Mensagem · Da Sua Página',
+                'Rédaction · Depuis ta Page',
+                'Redactar · Desde tu Página',
+              ),
+              text: localText(
+                'I carried over what you already wrote on the page—adjust the tone or tweak any wording directly below:',
+                'Trouxe o que já escreveste na página—ajusta o tom ou edita qualquer palavra directamente abaixo:',
+                'Trouxe o que você já escreveu na página—ajuste o tom ou edite qualquer palavra direto abaixo:',
+                'J’ai repris ce que tu as déjà écrit sur la page—ajuste le ton ou modifie directement ci-dessous :',
+                'Traje lo que ya escribiste en la página—ajusta el tono o edita cualquier palabra abajo:',
+              ),
+              draft: carried.draft,
+              actions: [
+                { label: L(STUDIO_UI.copyDraft), run: 'act:copy-inline-draft', primary: true },
+                { label: L(STUDIO_UI.addQuestion), run: 'tx:draft:ask' },
+              ],
+            }, true, false);
+            return;
+          }
+          const shaped = messageDraft(carried.meant || carried.draft, t, carried.said);
+          if (shaped.kind === 'draft' && shaped.line && !unsafeRecipientDraft(shaped.line)) {
+            setMode('bubble', {
+              stage: localText(
+                'Message Drafter · Shaped From Your Notes',
+                'Redigir Mensagem · A Partir das Tuas Notas',
+                'Escrever Mensagem · Das Suas Notas',
+                'Rédaction · À Partir de tes Notes',
+                'Redactar · Desde tus Notas',
+              ),
+              text: localText(
+                'I carried over your notes from the page and shaped them into a calm first draft—edit any word below:',
+                'Trouxe as tuas notas da página e transformei-as num rascunho calmo—edita o que quiseres abaixo:',
+                'Trouxe suas notas da página e transformei em um rascunho calmo—edite o que quiser abaixo:',
+                'J’ai repris tes notes de la page pour en faire un premier brouillon calme—modifie-le ci-dessous :',
+                'Traje tus notas de la página y las convertí en un borrador tranquilo—edítalo abajo:',
+              ),
+              draft: shaped.line,
+              actions: [
+                { label: L(STUDIO_UI.copyDraft), run: 'act:copy-inline-draft', primary: true },
+                { label: L(STUDIO_UI.addQuestion), run: 'tx:draft:ask' },
+              ],
+            }, true, false);
+            return;
+          }
+          setMode('bubble', {
+            stage: localText(
+              'Private Note · From Your Page',
+              'Nota Privada · Da Tua Página',
+              'Nota Privada · Da Sua Página',
+              'Note Privée · Depuis ta Page',
+              'Nota Privada · Desde tu Página',
+            ),
+            text: shaped.hint || localText(
+              'I brought over what you entered on the page, kept as a private note so it cannot be copied as a reply yet. Write one direct line to them—or review it with opt-in AI.',
+              'Trouxe o que escreveste na página como nota privada para não ser copiada por engano. Escreve uma frase directa—ou revê com IA opcional.',
+              'Trouxe o que você escreveu na página como nota privada para não ser copiada por engano. Escreva uma frase direta—ou revise com IA opcional.',
+              'J’ai repris ton texte comme note privée afin qu’il ne soit pas copié par erreur. Écris une phrase directe—ou passe par l’IA optionnelle.',
+              'Traje tu texto como nota privada para que no se copie por error. Escribe una frase directa—o revísalo con IA opcional.',
+            ),
+            draft: carried.source,
+            privateDraft: true,
+            actions: [
+              {
+                label: localText(
+                  'Review as private note with AI',
+                  'Rever nota privada com IA',
+                  'Revisar nota privada com IA',
+                  'Relire cette note avec l’IA',
+                  'Revisar nota privada con IA',
+                ),
+                run: 'act:compose-notes',
+                primary: true,
+              },
+              { label: L(['Decline dinner template', 'Modelo recusar jantar', 'Modelo recusar jantar', 'Modèle décliner dîner', 'Plantilla declinar cena']), run: 'tx:draft:tpl:dinner' },
+            ],
+          }, true, false);
+          return;
+        }
+      }
       const isTransform =
         cmd === 'tx:draft:soft' ||
         cmd === 'tx:draft:firm' ||
@@ -1765,6 +1996,26 @@ export function installAvatarAgent(): void {
         renderReply({ text: t('There’s no draft written yet—open the Message Drafter or paste rough notes here first.') });
         return;
       }
+      if (unsafeRecipientDraft(activeDraft)) {
+        activeDraftSource = activeDraft;
+        renderReply({
+          text: localText(
+            'Copying paused—this still contains third-person notes, mixed pronouns, or private fears. Edit it into one direct line or review it with opt-in AI.',
+            'Cópia em pausa—isto ainda contém notas na terceira pessoa, pronomes misturados ou receios privados. Edita ou revê com IA opcional.',
+            'Cópia pausada—isso ainda contém notas em terceira pessoa, pronomes misturados ou medos privados. Edite ou revise com IA opcional.',
+            'Copie bloquée—ce texte contient encore des notes privées ou à la troisième personne. Modifie-le ou passe par l’IA optionnelle.',
+            'Copia bloqueada—esto aún contiene notas privadas o en tercera persona. Edítalo o revísalo con IA opcional.',
+          ),
+          draft: activeDraft,
+          privateDraft: true,
+          actions: [{
+            label: localText('Review as private note with AI', 'Rever nota privada com IA', 'Revisar nota privada com IA', 'Relire cette note avec l’IA', 'Revisar nota privada con IA'),
+            run: 'act:compose-notes',
+            primary: true,
+          }],
+        });
+        return;
+      }
       try {
         await navigator.clipboard.writeText(activeDraft);
         renderReply({ text: t('Copied! Paste it into your text app and give it one calm look before sending.'), draft: activeDraft });
@@ -1840,6 +2091,14 @@ export function installAvatarAgent(): void {
           goal.value=activeDraftSource;
           goal.dispatchEvent(new Event('input',{bubbles:true}));
         }
+        const aiBox = panel.querySelector<HTMLDetailsElement>('details.vd-inline');
+        if (aiBox && !document.documentElement.classList.contains('keeping-space')) {
+          aiBox.hidden = false;
+          aiBox.open = true;
+          aiBox.scrollIntoView({ block: 'start' });
+          aiBox.querySelector('summary')?.focus({ preventScroll: true });
+          return;
+        }
         if(goal.offsetParent) goal.focus(); else panel.scrollIntoView({block:'start'});
       });
       return;
@@ -1872,6 +2131,10 @@ export function installAvatarAgent(): void {
     }
     if (cmd === 'act:copy-inline-draft' && (inlineDraft.value.trim() || currentReply.draft)) {
       const liveDraft = inlineDraft.value.trim() || currentReply.draft || '';
+      if (currentReply.privateDraft || unsafeRecipientDraft(liveDraft)) {
+        syncInlineCopyGuard();
+        return;
+      }
       try {
         await navigator.clipboard.writeText(liveDraft);
         draftCopyBtn.textContent = `${L(STUDIO_UI.copiedShort)} ✓`;
@@ -2077,6 +2340,15 @@ export function installAvatarAgent(): void {
     if (e.key === 'Escape' && mode !== 'closed') {
       setMode('closed');
       orbBtn.focus();
+      if (document.activeElement !== orbBtn) {
+        const candidates = document.querySelectorAll<HTMLElement>(
+          '.replay-panel[open] .reply-area:not([hidden]) textarea, .replay-panel[open] > summary, main button:not([disabled]), main a[href]',
+        );
+        for (const el of candidates) {
+          el.focus();
+          if (document.activeElement === el) break;
+        }
+      }
     }
   });
 
