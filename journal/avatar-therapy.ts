@@ -2,6 +2,7 @@ import { t } from '../src/locale';
 import { getArchetypeByCore } from '../src/framework/zodiac';
 import { getPoliteAmbiguityMirror } from '../src/framework/politeAmbiguity';
 import { messageDraft, repairOpening, toneOptions, withQuestion } from './reply';
+import { unsafeRecipientDraft } from './message-roles';
 import type { AppLocale, AvatarAction, AvatarReply } from './avatar-brain';
 
 /** Compact 5-language tuple: [en, pt-PT (1945 + tu), pt-BR (você), fr (tu), es (tú)] */
@@ -2832,15 +2833,63 @@ function draftInvitationOrPrompt(rawInput: string, loc?: AppLocale): AvatarReply
     return buildInlineDraftReply(line, loc);
   }
 
-  // 2. General "draft / write a message saying ..." wrappers
+  // 2. General explicit drafting requests ("draft a text to my friend about...", "I need to write a message asking...", "draft a reply saying...")
   const wrapMatch = input.match(
-    /^(?:(?:please|can you|could you|help me)\s+)?(?:draft|write|compose)\s+(?:me\s+)?(?:a|an|one)?\s*(?:quick|short|casual|warm|calm|simple|polite)?\s*(?:text|message|reply|note|email)\s+(?:saying|that|to\s+say)\s+(.+)$/iu,
+    /^(?:(?:please|can you|could you|help me|i\s+(?:want|need|would like)\s+to)\s+)?(?:help me\s+)?(?:draft|write|compose)\s+(?:me\s+)?(?:a|an|one)?\s*(?:quick|short|casual|warm|calm|simple|polite|clear|friendly|direct)?\s*(?:text|message|reply|note|email|line|dm)\b(.*)$/iu,
   );
-  if (wrapMatch && wrapMatch[1].trim().length >= 8) {
-    const inner = wrapMatch[1].trim();
-    const res = messageDraft(inner, t);
-    if (res.line && (res.kind === 'draft' || res.kind === 'clear')) {
-      return buildInlineDraftReply(res.line, loc);
+  if (wrapMatch && wrapMatch[1]) {
+    const rawTail = wrapMatch[1].trim();
+    const cleaned = rawTail
+      .replace(/^(?:to\s+(?:my\s+[\p{L}'’-]+|a\s+[\p{L}'’-]+|him|her|them|[A-Z][\p{L}'’-]+)(?:\s*[:—-]\s*|\s+))?(?:(?:saying|that\s+says|that|to\s+say|about|for)\s+|[:—-]\s*)?/iu, '')
+      .replace(/^to\s+(?=(?:ask|tell|cancel|decline|say|let|check|confirm|explain|apologize|invite|reschedule|thank)\b)/iu, '')
+      .trim();
+    if (cleaned.length >= 6) {
+      const candidates = [cleaned];
+      if (/^(?:ask|tell|cancel|decline|say|let|check|confirm|explain|apologize|invite|reschedule|thank|keep|set|stop)\b/i.test(cleaned)) {
+        candidates.push(`I want to ${cleaned}`);
+      }
+      for (const cand of candidates) {
+        const res = messageDraft(cand, t);
+        if (res.line && !unsafeRecipientDraft(res.line) && (res.kind === 'draft' || res.kind === 'clear')) {
+          return buildInlineDraftReply(res.line, loc);
+        }
+      }
+      if (unsafeRecipientDraft(cleaned) || unsafeRecipientDraft(rawTail)) {
+        return {
+          stage: L([
+            'Private Note · Needs Direct Wording',
+            'Nota Privada · Precisa de Voz Directa',
+            'Nota Privada · Precisa de Voz Direta',
+            'Note Privée · À Reformuler Directement',
+            'Nota Privada · Necesita Voz Directa',
+          ], loc),
+          text: L([
+            'I carried your request forward as a private note so third-person details or worries aren’t copied as a reply. Edit into one direct line—or rewrite with opt-in AI:',
+            'Mantive o teu pedido como nota privada para não copiar detalhes na terceira pessoa ou receios. Edita para uma frase directa—ou reescreve com IA opcional:',
+            'Mantive seu pedido como nota privada para não copiar detalhes em terceira pessoa ou medos. Edite para uma frase direta—ou reescreva com IA opcional:',
+            'J’ai gardé ta demande en note privée pour éviter de copier des notes à la troisième personne ou des craintes. Réécris en une phrase directe—ou utilise l’IA optionnelle :',
+            'Guardé tu pedido como nota privada para no copiar detalles en tercera persona ni miedos. Edita una frase directa—o reescribe con IA opcional:',
+          ], loc),
+          draft: rawTail.replace(/^[:—-\s]+/, '') || input,
+          privateDraft: true,
+          actions: [
+            {
+              label: L([
+                'Rewrite with opt-in AI',
+                'Reescrever com IA opcional',
+                'Reescrever com IA opcional',
+                'Reformuler avec l’IA optionnelle',
+                'Reescribir con IA opcional',
+              ], loc),
+              run: 'act:compose-notes',
+              primary: true,
+            },
+          ],
+        };
+      }
+      // Safe non-empty topic/sentence: carry directly into Vesper's editable draft box rather than opening empty!
+      const starter = cleaned.charAt(0).toUpperCase() + cleaned.slice(1) + (/[.!?]$/.test(cleaned) ? '' : '.');
+      return buildInlineDraftReply(starter, loc);
     }
   }
 

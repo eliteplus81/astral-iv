@@ -65,7 +65,7 @@ export const planner = `<!doctype html>
 <label id="step-box">What exactly will you do next? (optional)<input id="step" maxlength="220" placeholder="Text Sam to confirm one shift"></label>
 <label>Reply or act by <input id="deadline" maxlength="100" placeholder="Optional · Friday at 4 pm"></label><label>If they say no or plans change · your own next step <input id="fallback" maxlength="160" placeholder="Optional · a step you control yourself"></label><label>When will you check the result?<input id="when" maxlength="80" placeholder="Optional follow-up"></label></div><button type="button" id="view-result">Review my next step ↓</button>
 </section>
-<section id="result" tabindex="-1"><h2>Step 3 · Your ready-to-send reply &amp; backup plan</h2>
+<section id="result" tabindex="-1"><h2 id="result-heading">Step 3 · Your ready-to-send reply &amp; backup plan</h2>
 <h3 id="outcome" hidden></h3><p id="reason" aria-live="polite"></p>
 <div id="tradeoff" hidden><label for="accept" id="minimum"></label><select id="accept"><option value="">I need to compare</option><option value="yes">Yes, it meets my minimum</option><option value="no">No, I need another way</option></select></div>
 <section id="note-review" hidden aria-labelledby="note-title">

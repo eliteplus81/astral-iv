@@ -414,6 +414,26 @@ if (picker) {
 
     const incomplete = !suggested;
     const space = noContact();
+    const resultHeading = document.getElementById('result-heading');
+    if (resultHeading) {
+      resultHeading.textContent = space
+        ? localText(
+            'Step 3 · Your private plan (do not send)',
+            'Passo 3 · O teu plano privado (não enviar)',
+            'Passo 3 · Seu plano privado (não enviar)',
+            'Étape 3 · Ton plan privé (ne pas envoyer)',
+            'Paso 3 · Tu plan privado (no enviar)',
+          )
+        : !Object.hasOwn(paths, selector.value) && !check
+          ? localText(
+              'Step 3 · Your private decision & backup plan',
+              'Passo 3 · A tua decisão privada e plano de recurso',
+              'Passo 3 · Sua decisão privada e plano reserva',
+              'Étape 3 · Ta décision privée et plan de secours',
+              'Paso 3 · Tu decisión privada y plan de respaldo',
+            )
+          : t('Step 3 · Your ready-to-send reply & backup plan');
+    }
     const reviewing = space && state.pending !== undefined;
     warning.hidden = !state.stale;
     warning.textContent = reviewing

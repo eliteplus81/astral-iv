@@ -822,7 +822,7 @@ export function installAvatarAgent(): void {
               <p class="va-speech-sub" id="va-speech-sub" hidden></p>
             </div>
             <div class="va-deck-wrap" id="va-deck-wrap" hidden>
-              <div class="va-deck" id="va-deck" role="region" aria-label="Therapy sessions"></div>
+              <div class="va-deck" id="va-deck" role="region" aria-label="Guided exercises"></div>
               <div class="va-deck-meta">
                 <div class="va-deck-dots" id="va-deck-dots" role="tablist"></div>
                 <span class="va-deck-hint" id="va-deck-hint"></span>
@@ -1262,6 +1262,7 @@ export function installAvatarAgent(): void {
     speakBtn.classList.toggle('is-active', cfg.voiceEnabled);
     speakBtn.setAttribute('aria-pressed', String(cfg.voiceEnabled));
     askInput.placeholder = L(STUDIO_UI.placeholder);
+    deckEl.setAttribute('aria-label', localText('Guided exercises', 'Exercícios guiados', 'Exercícios guiados', 'Exercices guidés', 'Ejercicios guiados'));
     inlineDraft.setAttribute('aria-label', L(STUDIO_UI.editHint));
     backBtn.setAttribute('aria-label', L(STUDIO_UI.backToDeck));
     backBtn.title = L(STUDIO_UI.backToDeck);
@@ -1757,8 +1758,8 @@ export function installAvatarAgent(): void {
     if (cmd.startsWith('tx:')) {
       if (cmd === 'tx:draft:0') {
         const carried = extractPageDraftText(document);
-        const priorChat = !carried && activeDraftSource.trim().length >= 12 &&
-          !/^(?:draft|write a clearer message|open (?:message )?drafter|help me (?:write|draft)(?: a message)?|dark mode|light mode|switch to|mute|speak|search |show |what is)/i.test(activeDraftSource.trim())
+        const priorChat = !carried && activeDraftSource.trim().length >= 8 &&
+          !/^(?:draft|write a clearer message|open (?:message )?drafter|help me (?:write|draft)(?: a (?:message|text|reply))?|dark mode|light mode|switch to.*|mute.*|speak.*|search .*|show .*|what is.*)$/i.test(activeDraftSource.trim())
           ? activeDraftSource.trim()
           : '';
         if (carried || priorChat) {

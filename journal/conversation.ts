@@ -679,29 +679,56 @@ export function installConversation() {
     copyGuard.translate = false;
     copyGuard.hidden = true;
     draftCopyBtn.before(copyGuard);
+    let localUncertain = false;
+    let adviceIsWarning = false;
     const syncCopyGuard = () => {
-      const draftReason = !locked ? unsafeRecipientDraft(draft.value) : '';
-      const noteReason = !locked && !draftReason && !draft.value.trim() && !own.hidden && !area.hidden
+      const draftVal = draft.value.trim();
+      const draftReason = !locked ? unsafeRecipientDraft(draftVal) : '';
+      const noteReason = !locked && !draftReason && !draftVal && !own.hidden && !area.hidden
         ? unsafeRecipientDraft(goal.value)
         : '';
+      const uncertainFallback = !locked && !draftReason && !noteReason && !draftVal && !own.hidden && !area.hidden && localUncertain;
       const reason = draftReason || noteReason;
-      if (!reason) {
+      if (!reason && !uncertainFallback) {
         copyGuard.hidden = true;
         copyGuard.replaceChildren();
+        // Clear any stale third-person/uncertain local warning once a valid reply is placed (e.g., via opt-in AI or edit).
+        if (draftVal && adviceIsWarning) {
+          adviceIsWarning = false;
+          localUncertain = false;
+          output.querySelector('p')!.textContent = t('Tweak any word to match your voice, then copy when ready.');
+          label.textContent = t('Your draft');
+        }
         return;
       }
       draftCopyBtn.disabled = true;
       copyGuard.hidden = false;
       const head = document.createElement('strong');
-      head.textContent = localText(
-        'Private note — copying paused',
-        'Nota privada — cópia em pausa',
-        'Nota privada — cópia pausada',
-        'Note privée — copie bloquée',
-        'Nota privada — copia bloqueada',
-      );
+      head.textContent = uncertainFallback
+        ? localText(
+            'Needs your wording — or try opt-in AI',
+            'Precisa das tuas palavras — ou usa IA opcional',
+            'Precisa das suas palavras — ou use IA opcional',
+            'À toi d’ajuster — ou essaie l’IA optionnelle',
+            'Necesita tus palabras — o prueba la IA opcional',
+          )
+        : localText(
+            'Private note — copying paused',
+            'Nota privada — cópia em pausa',
+            'Nota privada — cópia pausada',
+            'Note privée — copie bloquée',
+            'Nota privada — copia bloqueada',
+          );
       const detail = document.createElement('p');
-      detail.textContent = reason === 'private-fear'
+      detail.textContent = uncertainFallback
+        ? localText(
+            'Local rules kept this blank rather than guessing your boundary or permission scope. Write one direct line above—or use the opt-in AI rewrite right now.',
+            'As regras locais deixaram isto em branco em vez de adivinhar o teu limite. Escreve uma frase directa acima—ou usa a revisão opcional com IA agora.',
+            'As regras locais deixaram isso em branco em vez de adivinhar seu limite. Escreva uma frase direta acima—ou use a revisão opcional com IA agora.',
+            'Les règles locales ont laissé ce champ vide plutôt que de deviner ta limite. Écris une phrase directe ci-dessus—ou lance l’IA optionnelle maintenant.',
+            'Las reglas locales dejaron esto en blanco en vez de adivinar tu límite. Escribe una frase directa arriba—o usa la opción de IA ahora.',
+          )
+        : reason === 'private-fear'
         ? localText(
             'Your notes still hold private worries or self-doubt. Write one direct line to them—or use the opt-in AI rewrite right now.',
             'As tuas notas ainda contêm receios privados. Escreve uma frase directa—ou usa a revisão opcional com IA agora.',
@@ -1009,6 +1036,8 @@ export function installConversation() {
       const suggestionInfo = messageDraft(own.hidden ? '' : goal.value,t,own.hidden?'':original.value);
       const direct = !repair && !privateInvite && !pending && !own.hidden;
       const advice = direct ? suggestionInfo.hint : 'Tweak any word to match your voice, then copy when ready.';
+      localUncertain = Boolean(direct && suggestionInfo.kind === 'question' && goal.value.trim());
+      adviceIsWarning = localUncertain;
       output.querySelector('p')!.textContent = advice;
       label.textContent = direct && suggestionInfo.kind!=='draft' ? 'Your reply' : 'Your draft';
       tip.hidden = sensitive(goal.value) || !direct || !goal.value.trim() || respectsSpace(goal.value) || respectsSpace(original.value) || (!suggestionInfo.line&&!afterthought(goal.value)&&!practiceReply(observe(goal.value,original.value)));

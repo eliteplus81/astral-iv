@@ -416,4 +416,24 @@ test('Full in-bubble avatar therapy studio runs all 8 modalities without leaving
   );
   assert.ok(coffeeMaya.draft);
   assert.match(coffeeMaya.draft, /coffee.*Saturday morning/i);
+
+  // Explicit "draft a text ..." requests carry text straight into an editable draft or labeled private note on turn 1
+  const draftShift = askAvatar(
+    "Draft a text to my manager: I can't cover Saturday's shift, I can work Thursday instead.",
+    { kind: 'home' },
+    baseCfg,
+  );
+  assert.ok(draftShift.draft, 'Explicit draft-a-text request must open prefilled immediately');
+  assert.match(draftShift.draft, /Saturday/i);
+  assert.match(draftShift.draft, /Thursday/i);
+  assert.doesNotMatch(draftShift.draft, /manager/i);
+  assert.doesNotMatch(draftShift.text, /paste your rough/i);
+
+  const draftMessy = askAvatar(
+    "I need to write a text about seeing him again Thursday after 6, worried about sounding desperate",
+    { kind: 'home' },
+    baseCfg,
+  );
+  assert.equal(draftMessy.privateDraft, true, 'Unsafe explicit draft request must carry forward as private note, not empty editor');
+  assert.ok(draftMessy.draft && /Thursday after 6/i.test(draftMessy.draft));
 });

@@ -1,5 +1,6 @@
 import { t } from '../src/locale';
 import { drafts, phrase } from './drafts';
+import { localText } from './intent';
 // Only authored strings and bounded numeric control values enter these renderers.
 // Text entered by readers stays in the browser and is written via textContent.
 const signNames =
@@ -1013,8 +1014,36 @@ function mount(root: HTMLElement) {
         node.textContent = inputs[i].value.trim() || '—';
       });
     }
+    if (key === 'cancer-exterior' && extraSummary) {
+      extraSummary.textContent = values[1] === 1
+        ? localText(
+            'They accepted — compare what you’d offer if they hadn’t replied yet',
+            'Aceitaram — compara o que oferecerias se ainda não tivessem respondido',
+            'Aceitaram — compare o que você ofereceria se ainda não tivessem respondido',
+            'Ils ont accepté — compare avec ce que tu proposerais sans réponse',
+            'Aceptaron — compara qué ofrecerías si aún no hubieran respondido',
+          )
+        : values[1] === 2
+          ? localText(
+              'They asked for a quiet week — compare how to give space',
+              'Pediram uma semana calma — compara como dar espaço',
+              'Pediram uma semana calma — compare como dar espaço',
+              'Ils ont demandé une semaine calme — compare comment laisser de l’espace',
+              'Pidieron una semana tranquila — compara cómo dar espacio',
+            )
+          : defaultSummary;
+    }
     if (finding.textContent !== message) finding.textContent = message;
   }
+  const heading = root.querySelector('h2')!;
+  const extra = document.createElement('details');
+  extra.className = 'further';
+  const extraSummary = document.createElement('summary');
+  const defaultSummary = heading.textContent || '';
+  extraSummary.textContent = defaultSummary;
+  extra.append(extraSummary, root.querySelector('.moves')!);
+  heading.textContent = title;
+  heading.after(activity, extra);
   activity.addEventListener('input', () => {
     if (key === 'virgo-exterior') choice = -1;
     update();
@@ -1038,14 +1067,7 @@ function mount(root: HTMLElement) {
       }),
   );
   update();
-  const heading = root.querySelector('h2')!;
-  const extra = document.createElement('details');
-  extra.className = 'further';
-  const summary = document.createElement('summary');
-  summary.textContent = heading.textContent;
-  extra.append(summary, root.querySelector('.moves')!);
-  heading.textContent = title;
-  heading.after(activity, extra);
+  window.addEventListener('astral-language', update);
   const apply = document.createElement('a');
   apply.href = '#practice-apply';
   apply.className = 'apply-link';
