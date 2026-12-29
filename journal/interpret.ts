@@ -1,4 +1,4 @@
-import { localText as l, respectsSpace } from './intent';
+import { localText as l, respectsSpace, contextualLens } from './intent';
 import { observe } from './context';
 import { situationReading } from './perspective';
 import { sensitive } from './message-roles';
@@ -7,6 +7,7 @@ import { getPoliteAmbiguityMirror } from '../src/framework/politeAmbiguity';
 import { t } from '../src/locale';
 
 export type InterpretationKind =
+  | 'mixedJoyHurt'
   | 'warmShock'
   | 'accusation'
   | 'sarcasm'
@@ -31,7 +32,9 @@ export interface ReadingAngle {
 }
 
 export interface SignBridge {
+  signName: string;
   heading: string;
+  coreQuestion: string;
   coreLine: string;
   exteriorLine: string;
   checkQuestion: string;
@@ -41,6 +44,18 @@ export interface SignDraftSuggestion {
   signName: string;
   why: string;
   line: string;
+}
+
+export interface DraftStarter {
+  label: string;
+  line: string;
+}
+
+export interface MissingDetailPrompt {
+  key: 'private' | 'addressee' | 'promise' | 'want';
+  question: string;
+  placeholder: string;
+  chips: string[];
 }
 
 export interface MessageInterpretation {
@@ -54,6 +69,7 @@ export interface MessageInterpretation {
   clarifyingQuestion: string;
   clarifyOptions: { id: Exclude<ToneClarifier, ''>; label: string }[];
   signBridge: SignBridge | null;
+  draftStarters?: DraftStarter[];
 }
 
 const clean = (s: string) => s.trim().replaceAll('’', "'").replace(/\s+/g, ' ');
@@ -64,6 +80,65 @@ const angerIntentRe = /(?<![\p{L}\p{N}])(?:ang(?:er|ry)|mad\b|furious|upset|hurt
 const coolBoundaryRe = /(?<![\p{L}\p{N}])(?:head home after|go home after|leave after|sleep(?:ing)? alone|my own bed|night(?:s)? to myself|need to be alone|don't stay over|not staying over|voltar para casa|ir para casa depois|dormir sozinh[ao]|rentrer après|dormir seul[e]?|irte después|dormir sol[ao])(?![\p{L}\p{N}])/iu;
 const closenessIntentRe = /(?<![\p{L}\p{N}])(?:closeness|close|affection|intima(?:cy|te)|love spending|really like|care about|want (?:him|her|them|you) to know|enjoy|special|not pushing|not cold|warmth|proximidade|carinho|gosto muito|intimité|affection|proche|cercanía|cariño|intimidad)/iu;
 const moneyOwedIntentRe = /(?<![\p{L}\p{N}])(?:owes? me|owed me|pay me back|groceries|rent|bills?|money back|[$£€]\s*\d+|deve-me|me deve|me doit|me debe)/iu;
+const bigNewsRe = /(?<![\p{L}\p{N}])(?:engaged|engagement|getting married|wedding|pregnant|pregnancy|having a baby|new job|promotion|moving away|bought a house|big news|noiv[ao]|noivado|casamento|grávida|gravidez|promoção|fiançailles|fiancée?|mariage|enceinte|comprometid[ao]|compromiso|boda|embarazada)(?![\p{L}\p{N}])/iu;
+const onlineSecondhandRe = /(?<![\p{L}\p{N}])(?:instagram|social media|facebook|tiktok|online|story|stories|posted|post|feed|found out (?:from|through|on|via)|heard (?:from|through)|didn't tell me|didn't hear it from|last to know|descobri (?:no|pelo|nas|por)|soube (?:pelo|pela|por)|redes sociais|découvert sur|appris (?:sur|par)|réseaux|me enteré (?:por|en)|redes sociales|subió|publicó)(?![\p{L}\p{N}])/iu;
+const joyWithHurtRe = /(?<![\p{L}\p{N}])(?:happy for|excited for|glad for|thrilled for|congratulat|congrats|proud of|love her|love him|feliz por|alegre por|contente por|parabéns|orgulho|contente pour|heureuse pour|félicitations|feliz por|alegro por|enhorabuena|felicidades)(?![\p{L}\p{N}])/iu;
+const friendshipHurtRe = /(?<![\p{L}\p{N}])(?:hurt|left out|drifting|changing friendship|friendship (?:is )?chang|not as close|growing apart|sad|stung|sting|distant|secondhand|magoad[ao]|triste|afastando|afastando-nos|mudando|a mudar|de fora|blessée?|déçue?|éloign|à l'écart|doli[oó]|duele|distanci|cambiando|aparte)(?![\p{L}\p{N}])/iu;
+
+export function isMixedJoyHurt(said: string, meant: string): boolean {
+  const combined = clean(said + ' ' + meant);
+  if (!combined) return false;
+  const hasNews = bigNewsRe.test(combined);
+  const hasOnline = onlineSecondhandRe.test(combined);
+  const hasJoy = joyWithHurtRe.test(combined);
+  const hasHurt = friendshipHurtRe.test(combined);
+  return (hasNews && (hasOnline || hasHurt)) || (hasJoy && hasHurt && (hasOnline || /\b(?:friendship|friend|amizade|amiga|amitié|amie|amistad|amiga)\b/iu.test(combined)));
+}
+
+export function mixedJoyHurtStarters(said: string, meant: string): DraftStarter[] {
+  const combined = clean(said + ' ' + meant);
+  const isEngagement = /(?:\b(?:engaged|engagement|noiv[ao]|noivado|fiançailles|fiancée?|comprometid[ao]|compromiso)\b)/iu.test(combined);
+  const isWedding = /(?:\b(?:wedding|getting married|casamento|mariage|boda)\b)/iu.test(combined);
+  const newsWord = isEngagement
+    ? l('your engagement', 'pelo teu noivado', 'pelo seu noivado', 'pour tes fiançailles', 'por tu compromiso')
+    : isWedding
+    ? l('the wedding news', 'pelo casamento', 'pelo casamento', 'pour ton mariage', 'por tu boda')
+    : l('your news', 'pela novidade', 'pela novidade', 'pour cette belle nouvelle', 'por esta gran noticia');
+  return [
+    {
+      label: l(
+        'Draft warm congratulations today',
+        'Enviar parabéns genuínos hoje',
+        'Mandar parabéns de coração hoje',
+        'Envoyer des félicitations chaleureuses aujourd’hui',
+        'Enviar felicitaciones sinceras hoy',
+      ),
+      line: l(
+        `Congratulations on ${newsWord}! I’m genuinely happy for you and wishing you both all the best.`,
+        `Muitos parabéns ${newsWord}! Fico mesmo feliz por ti e desejo-vos tudo de bom.`,
+        `Parabéns ${newsWord}! Fico feliz de verdade por você e desejo tudo de melhor para vocês.`,
+        `Toutes mes félicitations ${newsWord} ! Je suis vraiment heureuse pour toi et je vous souhaite tout le bonheur possible.`,
+        `¡Muchísimas felicidades ${newsWord}! Me alegro muchísimo por ti y os deseo todo lo mejor.`,
+      ),
+    },
+    {
+      label: l(
+        'Celebrate today + open a later catch-up',
+        'Celebrar hoje + combinar conversa a sós',
+        'Celebrar hoje + abrir espaço para conversar depois',
+        'Féliciter aujourd’hui + proposer de se revoir bientôt',
+        'Celebrar hoy + abrir un encuentro después',
+      ),
+      line: l(
+        `Congratulations on ${newsWord}! I’m genuinely so happy for you. Once the excitement settles, I’d love to grab coffee and catch up just the two of us.`,
+        `Muitos parabéns ${newsWord}! Fico mesmo muito feliz por ti. Quando a agitação acalmar, gostava muito de tomar um café contigo para pormos a conversa em dia.`,
+        `Parabéns ${newsWord}! Fico feliz de verdade por você. Quando a correria acalmar, ia adorar tomar um café só nós duas para colocar o papo em dia.`,
+        `Félicitations ${newsWord} ! Je suis sincèrement très heureuse pour toi. Quand l’agitation sera retombée, j’aimerais beaucoup qu’on prenne un café toutes les deux pour se retrouver.`,
+        `¡Enhorabuena ${newsWord}! Me alegro muchísimo por ti. Cuando baje el ritmo, me encantaría tomar un café las dos para ponernos al día.`,
+      ),
+    },
+  ];
+}
 
 // 1. Direct shock / accusation / heat (checked BEFORE yes/permission!)
 const accusationRe = /(?<![\p{L}\p{N}])(?:i can't believe|i cannot believe|how could you|why would you|you (?:never|always)|are you (?:kidding|serious)|seriously\?|what were you thinking|that was (?:so )?(?:rude|unfair|selfish|inconsiderate|mean)|j'en reviens pas|je n'arrive pas à croire|comment tu (?:as pu|peux)|tu (?:fais|oublies) toujours|tu ne .{0,18} jamais|no me (?:lo )?puedo creer|cómo pudiste|siempre haces|nunca me|não acredito que|como (?:pudeste|você pôde)|você nunca|tu nunca)(?![\p{L}\p{N}])/iu;
@@ -166,6 +241,7 @@ export function buildSignBridge(signIndex: number, said: string, meant: string):
   const hasContext = (meant + ' ' + said).trim().length > 2;
   const specificCore = hasContext ? situationReading(scene, signIndex, 0) : '';
   const specificExt = hasContext ? situationReading(scene, signIndex, 3) : '';
+  const coreQuestion = (hasContext ? (specificCore || contextualLens(meant || said, signIndex)) : contextualLens('reflection', signIndex)) || t(mirror.privateMeaning);
   const heading = l(
     `${coreName} inside → ${extName} on screen`,
     `${coreName} por dentro → ${extName} no ecrã`,
@@ -182,7 +258,126 @@ export function buildSignBridge(signIndex: number, said: string, meant: string):
     `Points d’équilibre (${balA} et ${balB}) : tes mots protègent-ils à la fois ce qui compte pour toi et ce que l’autre doit comprendre ?`,
     `Equilibrio (${balA} y ${balB}): ¿tus palabras protegen lo que te importa y dejan claro lo que la otra persona necesita saber?`,
   );
-  return { heading, coreLine, exteriorLine, checkQuestion:scene.tension?[balA+' · '+situationReading(scene,signIndex,1),balB+' · '+situationReading(scene,signIndex,2)].join('\n'):checkQuestion };
+  return { signName: coreName, heading, coreQuestion, coreLine, exteriorLine, checkQuestion:scene.tension?[balA+' · '+situationReading(scene,signIndex,1),balB+' · '+situationReading(scene,signIndex,2)].join('\n'):checkQuestion };
+}
+
+/**
+ * Proactively establish ONE missing key detail before drafting:
+ * 1) What stays private, 2) Who the message is addressed to,
+ * 3) What was previously promised, or 4) What she actually wants now.
+ */
+export function missingDetailPrompt(
+  said: string,
+  meant: string,
+  privateNote = '',
+  unsafeReason = '',
+): MissingDetailPrompt {
+  const s = clean(said);
+  const m = clean(meant);
+  const p = clean(privateNote);
+  const hasPrivateWorry = unsafeReason === 'private-fear'
+    || (!p && /\b(?:afraid|worried|scared|embarrassed|ashamed|needy|desperate|guilty|medo|vergonha|receio|peur|honte|miedo|vergüenza)\b/iu.test(m));
+  if (hasPrivateWorry) {
+    return {
+      key: 'private',
+      question: l(
+        'Which part is just for you to keep private (and leave out of the text)?',
+        'Que parte queres guardar só para ti (fora da mensagem)?',
+        'Qual parte você quer guardar só para você (fora da mensagem)?',
+        'Quelle partie préfères-tu garder privée (hors du message) ?',
+        '¿Qué parte prefieres guardar solo para ti (fuera del mensaje)?',
+      ),
+      placeholder: l(
+        'e.g., sounding needy, or my budget',
+        'ex.: receio de insistir ou orçamento',
+        'ex.: medo de insistir ou orçamento',
+        'ex. : peur d’insister ou mon budget',
+        'ej.: miedo a insistir o presupuesto',
+      ),
+      chips: [
+        l('Keep worries private', 'Guardar receios em privado', 'Deixar medos no privado', 'Garder mes craintes privées', 'Dejar mis miedos en privado'),
+        l('Leave out my reason', 'Deixar o motivo de fora', 'Deixar o motivo de fora', 'Ne pas donner la raison', 'No dar el motivo'),
+      ],
+    };
+  }
+  const hasThirdPerson = unsafeReason === 'mixed-pronouns' || unsafeReason === 'third-person'
+    || (/\b(?:she|he|her|him|they|them|ela|ele|elle|il|ella|él)\b/iu.test(m) && !/\b(?:you|your|tu|ton|ta|tes|vous|você|contigo|teu|tua|seu|sua)\b/iu.test(m));
+  if (hasThirdPerson) {
+    return {
+      key: 'addressee',
+      question: l(
+        'Who are you sending this message to?',
+        'Para quem vais enviar esta mensagem?',
+        'Para quem você vai enviar essa mensagem?',
+        'À qui adresses-tu ce message ?',
+        '¿A quién le vas a enviar este mensaje?',
+      ),
+      placeholder: l(
+        'e.g., my close friend / my sister / my partner / my manager',
+        'ex.: uma amiga / a minha irmã / o meu parceiro / a chefia',
+        'ex.: minha amiga / minha irmã / meu parceiro / minha chefe',
+        'ex. : mon amie / ma sœur / mon partenaire / ma cheffe',
+        'ej.: mi amiga / mi hermana / mi pareja / mi jefa',
+      ),
+      chips: [
+        l('My friend', 'Minha amiga', 'Minha amiga', 'Mon amie', 'Mi amiga'),
+        l('Family', 'Família', 'Família', 'Ma famille', 'Mi familia'),
+        l('My partner', 'Meu parceiro', 'Meu parceiro', 'Mon partenaire', 'Mi pareja'),
+        l('Work / colleague', 'Trabalho', 'Trabalho', 'Travail / collègue', 'Trabajo'),
+      ],
+    };
+  }
+  const hintsPriorCommitment = !s && /\b(?:promised|agreed|said yes|said i would|said i'd|changed my mind|cancel|reschedule|backed out|prometi|combinado|tinha dito|mudei de ideias?|j'avais (?:dit|promis|accepté)|changé d'avis|finalement|había (?:dicho|prometido)|cambié de idea)\b/iu.test(m);
+  if (hintsPriorCommitment) {
+    return {
+      key: 'promise',
+      question: l(
+        'What did you previously promise or agree to?',
+        'O que tinhas prometido ou combinado antes?',
+        'O que você tinha prometido ou combinado antes?',
+        'Qu’avais-tu promis ou accepté auparavant ?',
+        '¿Qué habías prometido o acordado antes?',
+      ),
+      placeholder: l(
+        'e.g., I said I could help Saturday / I said no rush',
+        'ex.: disse que podia ajudar no sábado / disse sem pressa',
+        'ex.: falei que podia ajudar no sábado / falei sem pressa',
+        'ex. : j’avais dit que je pouvais aider samedi / pas pressé',
+        'ej.: dije que podía ayudar el sábado / sin prisa',
+      ),
+      chips: [
+        l('I said yes earlier', 'Disse que sim antes', 'Falei que sim antes', 'J’avais dit oui avant', 'Dije que sí antes'),
+        l('I offered to help', 'Ofereci-me para ajudar', 'Me ofereci para ajudar', 'J’avais proposé d’aider', 'Me ofrecí a ayudar'),
+      ],
+    };
+  }
+  return {
+    key: 'want',
+    question: l(
+      'What do you actually want from this message right now?',
+      'O que queres mesmo com esta mensagem agora?',
+      'O que você realmente quer com essa mensagem agora?',
+      'Que souhaites-tu concrètement avec ce message maintenant ?',
+      '¿Qué quieres lograr concretamente con este mensaje ahora?',
+    ),
+    placeholder: l(
+      'e.g., ask to catch up / set a clear limit / congratulate today and talk later',
+      'ex.: combinar conversa / pôr um limite claro / dar os parabéns hoje',
+      'ex.: chamar para conversar / colocar um limite / dar parabéns hoje',
+      'ex. : proposer un café / poser une limite / féliciter aujourd’hui',
+      'ej.: quedar para hablar / poner un límite claro / felicitar hoy',
+    ),
+    chips: isMixedJoyHurt(s, m)
+      ? [
+          l('Congratulate warmly today', 'Dar parabéns genuínos hoje', 'Dar parabéns de coração hoje', 'Féliciter chaleureusement aujourd’hui', 'Felicitar con cariño hoy'),
+          l('Celebrate + catch up later', 'Celebrar + conversar depois', 'Celebrar + conversar depois', 'Féliciter + se voir plus tard', 'Celebrar + hablar después'),
+        ]
+      : [
+          l('Ask for a specific change', 'Pedir uma mudança concreta', 'Pedir uma mudança concreta', 'Demander un changement précis', 'Pedir un cambio concreto'),
+          l('Set a calm limit', 'Pôr um limite calmo', 'Colocar um limite calmo', 'Poser une limite calme', 'Poner un límite tranquilo'),
+          l('Reconnect warmly', 'Retomar com carinho', 'Retomar com carinho', 'Reprendre contact doucement', 'Retomar con cercanía'),
+        ],
+  };
 }
 
 export function interpretMessage(
@@ -193,7 +388,7 @@ export function interpretMessage(
 ): MessageInterpretation | null {
   const s = clean(said);
   const m = clean(meant);
-  if (!s || s.length < 2 || respectsSpace(s) || respectsSpace(m) || sensitive(s)) return null;
+  if (respectsSpace(s) || respectsSpace(m) || sensitive(s) || sensitive(m)) return null;
 
   const disclaimer = l(
     'Plausible possibilities — only they know how it actually landed.',
@@ -211,6 +406,62 @@ export function interpretMessage(
     clarifyOptions: [] as { id: Exclude<ToneClarifier, ''>; label: string }[],
     signBridge,
   };
+
+  // Mixed legitimate feelings (e.g. discovering a friend's engagement on Instagram):
+  // works BOTH before sending (said is empty) AND when revising a quick congrats!
+  if (!toneOverride && isMixedJoyHurt(s, m)) {
+    return {
+      ...base,
+      kind: 'mixedJoyHurt',
+      cue: '',
+      disclaimer: l(
+        'Two legitimate feelings can sit side by side without cancelling each other out.',
+        'Dois sentimentos legítimos podem coexistir sem se anularem um ao outro.',
+        'Dois sentimentos legítimos podem existir juntos sem um anular o outro.',
+        'Deux émotions légitimes peuvent coexister sans s’annuler.',
+        'Dos sentimientos legítimos pueden convivir sin anularse entre sí.',
+      ),
+      contradiction: l(
+        'You can be genuinely happy for their news and still feel hurt about hearing it secondhand or noticing the friendship change. Putting both in the same congratulatory text usually makes the joy feel guarded and the hurt feel rushed.',
+        'Podes estar genuinamente feliz pela novidade e ao mesmo tempo magoada por saberes de forma indirecta ou sentires a amizade a mudar. Misturar os dois nos parabéns costuma esfriar a alegria e apressar a mágoa.',
+        'Você pode ficar feliz de verdade pela novidade e ainda sentir mágoa por saber por fora ou ver a amizade mudando. Misturar os dois nos parabéns costuma travar a alegria e apressar a mágoa.',
+        'Tu peux être vraiment heureuse pour cette nouvelle tout en ressentant une peine de l’apprendre ainsi ou de voir l’amitié évoluer. Tout mêler dans les félicitations rend souvent la joie retenue et la peine précipitée.',
+        'Puedes alegrarte de verdad por su noticia y a la vez sentir dolor por enterarte así o notar que la amistad cambia. Mezclar ambos en la felicitación suele enfriar la alegría y apresurar el dolor.',
+      ),
+      headline: l(
+        'Separate what belongs in today’s congratulations from what deserves its own conversation.',
+        'Separa o que pertence aos parabéns de hoje do que merece uma conversa própria.',
+        'Separe o que cabe nos parabéns de hoje do que merece uma conversa separada.',
+        'Sépare ce qui appartient aux félicitations d’aujourd’hui de ce qui mérite sa propre conversation.',
+        'Separa lo que corresponde a la felicitación de hoy de lo que merece una conversación aparte.',
+      ),
+      angles: [
+        {
+          title: l('What belongs in today’s congratulations', 'O que pertence aos parabéns de hoje', 'O que cabe nos parabéns de hoje', 'Ce qui appartient aux félicitations d’aujourd’hui', 'Lo que corresponde a la felicitación de hoy'),
+          body: l(
+            'A warm, uncluttered note celebrating their milestone—so your care for them lands cleanly without a hidden sting.',
+            'Uma mensagem calorosa e limpa a celebrar o momento—para que o teu carinho chegue sem qualquer espinho.',
+            'Uma mensagem carinhosa e leve celebrando o momento—para seu carinho chegar limpo, sem alfinetada.',
+            'Un message chaleureux et simple pour célébrer leur moment—pour que ton affection arrive sans pique cachée.',
+            'Un mensaje cálido y limpio celebrando su momento—para que tu cariño llegue sin ninguna espina.',
+          ),
+        },
+        {
+          title: l('What deserves a separate conversation', 'O que merece uma conversa própria', 'O que merece uma conversa separada', 'Ce qui mérite une conversation à part', 'Lo que merece una conversación aparte'),
+          body: l(
+            'Naming that you miss feeling close or wish you’d stayed in each other’s loop—once the celebration rush settles, in a calm one-on-one moment.',
+            'Dizer que sentes falta da proximidade ou que gostarias de continuar por perto—quando a agitação passar, numa conversa calma a sós.',
+            'Dizer que sente falta da proximidade ou que queria continuar mais perto—quando a correria passar, numa conversa calma só de vocês.',
+            'Dire que votre proximité te manque ou que tu aimerais rester dans sa boucle—une fois l’agitation passée, dans un vrai moment à deux.',
+            'Decir que echas de menos la cercanía o que te gustaría seguir más cerca—cuando baje el revuelo, en una charla tranquila a solas.',
+          ),
+        },
+      ],
+      draftStarters: mixedJoyHurtStarters(s, m),
+    };
+  }
+
+  if (!s || s.length < 2) return null;
   const contradictionFor = (kind: InterpretationKind): string => {
     if (!m && kind !== 'coolBoundary') return '';
     switch (kind) {

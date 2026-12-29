@@ -90,13 +90,10 @@ export function installSecondLook(panel:HTMLElement,goal:HTMLTextAreaElement,dra
   };
   let emptyHelp='';
   const clearParts=()=>{parts.open=false;if(emptyHelp)parts.querySelector('p')!.textContent=emptyHelp;fields.forEach(f=>f.value='');renderParts()};
+  // Keep "Build it line by line" opt-in and collapsed (never ambush users with 4 blank boxes).
   quick.addEventListener('click',()=>queueMicrotask(()=>{
     if(blocked()||draft.value.trim()||!goal.value.trim()||respectsSpace(goal.value)||ai.open)return;
-    if(!panel.querySelector('.intent-helper:not([hidden])')){
-      seed();parts.open=true;
-      parts.querySelector('summary')?.focus({preventScroll:true});
-      parts.scrollIntoView({block:'center'});
-    }
+    seed();
   }));
   const review=document.createElement('p');review.translate=false;review.className='vd-review';review.setAttribute('role','status');draft.before(review);
   const check=()=>{
@@ -212,6 +209,10 @@ export function installSecondLook(panel:HTMLElement,goal:HTMLTextAreaElement,dra
     forgetPrior();
     if(!ai.open){preview.value='';return}
     share.hidden=!earlier?.value.trim()||respectsSpace(earlier.value);
+    const hasPriorPromise=/(?:\b(?:yes|yeah|sure|i can|i'll|count me in|oui|d'accord|je peux|je vais|je m'en occupe|bien sûr|pas de souci|sim|posso|combinado|pode deixar|sí|puedo|cuenta conmigo|vale)\b)/iu.test(earlier?.value||'');
+    captionPrior.textContent=hasPriorPromise
+      ? l('Include my earlier message (so AI acknowledges what I promised)','Incluir a minha mensagem anterior (para reconhecer o que prometi)','Incluir minha mensagem anterior (para reconhecer o que combinei)','Joindre mon message précédent (pour tenir compte de mon engagement)','Incluir mi mensaje anterior (para reconocer lo que prometí)')
+      : l('Include my earlier message for context','Incluir a minha mensagem anterior','Incluir minha mensagem anterior','Joindre mon message précédent','Incluir mi mensaje anterior');
     const hasDraft=!!draft.value.trim();
     choices.hidden=!hasDraft||draft.value.trim()===goal.value.trim();
     choose(!hasDraft||(!sensitive(goal.value)&&goal.value.length<=900));
@@ -228,8 +229,15 @@ export function installSecondLook(panel:HTMLElement,goal:HTMLTextAreaElement,dra
           back.textContent=l('Review my draft above','Rever o rascunho acima','Revisar meu rascunho acima','Relire mon brouillon plus haut','Revisar mi borrador de arriba');
           back.onclick=()=>{ai.open=false;draft.focus();draft.scrollIntoView({block:'center'})};
           results.append(back);
-        }else seed();
-        parts.open=true;
+        }else{
+          seed();
+          const clarifyTarget=panel.querySelector<HTMLElement>('.vd-copy-guard:not([hidden]) input')||draft;
+          const focusBtn=document.createElement('button');
+          focusBtn.type='button';
+          focusBtn.textContent=l('Add one detail & try again','Acrescentar um detalhe acima','Adicionar um detalhe acima','Ajouter un détail ci-dessus','Añadir un detalle arriba');
+          focusBtn.onclick=()=>{ai.open=false;clarifyTarget.focus();clarifyTarget.scrollIntoView({block:'center'})};
+          results.append(focusBtn);
+        }
   }
   run.onclick=async()=>{
     if(request)return;
@@ -287,8 +295,8 @@ export function installSecondLook(panel:HTMLElement,goal:HTMLTextAreaElement,dra
         if(results.childElementCount){
           status.textContent=l('Shared AI is busy right now—here are instant local options on your device. Nothing changes until you pick one.','A IA partilhada está ocupada agora—aqui tens opções locais instantâneas no teu dispositivo. Nada muda sem escolheres.','A IA compartilhada está ocupada agora—aqui estão opções locais instantâneas no seu aparelho. Nada muda até você escolher.','L’IA partagée est très sollicitée—voici des versions locales instantanées sur ton appareil. Rien ne change sans ton choix.','La IA compartida está ocupada ahora—aquí tienes opciones locales al instante en tu dispositivo. Nada cambia hasta que elijas.');
         }else{
-          status.textContent=l('Shared AI is busy right now. You can keep editing privately here or build line by line below.','A IA partilhada está ocupada agora. Podes continuar a editar aqui ou montar frase a frase abaixo.','A IA compartilhada está ocupada agora. Você pode continuar editando aqui ou montar frase por frase abaixo.','L’IA partagée est très sollicitée. Tu peux continuer à écrire ici ou composer phrase par phrase ci-dessous.','La IA compartida está ocupada ahora. Puedes seguir editando aquí o armar la respuesta frase a frase abajo.');
-          if(!draft.value.trim()){seed();parts.open=true}
+          status.textContent=l('Shared AI is busy right now. You can edit directly above or answer the quick question to refine your draft.','A IA partilhada está ocupada agora. Podes editar acima ou responder à pergunta rápida para melhorar o rascunho.','A IA compartilhada está ocupada agora. Você pode editar acima ou responder à pergunta rápida para melhorar seu rascunho.','L’IA partagée est très sollicitée. Tu peux écrire directement ci-dessus ou répondre à la question rapide.','La IA compartida está ocupada ahora. Puedes editar arriba o responder a la pregunta rápida.');
+          if(!draft.value.trim())seed();
         }
         return;
       }

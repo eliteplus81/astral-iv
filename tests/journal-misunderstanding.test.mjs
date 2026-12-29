@@ -379,3 +379,53 @@ test('P0 dating regression: blocks third-person notes, mixed pronouns, and priva
   );
 });
 
+test('Mixed joy + friendship hurt (Instagram engagement), early Libra question, single clarifier, and FR prior commitment', async () => {
+  const { buildSignBridge, missingDetailPrompt } = await server.ssrLoadModule('/journal/interpret.ts');
+  const { toneOptions } = await server.ssrLoadModule('/journal/reply.ts');
+  const { gaps, frame } = await server.ssrLoadModule('/journal/meaning-check.js');
+
+  // 1. EN Instagram engagement: works even BEFORE sending (said === ''), offers 2 tracks + 2 draft starters, never fails gaps('instagram')
+  setLang('en');
+  const igMeant = 'I just found out my close friend got engaged on Instagram. I am genuinely happy for her, but I also feel hurt about our changing friendship.';
+  const igReading = interpretMessage('', igMeant, 6);
+  assert.ok(igReading);
+  assert.equal(igReading.kind, 'mixedJoyHurt');
+  assert.equal(igReading.angles.length, 2);
+  assert.match(igReading.angles[0].title, /today’s congratulations/i);
+  assert.match(igReading.angles[1].title, /separate conversation/i);
+  assert.equal(igReading.draftStarters?.length, 2);
+  assert.match(igReading.draftStarters[0].line, /Congratulations on your engagement/i);
+  assert.deepEqual(gaps(igMeant, igReading.draftStarters[0].line), []);
+
+  const igDraft = messageDraft(igMeant, (s) => s, '');
+  assert.equal(igDraft.kind, 'draft');
+  assert.match(igDraft.line, /Congratulations on your engagement.*catch up/i);
+
+  // 2. Early astrology question: Libra immediately exposes "If it felt fair to you too, what would you ask for?"
+  const libraEarly = buildSignBridge(6, '', '');
+  assert.ok(libraEarly);
+  assert.equal(libraEarly.signName, 'Libra');
+  assert.match(libraEarly.coreQuestion, /If it felt fair to you too, what would you ask for\?/i);
+
+  // 3. Proactive single clarifying prompt selects the ONE right missing detail
+  assert.equal(missingDetailPrompt('', 'I am worried about sounding needy if I text.', '', 'private-fear').key, 'private');
+  assert.equal(missingDetailPrompt('', 'She forgot to call me back and I want her to know.', '', 'third-person').key, 'addressee');
+  assert.equal(missingDetailPrompt('', 'I changed my mind and need to reschedule.', '', '').key, 'promise');
+  assert.equal(missingDetailPrompt('', 'Everything feels tense lately.', '', '').key, 'want');
+
+  // 4. FR prior commitment is bridged locally and flagged as shift === 'commitment'
+  setLang('fr');
+  const frPrior = 'Oui bien sûr, je peux t’aider samedi.';
+  const frNow = 'Finalement je ne peux pas rester tout l’après-midi, je peux seulement venir le matin.';
+  assert.equal(frame(frNow, frPrior).shift, 'commitment');
+  const frDraft = messageDraft(frNow, (s) => s, frPrior);
+  assert.equal(frDraft.kind, 'draft');
+  assert.match(frDraft.line, /j’avais dit oui.*ne peux pas/i);
+
+  // 5. PT-PT deterministic tone alternatives avoid repeating original wording verbatim
+  setLang('pt-PT');
+  const ptTones = toneOptions('', 'Não consigo ir amanhã.', (s) => s, false);
+  assert.ok(ptTones.length >= 1);
+  assert.notEqual(ptTones[0][1], 'Não consigo ir amanhã.');
+});
+

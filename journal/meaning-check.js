@@ -4,12 +4,13 @@ const clean=s=>s.toLowerCase().replace(/’/g,"'").replace(/\s+/g,' ').trim();
 const cues={
  connection: /(?:\bi (?:really |still |do |would |absolutely )*(?:want to|wanna|love to|like to|would like to|'d love to)|i'd (?:still )?(?:love|like) to|(?<!não )quero (?:mesmo |muito |sim )?|tenho vontade de |tenho mesmo vontade de |j'ai (?:très |vraiment |toujours )?envie de |je veux (?:vraiment )?|(?<!no )(?:sí )?quiero (?:mucho )?)\s*(?:go|come|get|join|see|spend|hang|meet|have|catch|celebrate|ir|ver|estar|sair|tomar|passar|te ver|te voir|venir|aller|sortir|verre|quedar|verte|salir|pasar)\b/u,
  boundary: /(?:don't (?:want|wanna)|would rather not|i'd rather|do not want|can we (?:keep|leave|avoid|skip)|not talk|no (?:shop|work) talk|work[- ]free|não (?:quero|queria)|sem falar|prefiro|je (?:ne veux pas|préfère)|sans parler|no quiero|prefiero|sin hablar)/u,
- hurt:/(?:\bi (?:was|am|felt|feel|did feel) (?:really |actually |pretty )?(?:hurt|upset|disappointed|sad)|it hurt|fiquei (?:triste|magoada|chateada|muito sem graça)|me senti|senti-me|ça m'a fait (?:de la peine|mal)|j'ai été (?:blessée|déçue)|me dolió|me sentí)/u,
+ hurt:/(?:\bi (?:was|am|felt|feel|did feel) (?:really |actually |pretty )?(?:hurt|upset|disappointed|sad)|it (?:really )?hurt|i miss|fiquei (?:muito )?(?:triste|magoad[ao]|chatead[ao]|muito sem graça|decepcionad[ao])|me senti|senti-me|me machucou|me magoou|doeu|com saudade|ça m'a fait (?:de la peine|mal)|j'ai été (?:blessée?|déçue?)|je suis (?:triste|blessée?|déçue?)|tu me manques|me doli[oó]|me duele|me sent[ií]|me dio (?:tristeza|pena)|me lastim[oó]|me afect[oó]|estoy (?:triste|dolida|decepcionada)|te extraño|te echo de menos)/u,
  listening:/(?:just (?:wanted|needed|want|need).*listen|(?:hear|listen to) (?:her|him|me|them|you) (?:out|instead)|(?:listen|listening|heard).{0,65}(?:advice|advising|solution|fix|edit)|(?:fix|advice|solution|edit|conseil|conselho|consejo|arreglar).{0,85}(?:listen|heard|ouvir|escut|écout|escuch)|(?:só|sólo|solo|juste).{0,45}(?:ouvisse|escut|écout|escuch))/u,
  privacy:/(?:before (?:you )?(?:share|tell|post|forward)|without (?:asking|my permission)|sem (?:me perguntar|falar comigo|a minha autorização)|antes de (?:contar|falar|partilhar|compartilhar|publicar|decir)|sans (?:me demander|mon accord)|avant d'en parler|sin (?:preguntarme|mi permiso))/u,
  permission:/(?:meant|could|allowed|agreed|said|permission|autorizei|autorizz?|autorisé|podía|dejé).{0,70}(?:use|send|post|share|forward|publish|usar|utilis|envoy|partag|public|compart)/u,
- request:/[?¿]|(?:\bplease\b|i (?:need|want) (?:him|her|them|you) to|can (?:he|she|you|we|they)|just want to know|queria pedir|podes |você pode|quero que|je voudrais que|je veux qu'elle|tu peux|peux-tu|puedes |quiero que)/u
+ request:/[?¿]|(?:\bplease\b|i (?:need|want) (?:him|her|them|you) to|can (?:he|she|you|we|they)|just want to know|queria pedir|preciso que|podes |você pode|quero que|je voudrais que|je veux qu'elle|tu peux|peux-tu|puedes |quiero que)/u
 };
+const hurtOut=/(?:\b(?:hurt|sad|upset|disappointed|stung|miss(?:ed|ing)?|painful|heavy)\b|triste|magoad|magoou|chatead|machuc|doeu|saudade|sem graça|decepcion|peine|bless|déçu|manque|doli[oó]|duele|pena|lastim|afect|extrañ|echo de menos)/u;
 export function meaning(raw,before=''){
  const s=clean(raw),previous=clean(before);
  const flags=Object.fromEntries(Object.entries(cues).map(([k,r])=>[k,r.test(s)]));
@@ -39,11 +40,16 @@ export function gaps(raw,line){
  if(!s||!out)return [];
  for(const [kind,rx] of anchors){
    if((kind==='boundary'&&rx===cues.boundary||kind==='reassure')&&!plan.contrast)continue;
+   if(kind==='permission'&&!plan.permission&&!plan.privacy)continue;
    if(kind==='listen'&&!plan.listening)continue;
-   if(kind==='feeling'&&!plan.request)continue;
+   if(kind==='feeling'){
+     if(!plan.request&&!plan.hurt)continue;
+     if(rx.test(s)&&!hurtOut.test(out))lost.add(kind);
+     continue;
+   }
    if(rx.test(s)&&!rx.test(out))lost.add(kind);
  }
- if(plan.request&&!(/[?¿]|please |peux-tu|podes |por favor|s'il te plaît|i need |they need to |i want |could you|can you|i'd like |me avisa|me pergunta|me fala|me consulte|fala comigo|fale comigo|pergunta-me|perguntes|quiero que|necesito|je voudrais|je te demande|please\b|\b(?:send|tell|give|call|text|share|leave|bring|take|use|let|keep|confirm|remove) (?:me|my|the|this|that|it|us)\b|let me know|check with me|ask me |don't |do not |stop /u.test(out)))lost.add('request');
+ if(plan.request&&!(/[?¿]|please |peux-tu|tu peux|tu pourrais|on peut|merci de|podes |você pode|consegue |poderia |por favor|s'il te plaît|i need |they need to |i want |could you|can you|i'd like |preciso que|te peço|peço-te|peço que|gostaria que|gostava que|me avisa|avisa-me|me pergunta|me fala|me consulte|fala comigo|fale comigo|me manda|me devolve|me diz|diz-me|pergunta-me|perguntes|quiero que|necesito|te pido|avísame|dime|devuélveme|mándame|je voudrais|je te demande|please\b|\b(?:send|tell|give|call|text|share|leave|bring|take|use|let|keep|confirm|remove) (?:me|my|the|this|that|it|us)\b|let me know|check with me|ask me |don't |do not |não faç|no hagas|n'envoie pas|ne fais pas|stop /u.test(out)))lost.add('request');
  return [...lost];
 }
 // A rewrite must not turn the sender's response into the recipient's
@@ -76,8 +82,11 @@ export function frame(raw,before=''){
  const parts=raw.trim().split(/(?<=[.!?])\s+| (?=but I need it )/u).map(text=>({
    text, private:/^(?:i (?:feel (?:silly|stupid|awkward) asking|meant it as a compliment|want to make sure (?:he|she) knows how much it meant|don't want (?:her|him) to think)|i'm (?:worried it sounded|embarrassed my )|fiquei nervosa e acho que|j'ai peur d'avoir|me preocupa que parezca)/u.test(clean(text))&&!/[?0-9]|\b(?:please|need|can|could|tomorrow|today|by|before)\b/iu.test(text)
  }));
+ const priorCommitment=/(?:\b(?:yes|yeah|sure|i can|i'll|i will|count me in|of course|oui|d'accord|je peux|je vais|je m'en occupe|bien sûr|pas de souci|compte sur moi|sim|posso|combinado|pode deixar|claro|sí|puedo|cuenta conmigo|vale)\b)/u.test(prior)&&/(?:\b(?:can't|cannot|won't|only|instead|reschedule|change|cancel|ne peux|peux pas|ne pourrai|finalement|changer|annuler|décaler|seulement|não posso|não consigo|só |mudar|cancelar|no puedo|no podré|solo |cambiar|cancelar)\b)/u.test(now);
+ const explicitPastPromise=/(?:j'avais (?:dit|promis|accepté|proposé)|je m'étais engagé|i (?:promised|agreed|said i would|said i'd|offered to)|eu tinha (?:dito|prometido|combinado)|tinha dito que|había (?:dicho|prometido|quedado))/u.test(now);
  const shift=/(?:\bkeep (?:it|the|my)|podes ficar|pode ficar|garde |quédate)/u.test(prior)&&/(?: back\b|de volta|rendre|devuelv)/u.test(now)?'return':
  /(?:no rush|take your time|sem pressa|pas pressé|pas urgent|sin prisa)/u.test(prior)&&/(?:\bby\b|tonight|until|até |avant |antes del? |para el )/u.test(now)?'timing':
+ priorCommitment||explicitPastPromise?'commitment':
  intent.reopening?'reopen':'';
  const tension=/(?:can't host|cannot host|can't have .+ over|não posso receber|pas recevoir|no puedo recibir|ask me before (?:telling|inviting))/u.test(now)?'permission':
  /(?:sem .*vergonha|sem .*constrang|sans .*embarras|sin .*vergüenza|without .*embarrass)/u.test(now)?'dignity':

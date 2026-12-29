@@ -117,7 +117,8 @@ export function addressRecipient(line: string, lang: string, fromWrapper = false
         .replace(/\bvê-l[ao]\b/gi, lang === 'pt-BR' ? 'te ver' : 'ver-te')
         .replace(/\bignorando (?:ela|ele)\b/gi, 'te ignorando')
         .replace(/\ba ignorar (?:ela|ele)\b/gi, 'a ignorar-te')
-        .replace(/\b(?:ela|ele) pode\b/gi, lang === 'pt-BR' ? 'você pode' : 'podes');
+        .replace(/\b(?:ela|ele) pode\b/gi, lang === 'pt-BR' ? 'você pode' : 'podes')
+        .replace(/\bque (?:ela|ele)\b/gi, lang === 'pt-BR' ? 'que você' : 'que tu');
     }
   } else if (lang === 'es') {
     next = line.replace(/\b(la|lo|le) (extrañ[éeo]|quiero|echo de menos|vi|necesito|admiro)(?!\p{L})/giu,(_,pronoun,verb)=>(pronoun[0] === 'L' ? 'Te ' : 'te ')+verb)
@@ -277,6 +278,30 @@ export function toneOptions(original:string, body:string, t:(s:string)=>string, 
       addSafe(localText('Warmer','Mais calorosa','Mais acolhedora','Plus chaleureux','Más cálido'), `${warmPrefix}${body}`);
     } else if (/\bI just\b/.test(body)) {
       addSafe(localText('More direct','Mais directa','Mais direta','Plus direct','Más directo'), body.replace(/\bI just\s+/g, 'I '));
+    } else if (/^(?:Não posso|Não consigo|Não vou conseguir|Não dá)\b/u.test(body)) {
+      const ptBr = typeof document !== 'undefined' && document.documentElement.lang === 'pt-BR';
+      addSafe(localText('Warmer','Mais calorosa','Mais acolhedora','Plus chaleureux','Más cálido'),
+        (ptBr ? 'Obrigada por entender — ' : 'Obrigada pela compreensão — ') + body.charAt(0).toLowerCase() + body.slice(1));
+    } else if (/^(?:Gostava de|Gostaria de|Queria) ([^.!?]+)\.?$/u.test(body)) {
+      const m = body.match(/^(?:Gostava de|Gostaria de|Queria) ([^.!?]+)\.?$/u);
+      if (m) addSafe(localText('More direct','Mais directa','Mais direta','Plus direct','Más directo'), `Quero ${m[1]}.`);
+    } else if (/^(?:Preciso que|Quero que) ([^.!?]+)\.?$/u.test(body)) {
+      const m = body.match(/^(?:Preciso que|Quero que) ([^.!?]+)\.?$/u);
+      const ptBr = typeof document !== 'undefined' && document.documentElement.lang === 'pt-BR';
+      if (m) addSafe(localText('Warmer','Mais calorosa','Mais acolhedora','Plus chaleureux','Más cálido'),
+        ptBr ? `Você consegue ajudar com isso? Preciso que ${m[1]}.` : `Podes ajudar-me com isto? Preciso que ${m[1]}.`);
+    } else if (/^(?:Je ne peux pas|Je peux pas|Je ne pourrai pas)\b/u.test(body)) {
+      addSafe(localText('Warmer','Mais calorosa','Mais acolhedora','Plus chaleureux','Más cálido'),
+        'Merci de ta compréhension — ' + body.charAt(0).toLowerCase() + body.slice(1));
+    } else if (/^(?:J’aimerais|Je voudrais) ([^.!?]+)\.?$/u.test(body)) {
+      const m = body.match(/^(?:J’aimerais|Je voudrais) ([^.!?]+)\.?$/u);
+      if (m) addSafe(localText('More direct','Mais directa','Mais direta','Plus direct','Más directo'), `Je préfère ${m[1]}.`);
+    } else if (/^(?:No puedo|No voy a poder|No podré)\b/u.test(body)) {
+      addSafe(localText('Warmer','Mais calorosa','Mais acolhedora','Plus chaleureux','Más cálido'),
+        'Gracias por entenderlo — ' + body.charAt(0).toLowerCase() + body.slice(1));
+    } else if (/^(?:Me gustaría|Quisiera) ([^.!?]+)\.?$/u.test(body)) {
+      const m = body.match(/^(?:Me gustaría|Quisiera) ([^.!?]+)\.?$/u);
+      if (m) addSafe(localText('More direct','Mais directa','Mais direta','Plus direct','Más directo'), `Quiero ${m[1]}.`);
     }
   }
   const softer = body
@@ -421,7 +446,7 @@ const enHeaderRoleRe = new RegExp(`^(?:(?:note|message|text|reply|draft)\\s+(?:t
 const enHeaderNameRe = new RegExp(`^(?:(?:note|message|text|reply|draft)\\s+(?:to|for)|to|for|${enLead}(?:tell|text|message|email|remind|update)|${enLead}(?:explain|write|reply)\\s+to)\\s+([\\p{L}'’-]+)\\s*:\\s*$`, 'iu');
 const enSayRe = /^(?:(?:how\s+(?:do|can|should|would)\s+i|(?:can\s+you\s+)?help\s+me(?:\s+to)?)\s+)?(?:(?:i\s+)?(?:just\s+)?(?:need to|want to|wanna|have to|should|would like to|['’]d like to|meant to|wanted to)\s+)?(?:say|mention|clarify|confirm)\s+(?:that\s+)?(?=(?:i(?:['’]|\s)|we\s|can['’]?t\b|cannot\b|won['’]?t\b|don['’]?t\b|still\b|free\b|happy\b|sorry\b|not\b|no\b))(.+)$/iu;
 
-const ptTellRe = /^(?:(?:como\s+(?:posso|devo|faço\s+para|é\s+que\s+posso)|ajuda-me\s+a|me\s+ajuda\s+a)\s+)?(?:(?:eu\s+)?(?:preciso(?:\s+de)?|quero|queria|gostava\s+de|gostaria\s+de|tenho\s+(?:de|que)|devo|vou)\s+)?(?:(?:dizer|diz|diga|falar|fala|fale|avisar|avisa|avise|lembrar|lembra|lembre|explicar|explica|explique|escrever|responder)\s+(?:(?:a|à|ao|às|aos|para|pra|pro|com)\s+(?:ele|ela|eles|elas|(?:a\s+|o\s+)?(?:minha\s+|meu\s+)?(?:chefe|gestor[a]?|orientador[a]?|supervisor[a]?|coordenador[a]?|diretor[a]?|director[a]?|tutor[a]?|professor[a]?|amig[ao]|irm[ãa]|irmão|colega(?:\s+de\s+(?:casa|quarto|trabalho|estágio))?|parceir[ao]|mãe|pai|equipa|equipe)|[\p{L}'’-]+)|(?:lhe|lhes|ele|ela)))(?:\s+que\b|\s*[:—–-]\s*)(.+)$/iu;
+const ptTellRe = /^(?:(?:como\s+(?:posso|devo|faço\s+para|é\s+que\s+posso)|ajuda-me\s+a|me\s+ajuda\s+a)\s+)?(?:(?:eu\s+)?(?:preciso(?:\s+de)?|quero|queria|gostava\s+de|gostaria\s+de|tenho\s+(?:de|que)|devo|vou)\s+)?(?:(?:dizer|diz|diga|falar|fala|fale|mandar\s+mensagem|avisar|avisa|avise|lembrar|lembra|lembre|explicar|explica|explique|escrever|responder)\s+(?:(?:a|à|ao|às|aos|para|pra|pro|com)\s+(?:ele|ela|eles|elas|(?:a\s+|o\s+)?(?:minha\s+|meu\s+)?(?:chefe|gestor[a]?|orientador[a]?|supervisor[a]?|coordenador[a]?|diretor[a]?|director[a]?|tutor[a]?|professor[a]?|amig[ao]|irm[ãa]|irmão|colega(?:\s+de\s+(?:casa|quarto|trabalho|estágio))?|parceir[ao]|mãe|pai|equipa|equipe)|[\p{L}'’-]+)|(?:(?:a|o)\s+(?:minha\s+|meu\s+)?(?:chefe|amig[ao]|irm[ãa]|irmão|colega|parceir[ao]|mãe|pai))|(?:lhe|lhes|ele|ela)))(?:\s+que\b|\s*[:—–-]\s*)(.+)$/iu;
 const ptAskRe = /^(?:(?:como\s+(?:posso|devo|faço\s+para|é\s+que\s+posso)|ajuda-me\s+a|me\s+ajuda\s+a)\s+)?(?:(?:eu\s+)?(?:preciso(?:\s+de)?|quero|queria|gostava\s+de|gostaria\s+de|devo|vou)\s+)?pergunt(?:ar|a|e)\s+(?:(?:a|à|ao|para|pra|pro)\s+(?:ele|ela|eles|elas|(?:a\s+|o\s+)?(?:minha\s+|meu\s+)?(?:chefe|gestor[a]?|orientador[a]?|supervisor[a]?|coordenador[a]?|diretor[a]?|director[a]?|tutor[a]?|professor[a]?|amig[ao]|irm[ãa]|irmão|colega(?:\s+de\s+(?:casa|quarto|trabalho|estágio))?|parceir[ao]|mãe|pai)|[\p{L}'’-]+)|(?:lhe|lhes))\s+se\s+(.+)$/iu;
 const frTellRe = /^(?:(?:comment\s+(?:puis-je\s+|je\s+peux\s+|je\s+dois\s+)?|aide-moi\s+à\s+)?)(?:(?:je\s+)?(?:dois|veux|voudrais|faut\s+que\s+je|il\s+faut\s+que\s+je|il\s+faut|faut|j['’]ai\s+besoin\s+de|besoin\s+de)\s+)?(?:(?:dire|dis|dites|rappeler|rappelle|expliquer|explique|écrire|écris|répondre|réponds|prévenir|préviens)\s+(?:(?:à|au|aux)\s+(?:(?:ma|mon|mes|notre|le|la|l['’])\s*(?:cheffe?|manager|patron(?:ne)?|ami[e]?|collègue|sœur|frère|coloc(?:ataire)?|partenaire|mère|père|équipe)|[\p{L}'’-]+)|(?:lui|leur)))(?:\s+que\b|\s+qu['’]|\s*[:—–-]\s*)(.+)$/iu;
 const frAskRe = /^(?:(?:comment\s+(?:puis-je\s+|je\s+peux\s+|je\s+dois\s+)?|aide-moi\s+à\s+)?)(?:(?:je\s+)?(?:dois|veux|voudrais|il\s+faut)\s+)?demand(?:er|e|ez)\s+(?:(?:à|au|aux)\s+(?:(?:ma|mon|le|la|l['’])\s*(?:cheffe?|manager|ami[e]?|collègue|sœur|frère|coloc(?:ataire)?|partenaire)|[\p{L}'’-]+)|(?:lui|leur))\s+(?:si\s+|s['’])(.+)$/iu;
@@ -875,7 +900,7 @@ export function messageDraft(input:string,t:(s:string)=>string,before=''){
   const missing=gaps(input,proposal.line);
   if(lostCommitment(input,proposal.line)||contradicts(input,proposal.line)||missing.some(k=>k==='identity'||k==='reassure'||k==='permission'||k==='boundary'&&intent.contrast)
       ||intent.privacy&&intent.audience==='family'&&/^(minha mãe|ma mère|mi madre|my mom|my mother) /iu.test(proposal.line)){
-    return {...proposal,line:'',kind:'question' as const,hint:localText('I couldn’t keep every part of this in one reply. Check the pieces below before using them.','Não consegui manter tudo na resposta. Confirma cada parte antes de a usares.','Não consegui manter tudo na resposta. Confira cada parte antes de usar.','Je n’ai pas pu tout garder dans la réponse. Vérifie chaque partie avant de l’utiliser.','No pude conservar todo en la respuesta. Revisa cada parte antes de usarla.')};
+    return {...proposal,line:'',kind:'question' as const,hint:localText('One quick detail will make this clearer—answer the question below, or try the opt-in AI rewrite.','Um detalhe rápido torna isto mais claro—responde à pergunta abaixo ou usa a revisão opcional com IA.','Um detalhe rápido deixa isso mais claro—responda à pergunta abaixo ou use a revisão opcional com IA.','Un détail rapide va clarifier ton message—réponds à la question ci-dessous ou essaie l’IA optionnelle.','Un detalle rápido aclarará tu mensaje—responde la pregunta de abajo o prueba la opción de IA.')};
   }
   return proposal;
 }

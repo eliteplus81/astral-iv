@@ -110,3 +110,46 @@ test('An approved alternative still cannot expose private instructions or invent
   assert.equal(r.status,200);assert.equal(r.body.warm,'');assert.equal(r.body.direct,direct);
  }
 });
+
+test('5-language safeguards: accent-free PT-BR/ES weekdays, natural ES/FR refusals, IG engagement, and ES emotional context',async()=>{
+ // PT-BR unaccented weekdays ("sabado", "terca") match properly accented AI output ("sábado", "terça") without false 422
+ const br=await run([{
+   warm:'Não consigo ir sábado, mas posso na terça.',
+   direct:'Sábado não dá para mim, mas terça eu consigo.'
+ },review],{lang:'pt-BR',text:'Nao consigo ir sabado, mas posso terca.'});
+ assert.equal(br.status,200);
+ assert.match(br.body.warm,/sábado.*terça/i);
+
+ // Natural Spanish refusal phrasing ("no voy a poder") and French ("je ne pourrai pas") pass cleanly
+ const esRef=await run([{
+   warm:'Gracias por invitarme, pero el viernes no voy a poder ir.',
+   direct:'El viernes no podré ir.'
+ },review],{lang:'es',text:'No puedo ir el viernes.'});
+ assert.equal(esRef.status,200);
+ assert.match(esRef.body.warm,/no voy a poder/i);
+
+ const frRef=await run([{
+   warm:'Je sais que j’avais dit oui pour samedi, mais je ne pourrai pas venir finalement.',
+   direct:'Je ne pourrai pas venir samedi finalement.'
+ },review],{lang:'fr',before:'Oui bien sûr, je viens samedi.',shareBefore:true,text:'Finalement je ne peux pas venir samedi.'});
+ assert.equal(frRef.status,200);
+ assert.match(frRef.body.warm,/j’avais dit oui/i);
+
+ // EN Instagram engagement congrats (including standalone "Congratulations!" / "Congrats!") passes cleanly
+ const enIg=await run([{
+   warm:'Congratulations! I’m so happy for you and would love to catch up once things settle.',
+   direct:'Congrats! I’m really happy for you and hope we can grab coffee soon.'
+ },review],{lang:'en',text:'I found out my friend got engaged on Instagram. I am happy for her and want to congratulate her today.'});
+ assert.equal(enIg.status,200);
+ assert.match(enIg.body.warm,/Congratulations/i);
+ assert.match(enIg.body.direct,/Congrats/i);
+
+ // ES emotional context stripped into cold logistics is caught, while preserving the feeling passes
+ const esFeel=await run([{
+   warm:'¿Podemos vernos esta semana?',
+   direct:'Me dolió no verte ayer, pero me gustaría que nos viéramos esta semana.'
+ },review],{lang:'es',text:'Me dolió mucho que no vinieras. Quiero verte esta semana.'});
+ assert.equal(esFeel.status,200);
+ assert.equal(esFeel.body.warm,'');
+ assert.match(esFeel.body.direct,/Me dolió/i);
+});

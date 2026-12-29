@@ -1,7 +1,7 @@
 import {meaning,gaps,contradicts} from './meaning-check.js';
 import {localText as l, respectsSpace} from './intent';
 import {sensitive,thirdParty} from './message-roles';
-import {bridgeHesitationDraft} from './interpret';
+import {bridgeHesitationDraft, isMixedJoyHurt, mixedJoyHurtStarters} from './interpret';
 
 export function gapLabel(key:string){
  const labels:Record<string,string>={
@@ -50,6 +50,39 @@ export function composeDialogue(raw:string,before:string){
   if(facts.some(x=>!line.toLowerCase().includes(x.toLowerCase())))return null;
   return {line,hint:l('Check that this keeps what matters to you. You can edit every word.','Confirma se ficou o essencial. Podes mudar qualquer palavra.','Veja se ficou o que importa para você. Dá para editar tudo.','Vérifie que l’essentiel y est. Tu peux tout modifier.','Comprueba que diga lo importante para ti. Puedes cambiar lo que quieras.')};
  };
+ // Mixed joy + friendship hurt (e.g., finding out a friend got engaged on Instagram):
+ // keep today's congratulations warm and uncluttered, optionally opening a separate catch-up.
+ if(!/(?:unless|only if|maybe|not sure)/iu.test(s) && isMixedJoyHurt(prior, s)){
+   const starters=mixedJoyHurtStarters(prior, s);
+   const wantsSeparateTalk=/\b(?:catch up|talk later|coffee|see each other|miss(?:ing)?|drifting|changing|close|hurt|magoad|saudade|conversar|café|se revoir|proche|hablar|cercan|echar de menos)\b/iu.test(s);
+   const chosen=wantsSeparateTalk?starters[1]:starters[0];
+   return {
+     line:chosen.line,
+     hint:l(
+       'Keeps today’s congratulations warm and leaves space to talk about your friendship separately once things settle.',
+       'Mantém os parabéns calorosos hoje e deixa espaço para falarem da amizade noutra altura, com calma.',
+       'Mantém os parabéns carinhosos hoje e abre espaço para conversar sobre a amizade com calma depois.',
+       'Garde les félicitations chaleureuses aujourd’hui et ouvre un moment à deux plus calme ensuite.',
+       'Mantiene las felicitaciones cálidas hoy y abre espacio para hablar de vuestra amistad con calma después.',
+     ),
+   };
+ }
+ // Prior commitment revised in FR / EN / PT / ES: acknowledge what was previously promised before narrowing or rescheduling.
+ const priorAgreed=/^(?:(?:oh|hey|salut|oi|olá|hola)[,! ]*)?(?:oui\b|d'accord\b|bien sûr\b|je peux\b|je vais\b|je m'en occupe|pas de souci|compte sur moi|yes\b|sure\b|i can\b|i'll\b|count me in|sim\b|posso\b|combinado\b|pode deixar|claro\b|sí\b|puedo\b|cuenta conmigo|vale\b)/iu.test(prior);
+ const revisingLimit=/^(?:(?:finalement|en fait|mais|actually|na verdade|en realidad)[, ]*)?(?:je ne peux pas|je peux pas|je ne pourrai pas|je peux seulement|je ne pourrai que|i can't|i cannot|i won't be able|i can only|não posso|não consigo|só posso|só consigo|no puedo|no podré|solo puedo)\b/iu.test(s);
+ if(prior && priorAgreed && revisingLimit && !/(?:i know i said|je sais que j'avais|sei que (?:disse|falei)|sé que (?:dije|había))/iu.test(s) && !/(?:she |he |they |ela |ele |elle |il |ella |él )/iu.test(s)){
+   const bridgeLead=l(
+     'I know I said yes earlier, and I’m revising my plan—',
+     'Sei que tinha dito que sim antes—',
+     'Sei que tinha falado que sim antes—',
+     'Je sais que j’avais dit oui au départ—',
+     'Sé que antes había dicho que sí—',
+   );
+   const cleanedBody=s.replace(/^(?:finalement|en fait|mais|actually|na verdade|en realidad)[, ]+/iu,'');
+   const bodyLine=cleanedBody.charAt(0).toLowerCase()+cleanedBody.slice(1).replace(/([^.!?…])$/u,'$1.');
+   const out=bridgeLead+bodyLine;
+   if(!gaps(s,out).length&&!contradicts(s,out))return finish(out);
+ }
  // Sarcastic joke -> warm vulnerability repair (runs before generic `hidden` filter because
  // "afraid of losing our Sunday breakfasts" is the honest feeling the writer wants to share).
  if(prior&&!/(?:note to self|between us|don't tell|judge me)/iu.test(s)
